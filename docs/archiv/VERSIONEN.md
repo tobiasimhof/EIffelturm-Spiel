@@ -2,17 +2,33 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Geplant: v0.3.0 – Händler, Techbaum und der erste Pfeiler (wartet auf OK)
+## v0.3.0 – Händler, Techbaum und der erste Pfeiler (23.12.2026)
 
-- **Ziel:** Das Geld bekommt einen Sinn, und die Produktion wächst Schritt für Schritt.
-- **Klicken statt halten:** Halten nur beim Eisen herauslassen und beim Walzen. Ein Klick löst genau einen Handgriff aus. Linke Maustaste und Antippen mit dem Stift wirken wie E. Vorschlag: Rühren startet man mit einem Klick, danach arbeitet der Ofen allein.
-- **Händler für Werkzeuge und Maschinen:** Schaufel, Eimer, größere Kelle, Blockzange, Tragegurt, weitere Formen, die ersten zwei Maschinen.
-- **Händler für Upgrades:** Techbaum mit vier Spalten (Werkzeuge, Ofen, Formen, Walzwerk). Gekauft, kaufbar und gesperrt sind auf einen Blick zu unterscheiden.
-- **Selbst hinstellen:** Formen und Maschinen erscheinen als Umriss vor der Figur, grün heißt passt. Aufheben und umstellen geht jederzeit ohne Kosten.
-- **Erste Maschinen als Ziel:** Rührmaschine (Ofen startet von allein) und Walzmotor (walzt ohne Halten).
-- **Erster Pfeiler in endgültiger Größe** mit etwa 1.500 Trägern, Teil des Bauplans mit 18.038 Teilen. Träger gibt man unten ab, ein Seilzug zieht sie hoch. Der alte Spielstand bleibt gültig.
-- **Startpreise:** Schaufel 12, Formen freischalten 20 (die zweite Form ist dabei), danach 15 bis 100. Durchgerechnet: Durch das Klicken dauern 10 Träger nur noch gut 4 statt 5 Minuten, die Schaufel gibt es weiterhin nach etwa 5 Minuten. Mehr Erz und mehr Formen allein bringen wenig, weil man danach vor allem läuft. Deshalb gibt es auch Kelle, Zange und Tragegurt für mehrere Stück. Ziel sind 3 bis 6 Minuten zwischen zwei Käufen.
-- **Noch nicht dabei:** Förderbänder, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+**Plan**
+- Das Geld bekommt einen Sinn, und die Produktion wächst Schritt für Schritt. Dazu klicken statt halten, zwei Händler, Techbaum, selbst hinstellen, zwei Maschinen und ein Pfeiler in endgültiger Größe.
+
+**Was**
+- **Klicken statt halten:** Ein Klick löst genau einen Handgriff aus, mit E, linker Maustaste oder Antippen. Halten nur beim Herauslassen und Walzen. Der Ofen arbeitet nach dem Start 5 Sekunden allein.
+- **Händler für Werkzeuge und Maschinen:** Schaufel, Eimer, größere Kellen, Blockzangen, Tragegurte, bis zu 8 Formen, Rührmaschine und Walzmotor.
+- **Händlerin für Upgrades:** Techbaum mit vier Spalten und 12 Stufen.
+- **Selbst hinstellen und umstellen** mit Umriss in Grün oder Rot, auch direkt nach dem Kauf.
+- **Erster Pfeiler** mit 1.500 Trägern, ein Seilzug zieht die Träger hoch. Größere Umgebung mit Platz für den ganzen Turm, die Seine liegt jetzt weiter hinten.
+- Die Kamera kann nach oben schauen und weiter weg.
+- Spielstände aus v0.2.0 laufen weiter.
+
+**Warum so**
+- Mehr Erz und mehr Formen allein brachten im Rechenmodell wenig, weil man danach vor allem läuft. Kelle, Zange und Gurt für mehrere Stück lösen das.
+- Die Preise liegen unter dem Plan (8 bis 60 statt 15 bis 100). Mit den ersten Preisen lagen am Ende bis zu 11 Minuten zwischen zwei Käufen.
+- Zeigt man beim Hinstellen auf etwas Hohes, bleibt der Umriss davor stehen. Sonst verschwand er nach dem Kauf hinter dem Stand.
+
+**Geprüft**
+- 20 Tests ohne Grafik, darunter: Ein Bot kauft alles und baut den ganzen Pfeiler, keine Sackgassen bei 30 zufälligen Spielverläufen mit Kaufen und Umstellen, alter Spielstand, Bauplan ohne doppelte oder schwebende Teile.
+- 5 Durchläufe im echten Browser: erster und letzter Träger, Maus und Menü, Tablet-Größe mit Stift, beide Händler mit Hinstellen und Umstellen.
+- Bilder von 15 Szenen angesehen.
+- Rechenzeit: Das Spiel braucht je Bild etwa 0,5 ms für alles außer dem Zeichnen.
+
+**Nicht geprüft**
+- Echtes Tablet und echte Grafikkarte. Mit fertigem Pfeiler zeichnet das Spiel etwa 200.000 Dreiecke je Bild. Ob es damit am Tablet flüssig bleibt, zeigt erst das Ausprobieren.
 
 ## v0.2.1 – Rückmeldung zu v0.2.0 und Plan für v0.3.0 (23.12.2026, nur Doku)
 

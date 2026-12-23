@@ -1,9 +1,9 @@
 // Kamera hinter der Figur: dreht sich mit der Maus, weicht Hindernissen aus
 
 import * as THREE from 'three';
-import { HINDERNISSE, START } from '../daten/baustelle.js';
+import { START } from '../daten/baustelle.js';
 
-const AUGENHOEHE = 0.78;
+const AUGENHOEHE = 0.78, TIEF = -0.08; // flacher geht die Kamera nicht, sie schaut dann nach oben
 const klemme = THREE.MathUtils.clamp;
 
 export function baueKamera() {
@@ -12,9 +12,9 @@ export function baueKamera() {
   const mitte = new THREE.Vector3(START.x, AUGENHOEHE, START.z), richtung = new THREE.Vector3(), soll = new THREE.Vector3();
 
   // Wie weit kommt die Kamera nach hinten, bevor sie in einer Station steckt?
-  function platz(max) {
+  function platz(max, hindernisse) {
     let frei = max;
-    for (const o of HINDERNISSE) {
+    for (const o of hindernisse) {
       if (o.h < 1) continue;
       const hb = (o.r ?? o.b / 2) + 0.18, ht = (o.r ?? o.t / 2) + 0.18;
       let t0 = 0, t1 = max;
@@ -36,19 +36,21 @@ export function baueKamera() {
     get neigung() { return neigung; },
     drehe(dx, dy, rad) {
       drehung -= dx;
-      neigung = klemme(neigung + dy, -0.12, 1.35);
-      abstand = klemme(abstand * Math.exp(rad * 0.14), 2, 13);
+      neigung = klemme(neigung + dy, -0.85, 1.35);
+      abstand = klemme(abstand * Math.exp(rad * 0.14), 2, 22);
     },
-    folge(figur, dt) {
+    folge(figur, dt, hindernisse) {
       soll.set(figur.x, AUGENHOEHE, figur.z);
       mitte.lerp(soll, 1 - Math.exp(-dt * 16));
-      richtung.set(Math.sin(drehung) * Math.cos(neigung), Math.sin(neigung), Math.cos(drehung) * Math.cos(neigung));
-      const p = platz(abstand);
+      const n = Math.max(TIEF, neigung);
+      richtung.set(Math.sin(drehung) * Math.cos(n), Math.sin(n), Math.cos(drehung) * Math.cos(n));
+      const p = platz(abstand, hindernisse);
       // Schnell heran, langsam wieder zurück
       ist = p < ist ? p : THREE.MathUtils.damp(ist, p, 6, dt);
       kamera.position.copy(mitte).addScaledVector(richtung, ist);
       kamera.position.y = Math.max(0.18, kamera.position.y);
-      kamera.lookAt(mitte.x, mitte.y + 0.12, mitte.z);
+      // Weiter nach oben schauen: So sieht man den ganzen Pfeiler
+      kamera.lookAt(mitte.x, mitte.y + 0.12 + Math.tan(n - neigung) * ist, mitte.z);
     },
     // Welche Richtung ist „vorwärts“, vom Bild aus gesehen?
     laufrichtung(vor, rechts) {

@@ -34,10 +34,10 @@ class Schwarm {
 export function baueEffekte() {
   const gruppe = new THREE.Group();
   const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffb640' }), 110);
-  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 46);
+  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 80);
   gruppe.add(funken.netz, rauch.netz);
   const v = new THREE.Vector3(), r = () => Math.random() - 0.5;
-  let rauchZeit = 0;
+  const rauchZeit = {}; // je Schornstein
   return {
     gruppe,
     funkenBei(p, anzahl = 8, kraft = 1) {
@@ -46,10 +46,10 @@ export function baueEffekte() {
     dampfBei(p, anzahl = 5) {
       for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);
     },
-    schornstein(p, dt, stark) {
-      rauchZeit -= dt;
-      if (rauchZeit > 0) return;
-      rauchZeit = stark ? 0.16 : 0.42;
+    schornstein(p, dt, stark, wer = 'ofen') {
+      rauchZeit[wer] = (rauchZeit[wer] ?? 0) - dt;
+      if (rauchZeit[wer] > 0) return;
+      rauchZeit[wer] = stark ? 0.16 : 0.42;
       rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 3.2, stark ? 0.15 : 0.1, -0.04, 2.6);
     },
     zeige(dt) { funken.zeige(dt); rauch.zeige(dt); },

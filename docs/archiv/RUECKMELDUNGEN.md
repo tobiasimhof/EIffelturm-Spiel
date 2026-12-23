@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – zum Plan für v0.3.0
+
+- Der Ofen soll nach dem Start allein arbeiten.
+- Mehrere Träger auf einmal zu tragen klingt gut, muss sich aber erst beim Spielen zeigen.
+- Plan freigegeben.
+
+**Daraus wurde:** v0.3.0, Entscheidungen Nr. 51 bis 56.
+
 ## 23.12.2026 – nach dem ersten Spielen von v0.2.0
 
 - Fühlt sich gut an und sieht für die erste Version schon sehr gut aus. Gespielt wurde am Tablet: läuft flüssig, Kamera und Umsehen funktionieren.

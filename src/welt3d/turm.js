@@ -1,61 +1,128 @@
-// Der Turm: Sockel, eingebaute Träger, der leuchtende Umriss des nächsten Teils
+// Der Turm: Sockel, eingebaute Träger, Umriss des nächsten Teils und der Seilzug, der alles hochzieht
 
 import * as THREE from 'three';
-import { TURMTEILE, SOCKEL_ECKEN, SOCKEL_HOEHE } from '../daten/turm.js';
-import { STATIONEN } from '../daten/baustelle.js';
-import { kasten, modell, stoffEisen } from './formen.js';
-import { teilLage } from './traeger.js';
+import { TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
+import { STATIONEN, SOCKEL, PFEILER } from '../daten/baustelle.js';
+import { kasten, rolle, modell, stoffEisen } from './formen.js';
+import { teilLage, traegerEinfach } from './traeger.js';
+import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
+
+function sockelSteine(x, z) {
+  return [
+    { g: kasten(1.7, 0.3, 1.7), f: '#cbbd9f', p: [x, 0.15, z] },
+    { g: kasten(1.45, 0.2, 1.45), f: '#d8cbb3', p: [x, 0.38, z] },
+    { g: kasten(1.2, SOCKEL_HOEHE - 0.48, 1.2), f: '#e8dec9', p: [x, SOCKEL_HOEHE / 2 + 0.22, z] },
+  ];
+}
+
+function seilzug() {
+  const st = STATIONEN.seilzug, g = new THREE.Group();
+  g.position.set(st.x, 0, st.z);
+  const teile = [
+    { g: kasten(1.3, 0.12, 0.9), f: HOLZ2, p: [0, 0.06, 0] },
+    { g: kasten(1.0, 0.05, 0.3), f: HOLZ, p: [0, 0.5, 0.28] },
+    { g: kasten(0.07, 0.4, 0.07), f: HOLZ2, p: [-0.42, 0.3, 0.28] },
+    { g: kasten(0.07, 0.4, 0.07), f: HOLZ2, p: [0.42, 0.3, 0.28] },
+  ];
+  for (const x of [-0.52, 0.52]) {
+    teile.push({ g: kasten(0.09, 1.0, 0.09), f: HOLZ, p: [x, 0.6, -0.05], r: [0.3, 0, 0] }, { g: kasten(0.09, 1.0, 0.09), f: HOLZ, p: [x, 0.6, -0.33], r: [-0.3, 0, 0] });
+    teile.push({ g: rolle(0.06, 0.12, 8), f: MESSING, r: [0, 0, Math.PI / 2], p: [x, 0.72, -0.19] });
+  }
+  g.add(modell(teile));
+  const trommel = modell([
+    { g: rolle(0.15, 0.8, 10), f: '#c9a873', r: [0, 0, Math.PI / 2] },
+    { g: rolle(0.2, 0.05, 10), f: EISEN2, r: [0, 0, Math.PI / 2], p: [-0.38, 0, 0] },
+    { g: rolle(0.2, 0.05, 10), f: EISEN2, r: [0, 0, Math.PI / 2], p: [0.38, 0, 0] },
+    { g: rolle(0.03, 1.3, 6), f: EISEN, r: [0, 0, Math.PI / 2] },
+    { g: kasten(0.04, 0.3, 0.05), f: EISEN, p: [0.64, 0.12, 0] },
+    { g: rolle(0.03, 0.16, 6), f: HOLZ2, r: [0, 0, Math.PI / 2], p: [0.72, 0.25, 0] },
+  ]);
+  trommel.position.set(0, 0.72, -0.19);
+  g.add(trommel);
+  return { gruppe: g, trommel, oben: new THREE.Vector3(st.x, 0.95, st.z - 0.1) };
+}
+
+// Die drei anderen Fundamente: Hier geht es später weiter
+function andereFundamente() {
+  const steine = [], dx = TURM_MITTE.x - PFEILER.x, dz = TURM_MITTE.z - PFEILER.z;
+  for (const [a, b] of [[1, -1], [1, 1], [-1, 1]]) {
+    const x = TURM_MITTE.x + a * dx, z = TURM_MITTE.z + b * dz;
+    steine.push({ g: kasten(9.4, 0.04, 9.4), f: '#d3bb8e', p: [x, 0.0, z] });
+    for (const s of SOCKEL) steine.push(...sockelSteine(x + s.x - PFEILER.x, z + s.z - PFEILER.z));
+  }
+  const o = modell(steine);
+  o.castShadow = false;
+  return o;
+}
 
 export function baueTurm(traegerGeo) {
-  const gruppe = new THREE.Group(), st = STATIONEN.turm;
-  const steine = [{ g: kasten(3.2, 0.1, 3.2), f: '#bfae90', p: [st.x, 0.05, st.z] }];
-  for (const [x, , z] of SOCKEL_ECKEN) {
-    steine.push({ g: kasten(0.78, SOCKEL_HOEHE - 0.12, 0.78), f: '#d8cbb3', p: [x, (SOCKEL_HOEHE - 0.12) / 2, z] });
-    steine.push({ g: kasten(0.6, 0.14, 0.6), f: '#e8dec9', p: [x, SOCKEL_HOEHE - 0.07, z] });
-  }
-  gruppe.add(modell(steine));
+  const gruppe = new THREE.Group(), winde = seilzug(), einfach = traegerEinfach();
+  gruppe.add(modell(SOCKEL.flatMap((s) => sockelSteine(s.x, s.z))), andereFundamente(), winde.gruppe);
 
-  const alle = new THREE.InstancedMesh(traegerGeo, stoffEisen, TURMTEILE.length);
+  const alle = new THREE.InstancedMesh(einfach, stoffEisen, TURMTEILE.length);
   alle.castShadow = alle.receiveShadow = true;
-  alle.frustumCulled = false;
   const m = new THREE.Matrix4();
   TURMTEILE.forEach((t, i) => alle.setMatrixAt(i, teilLage(t, m)));
+  alle.computeBoundingSphere();
   gruppe.add(alle);
 
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
-  const umriss = new THREE.Mesh(traegerGeo, umrissStoff);
-  const inArbeit = new THREE.Mesh(traegerGeo, stoffEisen);
-  inArbeit.castShadow = true;
-  umriss.matrixAutoUpdate = inArbeit.matrixAutoUpdate = false;
-  gruppe.add(umriss, inArbeit);
-  let zeit = 0;
-  const neben = new THREE.Vector3();
+  const umriss = new THREE.Mesh(einfach, umrissStoff);
+  umriss.matrixAutoUpdate = false;
+  const fliegt = new THREE.Mesh(traegerGeo, stoffEisen);
+  fliegt.castShadow = true;
+  const seil = new THREE.Mesh(rolle(0.018, 1, 5), new THREE.MeshBasicMaterial({ color: '#5a4636' }));
+  gruppe.add(umriss, fliegt, seil);
+
+  // Lage des fliegenden Trägers: vom Seilzug im Bogen an seinen Platz
+  const vonP = new THREE.Vector3(STATIONEN.seilzug.x - 0.6, 0.95, STATIONEN.seilzug.z), vonQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), vonS = new THREE.Vector3(1, 1, 1.25);
+  const p = new THREE.Vector3(), q = new THREE.Quaternion(), g = new THREE.Vector3(), haken = new THREE.Vector3(), rolleOben = new THREE.Vector3(), weg = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0);
+  let zeit = 0, gezeigt = null, flug = 0;
+
+  function lege(von, bis) {
+    weg.copy(bis).sub(von);
+    const l = weg.length();
+    seil.position.copy(von).addScaledVector(weg, 0.5);
+    seil.quaternion.setFromUnitVectors(hoch, weg.normalize());
+    seil.scale.set(1, l, 1);
+  }
+
   return {
     gruppe,
-    // Wo gerade genietet wird
-    stelle(nr) {
+    ziel(nr) {
       const t = TURMTEILE[Math.min(nr, TURMTEILE.length - 1)];
-      return new THREE.Vector3(...t.von).lerp(neben.set(...t.bis), 0.5);
+      return new THREE.Vector3(...t.von).lerp(p.set(...t.bis), 0.5);
     },
-    zeige(s, dt) {
+    // gelandet(ort): wird für jeden Träger aufgerufen, der oben ankommt
+    zeige(s, dt, gelandet) {
       zeit += dt;
-      alle.count = s.platziert;
+      if (gezeigt === null || s.platziert < gezeigt || s.platziert - gezeigt > 15) { gezeigt = s.platziert; flug = 0; }
+      const rueckstand = s.platziert - gezeigt;
+      fliegt.visible = seil.visible = rueckstand > 0;
+      if (rueckstand > 0) {
+        flug += (dt / 1.5) * Math.min(6, rueckstand);
+        winde.trommel.rotation.x -= dt * 9;
+        if (flug >= 1) { gelandet(this.ziel(gezeigt)); gezeigt++; flug = 0; if (gezeigt === s.platziert) fliegt.visible = seil.visible = false; }
+        if (fliegt.visible) {
+          const w = flug * flug * (3 - 2 * flug), zum = Math.max(0, (w - 0.75) * 4);
+          teilLage(TURMTEILE[gezeigt], m).decompose(p, q, g);
+          rolleOben.copy(p); rolleOben.y += 1.6;
+          fliegt.position.lerpVectors(vonP, p, w);
+          fliegt.position.y = vonP.y + (p.y - vonP.y) * Math.min(1, w * 1.25) + Math.sin(w * Math.PI) * 0.7;
+          fliegt.quaternion.slerpQuaternions(vonQ, q, zum);
+          fliegt.scale.lerpVectors(vonS, g, zum);
+          haken.set(0, 0, 0.5).multiply(fliegt.scale).applyQuaternion(fliegt.quaternion).add(fliegt.position);
+          lege(w < 0.5 ? winde.oben : rolleOben, haken);
+        }
+      }
+      alle.count = gezeigt;
       const teil = TURMTEILE[s.platziert];
       umriss.visible = !!teil;
-      const w = s.arbeit?.id === 'platzieren' ? s.arbeit.fortschritt : 0;
-      inArbeit.visible = !!teil && w > 0;
       if (!teil) return;
       const dran = s.hand?.art === 'traeger';
-      umrissStoff.opacity = (dran ? 0.55 : 0.28) + Math.sin(zeit * 4) * (dran ? 0.2 : 0.08);
-      teilLage(teil, umriss.matrix, 1.12);
+      umrissStoff.opacity = (dran ? 0.6 : 0.35) + Math.sin(zeit * 4) * (dran ? 0.2 : 0.1);
+      teilLage(teil, umriss.matrix, 1.15);
       umriss.matrixWorldNeedsUpdate = true;
-      if (w > 0) {
-        // Der Träger rutscht erst an seine Stelle, dann wird genietet
-        teilLage(teil, inArbeit.matrix);
-        const rest = Math.max(0, 1 - w * 4);
-        inArbeit.matrix.elements[12] += rest * 0.5; inArbeit.matrix.elements[14] += rest * 0.9; inArbeit.matrix.elements[13] += rest * 0.15;
-        inArbeit.matrixWorldNeedsUpdate = true;
-      }
     },
   };
 }

@@ -1,9 +1,15 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
 import { TURMTEILE } from '../daten/turm.js';
+import { BAUARTEN } from '../daten/baustelle.js';
 
 const el = (id) => document.getElementById(id);
-const TRAEGT = { erz: 'Erz', kohle: 'Kohle', kelle: 'Volle Kelle', block: 'Eisenblock', traeger: 'Träger' };
+const TRAEGT = {
+  erz: (m) => `Erz, ${m} kg`, kohle: (m) => `Kohle, ${m} kg`,
+  kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
+  block: (m) => (m > 1 ? `${m} Eisenblöcke` : 'Eisenblock'), traeger: (m) => (m > 1 ? `${m} Träger` : 'Träger'),
+};
+const GESAMT = TURMTEILE.length.toLocaleString('de-DE');
 
 export function baueAnzeige() {
   const alt = {};
@@ -30,20 +36,30 @@ export function baueAnzeige() {
       o.style.top = rechts ? `${(1 - y) * 50}%` : hoch > 0 ? '104px' : 'calc(100% - 110px)';
       o.style.setProperty('--dreh', rechts ? (rechts > 0 ? '90deg' : '-90deg') : hoch > 0 ? '0deg' : '180deg');
     },
-    zeige(s, { schritt, aktion, hinweis, haelt, klick }) {
+    // umstellen: { art, was } für die Taste Q. bau: beim Hinstellen, mit { passt }
+    zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
-      setze('traeger', `${s.platziert} / ${TURMTEILE.length}`);
+      setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
       const b = `${(s.platziert / TURMTEILE.length) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
-      if (s.hand) setze('hand-text', s.hand.art === 'erz' || s.hand.art === 'kohle' ? `${TRAEGT[s.hand.art]}, ${s.hand.menge} kg` : TRAEGT[s.hand.art]);
+      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
-      zeige('tun', !!aktion);
-      zeige('info', !aktion && !!hinweis);
+      zeige('tun', !!aktion || !!bau);
+      zeige('drehen', !!bau);
+      zeige('umstellen', !!umstellen);
+      if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
+      if (bau) {
+        setze('tun-text', bau.passt ? 'Hier hinstellen' : 'Hier passt es nicht');
+        zeige('tun-halten', false);
+      }
+      if (alt.nein !== (!!bau && !bau.passt)) { alt.nein = !!bau && !bau.passt; el('tun').classList.toggle('nein', alt.nein); }
+      zeige('info', !aktion && !bau && !!hinweis);
       if (hinweis) setze('info', hinweis);
       if (aktion) {
         setze('tun-text', aktion.text);
+        zeige('tun-halten', !!aktion.dauer);
         const w = Math.round((s.arbeit?.fortschritt ?? 0) * 100);
         if (alt.w !== w) { alt.w = w; el('tun-balken').style.width = `${w}%`; }
         if (alt.haelt !== haelt) { alt.haelt = haelt; el('tun').classList.toggle('haelt', haelt); }

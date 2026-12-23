@@ -1,12 +1,14 @@
-// Haufen, Ofen, Form und Walzwerk: selbst gebaut aus einfachen Körpern, dazu ein Zahnrad von Kenney.
+// Haufen, Ofen und Walzwerk: selbst gebaut aus einfachen Körpern, dazu ein Zahnrad von Kenney.
 
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { ZEITEN } from '../daten/werte.js';
+import { koennen } from '../regeln/ausbau.js';
+import { hatBaute } from '../regeln/bauen.js';
 import { kasten, rolle, brocken, modell, glut, stoffEisen, zufallsquelle } from './formen.js';
 
 const ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
-const EISEN = '#565467', EISEN2 = '#444254', HOLZ = '#a9764c', HOLZ2 = '#8a5d3b', MESSING = '#d9a441';
+export const EISEN = '#565467', EISEN2 = '#444254', HOLZ = '#a9764c', HOLZ2 = '#8a5d3b', MESSING = '#d9a441';
 export const FARBE_ERZ = ['#b5603c', '#9c4f34', '#c97a4d', '#8a4a38'];
 export const FARBE_KOHLE = ['#2c2b33', '#3a3944', '#23222a', '#474654'];
 
@@ -82,6 +84,14 @@ function ofen() {
   ], stoffEisen);
   g.add(stange);
 
+  // Zweiter Schornstein, sobald man ihn gekauft hat
+  const zweiter = modell([
+    { g: rolle(0.26, 1.2, 8, 0.2), f: ZIEGEL2, p: [0.42, 1.9, -0.42] },
+    { g: rolle(0.25, 0.1, 8), f: STEIN, p: [0.42, 2.52, -0.42] },
+    { g: rolle(0.27, 0.07, 8), f: MESSING, p: [0.42, 1.8, -0.42] },
+  ]);
+  g.add(zweiter);
+
   // Vorrat an Erz und Kohle, damit man sieht, was schon drin ist
   const vorrat = [];
   for (let i = 0; i < 12; i++) {
@@ -100,15 +110,17 @@ function ofen() {
     maul: new THREE.Vector3(st.x, 0.5, st.z + 0.6),
     zeige(s, dt) {
       zeit += dt;
-      const ruehrt = s.arbeit?.id === 'ruehren' ? s.arbeit.fortschritt : 0;
-      const voll = s.ofen.fluessig || ruehrt > 0;
+      const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen : 0;
+      const ruehrt = s.ofen.schmilzt && hatBaute(s, 'ruehrmaschine');
+      const voll = s.ofen.fluessig || s.ofen.schmilzt;
+      zweiter.visible = koennen(s).ofen >= 3;
       const flackern = 0.85 + Math.sin(zeit * 11) * 0.08 + Math.sin(zeit * 23.7) * 0.07;
-      const hitze = s.ofen.fluessig ? 1 : 0.35 + ruehrt * 0.65;
+      const hitze = s.ofen.fluessig ? 1 : 0.35 + schmilzt * 0.65;
       feuer.material.color.setRGB(1 * flackern, (0.3 + hitze * 0.28) * flackern, 0.06 + hitze * 0.1);
       licht.intensity = (0.9 + hitze * 1.1) * flackern;
-      bad.visible = voll;
+      bad.visible = !!voll;
       badStoff.userData.heiss(0.35 + hitze * 0.6);
-      if (ruehrt > 0) {
+      if (ruehrt) {
         // Kürzer gezeichnet: Der Rest steckt im Eisen
         stange.scale.z = 0.55;
         stange.position.set(Math.sin(zeit * 5) * 0.2, 0.41, 0.58 + Math.cos(zeit * 5) * 0.08);
@@ -119,41 +131,6 @@ function ofen() {
         stange.rotation.set(Math.PI / 2 - 0.12, 0, 0);
       }
       vorrat.forEach((o, i) => { o.visible = i % 6 < (i < 6 ? s.ofen.erz : s.ofen.kohle); });
-    },
-  };
-}
-
-function form(st) {
-  const g = new THREE.Group();
-  g.position.set(st.x, 0, st.z);
-  g.add(modell([
-    { g: kasten(1.5, 0.1, 0.7), f: HOLZ2, p: [0, 0.05, 0] },
-    { g: kasten(1.5, 0.24, 0.12), f: HOLZ, p: [0, 0.18, 0.29] },
-    { g: kasten(1.5, 0.24, 0.12), f: HOLZ, p: [0, 0.18, -0.29] },
-    { g: kasten(0.2, 0.24, 0.5), f: HOLZ, p: [-0.65, 0.18, 0] },
-    { g: kasten(0.2, 0.24, 0.5), f: HOLZ, p: [0.65, 0.18, 0] },
-    { g: kasten(1.1, 0.06, 0.46), f: '#c9a873', p: [0, 0.12, 0] },
-    { g: kasten(0.06, 0.28, 0.76), f: EISEN, p: [-0.42, 0.17, 0] },
-    { g: kasten(0.06, 0.28, 0.76), f: EISEN, p: [0.42, 0.17, 0] },
-  ]));
-  const eisenStoff = glut();
-  const eisen = new THREE.Mesh(kasten(0.76, 0.15, 0.4), eisenStoff);
-  eisen.castShadow = true;
-  const licht = new THREE.PointLight('#ff7a2a', 0, 3, 1.8);
-  licht.position.set(0, 0.7, 0);
-  g.add(eisen, licht);
-  return {
-    gruppe: g,
-    zeige(s) {
-      const f = s.formen[st.nr];
-      const giesst = s.arbeit?.id === 'giessen' ? s.arbeit.fortschritt : 0;
-      eisen.visible = f.zustand !== 'leer' || giesst > 0;
-      const voll = f.zustand === 'leer' ? giesst : 1;
-      eisen.scale.y = Math.max(0.05, voll);
-      eisen.position.y = 0.15 + 0.075 * voll;
-      const heiss = f.zustand === 'kuehlt' ? 0.18 + 0.82 * (f.rest / ZEITEN.abkuehlen) : f.zustand === 'fertig' ? 0.12 : 1;
-      eisenStoff.userData.heiss(heiss);
-      licht.intensity = eisen.visible ? Math.max(0, heiss - 0.15) * 1.3 : 0;
     },
   };
 }
@@ -210,8 +187,15 @@ function walzwerk(zahnradVorlage, traegerGeo) {
   const blockStoff = glut();
   const block = new THREE.Mesh(kasten(1, 0.13, 0.2), blockStoff);
   g.add(block);
+  // Blöcke, die auf den Walzmotor warten
+  const wartet = [0, 1, 2, 3].map((i) => {
+    const o = new THREE.Mesh(kasten(0.42, 0.13, 0.2), blockStoff);
+    o.position.set(-0.6, 0.69 + Math.floor(i / 2) * 0.14, i % 2 ? 0.13 : -0.13);
+    g.add(o);
+    return o;
+  });
   const stapel = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const o = new THREE.Mesh(traegerGeo, stoffEisen);
     o.castShadow = true;
     o.scale.set(1, 1, 0.75);
@@ -225,8 +209,9 @@ function walzwerk(zahnradVorlage, traegerGeo) {
     gruppe: g,
     spalt: new THREE.Vector3(st.x, 0.65, st.z),
     zeige(s, dt, haelt) {
-      const w = s.arbeit?.id === 'walzen' ? s.arbeit.fortschritt : 0;
-      if (w > 0 && haelt) winkel += dt * 4;
+      const motor = s.walzwerk.bloecke > 0 && hatBaute(s, 'walzmotor');
+      const w = motor ? Math.max(0.01, s.walzwerk.lauf / koennen(s).walzen) : s.arbeit?.id === 'walzen' ? s.arbeit.fortschritt : 0;
+      if (w > 0 && (haelt || motor)) winkel += dt * 4;
       walzen[0].rotation.z = -winkel; walzen[1].rotation.z = winkel;
       raeder[0].rotation.z = -winkel; raeder[1].rotation.z = winkel + 0.35;
       kurbel.rotation.z = winkel;
@@ -235,12 +220,13 @@ function walzwerk(zahnradVorlage, traegerGeo) {
       block.position.set(-0.55 + w * 1.05, 0.68, 0);
       blockStoff.userData.heiss(0.75 - w * 0.35);
       stapel.forEach((o, i) => { o.visible = i < s.walzwerk.traeger; });
+      wartet.forEach((o, i) => { o.visible = i < s.walzwerk.bloecke - (motor ? 1 : 0); });
     },
   };
 }
 
 export function baueStationen(zahnrad, traegerGeo) {
-  const teile = { ofen: ofen(), form1: form(STATIONEN.form1), walzwerk: walzwerk(zahnrad, traegerGeo) };
+  const teile = { ofen: ofen(), walzwerk: walzwerk(zahnrad, traegerGeo) };
   const gruppe = new THREE.Group();
   gruppe.add(haufen(STATIONEN.erz, FARBE_ERZ, 3), haufen(STATIONEN.kohle, FARBE_KOHLE, 11), ...Object.values(teile).map((t) => t.gruppe));
   return {
@@ -249,34 +235,3 @@ export function baueStationen(zahnrad, traegerGeo) {
     zeige(s, dt, haelt) { for (const t of Object.values(teile)) t.zeige(s, dt, haelt); },
   };
 }
-
-// Dinge, die die Figur trägt
-export function trageDinge(traegerGeo) {
-  const kelleStoff = glut();
-  const kelle = new THREE.Group();
-  kelle.add(modell([
-    { g: rolle(0.13, 0.15, 10, 0.16), f: EISEN2 },
-    { g: rolle(0.018, 0.5, 6), f: EISEN, r: [Math.PI / 2 - 0.35, 0, 0], p: [0, 0.12, -0.3] },
-  ], stoffEisen));
-  const inhalt = new THREE.Mesh(rolle(0.135, 0.03, 10), kelleStoff);
-  inhalt.position.y = 0.075;
-  kelle.add(inhalt);
-  const blockStoff = glut();
-  blockStoff.userData.heiss(0.2);
-  const block = new THREE.Mesh(kasten(0.5, 0.14, 0.24), blockStoff);
-  const traeger = new THREE.Mesh(traegerGeo, stoffEisen);
-  traeger.scale.set(1, 1, 1.25);
-  const halter = new THREE.Group();
-  traeger.rotation.y = Math.PI / 2;
-  traeger.position.x = -0.62;
-  halter.add(traeger);
-  const klumpen = (farben) => modell([
-    { g: brocken(0.13), f: farben[0], p: [-0.07, 0, 0] },
-    { g: brocken(0.11), f: farben[2], p: [0.1, 0.01, 0.02] },
-    { g: brocken(0.09), f: farben[1], p: [0.01, 0.1, 0] },
-  ]);
-  const dinge = { erz: klumpen(FARBE_ERZ), kohle: klumpen(FARBE_KOHLE), kelle, block, traeger: halter };
-  for (const d of Object.values(dinge)) d.traverse((o) => { o.castShadow = true; });
-  return dinge;
-}
-

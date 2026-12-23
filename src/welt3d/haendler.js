@@ -1,0 +1,105 @@
+// Die beiden Stände auf der Baustelle mit ihren Händlern
+
+import * as THREE from 'three';
+import { STATIONEN } from '../daten/baustelle.js';
+import { kasten, rolle, modell } from './formen.js';
+import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
+import { schaufel, eimer } from './dinge.js';
+
+function schild(text) {
+  const b = document.createElement('canvas');
+  b.width = 512; b.height = 112;
+  const c = b.getContext('2d');
+  c.fillStyle = '#f4ead5'; c.fillRect(0, 0, 512, 112);
+  c.strokeStyle = '#43352e'; c.lineWidth = 10; c.strokeRect(5, 5, 502, 102);
+  c.fillStyle = '#38291f'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '700 66px Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif';
+  c.fillText(text, 256, 60, 470);
+  const t = new THREE.CanvasTexture(b);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.376), new THREE.MeshBasicMaterial({ map: t }));
+}
+
+function stand(st, text, farbe, gltf) {
+  const g = new THREE.Group();
+  g.position.set(st.x, 0, st.z);
+  const teile = [
+    { g: kasten(2, 0.08, 1.1), f: HOLZ2, p: [0, 0.04, 0] },
+    { g: kasten(1.9, 0.42, 0.1), f: HOLZ, p: [0, 0.29, 0.38] },
+    { g: kasten(2, 0.07, 0.38), f: HOLZ2, p: [0, 0.53, 0.36] },
+    { g: kasten(1.9, 0.9, 0.06), f: HOLZ, p: [0, 0.5, -0.5] },
+    { g: kasten(0.7, 0.24, 0.5), f: HOLZ2, p: [0, 0.2, -0.1] }, // Tritt, damit man die Leute hinter der Theke sieht
+  ];
+  for (const x of [-0.94, 0.94]) for (const z of [-0.48, 0.48]) teile.push({ g: kasten(0.09, z > 0 ? 1.42 : 1.72, 0.09), f: HOLZ2, p: [x, z > 0 ? 0.71 : 0.86, z] });
+  // Gestreiftes Stoffdach
+  for (let i = 0; i < 8; i++) teile.push({ g: kasten(0.285, 0.05, 1.36), f: i % 2 ? '#f4ead5' : farbe, p: [-0.9975 + i * 0.285, 1.6, 0.06], r: [0.27, 0, 0] });
+  for (let i = 0; i < 8; i++) teile.push({ g: kasten(0.285, 0.14, 0.04), f: i % 2 ? '#e9dbbd' : farbe, p: [-0.9975 + i * 0.285, 1.35, 0.71] });
+  g.add(modell(teile));
+  const brett = schild(text);
+  brett.position.set(0, 1.87, 0.2);
+  const halter = modell([{ g: kasten(1.8, 0.44, 0.05), f: HOLZ2, p: [0, 1.87, 0.17] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [-0.7, 1.7, 0.14] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [0.7, 1.7, 0.14] }]);
+  g.add(brett, halter);
+
+  const person = gltf.scene;
+  person.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  person.position.set(0, 0.32, -0.08);
+  g.add(person);
+  const mixer = new THREE.AnimationMixer(person);
+  mixer.clipAction(gltf.animations.find((a) => a.name === 'idle')).play();
+
+  // Ausrufezeichen: Hier kann man sich gerade etwas leisten
+  const ruf = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: '#ffb347' }));
+  const strich = modell([{ g: kasten(0.09, 0.3, 0.09), f: '#ff8a1f', p: [0, 0.12, 0] }, { g: kasten(0.09, 0.09, 0.09), f: '#ff8a1f', p: [0, -0.13, 0] }], new THREE.MeshBasicMaterial({ vertexColors: true }));
+  ruf.geometry.dispose();
+  ruf.geometry = rolle(0.27, 0.05, 20).rotateX(Math.PI / 2);
+  ruf.material.color.set('#fff6e0');
+  const blase = new THREE.Group();
+  strich.position.z = 0.03;
+  strich.castShadow = false;
+  blase.add(ruf, strich);
+  blase.position.set(0, 2.45, 0.2);
+  g.add(blase);
+  return { gruppe: g, person, mixer, blase };
+}
+
+export function baueHaendler(figuren) {
+  const gruppe = new THREE.Group();
+  const staende = {
+    werkzeuge: stand(STATIONEN.werkzeuge, 'Werkzeuge', '#b5532f', figuren.werkzeuge),
+    upgrades: stand(STATIONEN.upgrades, 'Upgrades', '#4f7690', figuren.upgrades),
+  };
+  const s1 = schaufel(), s2 = eimer();
+  s1.position.set(-0.68, 0.64, 0.38); s1.rotation.y = 1.2;
+  s2.position.set(0.66, 0.68, 0.36);
+  staende.werkzeuge.gruppe.add(s1, s2, modell([{ g: rolle(0.1, 0.06, 8), f: MESSING, p: [0.35, 0.6, 0.42] }, { g: kasten(0.06, 0.05, 0.36), f: EISEN, p: [-0.98, 0.9, 0.52], r: [1.3, 0, 0] }]));
+  // Bauplan, Papierrollen und ein kleines Turmmodell
+  const turm = [];
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) turm.push({ g: kasten(0.035, 0.26, 0.035), f: '#8a5a48', p: [0.66 + x * 0.055, 0.68, 0.36 + z * 0.055], r: [z * -0.24, 0, x * 0.24] });
+  turm.push({ g: kasten(0.12, 0.02, 0.12), f: '#6f4638', p: [0.66, 0.73, 0.36] }, { g: rolle(0.03, 0.26, 4, 0.008), f: '#8a5a48', p: [0.66, 0.92, 0.36] });
+  staende.upgrades.gruppe.add(modell([
+    ...turm,
+    { g: kasten(0.5, 0.012, 0.3), f: '#8fb4cc', p: [-0.42, 0.575, 0.36], r: [0, 0.12, 0] },
+    { g: rolle(0.03, 0.36, 8), f: '#fff6e0', p: [-0.02, 0.6, 0.4], r: [Math.PI / 2, 0, 0.7] },
+    { g: rolle(0.03, 0.36, 8), f: '#e9dbbd', p: [0.1, 0.6, 0.32], r: [Math.PI / 2, 0, 0.4] },
+    { g: kasten(0.03, 0.03, 0.03), f: EISEN2, p: [-0.62, 0.6, 0.28] },
+  ]));
+  gruppe.add(...Object.values(staende).map((s) => s.gruppe));
+  let zeit = 0;
+  return {
+    gruppe,
+    zeige(dt, figur, lohnt, kamera) {
+      zeit += dt;
+      for (const [id, s] of Object.entries(staende)) {
+        s.mixer.update(dt);
+        // Die Händler schauen einen an, wenn man in der Nähe ist
+        const dx = figur.x - STATIONEN[id].x, dz = figur.z - STATIONEN[id].z;
+        const soll = Math.hypot(dx, dz) < 5 && dz > -0.2 ? Math.atan2(dx, dz + 0.3) * 0.7 : 0;
+        s.person.rotation.y += (soll - s.person.rotation.y) * Math.min(1, dt * 5);
+        s.blase.visible = lohnt.includes(id);
+        s.blase.position.y = 2.45 + Math.sin(zeit * 3) * 0.06;
+        s.blase.quaternion.copy(kamera.quaternion);
+      }
+    },
+  };
+}

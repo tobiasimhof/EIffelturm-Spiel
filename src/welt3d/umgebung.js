@@ -1,17 +1,22 @@
 // Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun
 
 import * as THREE from 'three';
-import { GRENZE, STATIONEN } from '../daten/baustelle.js';
+import { GRENZE, STATIONEN, PFEILER } from '../daten/baustelle.js';
+import { TURM_MITTE } from '../daten/turm.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
+const WEIT = 210; // Radius des Himmels
+const UFER = -62; // Mitte der Seine
+// Hier steht später der ganze Turm: keine Bäume
+const imTurm = (x, z) => x > PFEILER.x - 7 && x < 2 * TURM_MITTE.x - PFEILER.x + 7 && z < -3 && z > 2 * TURM_MITTE.z - PFEILER.z - 7;
 
 function himmel() {
-  const g = new THREE.SphereGeometry(140, 24, 16);
+  const g = new THREE.SphereGeometry(WEIT, 24, 16);
   const p = g.attributes.position, f = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
-    const h = Math.max(0, p.getY(i) / 140);
+    const h = Math.max(0, p.getY(i) / WEIT);
     c.copy(HIMMEL_UNTEN).lerp(HIMMEL_OBEN, Math.min(1, Math.pow(h, 0.65) * 1.25)).toArray(f, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(f, 3));
@@ -25,24 +30,25 @@ function wolken() {
     const teile = [];
     for (let k = 0; k < 5; k++) teile.push({ g: brocken(2 + z() * 2), p: [(k - 2) * 2.6, z() * 1.2, z() * 2], s: [1.2, 0.55, 1] });
     const o = new THREE.Mesh(verschmelze(teile), mat);
-    const w = (i / 11) * Math.PI * 2 + z() * 0.4, a = 70 + z() * 35;
-    o.position.set(Math.cos(w) * a, 26 + z() * 18, Math.sin(w) * a);
+    const w = (i / 11) * Math.PI * 2 + z() * 0.4, a = 110 + z() * 45;
+    o.position.set(Math.cos(w) * a, 40 + z() * 26, Math.sin(w) * a);
     o.rotation.y = -w + Math.PI / 2;
+    o.scale.setScalar(1.5);
     gruppe.add(o);
   }
   return gruppe;
 }
 
 // Der Boden wird einmal als Bild gemalt: Wiese, sandige Baustelle, ausgetretene Wege
-const BODEN = 64;
+const BODEN = 96, BODEN_X = 8, BODEN_Z = -14;
 function boden() {
-  const px = 1024, k = px / BODEN;
+  const px = 2048, k = px / BODEN;
   const b = document.createElement('canvas');
   b.width = b.height = px;
   const c = b.getContext('2d'), z = zufallsquelle(4);
-  const X = (x) => (x + BODEN / 2) * k, Z = (y) => (y + BODEN / 2 + 6) * k;
+  const X = (x) => (x - BODEN_X + BODEN / 2) * k, Z = (y) => (y - BODEN_Z + BODEN / 2) * k;
   c.fillStyle = '#93b45f'; c.fillRect(0, 0, px, px);
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 1600; i++) {
     c.fillStyle = z() < 0.5 ? 'rgba(120,160,75,.25)' : 'rgba(170,195,110,.22)';
     c.beginPath(); c.ellipse(z() * px, z() * px, 6 + z() * 26, 4 + z() * 14, z() * 3, 0, 7); c.fill();
   }
@@ -59,6 +65,10 @@ function boden() {
     }
     c.fill();
   };
+  // Das Baufeld für den ganzen Turm
+  c.fillStyle = 'rgba(214,190,140,.55)'; c.beginPath();
+  for (let i = 0; i <= 60; i++) { const w = (i / 60) * Math.PI * 2, r = 25 + Math.sin(w * 7) * 0.7 + Math.sin(w * 17) * 0.4; c.lineTo(X(TURM_MITTE.x + Math.cos(w) * r), Z(TURM_MITTE.z + Math.sin(w) * r)); }
+  c.fill();
   // Zufahrt nach vorn
   c.fillStyle = '#d3b98a'; c.fillRect(X(-2.6), Z(5), 5.2 * k, 40 * k);
   sand('#c8b67c', 1.1); sand('#dcc194', 0.5);
@@ -70,7 +80,7 @@ function boden() {
   // Trampelpfade zwischen den Stationen
   const S = STATIONEN;
   c.strokeStyle = 'rgba(196,160,112,.5)'; c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const [dicke, wege] of [[1.0 * k, [[S.erz, { x: -4, z: 0.4 }, { x: 2.2, z: 0.3 }], [S.kohle, { x: -5, z: -1.2 }, { x: -4, z: 0.4 }], [{ x: 2.2, z: 0.3 }, { x: 0.6, z: -1.3 }, S.turm]]]]) {
+  for (const [dicke, wege] of [[1.0 * k, [[S.erz, { x: -4, z: 0.4 }, { x: 2.2, z: 0.3 }], [S.kohle, { x: -5, z: -1.2 }, { x: -4, z: 0.4 }], [{ x: 2.2, z: 0.3 }, { x: 0.6, z: -1.3 }, S.seilzug], [{ x: 2.2, z: 0.3 }, { x: S.werkzeuge.x, z: 0.7 }, { x: S.upgrades.x, z: 0.7 }]]]]) {
     c.lineWidth = dicke;
     for (const w of wege) { c.beginPath(); w.forEach((p, i) => (i ? c.lineTo(X(p.x), Z(p.z)) : c.moveTo(X(p.x), Z(p.z)))); c.stroke(); }
   }
@@ -81,9 +91,9 @@ function boden() {
   bild.colorSpace = THREE.SRGBColorSpace;
   bild.anisotropy = 8;
   const o = new THREE.Mesh(new THREE.PlaneGeometry(BODEN, BODEN).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: bild, roughness: 1 }));
-  o.position.z = -6;
+  o.position.set(BODEN_X, 0, BODEN_Z);
   o.receiveShadow = true;
-  const fern = new THREE.Mesh(new THREE.CircleGeometry(140, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#93b45f', roughness: 1 }));
+  const fern = new THREE.Mesh(new THREE.CircleGeometry(WEIT, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#93b45f', roughness: 1 }));
   fern.position.y = -0.06;
   return [o, fern];
 }
@@ -115,10 +125,10 @@ function fassade() {
 function haeuser() {
   const z = zufallsquelle(8), plaetze = [];
   const reihe = (n, f) => { for (let i = 0; i < n; i++) plaetze.push(f(i)); };
-  reihe(16, (i) => ({ x: -45 + i * 6, z: -43 - z() * 1.2, w: 0 }));
-  reihe(15, (i) => ({ x: -42 + i * 6, z: -51, w: 0, mehr: 2.5 }));
-  reihe(9, (i) => ({ x: -35 - z(), z: -20 + i * 6, w: Math.PI / 2 }));
-  reihe(9, (i) => ({ x: 34 + z(), z: -20 + i * 6, w: -Math.PI / 2 }));
+  reihe(27, (i) => ({ x: -62 + i * 6, z: -78 - z() * 1.2, w: 0 }));
+  reihe(26, (i) => ({ x: -59 + i * 6, z: -86, w: 0, mehr: 2.5 }));
+  reihe(14, (i) => ({ x: -35 - z(), z: -50 + i * 6, w: Math.PI / 2 }));
+  reihe(14, (i) => ({ x: 62 + z(), z: -50 + i * 6, w: -Math.PI / 2 }));
   const wand = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: fassade(), roughness: 1 }), plaetze.length);
   const daecher = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), oben = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   const putz = ['#f0e2c4', '#ead7b8', '#f4ead2', '#e6cdb0', '#efdcc6'];
@@ -137,16 +147,16 @@ function haeuser() {
 }
 
 function seine() {
-  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(200, 13).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5f98ab', roughness: 0.25, metalness: 0.1 }));
-  wasser.position.set(0, 0.02, -28.5);
+  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(360, 13).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5f98ab', roughness: 0.25, metalness: 0.1 }));
+  wasser.position.set(0, 0.02, UFER);
   const mauer = [];
-  for (const [zz, f] of [[-21.8, '#d9cdb4'], [-35.2, '#cfc2a8']]) mauer.push({ g: kasten(200, 0.7, 0.6), f, p: [0, 0.3, zz] }, { g: kasten(200, 0.12, 0.8), f: '#e6dcc6', p: [0, 0.7, zz] });
+  for (const [zz, f] of [[UFER + 6.7, '#d9cdb4'], [UFER - 6.7, '#cfc2a8']]) mauer.push({ g: kasten(360, 0.7, 0.6), f, p: [0, 0.3, zz] }, { g: kasten(360, 0.12, 0.8), f: '#e6dcc6', p: [0, 0.7, zz] });
   // Steinbrücke
-  for (const zz of [-24.5, -28.5, -32.5]) mauer.push({ g: kasten(3.6, 1.4, 0.9), f: '#cdbfa3', p: [17, 0.6, zz] });
-  mauer.push({ g: kasten(3.4, 0.4, 15), f: '#dccfb4', p: [17, 1.35, -28.5] });
-  for (const x of [15.4, 18.6]) mauer.push({ g: kasten(0.2, 0.45, 15), f: '#e6dcc6', p: [x, 1.75, -28.5] });
+  for (const zz of [4, 0, -4]) mauer.push({ g: kasten(3.6, 1.4, 0.9), f: '#cdbfa3', p: [-14, 0.6, UFER + zz] });
+  mauer.push({ g: kasten(3.4, 0.4, 15), f: '#dccfb4', p: [-14, 1.35, UFER] });
+  for (const x of [-15.6, -12.4]) mauer.push({ g: kasten(0.2, 0.45, 15), f: '#e6dcc6', p: [x, 1.75, UFER] });
   // Zwei Lastkähne
-  for (const [x, zz] of [[-14, -26], [3, -31]]) mauer.push({ g: kasten(6, 0.7, 1.6), f: '#7a4f3a', p: [x, 0.3, zz] }, { g: kasten(1.4, 0.7, 1.2), f: '#d9c08f', p: [x + 1.8, 0.95, zz] }, { g: kasten(3, 0.35, 1.2), f: '#3a3944', p: [x - 1, 0.75, zz] });
+  for (const [x, zz] of [[4, UFER + 2.5], [27, UFER - 2.5]]) mauer.push({ g: kasten(6, 0.7, 1.6), f: '#7a4f3a', p: [x, 0.3, zz] }, { g: kasten(1.4, 0.7, 1.2), f: '#d9c08f', p: [x + 1.8, 0.95, zz] }, { g: kasten(3, 0.35, 1.2), f: '#3a3944', p: [x - 1, 0.75, zz] });
   return [wasser, new THREE.Mesh(verschmelze(mauer), stoff)];
 }
 
@@ -195,11 +205,11 @@ export function baueUmgebung(szene, modelle) {
   // Bäume: Allee am Ufer, lockere Gruppen an den Seiten
   const sorten = { tree_default: [], tree_oak: [], tree_fat: [] };
   const setze = (x, zz, s) => { const n = ['tree_default', 'tree_oak', 'tree_fat'][Math.floor(z() * 3)]; sorten[n].push({ x, z: zz, w: z() * 6, s }); };
-  for (let i = 0; i < 26; i++) setze(-40 + i * 3.2 + z() * 0.6, -19.4 + z() * 0.5, 2.3 + z() * 0.7);
-  for (let i = 0; i < 26; i++) setze(-40 + i * 3.2 + z() * 0.6, -37.4 + z() * 0.5, 2.3 + z() * 0.6);
-  for (let i = 0; i < 46; i++) {
-    const links = i % 2 ? 1 : -1;
-    setze(links > 0 ? x2 + 3 + z() * 17 : x1 - 3 - z() * 16, -15 + z() * 38, 1.9 + z() * 1.2);
+  for (let i = 0; i < 44; i++) setze(-55 + i * 3.2 + z() * 0.6, UFER + 9 + z() * 0.5, 2.3 + z() * 0.7);
+  for (let i = 0; i < 44; i++) setze(-55 + i * 3.2 + z() * 0.6, UFER - 9.3 + z() * 0.5, 2.3 + z() * 0.6);
+  for (let i = 0; i < 110; i++) {
+    const x = i % 2 ? x2 + 3 + z() * 42 : x1 - 3 - z() * 16, y = -50 + z() * 74, s = 1.9 + z() * 1.2;
+    if (!imTurm(x, y)) setze(x, y, s);
   }
   for (const [n, orte] of Object.entries(sorten)) gruppe.add(...vieleVon(modelle[n], orte, false));
 
@@ -212,12 +222,12 @@ export function baueUmgebung(szene, modelle) {
     (i % 4 ? gras : busch).push({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   }
   gruppe.add(...vieleVon(modelle.grass_large, gras, false), ...vieleVon(modelle.plant_bushLarge, busch, false));
-  gruppe.add(...vieleVon(modelle.log_stack, [{ x: 6.4, z: 4.6, w: 0.3, s: 2 }, { x: -8.9, z: -8.6, w: 1.2, s: 2 }], true));
+  gruppe.add(...vieleVon(modelle.log_stack, [{ x: 14.2, z: 3.4, w: 0.3, s: 2 }, { x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
 
-  // Ein paar Kisten und Fässer auf der Baustelle
+  // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
   const kram = [];
-  for (const [x, zz, w] of [[6.3, 2.2, 0.2], [6.9, 1.5, 0.7], [5.6, -9.6, 0.4]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
-  for (const [x, zz] of [[6.6, -8.9], [6.1, -8.3], [-9.2, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
+  for (const [x, zz, w] of [[11.75, 3.5, 0.1], [11.72, 2.7, 0], [-10.4, -12, 0.1]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
+  for (const [x, zz] of [[11.72, -6.3], [11.7, -5.7], [-10.4, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
   gruppe.add(modell(kram));
   szene.add(gruppe);
   return { zeige(dt) { wolkenGruppe.rotation.y += dt * 0.003; } };

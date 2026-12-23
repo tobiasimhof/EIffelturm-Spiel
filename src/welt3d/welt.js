@@ -3,8 +3,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STATIONEN } from '../daten/baustelle.js';
+import { ZEITEN } from '../daten/werte.js';
+import { lohntBesuch } from '../regeln/spiel.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
-import { baueStationen, trageDinge } from './stationen.js';
+import { baueStationen } from './stationen.js';
+import { baueBauten, weltBalken } from './bauten.js';
+import { baueHaendler } from './haendler.js';
+import { trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
 import { baueFigur } from './figur.js';
 import { baueEffekte } from './effekte.js';
@@ -14,6 +19,8 @@ import { rolle, kasten, verschmelze } from './formen.js';
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
 export const MODELLE = {
   figur: 'mini-characters/character-worker',
+  haendler: 'mini-characters/character-male-b',
+  ingenieurin: 'mini-characters/character-female-d',
   zahnrad: 'factory-kit/cog-a',
   tree_oak: 'nature-kit/tree_oak',
   tree_default: 'nature-kit/tree_default',
@@ -24,7 +31,7 @@ export const MODELLE = {
   log_stack: 'nature-kit/log_stack',
 };
 
-export async function baueWelt(leinwand, { fortschritt = () => {} } = {}) {
+export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = () => {} } = {}) {
   const lader = new GLTFLoader(), geladen = {};
   let n = 0;
   await Promise.all(Object.entries(MODELLE).map(async ([name, pfad]) => {
@@ -37,25 +44,30 @@ export async function baueWelt(leinwand, { fortschritt = () => {} } = {}) {
   zeichner.shadowMap.enabled = true;
   zeichner.shadowMap.type = THREE.PCFShadowMap;
   const szene = new THREE.Scene();
-  szene.fog = new THREE.Fog(DUNST, 34, 105);
+  szene.fog = new THREE.Fog(DUNST, 50, 190);
   szene.add(new THREE.HemisphereLight('#dcecff', '#c9a878', 1.7));
   const sonne = new THREE.DirectionalLight('#fff0d4', 2.6);
-  sonne.position.set(-9, 17, 9);
-  sonne.target.position.set(-1, 0, -2.5);
+  sonne.position.set(-19, 38, 15);
+  sonne.target.position.set(0.6, 0, -5);
   sonne.castShadow = true;
   sonne.shadow.mapSize.set(2048, 2048);
-  Object.assign(sonne.shadow.camera, { left: -14, right: 14, top: 13, bottom: -13, near: 1, far: 45 });
+  // Reicht über die Baustelle und bis zur Spitze des Pfeilers
+  Object.assign(sonne.shadow.camera, { left: -17, right: 17, top: 24, bottom: -14, near: 1, far: 75 });
   sonne.shadow.bias = -0.0006;
-  sonne.shadow.normalBias = 0.025;
+  sonne.shadow.normalBias = 0.03;
   szene.add(sonne, sonne.target);
 
   const traegerGeo = traegerForm();
   const umgebung = baueUmgebung(szene, szenen);
   const stationen = baueStationen(szenen.zahnrad, traegerGeo);
+  const bauten = baueBauten(szenen.zahnrad);
+  const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const turm = baueTurm(traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const effekte = baueEffekte();
-  szene.add(stationen.gruppe, turm.gruppe, figur.gruppe, effekte.gruppe);
+  const ofenBalken = weltBalken();
+  ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
+  szene.add(stationen.gruppe, bauten.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -70,33 +82,39 @@ export async function baueWelt(leinwand, { fortschritt = () => {} } = {}) {
     szene, zeichner,
     schatten(an) { sonne.castShadow = an; },
     // Einmalige Effekte zu Ereignissen aus den Regeln
-    ereignis(e, s) {
-      if (e.id === 'einwerfen') effekte.funkenBei(stationen.ofen.maul, 10);
-      if (e.id === 'giessen' || e.typ === 'abgekuehlt') effekte.dampfBei(punkt.set(STATIONEN.form1.x, 0.4, STATIONEN.form1.z), 7);
-      if (e.id === 'platzieren') effekte.funkenBei(turm.stelle(s.platziert - 1), 26, 1.3);
+    ereignis(e) {
+      if (e.typ === 'erledigt') figur.greif();
+      if (e.id === 'einwerfen' || e.id === 'schmelzen' || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
+      const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
+      if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
-    zeige(s, dt, { laeuft, arbeitet, ziel }) {
+    // ort: wohin man gerade eine Baute stellen will. ziel: Station mit dem Pfeil
+    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, kamera }) {
       zeit += dt;
       umgebung.zeige(dt);
       stationen.zeige(s, dt, arbeitet);
-      turm.zeige(s, dt);
+      bauten.zeige(s, dt, {
+        ort, kamera, laeuft: { ruehrmaschine: s.ofen.schmilzt > 0, walzmotor: s.walzwerk.bloecke > 0 },
+        rauch: (p, id) => effekte.schornstein(p, dt, false, id),
+      });
+      haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
+      turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); });
       figur.zeige(s, dt, laeuft, arbeitet);
+      ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
       const was = arbeitet ? s.arbeit?.id : null;
-      effekte.schornstein(stationen.ofen.schornstein, dt, was === 'ruehren' || s.ofen.fluessig);
+      effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);
       funkenZeit -= dt;
       if (funkenZeit <= 0) {
         funkenZeit = 0.12;
-        if (was === 'ruehren') effekte.funkenBei(stationen.ofen.maul, 2, 0.8);
-        if (was === 'walzen') effekte.funkenBei(stationen.walzwerk.spalt, 2, 0.8);
-        if (was === 'giessen') effekte.funkenBei(punkt.set(STATIONEN.form1.x, 0.35, STATIONEN.form1.z), 2, 0.6);
+        if (s.ofen.schmilzt || was === 'herauslassen') effekte.funkenBei(stationen.ofen.maul, was ? 3 : 1, 0.8);
+        if (was === 'walzen' || (s.walzwerk.lauf > 0)) effekte.funkenBei(stationen.walzwerk.spalt, 2, 0.8);
       }
       effekte.zeige(dt);
-      const st = STATIONEN[ziel];
-      pfeil.visible = !!st;
-      if (st) {
-        const hoch = st.art === 'turm' ? turm.stelle(s.platziert).y + 0.75 : st.h + 0.45;
-        pfeil.position.set(st.art === 'ofen' ? st.x + 0.5 : st.x, hoch + Math.sin(zeit * 4) * 0.08, st.z);
-        if (st.art === 'turm') { const p = turm.stelle(s.platziert); pfeil.position.x = p.x; pfeil.position.z = p.z; }
+      pfeil.visible = !!ziel;
+      if (ziel) {
+        // Über den Balken und Schildern bleibt genug Platz
+        const hoch = { form: 0.85, seilzug: 1.15, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45;
+        pfeil.position.set(ziel.art === 'ofen' ? ziel.x + 0.5 : ziel.x, hoch + Math.sin(zeit * 4) * 0.08, ziel.art === 'haendler' ? ziel.z + 0.2 : ziel.z);
         pfeil.rotation.y = zeit * 1.5;
       }
     },
@@ -109,6 +127,5 @@ export async function baueWelt(leinwand, { fortschritt = () => {} } = {}) {
       punkt.applyMatrix4(kamera.projectionMatrix);
       return { x: punkt.x, y: punkt.y, hinten, seite, hoch };
     },
-    niete(s) { effekte.funkenBei(turm.stelle(s.platziert), 7, 0.9); },
   };
 }

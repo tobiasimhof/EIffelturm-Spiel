@@ -1,42 +1,75 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
-import { neuesSpiel, STAND_VERSION } from './spiel.js';
+import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
+import { alleHindernisse } from './bauen.js';
+import { schiebeHeraus } from './bewegung.js';
 import { TURMTEILE } from '../daten/turm.js';
-import { GRENZE } from '../daten/baustelle.js';
+import { WARE } from '../daten/angebot.js';
+import { GRENZE, BAUARTEN } from '../daten/baustelle.js';
 
 const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
 
 export function packe(s) {
-  const { arbeit, ereignisse, ...stand } = s;
+  const { arbeit, ereignisse, bau, ...stand } = s;
+  // Was man gerade in der Hand hat, um es hinzustellen, kommt an den alten Platz oder ins Lager
+  if (bau?.alt) stand.bauten = [...s.bauten, { ...bau.baute, ...bau.alt }];
+  else if (bau) stand.lager = [bau.baute, ...s.lager];
   return JSON.stringify(stand);
 }
 
 const zahl = (w, min, max, ersatz) => (Number.isFinite(w) ? Math.min(max, Math.max(min, w)) : ersatz);
 const ganz = (w, max = 1e9) => Math.floor(zahl(w, 0, max, 0));
+const liste = (w) => (Array.isArray(w) ? w : []);
+
+// Spielstände aus v0.2.x: eine feste Form, Geld und Träger bleiben erhalten
+function vonVersion1(r) {
+  const neu = neuesSpiel(), f = r.formen?.[0];
+  return {
+    ...r, version: 2, gekauft: [], lager: [],
+    ofen: { ...r.ofen, fluessig: r.ofen?.fluessig === true ? 1 : 0 },
+    bauten: [{ ...neu.bauten[0], zustand: f?.zustand, rest: f?.rest }],
+  };
+}
+
+function lesBaute(b, id) {
+  if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
+  const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh ? 1 : 0 };
+  if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
+  return aus;
+}
 
 // Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist
 export function entpacke(text) {
   let roh;
   try { roh = JSON.parse(text); } catch { return null; }
-  if (!roh || typeof roh !== 'object' || roh.version !== STAND_VERSION) return null;
+  if (!roh || typeof roh !== 'object') return null;
+  if (roh.version === 1) roh = vonVersion1(roh);
+  if (roh.version !== STAND_VERSION) return null;
   const s = neuesSpiel();
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
-  if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge)) };
-  s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: roh.ofen?.fluessig === true };
-  s.formen = s.formen.map((leer, i) => {
-    const f = roh.formen?.[i];
-    return FORM.includes(f?.zustand) ? { zustand: f.zustand, rest: zahl(f.rest, 0, 600, 0) } : leer;
-  });
-  s.walzwerk.traeger = ganz(roh.walzwerk?.traeger);
+  s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
+  s.warBeimHaendler = roh.warBeimHaendler === true;
+  if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
+  s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0) };
+  s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
+  let id = 1;
+  const alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 40).map((b) => lesBaute(b, id++)).filter(Boolean);
+  const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
+  if (alle.some((b) => b.art === 'form')) {
+    s.bauten = alle.filter(steht);
+    s.lager = alle.filter((b) => !steht(b));
+    s.naechsteId = id;
+  }
   s.figur = {
     x: zahl(roh.figur?.x, GRENZE.x1, GRENZE.x2, s.figur.x),
     z: zahl(roh.figur?.z, GRENZE.z1, GRENZE.z2, s.figur.z),
     blick: zahl(roh.figur?.blick, -10, 10, s.figur.blick),
   };
-  // Volle Kelle ohne freie Form wäre eine Sackgasse
-  if (s.hand?.art === 'kelle' && !s.formen.some((f) => f.zustand === 'leer')) s.hand = null;
+  schiebeHeraus(s.figur, alleHindernisse(s));
+  // Eine Form, die abkühlt, aber keine Zeit mehr hat, ist fertig
+  for (const f of formen(s)) if (f.zustand === 'kuehlt' && f.rest <= 0) f.zustand = 'fertig';
   return s;
 }

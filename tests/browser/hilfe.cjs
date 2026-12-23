@@ -21,13 +21,15 @@ function server() {
   });
 }
 
-async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, ...mehr } = {}) {
+// frisch: bei jedem Laden ohne Spielstand beginnen
+async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, ...mehr } = {}) {
   const { chromium } = require('playwright');
   fs.mkdirSync(AUSGABE, { recursive: true });
   const web = await server();
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: dichte, ...mehr });
   const seite = await kontext.newPage();
+  if (frisch) await seite.addInitScript(() => localStorage.clear());
   const fehler = [];
   seite.on('pageerror', (e) => fehler.push(`Fehler: ${e.message}`));
   seite.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|GL Driver Message/.test(m.text())) fehler.push(`${m.type()}: ${m.text()}`); });

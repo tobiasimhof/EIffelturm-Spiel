@@ -39,7 +39,7 @@
 - **Technik:** Browser mit three.js, später Electron für Steam. PC im Querformat mit Maus und Tastatur, keine Mobile-Version. Tobias spielt auch am Tablet (Galaxy Tab S9) mit Tastatur und S Pen: Alles muss auch mit dem Stift bedienbar sein.
 - **three.js** liegt fest in `vendor/`, es gibt keinen Build-Schritt.
 - **Versionsnummer** immer mit `node werkzeuge/version.mjs 0.3.0` setzen, auch nach jeder neuen Datei in `src/` aufrufen (dann ohne Nummer). Sonst mischt der Browser alte und neue Dateien.
-- **Tests:** `npm test` (Regeln, Sekunden) und `npm run test:browser` (echter Browser, unter einer Minute). `node tests/browser/bilder.cjs` macht Bilder aller Arbeitsschritte nach `test-output/`.
+- **Tests:** `npm test` (Regeln, Sekunden) und `npm run test:browser` (echter Browser, etwa eine Minute). `node tests/browser/bilder.cjs` macht Bilder aller Arbeitsschritte nach `test-output/`.
 - **Trennung:** `src/regeln/` kennt weder 3D noch Oberfläche und läuft auch ohne Browser. Preise, Zeiten und Mengen stehen nur in `src/daten/`.
 - **Assets:** Das Spiel lädt nur aus `assets/`, nie aus `lager/`. Nur gebrauchte Modelle und Sounds hineinkopieren, je Paket ein Unterordner mit `License.txt` und, falls vorhanden, `Textures/`. Dateien im Lager nicht verändern.
 - **Dateinamen:** klein geschrieben, ohne Umlaute und Leerzeichen. Der Live-Link unterscheidet Groß- und Kleinschreibung.

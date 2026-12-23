@@ -48,6 +48,21 @@ const { starte } = require('./hilfe.cjs');
     }
 
     await seite.evaluate(() => { window.__spiel.tempo = 1; });
+    // Linke Maustaste = E: ein Klick nimmt genau einmal Erz, beim Walzen hält man sie
+    await seite.evaluate(() => Object.assign(window.__spiel.stand.figur, { x: -5.3, z: 1.3 }));
+    await seite.waitForFunction(() => window.__spiel.hier()?.schluessel === 'erz');
+    assert.ok((await hole()).lock);
+    await seite.mouse.down();
+    await seite.waitForFunction(() => window.__spiel.stand.hand?.art === 'erz', null, { timeout: 10000 });
+    await seite.evaluate(() => { window.__spiel.stand.hand = null; }); await kurz(400);
+    assert.equal(await seite.evaluate(() => window.__spiel.stand.hand), null, 'gedrückt lassen nimmt nichts nach');
+    await seite.mouse.up();
+    await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: 1.9, z: -0.3 }); window.__spiel.stand.hand = { art: 'block', menge: 1 }; });
+    await seite.waitForFunction(() => !document.getElementById('tun-halten').hidden);
+    await seite.mouse.down();
+    await seite.waitForFunction(() => window.__spiel.stand.walzwerk.traeger === 1, null, { timeout: 20000 });
+    await seite.mouse.up();
+    assert.equal(await seite.evaluate(() => window.__spiel.stand.hand), null);
     // Menü mit Esc, das Spiel steht still
     await seite.keyboard.press('Escape'); await kurz(500);
     a = await hole();
@@ -69,8 +84,11 @@ const { starte } = require('./hilfe.cjs');
     a = await hole();
     assert.equal(a.z, 'spiel', 'zweites Esc spielt weiter');
     assert.ok(a.lock || a.klick, 'entweder Maus gefangen oder Hinweis zum Klicken');
-    await kurz(1300); await seite.mouse.click(500, 300); await kurz(400);
+    await kurz(1300);
+    const frei = !(await hole()).lock;
+    if (frei) { await seite.mouse.click(500, 300); await kurz(400); }
     assert.ok((await hole()).lock, 'Klick ins Bild fängt die Maus');
+    if (frei) assert.equal(await seite.evaluate(() => window.__spiel.stand.walzwerk.traeger), 1, 'dieser Klick arbeitet nicht');
 
     // Einstellungen überleben das Neuladen
     await t.oeffne();
