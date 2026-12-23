@@ -2,6 +2,22 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
+## v0.1.1 – Herstellungskette geklärt (23.12.2026, nur Doku)
+
+**Was**
+- `docs/SPIEL.md` neu geschrieben: Kette, Automatisierung, drei Händler, Techbaum, Trainingspark, Streik, Polieren und Glück, zweiter Turm, Balance.
+- Entscheidungen Nr. 21 bis 40 und alle Antworten aus den 6 Fragerunden im Archiv festgehalten.
+- Offene Fragen und nächster Schritt in der `README.md` aktualisiert.
+
+**Warum**
+- Preise, Maschinen und Förderbänder bauen auf der Kette auf. Sie musste feststehen, bevor die erste spielbare Version geplant wird.
+
+**Geprüft**
+- Alle Links in der Doku führen zu vorhandenen Dateien, das Lager ist unverändert.
+
+**Bewusst offen gelassen**
+- Preise und Tempo, Aufteilung der XP, Kran oder Aufzug, Aussehen des Techbaums. Das klären wir, wenn man schon spielen kann.
+
 ## v0.1.0 – Ordnerstruktur und Doku (23.12.2026)
 
 **Was**
