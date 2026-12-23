@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – nach dem ersten Spielen von v0.2.0
+
+- Fühlt sich gut an und sieht für die erste Version schon sehr gut aus. Gespielt wurde am Tablet: läuft flüssig, Kamera und Umsehen funktionieren.
+- Einziger Kritikpunkt: Man muss E überall halten. Halten passt nur beim Herauslassen des Eisens aus dem Ofen und beim Walzen, sonst soll ein Klick reichen.
+- Der nächste Schritt darf größer sein. Erst der Plan, dann die Umsetzung.
+
+**Daraus wurde:** v0.2.1, Entscheidung Nr. 50, Plan für v0.3.0.
+
 ## 23.12.2026 – zum Plan für v0.2.0
 
 - Steuerung mit WASD, Maus, Mausrad und E gefällt. Esc soll ein richtiges Menü öffnen, unter anderem mit Pause, Einstellungen, Ton und Speichern.

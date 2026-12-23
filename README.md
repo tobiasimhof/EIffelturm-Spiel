@@ -8,17 +8,17 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.2.0 vom 23.12.2026 |
-| **Letzter Schritt** | Die erste spielbare Version: Handarbeit vom Erz bis zum festgenieteten Träger, erster Turmfuß als Probestück mit 64 Trägern, Menü, Geräusche, automatisches Speichern. |
-| **Nächster Schritt** | Tobias spielt v0.2.0 und gibt Rückmeldung. Vorschlag für v0.3.0: der Händler für Werkzeuge mit Schaufel und zweiter Form, damit das Geld einen Sinn bekommt. |
+| **Aktuelle Version** | v0.2.1 vom 23.12.2026 (nur Doku, im Spiel steht weiter Version 0.2.0) |
+| **Letzter Schritt** | v0.2.0 ist gespielt und gefällt: läuft am Tablet flüssig, Kamera und Stift funktionieren. Der Plan für v0.3.0 ist geschrieben. |
+| **Nächster Schritt** | v0.3.0: klicken statt halten, zwei Händler, Techbaum, selbst hinstellen, erster Pfeiler in echter Größe. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand, E gedrückt halten zum Arbeiten, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen.
 
 ## Offene Fragen
 
-1. **Gefühl beim Spielen:** Passen Tempo, Laufwege und Kamera?
-2. **Techbaum:** Wie sieht er im Menü des Händlers aus?
+1. **Rühren:** Reicht ein Klick zum Starten, und der Ofen macht den Rest allein? Vorschlag im Plan für v0.3.0.
+2. **Techbaum:** Wie sieht er im Menü des Händlers aus? Vorschlag im Plan für v0.3.0.
 3. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
 4. **Förderbänder:** Wie genau platziert man sie?
 5. **Turm:** Kran oder Aufzug, und wie wird das Platzieren automatisiert? Im Moment nietet man auch hohe Teile vom Boden aus.
