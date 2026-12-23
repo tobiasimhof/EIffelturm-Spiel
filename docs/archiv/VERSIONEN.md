@@ -24,7 +24,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 **Gemessen für den Plan** (Bot, Sekunden je Träger)
 - Aufteilen ohne den Tisch: vorher 10,8, nur breite Walze 10,8, nur zu zweit tragen 11,5, beides 9,4.
 - Aufteilen mit dem Tisch, bei drei Formen: vorher 10,9, nur breite Walze 10,2, nur zu zweit tragen 10,5, beides 9,1. Mit zwei Formen bringt das Tragen allein noch nichts.
-- Im ganzen Spiel brachten 12 von 31 Käufen in dem Moment nichts, oder der Bot wurde danach sogar langsamer. Die Werte schwanken, weil der Bot stur den Hinweisen folgt.
+- Im ganzen Spiel brachten 11 von 31 Käufen in dem Moment nichts, oder der Bot wurde danach sogar langsamer. Die Werte schwanken, weil der Bot stur den Hinweisen folgt.
 
 ## v0.4.1 – Rückmeldung zu v0.4.0, Bestandsaufnahme und Plan für v0.5.0 (23.12.2026, nur Doku)
 
