@@ -1,53 +1,80 @@
-# Tobias' Rückmeldungen
+# Rückmeldungen von Tobias
 
-Neueste oben, möglichst im Wortlaut. Darunter steht, was daraus wurde.
+Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
+
+## 23.12.2026 – nach v0.1.1
+
+- Der Turm soll aus mehreren Tausend Teilen bestehen, nicht aus 600. Als Orientierung dient die Blockzahl eines ähnlichen Spiels, in dem man eine Pyramide baut.
+- Die Spielzeit muss nicht auf 3 bis 5 Stunden begrenzt sein.
+- Abkühlen darf auch nur 10 bis 15 Sekunden dauern. Die 30 Sekunden waren nur ein Beispiel.
+- Rückmeldungen sollen im öffentlichen Archiv nur noch zusammengefasst stehen, nicht wörtlich.
+- Der nächste Schritt, die Planung der ersten spielbaren Version, kann losgehen.
+
+**Daraus wurde:** v0.1.2, Entscheidungen Nr. 41 bis 44.
 
 ## 23.12.2026 – „Grill Me“ zur Herstellungskette (v0.1.1)
 
-Die Nummern gehören zu den Fragen F1 bis F34. Was daraus wurde, steht in `ENTSCHEIDUNGEN.md` (Nr. 21 bis 40) und in `docs/SPIEL.md`.
+Sechs Fragerunden. Was daraus wurde, steht in `ENTSCHEIDUNGEN.md` (Nr. 21 bis 40) und in `docs/SPIEL.md`.
 
-**Runde 1:** F1 Gießen oder walzen, F2 ein Ofen oder zwei, F3 woher Erz und Kohle kommen, F4 Bauteilsorten, F5 womit man Geld verdient, F6 wie sich Handarbeit anfühlt
+**Runde 1: Grundlagen**
+- Gießen und Walzen gehören beide zur Kette. Ein Ofen reicht.
+- Zwei Haufen für Erz und Kohle. Zuerst mit der Hand etwa 1 kg, mit Schaufel und Eimer 3 und 5 kg, gern auch in kleineren Schritten.
+- Das Spiel soll sehr einfach sein, deshalb nur eine Sorte Träger. Mit Glück entsteht etwa jedes hundertste Mal ein besonders glänzender Träger. Glück lässt sich steigern, am Ende bis 100 %, passend zum zweiten, höheren Turm.
+- Geld gibt es, sobald ein Träger platziert ist.
+- Am Anfang geht alles langsam. Laufen, Platzieren und Tragen soll man verbessern können, entweder mit Geld oder in einem kleinen Fitnesspark mit XP.
 
-> 1. Gießen und Walzen 2. Ja, ein einziger Ofen reicht. 3. Ich würde quasi 2 Hauen machen bei dem man Erz und Kohle bekommen kann. Am anfang muss man das mit der Hand nehmen für z.b. 1Kg und dann kann man sich z.b. Schaufel und Eimer kaufen, damit man 3kg bzw. 5kg nehmen kann, damit man da leichten Fortschritt bekommt. Kann man natürlich auch in kleineren Schritten machen, aber so stell ich es mir in etwa vor. 4. Ich finde so ein Spiel lebt davon, dass es sehr einfach ist. Ich finde es sollte nur eine Sorte Träger geben, aber die Möglichkeit mit "Glück" geputzten Stahl zu bekommen, damit man dann alle 100 Stahlstücke mal ein geputztes bekommt, damit man Glück skillen kann, damit es irgendwann auf 100% ist und man nur noch geputztes Stahl herstellt für das Level mit dem höheren Turm, aber da hab ich noch nicht so richtig den durchblick. 5. Ja, genau. So hab ich es auch gedacht. Sobald man den Stahlträger platziert bekommt man Geld. 6. Ich dachte daran, dass man am Anfang sehr langsam platziert und das dann ebenfalls skillen kann wie z.b. schneller laufen, schneller platzieren, mehr tragen und sowas. Bin mir unsicher, ob man das mit Geld skillen soll oder man einen kleinen Fitnesspark dahin stellt, um zu "trainieren" beim training kriegt man XP und kann dann z.b. Stärke leveln.
+**Runde 2: Die Kette im Detail**
+- Es bleibt beim Wort „Eisen“.
+- Mehrere Formen gefallen gut, weil man wählen kann, ob man zuerst auf Masse geht oder auf andere Dinge.
+- Nieten erst einmal als Teil des Platzierens.
+- Keine Geschicklichkeitsprüfung bei der Arbeit, höchstens beim Training: einen grünen Bereich treffen, der kleiner wird.
+- Beim Training lieber XP statt Geld, weil das Abwechslung bringt. Die genaue Aufteilung soll sich beim Spielen zeigen.
+- Mehr herstellen und mehr tragen sollen zwei getrennte Verbesserungen sein.
 
-**Runde 2:** F7 Ablauf der Kette, F8 Nieten, F9 wie man arbeitet, F10 Fitnesspark, F11 Kraft oder Werkzeug, F12 geputztes Eisen
+**Runde 3: Wachstum und Automatisierung**
+- Erz und Kohle immer im gleichen Verhältnis, auch wenn das nicht realistisch ist. Niemand soll rechnen müssen.
+- Ein Händler verkauft Arbeiter mit verschiedenen Stärken, sein Angebot wechselt ständig. Arbeiter sollen sich auf witzige Art antreiben lassen.
+- Maschinen automatisieren, Arbeiter beschleunigen die Maschinen, Förderbänder transportieren nur.
+- Man entscheidet selbst, wofür man Geld ausgibt, und kann die Fabrik immer weiter ausbauen. Auch das Aufsammeln von Erz und Kohle bekommt eine Maschine.
+- Förderbänder sollen auch nach oben führen. Treppe, Aufzug und Kran sind noch nicht zu Ende gedacht.
+- Es soll einen Techbaum geben, in dem man sich Glück erst erarbeitet.
 
-> Ich muss mich auch noch ein Eisen gewöhnen. Wir können es gerne beim Eisen belassen. Passt so alles. 7. Ja, deine Begründung gefällt mir sehr gut. So kann man entscheiden, ob man zuerst auf die Masse geht mit den abkühlen oder auf andere Dinge. 8. Können wir gerne erstmal so umsetzen. 9. Auf jeden fall ohne Geschlichtskeitsprüfung, außer evtl. beim Training falls wir das implementieren. Da könnte man z.b. das so machen, dass man immer einen grünen bereich treffen muss der kleiner wird um XP zu bekommen. 10. Ich finde die XP Variante tatsächlich gut, weil man dadurch etwas abwechslung bekommt. wie genau wir das aufschlüsseln können wir noch offen lassen, damit wir es beim Spielen herausfinden können in welche richtung wir gehen. 11. Ja, so hab ich es mir gedacht, dann kann man am anfang zwar mehr herstellen, aber nur einen tragen. So muss man beides "trainieren". 12. Ja, das klingt nach einem guten Konzept. Ich glaube wir müssen auch erstmal spielen, um dann auch in gewissen bereichen einen Feinschliff zu bekommen
+**Runde 4: Mengen, Arbeiter, Techbaum**
+- 1 Teil Erz und 1 Teil Kohle ergeben 1 Träger.
+- Statt die Arbeiter anzutreiben, sollen sie streiken, passend zu Frankreich. Man macht sie mit einem Wasserstrahl wieder munter.
+- Arbeiter kosten einmalig Geld, kein Lohn. Gute sind teurer.
+- Treppe und Förderband passen, der Kran bleibt offen.
+- Der Techbaum soll in Gruppen aufgeteilt sein. Beispiel: Formen einmal für 50 Geld freischalten, danach neue Formen für 10 Geld bauen.
+- Vor dem Freischalten gibt es kein Glück.
 
-**Runde 3:** F13 Mengen, F14 Arbeiter, Maschinen, Förderbänder, F15 Reihenfolge, F16 mehrere Öfen und Walzwerke, F17 Weg nach oben, F18 Glück verbessern
+**Runde 5: Streik, Polieren, Gruppen**
+- Beim Streik legen die Arbeiter die Arbeit nieder, die Maschinen laufen normal weiter. Den Schlauch holt man an einer festen Stelle, danach arbeiten sie 30 Sekunden schneller.
+- Erst streikt einer, dann mehrere, dann alle. Die Kantine ist eine gute Idee.
+- Eine Poliermaschine kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man Glück freischalten.
+- Alle Grundlagen stehen von Anfang an, danach wählt man zwischen 3 bis 4 Richtungen.
+- Die gezeigte Tabelle der Gruppen gefiel noch nicht ganz, ein eigener Bereich je Arbeitsschritt aber schon.
+- Im Trainingspark hat jeder Wert ein Level, und jedes Level braucht mehr XP.
 
-> 13. Ich finde das verhältnis sollte immer gleich sein, auch wenn es nicht realistisch ist, finde ich das Prinzip glaube ich besser, sodass man quasi 1 haufen erz und 1 haufen kohle reinschmeißt, damit man da am Ende nicht "rechnen" muss. 14. Bei dem Pyramiden Spiel finde ich es extrem witzig dass man quasi so kleine Arbeiter bekommt die man auch auspeitschen kann, damit sie schneller arbeiten. Ich finde wir könnten das adaptieren. Das man einen Händler hat bei dem man verschiedene Arbeiter kaufen kann, die dann unterschiedlich gut sind in unterschiedlichen Dinge und dieser Händler aktualisiert sich ständig. Förderbänder soll die Ware nur platzieren, die maschinen übernehmen das "händische" aktivieren. Ich muss am anfang den Haufen aktiv einsetzen und abkühlen lassen ( z.b. 30 sekunden laufen dann herunter ) und diese arbeiter können diese Maschinen besetzen, sodass diese Maschinen dann schneller laufen. Die maschinen sollen es automatisieren und die arbeiter sollen den automatischen Prozess beschleunigen. 15. Ja, genau. Man kann selbst entscheiden wofür man sein Geld zuerst ausgibt. 16. Ja, man soll später mehr kaufen können, um seine Fabrik quasi zu automatisieren und maximieren. Dann wäre quasi auch eine Maschine sinnvoll, die automatisch das Erz und Kohle quasi aufsammelt. 17. Ich bin mir nicht sicher, ob wir eine treppe nehmen und später dann einen Aufzug, die Förderbänder soll man auf jeden fall auch so ausrichten können, dass die Ware nach oben transportiert wird. Ich glaube es wird nicht so gut ankommen, wenn das Eisen ständig ganz unten bleibt. Treppe und Aufzug könnte man dann durch einen Kran ersetzen, aber da hab ich noch keine richtigen Gedanken dazu. 18. Ich finde es sollte einen Techbaum geben und irgendwann in diesem Techbaum kann man dann Glück freischalten, wenn man davor was anderes freigeschaltet hat. glück soll man sich quasi erst erarbeiten
-
-**Runde 4:** F19 Verhältnis, F20 Arbeiter antreiben (Vorschlag: Trillerpfeife statt Peitsche), F21 Arbeiterhändler, F22 Weg nach oben, F23 Techbaum, F24 Glück erarbeiten
-
-> 19. Ja, daran hab ich gedacht. Bei dem Pyramidengame nimmt man z.b. nur Lehm, macht das in die Box und dann muss das abkühlen und zieht daraus den Block und kann den dann platzieren. Später kann man diesen Block noch polieren, damit man mehr Geld bekommt und zufällig entsteht ein goldener Block, der dann auch nochmal mehr Geld bringt. 20. Da wir in Frankreich sind, würde ich das ganze evtl. etwas witziger aufschlüsseln wollen. Ich würds irgendwie cool finden, wenn die arbeiter irgendwann anfangen zu streiken und dann muss man sie mit einem Wasserstrahl anspritzen, um die französische Mentalität fürs streiken mit reinzunehmen. 21. Ja, damit lohnt sich regelmäßiges vorbeischauen und gute sind teurer. Löhne finde ich nicht gut. nur einmaliger Preis. 22. Treppe und Förderband passen und Kran können wir noch offen lassen, wie genau wir das machen. 23. Ich finde es sollte verschiedene Bereiche geben. Z.b. Formen - Formen dann kostet das 50 Geld, dann kann man neue Formen für z.b. 10 Geld bauen und dadurch schaltet man dann den Formen Techbaum frei. Ich würds gerne irgendwie in Gruppen einteilen, dass man erstmal alle grundlegende Teile freischaltet und dann die richtige Grupperiung weiter entwicklen. Ich denke du versteht was ich meine. 24. Ja, davor sollte es noch kein Glück geben. Sollte man erst freischalten
-
-**Runde 5:** F25 was beim Streik passiert, F26 wie ein Streik entsteht, F27 Polieren, F28 Techbaum, F29 Gruppen als Tabelle
-
-> 25. Ja, gute Idee. Ich finde sie sollten ihre Arbeit niederlegen und die Maschien laufen normal weiter. Dann muss man irgendwo hin und den schlauch holen ( so wie die Polizei das macht ) und dann arbeiter abspritzen, die dann 30 sekunden schneller arbeiten und danach wieder normal. 26. Ja, finde ich eine gute Idee. Zuerst einer, dann mehr, dann alle und die Kantine ist ein gutes Ding, damit sie weniger Streiken. 27. Ich finde wir könnten die Poliermaschine im techbaum so einbinden, dass sie erst nach einiger Spielzeit kommt und wenn man die Poliermaschine gebaut hat und die ersten durchlaufen kann man dadurch dann glück freischalten wodurch man die ganz besonderen Stücke bekommt. 28. Ich finde man sollte am anfang mit allem grundlegenden starten und wenn man genug Geld hat kann man sich entscheiden gehe ich eher in richtung Formen, damit ich mehr Stücke bekommt also z.b. 2 statt 1 trocknen kann oder geht man zuerst in richtung Werkzeuge und schaltet die neuen werkzeuge frei, damit man mehr umsetzen kann. So soll es eben 3,4 verschiedene bereiche geben, für die man sich entscheiden kann. 29. Die Ansicht gefällt mir nicht zu 100% aber ich finde es richtig, dass wir für jeden "arbeitsschritt" einen eigenen Bereich haben. Trainingspark läuft mit Level sodass man z.b. Stärke level 1 hat dann drückt man hanteln und steigt auf level 2 auf und jedes level brauch mehr XP
-
-**Runde 6:** F30 Poliermaschine und Glück, F31 erste Bereiche, F32 wann spätere Bereiche kommen, F33 wie der Techbaum aussieht (Vorschlag: Tafel an jeder Station)
-
-> 30. ja, sehr gut verstanden. Können wir auch gerne so umsetzen mit dem spiegelblank. 31. Ja, können wir erstmal so probieren. Müssen wir glaub ich erstmal testen. 33. Ich finde, man sollte immer so kleine Händler haben. Einen Händler für die Arbeiter, ein Händler um sich die Werkzeuge und Maschinen zu kaufen und einen Händler für Upgrades ( Techbaum ) und dann öffnet sich z.b. beim Händler das Menü.
-
-**Abschluss:** F32 noch einmal (Vorschlag: nach Turmhöhe), F34 wer verkauft was, dazu die Zusammenfassung
-
-> 32. Hab ich echt vergessen. Ich würde das im techbaum regeln, dass die Maschinen z.b. eine bestimmte menge Geld kosten um sie freizuschalten und dadurch, dauert es eh bis man die Maschinen freigeschaltet bekommt. 34. Ja, würde das auf jeden fall getrennt machen. Zur Zusammenfassung: Bisher alles richtig verstanden. Den rest können wir klären, wenn wir das Spiel schon gespielt haben, aber prinzipiell ist der Wert ja eigentlich egal, weil das Verhältnis passen muss. Wenn wir ein träger ein Geld machen, dann muss man z.b. erstmal 10 durchläufe machen ( also man muss z.b. 5 minuten spielen, damit man genug geld hat für die kleine Schaufel, um damit dann etwas mehr Erz und Kohle zu tragen, oder man spielt nochmal 5 minuten länger um sich dann für 20 Geld eine zweite Form zu kaufen. das darf der spieler dann selbst entscheiden, aber wir sollten es auf jeden fall so aufteilen, dass man am anfang nicht direkt nach 1 minute direkt durchstarten kann. Du kannst gerne alles nach Main übernehmen
+**Runde 6 und Abschluss**
+- Normal, poliert, spiegelblank: passt so.
+- Die ersten vier Bereiche erst einmal ausprobieren.
+- Drei Händler: Arbeiter, Werkzeuge und Maschinen, Upgrades. Dort öffnet sich das Menü. Freischalten und Kaufen sind getrennt.
+- Spätere Bereiche regelt der Preis im Techbaum, nicht die Turmhöhe.
+- Bei den Zahlen zählt das Verhältnis. Beispiel: 1 Träger bringt 1 Geld, nach etwa 10 Durchläufen reicht es für die kleine Schaufel, nach 20 für eine zweite Form. Man soll nicht schon nach einer Minute durchstarten.
+- Alles Weitere lässt sich besser klären, wenn man schon spielen kann.
 
 ## 23.12.2026 – zum Vorschlag für v0.1.0
 
-> Ja, kannst du gerne so übernehmen. Klingt sehr logisch und gut. Ich hab mich mit der historischen Art und Weise noch nicht befasst. Prinzipiell können wir das auch hämmern und wälzen, dann haben wir auch mehr Möglichkeiten das zu automatisieren und Maschinen einzubauen
+- Die Ordnerstruktur klingt logisch und kann so übernommen werden.
+- Mit der historischen Herstellung war Tobias noch nicht vertraut. Hämmern und Walzen sind denkbar, weil es dann mehr Maschinen und mehr zu automatisieren gibt.
 
-**Daraus wurde:** Ordnerstruktur wie vorgeschlagen angelegt (v0.1.0). Hämmern und Walzen stehen als Richtung in `docs/SPIEL.md`, die genaue Kette ist die erste offene Frage in der README.
+**Daraus wurde:** v0.1.0. Die Kette wurde danach genauer geklärt, siehe oben.
 
 ## 23.12.2026 – Übergabe aus dem früheren Chat
 
-Auszüge, die Entscheidungen daraus stehen in `ENTSCHEIDUNGEN.md` (Nr. 1 bis 14):
+- Mit dem Projekt will Tobias auch lernen, was mit KI und Spieleentwicklung möglich ist.
+- Spielregeln, 3D, Oberfläche, Daten, Assets, Tests und Doku sollen getrennt liegen.
+- Jede Veränderung soll festgehalten werden, nichts darf verloren gehen.
+- Vorbild für Doku und Aufbau ist das Repo ErstesSpiel, hier aber schlanker.
 
-> Ich will dabei auch lernen, was mit KI und Spieleentwicklung möglich ist.
-
-> Es soll nicht alles in einem Ordner liegen. Spielregeln, 3D-Darstellung, Oberfläche, Daten (Preise, Zeiten, Mengen), Assets, Tests und Doku sollen getrennt sein.
-
-> Nichts darf verloren gehen.
-
-> Bewährtes Vorbild für Doku und Aufbau ist mein Repo tobiasimhof/ErstesSpiel (CLAUDE.md und docs/). Bitte schlanker halten.
+**Daraus wurde:** Entscheidungen Nr. 1 bis 19.

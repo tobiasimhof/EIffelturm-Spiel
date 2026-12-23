@@ -6,7 +6,6 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 
 - 3D-Incremental-Game mit Factory-Elementen: Man baut den Eiffelturm.
 - Es lebt davon, dass es sehr einfach ist. Man muss nichts ausrechnen.
-- Ein Durchgang dauert 3 bis 5 Stunden.
 - PC im Querformat, Maus und Tastatur. Erst im Browser, später auf Steam.
 - Klassische Third-Person-Ansicht. Man läuft mit einer Figur selbst über die Baustelle.
 - Solange das Spiel geschlossen ist, wird nicht weitergebaut.
@@ -19,7 +18,7 @@ Erz und Kohle holen → im Ofen rühren → in eine Form gießen → abkühlen �
 - **Erz und Kohle:** zwei Haufen, die nie leer werden. Mit der Hand nimmt man 1 kg, mit der Schaufel 3 kg, mit dem Eimer 5 kg. Man trägt immer nur eine Sorte.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen.
 - **Handgriffe:** hingehen, Taste gedrückt halten, ein Balken füllt sich. Keine Geschicklichkeitsprüfung.
-- **Abkühlen:** läuft in der Form als Countdown, zum Beispiel 30 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
+- **Abkühlen:** läuft in der Form als Countdown, 10 bis 15 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Träger:** nur eine Sorte. Fertige Träger stapeln sich am Walzwerk, bis man sie abholt. Am Anfang trägt man nur einen.
 - **Platzieren:** Das Nieten gehört dazu, Nieten muss man nicht herstellen. Danach gibt es sofort Geld. **Vorschlag:** Das nächste Bauteil leuchtet als Umriss am Turm.
 - **Geld** gibt es nur für platzierte Träger. Eisen kann man nicht extra verkaufen.
@@ -81,16 +80,28 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 
 ## Der Turm
 
-- Er wächst sichtbar Teil für Teil. **Vorschlag:** etwa 600 sichtbare Bauteile, die für die 18.038 echten stehen.
+- Er wächst sichtbar Teil für Teil. Es sollen mehrere Tausend Teile sein. **Vorschlag:** genau 18.038, so viele wie beim echten Turm.
 - Nach oben führt zuerst eine **Treppe**, später Förderbänder.
 - Ob ein Aufzug oder Kran dazukommt und wie das Platzieren automatisiert wird, ist **offen**.
 
 ## Balance
 
-- Wichtig ist das Verhältnis, nicht die einzelne Zahl. Tobias' Beispiel: 1 Träger bringt 1 Geld. Nach etwa 10 Durchläufen, also rund 5 Minuten, reicht es für die kleine Schaufel. Wer noch einmal 5 Minuten wartet, kauft für 20 Geld stattdessen eine zweite Form.
+- Wichtig ist das Verhältnis, nicht die einzelne Zahl. Beispiel: 1 Träger bringt 1 Geld. Nach etwa 10 Durchläufen, also rund 5 Minuten, reicht es für die kleine Schaufel. Wer noch einmal 5 Minuten wartet, kauft für 20 Geld stattdessen eine zweite Form.
 - Man soll am Anfang nicht schon nach einer Minute durchstarten.
-- **Offen (Hinweis von Claude):** 600 Träger zu je 1 Geld ergeben im ganzen ersten Turm nur 600 Geld. Entweder werden Träger später mehr wert, oder alle Preise müssen zusammen in diesen Rahmen passen.
-- **Offen (Hinweis von Claude):** 10 Durchläufe in 5 Minuten heißt 30 Sekunden je Träger. Mit 30 Sekunden Abkühlen und nur einer Form dauert es länger.
+- Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
+- **Vorschlag:** Je höher der Turmabschnitt, desto mehr Geld bringt ein Träger. So wachsen die Einnahmen mit den Preisen.
+
+## Vergleichsspiel
+
+„How They Built the Pyramids“ (Pattez Games, erschienen am 13.11.2026) ist unserem Konzept ähnlich und kommt sehr gut an. Es dient nur als Vergleich für Zahlen und Tempo. Namen, Texte und Grafik sind bei uns eigene. Stand der Zahlen: Dezember 2026, teils von Fans gesammelt.
+
+- **Größe:** 23.426 Blöcke in 26 Schichten, 65 m hoch. Danach gibt es eine große Pyramide mit 105.995 Blöcken, also etwa 4,5-mal so viele.
+- **Spielzeit:** In den Steam-Bewertungen stehen etwa 4 bis 35 Stunden, ein Speedrun auf YouTube liegt bei gut 2 Stunden.
+- **Geld:** Jede Schicht hat einen eigenen Wert je Block. Poliert zählt doppelt, Gold 30-fach.
+- **Lehren für uns:** Die Wartezeit in den Formen ist am Anfang der wichtigste Engpass. Training per Timing gefällt nicht jedem, deshalb soll es bei uns freiwillig bleiben.
+- **Was uns unterscheidet:** glühendes Eisen mit Ofen und Walzwerk, ein offener Turm mit Etagen, auf den man hinaufsteigt, der ansteckende Streik mit Wasserschlauch, ein ganzer Turm aus spiegelblankem Eisen.
+
+Quellen: [Steam](https://store.steampowered.com/app/5458210/How_They_Built_the_Pyramids/), [Fan-Wiki](https://howtheybuiltpyramids.com/guide/first-hours/)
 
 ## Rangliste
 

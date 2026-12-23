@@ -44,3 +44,7 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 38 | 23.12.2026 | Poliermaschine erst nach einiger Spielzeit, danach Glück. Polierte Träger bringen mehr Geld, Glanzstücke entstehen zufällig. | Glück soll man sich erst erarbeiten. |
 | 39 | 23.12.2026 | Der zweite Turm besteht nur aus spiegelblanken Glanzstücken. Glück steigt bis auf 100 %. Präzisiert Nr. 11. | Glück bekommt so ein großes Ziel. |
 | 40 | 23.12.2026 | Startwert der Balance: 1 Träger = 1 Geld, kleine Schaufel nach etwa 10 Trägern oder 5 Minuten, zweite Form für 20 Geld. | Das Verhältnis zählt. Man soll nicht schon nach einer Minute durchstarten. |
+| 41 | 23.12.2026 | Der Turm besteht aus mehreren Tausend Teilen, nicht aus 600. Ersetzt den Vorschlag aus Nr. 10. Genaue Zahl noch offen. | Ein ähnliches Spiel kommt mit 23.426 Blöcken sehr gut an. |
+| 42 | 23.12.2026 | Keine feste Spielzeit mehr. Ersetzt Nr. 2. | Sie ergibt sich aus Turmgröße und Tempo. |
+| 43 | 23.12.2026 | Abkühlen dauert 10 bis 15 Sekunden. | Mit 30 Sekunden wäre das angepeilte Tempo am Anfang nicht zu schaffen. |
+| 44 | 23.12.2026 | Rückmeldungen stehen im Archiv nur noch zusammengefasst, nicht wörtlich. | Das Repo ist öffentlich. |

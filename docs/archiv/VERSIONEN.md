@@ -2,6 +2,30 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
+## Geplant: v0.2.0 – die erste spielbare Version (wartet auf OK)
+
+- **Ziel:** Der Kreislauf der Handarbeit ist spielbar: holen, rühren, gießen, abkühlen, walzen, tragen, platzieren, Geld.
+- **Baustelle:** zwei Haufen, ein Ofen, eine Form, ein Walzwerk, der erste Fuß des Turms mit etwa 60 Trägern.
+- **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand, E halten zum Arbeiten, Esc Pause. Kamera hinter der Figur. Noch kein Springen.
+- **Anzeigen:** Geld, platzierte Träger, was man trägt, Hinweis auf den nächsten Schritt. Einige Geräusche, automatisches Speichern.
+- **Zeiten (Startwerte):** aufnehmen je 1 s, rühren 5 s, gießen 2 s, abkühlen 12 s, walzen 4 s, platzieren 4 s. Mit Wegen etwa 30 s je Träger.
+- **Noch nicht dabei:** Händler, Maschinen, Arbeiter, Training, der ganze Turm.
+
+## v0.1.2 – Vergleichsspiel, Turmgröße, Rückmeldungen (23.12.2026, nur Doku)
+
+**Was**
+- Rückmeldungen im Archiv zusammengefasst statt wörtlich, Regel dazu in `CLAUDE.md` geändert.
+- Vergleichsspiel ausgewertet und in `docs/SPIEL.md` festgehalten.
+- Mehrere Tausend Turmteile, keine feste Spielzeit, Abkühlen 10 bis 15 Sekunden.
+- Plan für v0.2.0 aufgeschrieben.
+
+**Warum**
+- Das Repo ist öffentlich, dort sollen keine wörtlichen Zitate stehen.
+- 600 Teile waren zu wenig, und 30 Sekunden Abkühlen passten nicht zum gewünschten Tempo.
+
+**Geprüft**
+- Keine wörtlichen Zitate mehr in den aktuellen Dateien, alle Links führen zu vorhandenen Dateien.
+
 ## v0.1.1 – Herstellungskette geklärt (23.12.2026, nur Doku)
 
 **Was**
