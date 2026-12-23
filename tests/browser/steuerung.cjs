@@ -1,0 +1,93 @@
+// Maus, Mausrad, Tasten, Esc-Menü, Einstellungen, Von-vorn-Knopf
+
+const assert = require('node:assert/strict');
+const { starte } = require('./hilfe.cjs');
+
+(async () => {
+  const t = await starte({ breite: 960, hoehe: 540 });
+  const { seite } = t;
+  const hole = () => seite.evaluate(() => { const s = window.__spiel; return { w: s.kamera.drehung, n: s.kamera.neigung, a: s.kamera.abstand, z: s.zustand, zeit: s.stand.spielzeit, f: { ...s.stand.figur }, lock: !!document.pointerLockElement, klick: !document.getElementById('klick').hidden, menue: !document.getElementById('menue').hidden }; });
+  const kurz = (ms = 350) => seite.waitForTimeout(ms);
+  try {
+    await t.oeffne();
+    await seite.keyboard.down('w'); await kurz(); await seite.keyboard.up('w');
+    let a = await hole();
+    assert.equal(a.z, 'start');
+    assert.equal(a.zeit, 0, 'vor dem Start läuft nichts');
+    await seite.click('#spielen'); await kurz(600);
+    a = await hole();
+    assert.equal(a.z, 'spiel'); assert.ok(a.lock, 'Maus ist gefangen'); assert.ok(!a.klick);
+
+    // Der ferngesteuerte Browser meldet bei gefangener Maus jede Bewegung hin und zurück,
+    // deshalb kommen die Werte hier so an, wie eine echte Maus sie liefert
+    await seite.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: 20, movementY: 8, pointerType: 'mouse' })); });
+    await kurz();
+    let b = await hole();
+    assert.ok(b.w < a.w - 0.05, 'Maus nach rechts dreht nach rechts'); assert.ok(b.n > a.n + 0.02, 'Maus nach unten kippt die Kamera');
+    await seite.mouse.wheel(0, 240); await kurz();
+    let c = await hole();
+    assert.ok(c.a > b.a * 1.2, 'Mausrad: weiter weg');
+    await seite.keyboard.press('+'); await seite.keyboard.press('+'); await seite.keyboard.press('+'); await kurz();
+    assert.ok((await hole()).a < c.a * 0.8, 'Plus: näher heran');
+    b = await hole();
+    await seite.keyboard.down('ArrowRight'); await kurz(); await seite.keyboard.up('ArrowRight'); await kurz(150);
+    assert.ok((await hole()).w < b.w - 0.2, 'Pfeiltaste dreht die Kamera');
+
+    // W läuft immer vom Betrachter weg, D nach rechts und so weiter, egal wohin man schaut
+    // (in Zeitlupe, weil Tasten auf einem ausgelasteten Testrechner verzögert ankommen)
+    await seite.evaluate(() => { window.__spiel.tempo = 0.1; });
+    for (const [taste, vor, rechts] of [['w', 1, 0], ['s', -1, 0], ['d', 0, 1], ['a', 0, -1]]) {
+      await seite.evaluate(() => { const s = window.__spiel; s.kamera.drehe(s.kamera.drehung - 0.9, 0, 0); Object.assign(s.stand.figur, { x: -1, z: 3 }); });
+      a = await hole();
+      await seite.keyboard.down(taste); await kurz(200); await seite.keyboard.up(taste); await kurz(150);
+      b = await hole();
+      const dx = b.f.x - a.f.x, dz = b.f.z - a.f.z, l = Math.hypot(dx, dz);
+      assert.ok(l > 0.02, `läuft (${l})`);
+      const v = (-Math.sin(a.w) * dx - Math.cos(a.w) * dz) / l, r = (Math.cos(a.w) * dx - Math.sin(a.w) * dz) / l;
+      assert.ok(v * vor + r * rechts > 0.98, `Richtung von ${taste}: ${JSON.stringify([a, b])}`);
+    }
+
+    await seite.evaluate(() => { window.__spiel.tempo = 1; });
+    // Menü mit Esc, das Spiel steht still
+    await seite.keyboard.press('Escape'); await kurz(500);
+    a = await hole();
+    assert.equal(a.z, 'pause'); assert.ok(a.menue); assert.ok(!a.lock, 'Maus ist frei');
+    await t.foto('menue');
+    await seite.keyboard.down('w'); await kurz(500); await seite.keyboard.up('w');
+    b = await hole();
+    assert.equal(b.zeit, a.zeit, 'in der Pause läuft keine Zeit'); assert.deepEqual(b.f, a.f);
+    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten');
+    assert.equal(await seite.textContent('#laut-wert'), '25 %');
+    await seite.click('#speichern');
+    assert.equal(await seite.textContent('#gespeichert'), 'Gespeichert');
+    await seite.click('#weiter'); await kurz(500);
+    assert.equal((await hole()).z, 'spiel');
+    // Esc und gleich wieder Esc
+    await seite.keyboard.press('Escape'); await kurz(500);
+    assert.equal((await hole()).z, 'pause');
+    await seite.keyboard.press('Escape'); await kurz(500);
+    a = await hole();
+    assert.equal(a.z, 'spiel', 'zweites Esc spielt weiter');
+    assert.ok(a.lock || a.klick, 'entweder Maus gefangen oder Hinweis zum Klicken');
+    await kurz(1300); await seite.mouse.click(500, 300); await kurz(400);
+    assert.ok((await hole()).lock, 'Klick ins Bild fängt die Maus');
+
+    // Einstellungen überleben das Neuladen
+    await t.oeffne();
+    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked]), ['25', '200', false]);
+    await seite.click('#spielen'); await kurz(500);
+    assert.ok((await seite.evaluate(() => window.__spiel.klang.geladen())) > 20, 'Geräusche sind geladen');
+    // Von vorn beginnen fragt nach
+    await seite.evaluate(() => { window.__spiel.stand.geld = 7; });
+    await seite.keyboard.press('p'); await kurz(500);
+    await seite.click('#neu');
+    assert.equal(await seite.textContent('#neu'), 'Wirklich alles löschen?');
+    assert.equal(await seite.evaluate(() => window.__spiel.stand.geld), 7, 'der erste Klick löscht noch nichts');
+    await seite.click('#neu'); await kurz();
+    assert.equal(await seite.evaluate(() => window.__spiel.stand.geld), 0);
+    assert.equal((await hole()).z, 'spiel');
+    assert.deepEqual(t.fehler, []);
+    console.log('ok: Maus, Tasten und Menü');
+  } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Steuerung', e); await t.foto('steuerung-fehler'); }
+  await t.zu();
+})();

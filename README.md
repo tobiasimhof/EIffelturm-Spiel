@@ -8,21 +8,22 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.1.2 vom 23.12.2026 (nur Doku) |
-| **Letzter Schritt** | Vergleichsspiel ausgewertet, Turmgröße und Tempo angepasst, Rückmeldungen zusammengefasst. Es gibt noch keinen Spielcode. |
-| **Nächster Schritt** | v0.2.0, die erste spielbare Version, nur mit Handarbeit. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. |
-| **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ (das Spiel erscheint dort mit der ersten spielbaren Version) |
+| **Aktuelle Version** | v0.2.0 vom 23.12.2026 |
+| **Letzter Schritt** | Die erste spielbare Version: Handarbeit vom Erz bis zum festgenieteten Träger, erster Turmfuß als Probestück mit 64 Trägern, Menü, Geräusche, automatisches Speichern. |
+| **Nächster Schritt** | Tobias spielt v0.2.0 und gibt Rückmeldung. Vorschlag für v0.3.0: der Händler für Werkzeuge mit Schaufel und zweiter Form, damit das Geld einen Sinn bekommt. |
+| **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
+
+**Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand, E gedrückt halten zum Arbeiten, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen.
 
 ## Offene Fragen
 
-1. **Steuerung und Kamera:** Vorschlag im Plan für v0.2.0
-2. **Turm und Geld:** genau 18.038 Teile wie beim echten Turm? Bringen höhere Abschnitte mehr Geld? Siehe „Balance“ in [`docs/SPIEL.md`](docs/SPIEL.md).
-3. **Techbaum:** Wie sieht er im Menü des Händlers aus?
-4. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
-5. **Förderbänder:** Wie genau platziert man sie?
-6. **Turm:** Kran oder Aufzug, und wie wird das Platzieren automatisiert?
-7. **Name** des Spiels
-8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+1. **Gefühl beim Spielen:** Passen Tempo, Laufwege und Kamera?
+2. **Techbaum:** Wie sieht er im Menü des Händlers aus?
+3. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
+4. **Förderbänder:** Wie genau platziert man sie?
+5. **Turm:** Kran oder Aufzug, und wie wird das Platzieren automatisiert? Im Moment nietet man auch hohe Teile vom Boden aus.
+6. **Name** des Spiels
+7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 
@@ -33,6 +34,7 @@
 | [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) | Je Version: Datum, was geändert wurde und warum |
 | [`docs/archiv/ENTSCHEIDUNGEN.md`](docs/archiv/ENTSCHEIDUNGEN.md) | Alle Entscheidungen mit Begründung |
 | [`docs/archiv/RUECKMELDUNGEN.md`](docs/archiv/RUECKMELDUNGEN.md) | Tobias' Rückmeldungen, zusammengefasst |
+| [`index.html`](index.html) | Die Startseite des Spiels mit Startbild, Anzeigen und Menü |
 | [`src/daten/`](src/daten/) | Preise, Zeiten, Mengen, Bauteilliste des Turms |
 | [`src/regeln/`](src/regeln/) | Spielregeln: Geld, Herstellung, Arbeiter, Speichern |
 | [`src/welt3d/`](src/welt3d/) | Alles Sichtbare in 3D: Figur, Baustelle, Turm, Licht |
@@ -41,5 +43,7 @@
 | [`assets/`](assets/) | Modelle und Sounds, die wirklich im Spiel sind |
 | [`lager/`](lager/) | Vorrat: alle Kenney-Modelle und -Sounds, dazu die Original-ZIPs |
 | [`tests/`](tests/) | Automatische Prüfungen |
+| [`vendor/`](vendor/) | three.js 0.188.0, unverändert (MIT-Lizenz) |
+| [`werkzeuge/`](werkzeuge/) | Hilfsprogramm für die Versionsnummer |
 
 Modelle und Sounds stammen von [Kenney](https://www.kenney.nl) (CC0).

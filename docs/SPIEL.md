@@ -6,9 +6,22 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 
 - 3D-Incremental-Game mit Factory-Elementen: Man baut den Eiffelturm.
 - Es lebt davon, dass es sehr einfach ist. Man muss nichts ausrechnen.
-- PC im Querformat, Maus und Tastatur. Erst im Browser, später auf Steam.
+- PC im Querformat, Maus und Tastatur. Erst im Browser, später auf Steam. Es läuft auch auf dem Tablet mit Tastatur und Stift.
 - Klassische Third-Person-Ansicht. Man läuft mit einer Figur selbst über die Baustelle.
 - Solange das Spiel geschlossen ist, wird nicht weitergebaut.
+
+## Steuerung
+
+| Eingabe | Wirkung |
+|---|---|
+| **W A S D** | laufen |
+| **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
+| **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
+| **Mausrad**, + und − | Abstand der Kamera |
+| **E gedrückt halten** | arbeiten. Lässt man los, läuft der Balken langsam zurück. |
+| **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Bild, Tempo beim Umsehen, Vollbild, Speichern, von vorn beginnen |
+
+Oben steht immer der nächste sinnvolle Schritt, und ein Pfeil zeigt, wohin man muss.
 
 ## Die Herstellungskette
 
@@ -18,9 +31,9 @@ Erz und Kohle holen → im Ofen rühren → in eine Form gießen → abkühlen �
 - **Erz und Kohle:** zwei Haufen, die nie leer werden. Mit der Hand nimmt man 1 kg, mit der Schaufel 3 kg, mit dem Eimer 5 kg. Man trägt immer nur eine Sorte.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen.
 - **Handgriffe:** hingehen, Taste gedrückt halten, ein Balken füllt sich. Keine Geschicklichkeitsprüfung.
-- **Abkühlen:** läuft in der Form als Countdown, 10 bis 15 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
+- **Abkühlen:** läuft in der Form als Countdown, 12 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Träger:** nur eine Sorte. Fertige Träger stapeln sich am Walzwerk, bis man sie abholt. Am Anfang trägt man nur einen.
-- **Platzieren:** Das Nieten gehört dazu, Nieten muss man nicht herstellen. Danach gibt es sofort Geld. **Vorschlag:** Das nächste Bauteil leuchtet als Umriss am Turm.
+- **Platzieren:** Das Nieten gehört dazu, Nieten muss man nicht herstellen. Danach gibt es sofort Geld. Das nächste Bauteil leuchtet als Umriss am Turm.
 - **Geld** gibt es nur für platzierte Träger. Eisen kann man nicht extra verkaufen.
 
 ## Automatisieren
@@ -71,16 +84,17 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 | Träger | Wie er entsteht | Wozu |
 |---|---|---|
 | **Normal** | aus dem Walzwerk | erster Turm |
-| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt mehr Geld |
-| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt sehr viel Geld, einziges Material für den zweiten Turm |
+| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt mehr Geld (im Vergleichsspiel doppelt so viel) |
+| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt sehr viel mehr Geld (im Vergleichsspiel 30-fach), einziges Material für den zweiten Turm |
 
 - Die Poliermaschine kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man **Glück** freischalten. Vorher gibt es keine Glanzstücke.
 - Glück startet bei etwa 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
-- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**. Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
+- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Vergleichsspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
 ## Der Turm
 
-- Er wächst sichtbar Teil für Teil. Es sollen mehrere Tausend Teile sein. **Vorschlag:** genau 18.038, so viele wie beim echten Turm.
+- Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
+- **Stand v0.2.0:** Es gibt nur den ersten Fuß als Probestück mit 64 Trägern. Der Bauplan für den ganzen Turm folgt.
 - Nach oben führt zuerst eine **Treppe**, später Förderbänder.
 - Ob ein Aufzug oder Kran dazukommt und wie das Platzieren automatisiert wird, ist **offen**.
 
@@ -89,7 +103,8 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl. Beispiel: 1 Träger bringt 1 Geld. Nach etwa 10 Durchläufen, also rund 5 Minuten, reicht es für die kleine Schaufel. Wer noch einmal 5 Minuten wartet, kauft für 20 Geld stattdessen eine zweite Form.
 - Man soll am Anfang nicht schon nach einer Minute durchstarten.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
-- **Vorschlag:** Je höher der Turmabschnitt, desto mehr Geld bringt ein Träger. So wachsen die Einnahmen mit den Preisen.
+- **Geld hängt nicht von der Höhe ab.** Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
+- **Gemessen in v0.2.0:** Ohne jede Pause schafft man 10 Träger in knapp 5 Minuten.
 
 ## Vergleichsspiel
 
@@ -112,7 +127,8 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Modelle von Kenney (CC0). Sie dürfen zerlegt und neu zusammengesetzt werden.
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
-- **Fehlt noch:** Ofen, Gussformen, Walzwerk, Poliermaschine, Haufen aus Erz und Kohle, Schaufel, Eimer, Trainingsgeräte, Wasserschlauch, Händlerstände, Musik und Dauergeräusche wie Feuer. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- Haufen, Ofen, Form, Walzwerk, Häuser und Seine sind selbst gebaut.
+- **Fehlt noch:** Poliermaschine, Schaufel, Eimer, Trainingsgeräte, Wasserschlauch, Händlerstände und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 ## Geschichte dahinter

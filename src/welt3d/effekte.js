@@ -1,0 +1,57 @@
+// Funken und Rauch: viele kleine Körper, in zwei Rutschen gezeichnet
+
+import * as THREE from 'three';
+import { brocken, kasten } from './formen.js';
+
+class Schwarm {
+  constructor(geo, mat, anzahl) {
+    this.netz = new THREE.InstancedMesh(geo, mat, anzahl);
+    this.netz.frustumCulled = false;
+    this.teile = Array.from({ length: anzahl }, () => ({ rest: 0, p: new THREE.Vector3(), v: new THREE.Vector3() }));
+    this.naechstes = 0;
+    this.m = new THREE.Matrix4();
+  }
+  neu(p, v, dauer, groesse, fall, wachse = 0) {
+    const t = this.teile[this.naechstes++ % this.teile.length];
+    t.p.copy(p); t.v.copy(v); Object.assign(t, { rest: dauer, dauer, groesse, fall, wachse });
+  }
+  zeige(dt) {
+    this.teile.forEach((t, i) => {
+      if (t.rest > 0) {
+        t.rest -= dt;
+        t.v.y -= t.fall * dt;
+        t.p.addScaledVector(t.v, dt);
+        if (t.fall > 0 && t.p.y < 0.03) { t.p.y = 0.03; t.v.set(0, 0, 0); }
+      }
+      const a = Math.max(0, t.rest / (t.dauer || 1));
+      const g = t.rest > 0 ? (t.wachse ? t.groesse * (1 + (1 - a) * t.wachse) * Math.min(1, a * 3) : t.groesse * a) : 0;
+      this.netz.setMatrixAt(i, this.m.makeScale(g, g, g).setPosition(t.p));
+    });
+    this.netz.instanceMatrix.needsUpdate = true;
+  }
+}
+
+export function baueEffekte() {
+  const gruppe = new THREE.Group();
+  const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffb640' }), 110);
+  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 46);
+  gruppe.add(funken.netz, rauch.netz);
+  const v = new THREE.Vector3(), r = () => Math.random() - 0.5;
+  let rauchZeit = 0;
+  return {
+    gruppe,
+    funkenBei(p, anzahl = 8, kraft = 1) {
+      for (let i = 0; i < anzahl; i++) funken.neu(p, v.set(r() * 2.6 * kraft, 0.8 + Math.random() * 1.8 * kraft, r() * 2.6 * kraft), 0.35 + Math.random() * 0.4, 0.035 + Math.random() * 0.025, 6);
+    },
+    dampfBei(p, anzahl = 5) {
+      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);
+    },
+    schornstein(p, dt, stark) {
+      rauchZeit -= dt;
+      if (rauchZeit > 0) return;
+      rauchZeit = stark ? 0.16 : 0.42;
+      rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 3.2, stark ? 0.15 : 0.1, -0.04, 2.6);
+    },
+    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); },
+  };
+}

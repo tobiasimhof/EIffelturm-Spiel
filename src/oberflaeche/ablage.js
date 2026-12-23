@@ -1,0 +1,24 @@
+// Spielstand und Einstellungen im Browser ablegen
+
+import { packe, entpacke } from '../regeln/speichern.js';
+
+const STAND = 'eiffelturm-spielstand', EINSTELLUNGEN = 'eiffelturm-einstellungen';
+export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true };
+
+function schreibe(k, w) { try { localStorage.setItem(k, w); return true; } catch { return false; } }
+function lies(k) { try { return localStorage.getItem(k); } catch { return null; } }
+
+export const speichereStand = (s) => schreibe(STAND, packe(s));
+export const ladeStand = () => entpacke(lies(STAND));
+export const speichereEinstellungen = (e) => schreibe(EINSTELLUNGEN, JSON.stringify(e));
+
+export function ladeEinstellungen() {
+  let e = null;
+  try { e = JSON.parse(lies(EINSTELLUNGEN)); } catch { /* unlesbar: Vorgabe */ }
+  const zahl = (w, min, max, ersatz) => (typeof w === 'number' && w >= min && w <= max ? w : ersatz);
+  return {
+    laut: zahl(e?.laut, 0, 1, VORGABE.laut),
+    umsehen: zahl(e?.umsehen, 0.2, 3, VORGABE.umsehen),
+    schatten: typeof e?.schatten === 'boolean' ? e.schatten : VORGABE.schatten,
+  };
+}
