@@ -1,21 +1,24 @@
-// Die Fenster der beiden Händler: Regal mit Werkzeugen und Maschinen, Techbaum mit Upgrades
+// Die Fenster der beiden Händler: links Regal oder Techbaum, rechts die Erklärung zu dem, was man angetippt hat.
+// Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
-import { ANGEBOT, HAENDLER, SPALTEN } from '../daten/angebot.js';
-import { lageVon, preisVon, fehltFuer, anzahl } from '../regeln/ausbau.js';
-import { symbol, HAKEN, SCHLOSS } from './symbole.js';
+import { ANGEBOT, HAENDLER, SCHRITTE, SPALTEN, WARE, WERTE } from '../daten/angebot.js';
+import { alleBandstuecke, anzahl, fehltFuer, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
+import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
 const el = (id) => document.getElementById(id);
+const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
+const mitEinheit = (zahl, einheit) => `${zahl}${einheit ? ` ${einheit}` : ''}`;
 
-export function baueHandel({ kaufen, zu }) {
-  let offen = null, stand = null, alt = '';
+export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
+  let offen = null, stand = null, alt = '', wahl = null;
   const karten = new Map();
 
   function karte(w) {
     const k = document.createElement('button');
     k.className = 'ware';
     k.dataset.ware = w.id;
-    k.innerHTML = `<span class="bild">${symbol(w.id)}</span><b>${w.name}</b><span class="text">${w.text}</span><span class="preis"></span>`;
-    k.addEventListener('click', () => kaufen(w.id));
+    k.innerHTML = `<span class="bild">${symbol(w.id)}</span><b>${w.name}</b><span class="preis"></span>`;
+    k.addEventListener('click', () => { wahl = w.id; alt = ''; angesehen(); api.zeige(); });
     karten.set(w.id, k);
     return k;
   }
@@ -35,13 +38,56 @@ export function baueHandel({ kaufen, zu }) {
   const inhalt = { werkzeuge: regal, upgrades: baum };
   el('handel-inhalt').append(regal, baum);
   el('handel-zu').addEventListener('click', zu);
+  el('kaufen').addEventListener('click', () => { if (wahl) kaufen(wahl); });
   // E öffnet das Fenster und schließt es auch wieder
   addEventListener('keydown', (e) => { if (offen && !e.repeat && (e.code === 'KeyE' || e.key?.toLowerCase() === 'e')) { e.preventDefault(); zu(); } });
+
+  // Was sich ändert: vorher → nachher. Hat man es schon, steht nur da, was jetzt gilt.
+  function aenderungen(w, hat) {
+    const jetzt = koennen(stand), zeilen = [];
+    const zeile = (name, vorher, nachher) => zeilen.push(`<li><span>${name}</span><strong>${hat || vorher === nachher ? nachher : `${vorher}${PFEIL}${nachher}`}</strong></li>`);
+    for (const [k, neu] of Object.entries(w.wirkt ?? {})) {
+      const [name, einheit] = WERTE[k];
+      // Eine kleinere Ausgabe nachträglich zeigen: Es zählt, was man wirklich kann
+      zeile(name, mitEinheit(jetzt[k], einheit), mitEinheit(hat ? jetzt[k] : neu, einheit));
+    }
+    if (w.bringt === 'form' || w.bringt === 'greifarm') { const n = anzahl(stand, w.bringt); zeile(w.bringt === 'form' ? 'Deine Formen' : 'Deine Greifarme', n, hat ? n : n + 1); }
+    if (w.baender) { const n = alleBandstuecke(stand); zeile('Deine Bandstücke', n, hat ? n : n + w.baender); }
+    return zeilen.join('');
+  }
+
+  function erklaere() {
+    const w = WARE[wahl];
+    el('erklaerung').dataset.leer = !w;
+    el('handel-leer').hidden = !!w;
+    el('handel-was').hidden = el('kaufleiste').hidden = !w;
+    if (!w) return;
+    const lage = lageVon(stand, w), hat = lage === 'gekauft' || lage === 'voll', preis = preisVon(stand, w);
+    el('was-bild').innerHTML = symbol(w.id);
+    el('was-name').textContent = w.name;
+    el('was-anzahl').textContent = w.hoechstens > 1 && w.bringt ? `Du hast ${stueckzahl(stand, w)} von ${w.hoechstens}` : '';
+    el('was-text').textContent = w.text;
+    el('was-aendert').innerHTML = aenderungen(w, hat);
+    el('was-hilft').innerHTML = Object.entries(SCHRITTE).map(([id, name]) => `<span${w.hilft.includes(id) ? ' class="an"' : ''}>${name}</span>`).join('');
+    const danach = ANGEBOT.filter((x) => x.braucht?.includes(w.id)).map((x) => (x.bei === w.bei ? x.name : `${x.name} (bei ${beiWem(x)})`));
+    el('was-danach').hidden = !danach.length;
+    el('was-danach-text').textContent = danach.join(', ');
+    el('was-tipp').hidden = !w.tipp;
+    el('was-tipp').textContent = w.tipp ?? '';
+    const fehlt = fehltFuer(stand, w);
+    el('kaufen').hidden = lage !== 'kaufbar';
+    el('kaufen-preis').textContent = preis;
+    el('kaufen-nicht').hidden = lage === 'kaufbar';
+    el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
+      : lage === 'voll' ? `${HAKEN}<span>Mehr geht nicht</span>`
+        : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
+          : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
+  }
 
   const api = {
     get offen() { return offen; },
     oeffne(haendler, s) {
-      offen = haendler; stand = s; alt = '';
+      offen = haendler; stand = s; alt = ''; wahl = null;
       el('handel-name').textContent = HAENDLER[haendler].name;
       el('handel-gruss').textContent = HAENDLER[haendler].gruss;
       for (const [id, o] of Object.entries(inhalt)) o.hidden = id !== haendler;
@@ -52,27 +98,22 @@ export function baueHandel({ kaufen, zu }) {
     schliesse() { offen = null; el('handel').hidden = true; },
     zeige() {
       if (!offen) return;
-      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}`;
+      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.bandstuecke}`;
       if (neu === alt) return;
       alt = neu;
       el('handel-geld').textContent = stand.geld.toLocaleString('de-DE');
       for (const w of ANGEBOT) {
-        const k = karten.get(w.id), lage = lageVon(stand, w), preis = k.querySelector('.preis');
+        const k = karten.get(w.id), lage = lageVon(stand, w);
         k.dataset.lage = lage;
-        k.setAttribute('aria-disabled', lage !== 'kaufbar');
-        const fehlt = fehltFuer(stand, w).at(-1);
-        // Gesperrtes steht oft beim anderen Händler: dann dazusagen
-        const wo = fehlt && fehlt.bei !== w.bei ? ` (bei ${fehlt.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge'})` : '';
-        preis.innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-          : lage === 'voll' ? `${HAKEN}<span>Mehr als ${w.hoechstens} geht nicht</span>`
-            : lage === 'gesperrt' ? `${SCHLOSS}<span>Erst „${fehlt.name}“${wo}</span>`
-              : `<i class="muenze"></i><span>${preisVon(stand, w)}</span>${lage === 'teuer' ? `<em>noch ${preisVon(stand, w) - stand.geld}</em>` : ''}`;
-        if (w.hoechstens > 1) k.querySelector('.text').textContent = `${w.text}. Du hast ${anzahl(stand, w.bringt)} von ${w.hoechstens}`;
+        k.setAttribute('aria-pressed', wahl === w.id);
+        k.querySelector('.preis').innerHTML = lage === 'gekauft' || lage === 'voll' ? HAKEN
+          : `${lage === 'gesperrt' ? SCHLOSS : '<i class="muenze"></i>'}<span>${preisVon(stand, w)}</span>`;
       }
+      erklaere();
     },
     // Kurzes Wackeln, wenn etwas nicht geht
-    nein(id) {
-      const k = karten.get(id);
+    nein() {
+      const k = el('erklaerung');
       k.classList.remove('nein'); void k.offsetWidth; k.classList.add('nein');
     },
   };

@@ -36,8 +36,8 @@ export function baueAnzeige() {
       o.style.top = rechts ? `${(1 - y) * 50}%` : hoch > 0 ? '104px' : 'calc(100% - 110px)';
       o.style.setProperty('--dreh', rechts ? (rechts > 0 ? '90deg' : '-90deg') : hoch > 0 ? '0deg' : '180deg');
     },
-    // umstellen: { art, was } für die Taste Q. bau: beim Hinstellen, mit { passt }
-    zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau }) {
+    // umstellen: { art, was } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
+    zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
       const b = `${(s.platziert / TURMTEILE.length) * 100}%`;
@@ -46,16 +46,20 @@ export function baueAnzeige() {
       zeige('hand', !!s.hand);
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
-      zeige('tun', !!aktion || !!bau);
-      zeige('drehen', !!bau);
+      zeige('tun', !!aktion || !!bau || !!zug);
+      zeige('band', s.bandstuecke > 0 && !bau && !zug);
+      setze('band-text', `Förderband verlegen (${s.bandstuecke} Stück)`);
+      zeige('drehen', !!bau && s.bau.baute.art !== 'greifarm');
       zeige('umstellen', !!umstellen);
-      if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
+      if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : umstellen.art === 'band' ? 'Förderband aufheben' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
       if (bau) {
         setze('tun-text', bau.passt ? 'Hier hinstellen' : 'Hier passt es nicht');
         zeige('tun-halten', false);
       }
-      if (alt.nein !== (!!bau && !bau.passt)) { alt.nein = !!bau && !bau.passt; el('tun').classList.toggle('nein', alt.nein); }
-      zeige('info', !aktion && !bau && !!hinweis);
+      if (zug) { setze('tun-text', zug.text); zeige('tun-halten', false); }
+      const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
+      if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }
+      zeige('info', !aktion && !bau && !zug && !!hinweis);
       if (hinweis) setze('info', hinweis);
       if (aktion) {
         setze('tun-text', aktion.text);

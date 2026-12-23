@@ -1,7 +1,7 @@
 // Was die Figur trägt. Jedes Ding zeigt auch, wie viel es ist.
 
 import * as THREE from 'three';
-import { kasten, rolle, brocken, modell, glut, stoffEisen } from './formen.js';
+import { kasten, rolle, brocken, modell, glut, verschmelze, stoff, stoffEisen } from './formen.js';
 import { EISEN, EISEN2, HOLZ, MESSING, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
 export const schaufel = (farben) => modell([
@@ -36,6 +36,19 @@ function stapel(bau, hoehe) {
   const g = new THREE.Group(), teile = [0, 1, 2].map((i) => { const o = bau(); o.position.y += i * hoehe; g.add(o); return o; });
   g.userData.menge = (m) => teile.forEach((t, i) => { t.visible = i < m; });
   return g;
+}
+
+// Ein Stück von allem, so wie es auf dem Förderband liegt und am Greifarm hängt. Quer zur Fahrt.
+export function baueWaren(traegerGeo) {
+  const klumpen = (f) => verschmelze([[0.1, -0.05, 0.07, -0.03], [0.085, 0.07, 0.06, 0.05], [0.07, 0.02, 0.15, 0]].map(([r, x, y, z], i) => ({ g: brocken(r), f: f[i], p: [x, y, z] })));
+  const warm = glut();
+  warm.userData.heiss(0.22);
+  return {
+    erz: { geo: klumpen(FARBE_ERZ), stoff },
+    kohle: { geo: klumpen(FARBE_KOHLE), stoff },
+    block: { geo: kasten(0.2, 0.13, 0.36).translate(0, 0.065, 0), stoff: warm },
+    traeger: { geo: traegerGeo.clone().scale(1, 1, 0.66).translate(0, 0.09, -0.33), stoff: stoffEisen },
+  };
 }
 
 export function trageDinge(traegerGeo) {

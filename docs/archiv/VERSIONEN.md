@@ -2,27 +2,36 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Geplant: v0.4.0 – Käufe, die man versteht, und die ersten Förderbänder (wartet auf OK)
+## v0.4.0 – Käufe, die man versteht, und die ersten Förderbänder (23.12.2026)
 
-**Teil 1: aus der Rückmeldung**
-- **Nur noch die Walze halten.** Das Eisen lässt man mit einem Klick aus dem Ofen.
-- **Mehrere Blöcke durch die Walze:** „Zu zweit statt einzeln“ wirkt sofort und schaltet nicht mehr nur frei. Kelle, Zange, Walze und Gurt schaffen damit alle 2 Stück. „Schweres Werkzeug“ macht daraus 3. Die sechs einzelnen Werkzeuge dafür entfallen. Wer sie schon hat, bekommt das Geld zurück.
-- **Erklärung vor dem Kauf:** Antippen zeigt erst, was es ist, was sich ändert (vorher und nachher mit Zahlen), bei welchem Arbeitsschritt es hilft und was danach möglich wird. Gekauft wird mit einem eigenen Knopf.
-- **„Das bremst dich gerade“:** Der Händler nennt den Engpass und markiert, was dagegen hilft.
-- **Bessere Reihenfolge:** Die zweite Form wird der erste Kauf, nicht die Schaufel. Abkühlen dauert am Anfang 10 statt 12 Sekunden.
-- **Neuer Test:** Jeder empfohlene Kauf muss die Arbeit messbar schneller machen.
+**Plan**
+- Teil 1 aus der Rückmeldung: Man soll vor dem Kauf verstehen, was man bekommt, und jeder frühe Kauf soll sich lohnen. Teil 2: Förderbänder und Greifarme, bis am Ende nur noch das Gießen Handarbeit ist.
 
-**Teil 2: Förderbänder und Greifarm**
-- **Förderband:** im Techbaum freischalten, dann Anfang und Ende anklicken. Dazwischen legt sich das Band von allein. Bezahlt wird je Stück, umlegen kostet nichts.
-- **Greifarm:** hebt Erz, Kohle, Blöcke oder Träger von einer Station auf das Band. Am Ende des Bandes fällt alles von allein in die nächste Station.
-- **Ziel:** Mit Rührmaschine, Walzmotor, Bändern und Greifarmen läuft am Ende alles allein, nur das Gießen macht man noch selbst.
+**Was**
+- **Nur noch die Walze halten.** Alles andere ist ein Klick, auch das Herauslassen des Eisens.
+- **Erklärung vor dem Kauf:** Antippen zeigt, was es ist, vorher und nachher mit Zahlen, bei welchen Arbeitsschritten es hilft und was danach möglich wird. Gekauft wird mit einem eigenen Knopf.
+- **„Zu zweit statt einzeln“ wirkt sofort:** Kelle, Zange, Walze und Gurt schaffen damit je 2 Stück, mit „Schweres Werkzeug“ je 3. Die sechs einzelnen Werkzeuge dafür gibt es nicht mehr. Wer sie hatte, bekommt das Geld beim Laden zurück.
+- **Neue Reihenfolge:** Die zweite Form ist mit 12 Geld der erste Kauf. Abkühlen dauert am Anfang 10 statt 12 Sekunden.
+- **Förderband:** im Techbaum freischalten, mit B langziehen, um Hindernisse läuft es von allein herum. Umlegen kostet nichts. Mit dem Stift zeichnet man es direkt auf den Boden.
+- **Greifarm:** ein kleiner Schwenkkran, der Erz, Kohle, Blöcke oder Träger auf ein Band oder direkt in die nächste Station hebt.
 
-**Noch nicht dabei:** Gießmaschine, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+**Anders als im ersten Plan**
+- Der Händler sagt nicht, was gerade bremst, und markiert nichts. Auch der Hinweis oben nennt keinen bestimmten Kauf mehr. Das nimmt sonst die eigene Spielweise weg.
+- Bänder zieht man lang, statt Anfang und Ende anzuklicken. Zwei kurze Klicks gehen trotzdem.
 
-**Gemessen für den Plan** (Bot, Sekunden je Träger)
-- Mit einer Form wartet man etwa 6 von 19 Sekunden auf das Abkühlen. Schaufel, größerer Ofen, Kelle und Zange bringen in dieser Lage 0 %, der Tragegurt 8 %. Die zweite Form bringt über 40 %, wenn das Herauslassen nur ein Klick ist.
-- Mit der neuen Reihenfolge: zweite Form 32 %, größerer Ofen 10 %, alles zu zweit samt Walze 25 %. Ohne die Walze bringt derselbe Kauf nur 2 %.
-- Der Weg vom Walzwerk zum Seilzug ist kurz. Deshalb lohnt sich der Gurt erst zusammen mit der Walze.
+**Unterwegs gefunden**
+- Die Hinweise schickten einen manchmal unnötig hin und her. Jetzt kommt zuerst dran, was am nächsten liegt.
+- Beim Loslassen sprang das Bandende kurz vor die Figur. Behoben, bevor es live ging.
+- Der Test-Bot blieb zwischen eng stehenden Formen hängen. Behoben, außerdem meldet er Stillstand jetzt sofort.
+
+**Geprüft**
+- 25 Tests ohne Grafik, darunter neu: Jeder der ersten Käufe macht die Arbeit messbar schneller (17,0 → 14,2 → 12,6 → 11,3 → 9,5 → 8,8 Sekunden je Träger), Bänder um Hindernisse, volle Bänder, Greifarme an allen Stationen, alter Spielstand mit Rückerstattung, keine Sackgassen auch mit Bändern.
+- 6 Durchläufe im echten Browser: erster und letzter Träger, Maus und Menü, Stift, beide Händler, Förderband ziehen.
+- Neue Bilder angesehen: Fenster der Händler, Band ziehen, Ecken, Greifarm, ausgebaute Fabrik.
+
+**Nicht geprüft**
+- Echtes Tablet und echte Grafikkarte, vor allem wie sich das Langziehen mit einer echten Maus anfühlt.
+- Bleibt die Handarbeit am Anfang spannend genug? Das zeigt erst das Spielen, danach folgt die Bestandsaufnahme.
 
 ## v0.3.1 – Rückmeldung zu v0.3.0 und Plan für v0.4.0 (23.12.2026, nur Doku)
 

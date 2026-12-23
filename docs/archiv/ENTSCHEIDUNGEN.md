@@ -61,3 +61,10 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 55 | 23.12.2026 | Die ersten zwei Maschinen sind Rührmaschine und Walzmotor. Sie rasten neben Ofen und Walzwerk ein. | Sie ersetzen genau die Handgriffe, die am meisten Zeit kosten. |
 | 56 | 23.12.2026 | Preise zwischen 8 und 60 Geld, Ziel sind 3 bis 6 Minuten zwischen zwei Käufen. Präzisiert Nr. 40. | Mit einem Bot nach den echten Regeln gemessen. |
 | 57 | 23.12.2026 | Halten muss man nur noch beim Walzen, alles andere ist ein Klick. Ändert Nr. 50. Umsetzung in v0.4.0. | Das Walzen soll der eine besondere Handgriff sein. |
+| 58 | 23.12.2026 | Förderbänder zieht man vom Anfang bis zum Ziel lang. Präzisiert Nr. 8. | Das passt am besten zu Maus und Tastatur am PC, und dafür wird das Spiel gemacht. |
+| 59 | 23.12.2026 | Die Händler sagen nicht, was gerade bremst, und empfehlen nichts. Auch der Hinweis oben nennt keinen bestimmten Kauf. | Jeder soll seine eigene Spielweise finden. |
+| 60 | 23.12.2026 | Antippen erklärt eine Ware, gekauft wird mit einem eigenen Knopf. | Vorher war unklar, was man für sein Geld bekommt. |
+| 61 | 23.12.2026 | „Zu zweit statt einzeln“ und „Schweres Werkzeug“ wirken sofort auf Kelle, Zange, Walze und Gurt. Die sechs Einzelwerkzeuge entfallen, das Geld wird erstattet. Ändert Nr. 52. | Einzeln brachten sie nichts, solange nur ein Block durch die Walze passte. |
+| 62 | 23.12.2026 | Die zweite Form ist mit 12 Geld der günstigste Kauf, die Schaufel kostet 15. Abkühlen dauert am Anfang 10 Sekunden. | Gemessen: Am Anfang bremst nur das Warten auf die eine Form. |
+| 63 | 23.12.2026 | Greifarme heben Dinge auf Bänder oder direkt in die Station daneben und nehmen nur, was gebraucht wird. Ergänzt Nr. 30. | So staut sich nichts, und man muss nichts ausrechnen. |
+| 64 | 23.12.2026 | Nach v0.4.0 kommt zuerst eine Bestandsaufnahme statt neuer Funktionen. | Wenn die Grundlage nach wenigen Minuten keinen Spaß macht, helfen auch neue Funktionen nicht. |

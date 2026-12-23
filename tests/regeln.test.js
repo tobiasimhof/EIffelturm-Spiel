@@ -4,15 +4,16 @@ import { neuesSpiel, schritt, aktionAn, naechsterSchritt, hinweisAn, fertig, for
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { bewege, stationenInReichweite } from '../src/regeln/bewegung.js';
 import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.js';
-import { alsStation, alleHindernisse, alleStationen, beginneBau, brichBauAb, hebeAuf, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
+import { alsStation, alleHindernisse, alleStationen, beginneBau, brichBauAb, hebeAuf, passt, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
+import { bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, unterwegs } from '../src/regeln/transport.js';
 import { STATIONEN as S, GRENZE, START, SOCKEL } from '../src/daten/baustelle.js';
 import { TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
-import { ANGEBOT, WARE, HAENDLER, SPALTEN } from '../src/daten/angebot.js';
-import { FIGUR, ANFANG } from '../src/daten/werte.js';
+import { ANGEBOT, ENTFALLEN, WARE, WERTE, SCHRITTE, HAENDLER, SPALTEN } from '../src/daten/angebot.js';
+import { FIGUR, ANFANG, BAND } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
 const form = (s, i = 0) => alsStation(formen(s)[i]);
-const HALTEN = ['herauslassen', 'walzen'];
+const HALTEN = ['walzen'];
 // Führt einen Handgriff aus: ein Klick, oder halten, bis er fertig ist
 function mach(s, station, id) {
   assert.equal(aktionAn(s, station)?.id, id);
@@ -42,7 +43,7 @@ test('ein Träger von Hand: vom Erz bis zum Geld', () => {
   mach(s, S.ofen, 'herauslassen');
   mach(s, form(s), 'giessen');
   assert.equal(aktionAn(s, form(s)), null, 'heißes Eisen kann man nicht herausnehmen');
-  warte(s, 11.8);
+  warte(s, 9.8);
   assert.equal(formen(s)[0].zustand, 'kuehlt');
   warte(s, 0.4);
   mach(s, form(s), 'block-nehmen');
@@ -55,7 +56,7 @@ test('ein Träger von Hand: vom Erz bis zum Geld', () => {
   assert.equal(s.hand, null);
 });
 
-test('nur Herauslassen und Walzen muss man halten, sonst löst ein Klick genau einen Handgriff aus', () => {
+test('nur beim Walzen muss man halten, sonst löst ein Klick genau einen Handgriff aus', () => {
   const s = neuesSpiel();
   schritt(s, 5, S.erz, { haelt: true });
   assert.equal(s.hand, null, 'Halten allein nimmt kein Erz');
@@ -84,11 +85,12 @@ test('volle Kelle gibt es nur mit freier Form, zur Not gießt man zurück', () =
 test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   const s = neuesSpiel();
   s.geld = 11;
-  assert.equal(lageVon(s, WARE.schaufel), 'teuer');
-  assert.equal(kaufe(s, 'schaufel'), false);
-  s.geld = 12;
+  assert.equal(lageVon(s, WARE['formen-1']), 'teuer');
+  assert.equal(kaufe(s, 'formen-1'), false);
+  assert.equal(naechsterSchritt(s).ziel, 'erz');
+  s.geld = 15;
   assert.deepEqual(lohntBesuch(s), ['werkzeuge', 'upgrades']);
-  assert.equal(naechsterSchritt(s).ziel, 'werkzeuge', 'der erste Kauf wird gezeigt');
+  assert.match(naechsterSchritt(s).text, /bei den Händlern vorbei/, 'zeigt den Weg, aber nicht, was man kaufen soll');
   mach(s, S.werkzeuge, 'sprechen');
   assert.equal(naechsterSchritt(s).ziel, 'erz', 'danach geht es normal weiter');
   assert.ok(kaufe(s, 'schaufel'));
@@ -96,37 +98,40 @@ test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   mach(s, S.erz, 'erz-nehmen');
   assert.equal(s.hand.menge, 3);
   s.geld = 1000;
-  assert.equal(lageVon(s, WARE['gurt-2']), 'gesperrt');
-  assert.equal(kaufe(s, 'gurt-2'), false);
+  assert.equal(lageVon(s, WARE.greifarm), 'gesperrt');
+  assert.equal(kaufe(s, 'greifarm'), false);
   assert.equal(kaufe(s, 'gibt-es-nicht'), false);
   // Formen: die zweite ist beim Freischalten dabei, jede weitere wird teurer
   assert.ok(kaufe(s, 'formen-1'));
   assert.equal(anzahl(s, 'form'), 2);
   const preise = [];
   while (lageVon(s, WARE.form) === 'kaufbar') { preise.push(preisVon(s, WARE.form)); kaufe(s, 'form'); }
-  assert.deepEqual(preise, [12, 16, 20, 24, 28, 32]);
+  assert.deepEqual(preise, [14, 18, 22, 26, 30, 34]);
   assert.equal(lageVon(s, WARE.form), 'voll');
   assert.equal(anzahl(s, 'form'), 8);
 });
 
-test('alles im Angebot ist erreichbar und sinnvoll eingetragen', () => {
+test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   const s = neuesSpiel();
   s.geld = 1e6;
   for (let r = 0; r < 60; r++) for (const w of ANGEBOT) kaufe(s, w.id);
   for (const w of ANGEBOT) {
     assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)), w.id);
     assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || SPALTEN[w.spalte]), w.id);
-    for (const k of Object.keys(w.wirkt ?? {})) assert.ok(k in ANFANG, k);
+    for (const k of Object.keys(w.wirkt ?? {})) assert.ok(k in ANFANG && WERTE[k], k);
+    assert.ok(w.text.length > 30 && w.hilft.length && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);
   }
+  for (const id of Object.keys(ENTFALLEN)) assert.ok(!WARE[id]);
   stelleAllesAuf(s);
-  assert.equal(s.bauten.length, 10, '8 Formen und 2 Maschinen haben Platz');
+  assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 10, '8 Formen und 2 Maschinen haben Platz');
+  assert.equal(s.baender.length, 4, 'und alle Bänder des Bots auch');
   const summe = 1e6 - s.geld;
   console.log(`   alles zusammen kostet ${summe} Geld, der Pfeiler bringt ${TURMTEILE.length}`);
-  assert.ok(summe < TURMTEILE.length * 0.75, 'mit einem Pfeiler kann man sich alles leisten');
+  assert.ok(summe < TURMTEILE.length * 0.85, 'mit einem Pfeiler kann man sich alles leisten');
 });
 
-test('mehrere auf einmal: großer Ofen, Kelle, Zange und Gurt', () => {
-  const s = mitAllem('ofen-1', 'kelle-2', 'zange-2', 'gurt-2');
+test('zu zweit: Kelle, Zange, Walze und Gurt schaffen zwei auf einmal', () => {
+  const s = mitAllem('ofen-1', 'werkzeuge-1');
   s.ofen.erz = 3; s.ofen.kohle = 2;
   s.lager.push({ id: 9, art: 'form', zustand: 'leer', rest: 0 });
   stelleAllesAuf(s);
@@ -138,15 +143,92 @@ test('mehrere auf einmal: großer Ofen, Kelle, Zange und Gurt', () => {
   mach(s, form(s, 0), 'giessen');
   mach(s, form(s, 1), 'giessen');
   assert.equal(s.hand, null);
-  warte(s, 12.1);
+  warte(s, 10.1);
   mach(s, form(s, 0), 'block-nehmen');
   mach(s, form(s, 1), 'block-nehmen');
   mach(s, S.walzwerk, 'walzen');
-  mach(s, S.walzwerk, 'walzen');
+  assert.deepEqual([s.hand, s.walzwerk.traeger], [null, 2], 'beide Blöcke gehen in einem Zug durch');
   mach(s, S.walzwerk, 'traeger-nehmen');
   assert.deepEqual(s.hand, { art: 'traeger', menge: 2 });
   mach(s, S.seilzug, 'abgeben');
   assert.deepEqual([s.geld, s.platziert], [2, 2]);
+});
+
+// ---------- Förderbänder und Greifarme ----------
+
+const mitArm = (x, z) => { const s = mitAllem('transport-1'); s.bandstuecke = 30; s.lager.push({ id: s.naechsteId++, art: 'greifarm' }); beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, x, z)), 'der Arm hat Platz'); return s; };
+const zieh = (s, von, bis) => { assert.ok(beginneBand(s)); return legeBand(s, bandZelle(s, ...von), bandZelle(s, ...bis, true)); };
+
+test('Förderband ziehen: läuft um Hindernisse herum, kostet Bandstücke und kommt ganz zurück', () => {
+  const s = neuesSpiel();
+  assert.equal(beginneBand(s), false, 'ohne Bandstücke geht nichts');
+  s.bandstuecke = 30;
+  assert.equal(zelleFrei(s, S.ofen.x, S.ofen.z), false);
+  const quer = bandWeg(s, [-6, -1.5], [-0.5, 0]); // mitten durch den Ofen geht es nicht
+  assert.ok(quer.geht && quer.zellen.length > 12);
+  for (const [i, c] of quer.zellen.entries()) {
+    assert.ok(zelleFrei(s, ...c));
+    if (i) assert.equal(Math.abs(c[0] - quer.zellen[i - 1][0]) + Math.abs(c[1] - quer.zellen[i - 1][1]), BAND.zelle, 'keine Lücke, keine Schräge');
+  }
+  assert.deepEqual(bandWeg(s, [4, 3], [6, 3]).zellen, [[4, 3], [4.5, 3], [5, 3], [5.5, 3], [6, 3]], 'freie Bahn: gerade');
+  assert.equal(bandWeg(s, [4, 3], [4, 3]).grund, 'kurz');
+  assert.ok(zieh(s, [4, 3], [6, 3]));
+  assert.deepEqual([s.bandstuecke, s.baender.length, s.bandbau], [25, 1, null]);
+  assert.equal(bandWeg(s, [5, 2], [5, 4]).zellen.some((c) => c[1] === 3 && c[0] >= 4 && c[0] <= 6), false, 'nicht über ein anderes Band');
+  s.bandstuecke = 3;
+  assert.equal(bandWeg(s, [4, 4], [8, 4]).grund, 'stuecke');
+  assert.equal(passt(s, formen(s)[0], 5, 3, 0), false, 'auf ein Band kann man nichts stellen');
+  Object.assign(s.figur, { x: 5, z: 3.4 });
+  s.baender[0].ware = [{ art: 'traeger', ort: 2 }, { art: 'block', ort: 1 }];
+  assert.ok(hebeBandAuf(s, bandHier(s).band));
+  assert.deepEqual([s.bandstuecke, s.baender.length, s.walzwerk.traeger, s.walzwerk.bloecke], [8, 0, 1, 1], 'was darauf lag, liegt jetzt am Walzwerk');
+});
+
+test('Greifarm und Band bringen Träger zum Seilzug, Erz und Kohle zum Ofen, Blöcke zum Walzwerk', () => {
+  let s = mitArm(2, -2.3);
+  s.walzwerk.traeger = 5;
+  warte(s, 3);
+  assert.equal(s.walzwerk.traeger, 5, 'ohne Band nimmt der Arm nichts');
+  assert.match(hinweisAn(s, alsStation(s.bauten.at(-1))), /braucht ein Band/);
+  assert.ok(zieh(s, [2, -3], [2, -4.5]));
+  assert.ok(laeuftAllein(s).traeger);
+  warte(s, 25);
+  assert.deepEqual([s.platziert, s.geld, s.walzwerk.traeger], [5, 5, 0]);
+  s = mitArm(-5.6, 0.6);
+  assert.ok(zieh(s, [-5, 0.3], [-4, 0]));
+  warte(s, 60);
+  assert.equal(s.ofen.erz + unterwegs(s).erz, koennen(s).ofen * 2 + 2, 'nur so viel, wie gebraucht wird');
+  assert.equal(laeuftAllein(s).kohle, undefined);
+  assert.equal(naechsterSchritt(s).ziel, 'kohle', 'Erz muss man nicht mehr holen');
+  s = mitArm(0.3, -1.6);
+  assert.ok(zieh(s, [1, -3.5], [1, -1.5]));
+  Object.assign(formen(s)[0], { zustand: 'fertig' });
+  warte(s, 8);
+  assert.deepEqual([formen(s)[0].zustand, s.walzwerk.bloecke], ['leer', 1]);
+  // Den Arm mit etwas in der Hand wegnehmen: nichts geht verloren
+  Object.assign(formen(s)[0], { zustand: 'fertig' });
+  warte(s, 0.2);
+  assert.equal(s.bauten.at(-1).hand, 'block');
+  hebeAuf(s, s.bauten.at(-1));
+  assert.equal(s.walzwerk.bloecke, 2);
+});
+
+test('Bänder führen auf andere Bänder, ein volles Band wartet', () => {
+  const s = mitArm(2, -2.3);
+  assert.ok(zieh(s, [3, -3], [3, -5])); // endet im Freien
+  s.walzwerk.traeger = 30;
+  warte(s, 5);
+  assert.equal(s.baender[0].ware.length, 0, 'ins Leere fährt nichts');
+  assert.ok(beginneBand(s) && legeBand(s, [2.5, -5], [2, -5]));
+  assert.deepEqual(s.baender[1].zellen.at(-1), [2, -5]);
+  warte(s, 12);
+  assert.ok(s.platziert > 1, 'über zwei Bänder zum Seilzug');
+  const vorher = s.platziert + s.walzwerk.traeger + unterwegs(s).traeger;
+  s.platziert = TURMTEILE.length - 2;
+  warte(s, 30);
+  assert.equal(s.platziert, TURMTEILE.length);
+  assert.ok(vorher > 0 && unterwegs(s).traeger <= 12);
+  for (const b of s.baender) for (let i = 1; i < b.ware.length; i++) assert.ok(b.ware[i - 1].ort - b.ware[i].ort >= BAND.abstand - 1e-6, 'nichts liegt übereinander');
 });
 
 test('Maschinen: Ofen startet und Walze läuft von allein', () => {
@@ -209,6 +291,10 @@ test('keine Sackgassen: nach beliebigem Herumprobieren geht es immer weiter', ()
       const alle = alleStationen(s);
       schritt(s, 0.1 + wuerfel(20) / 10, alle[wuerfel(alle.length)], { haelt: wuerfel(4) > 0, klick: wuerfel(2) > 0 });
       if (wuerfel(6) === 0) kaufe(s, ANGEBOT[wuerfel(ANGEBOT.length)].id);
+      if (wuerfel(9) === 0) {
+        if (beginneBand(s) && !legeBand(s, bandZelle(s, wuerfel(20) - 9, wuerfel(20) - 14), bandZelle(s, wuerfel(20) - 9, wuerfel(20) - 14, true))) s.bandbau = null;
+        else if (s.baender.length > 2) hebeBandAuf(s, s.baender[wuerfel(s.baender.length)]);
+      }
       if (wuerfel(8) === 0) { if (s.bau) stelleHin(s, zielOrt(s, wuerfel(20) - 9, wuerfel(20) - 14)) || brichBauAb(s); else if (wuerfel(2)) beginneBau(s); else hebeAuf(s, s.bauten[wuerfel(s.bauten.length || 1)]); }
       s.ereignisse.length = 0;
     }
@@ -239,14 +325,19 @@ test('Laufen: nie in Hindernisse hinein und nie über den Zaun', () => {
 test('Speichern und Laden: alles bleibt erhalten', () => {
   const s = spieleBis((x) => x.platziert >= 3 && formen(x)[0].zustand === 'kuehlt');
   Object.assign(s, { geld: 500 });
-  for (const id of ['schaufel', 'formen-1', 'form', 'ofen-1']) assert.ok(kaufe(s, id), id);
-  beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, 4, 3))); beginneBau(s);
+  for (const id of ['schaufel', 'formen-1', 'form', 'ofen-1', 'transport-1']) assert.ok(kaufe(s, id), id);
+  beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, 4, 3)));
+  s.lager.reverse(); beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, 2, -2.3)));
+  assert.ok(zieh(s, [2, -3], [2, -4.5])); s.walzwerk.traeger = 9; warte(s, 3.4); s.ereignisse.length = 0;
+  beginneBau(s);
   const t = entpacke(packe(s));
-  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft']) assert.deepEqual(t[k], s[k], k);
+  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft', 'baender', 'bandstuecke']) assert.deepEqual(t[k], s[k], k);
   assert.deepEqual(t.bauten.map((b) => [b.art, b.x, b.z, b.zustand]), s.bauten.map((b) => [b.art, b.x, b.z, b.zustand]));
   assert.deepEqual([t.bau, t.lager.length, t.arbeit, t.ereignisse], [null, 1, null, []], 'was man gerade hinstellt, kommt ins Lager');
   assert.equal(anzahl(entpacke(packe(t)), 'form'), 3);
-  assert.equal(new Set([...t.bauten, ...t.lager].map((b) => b.id)).size, 3);
+  assert.ok(t.baender[0].ware.length, 'auch was gerade auf dem Band fährt');
+  assert.equal(new Set([...t.bauten, ...t.lager, ...t.baender].map((b) => b.id)).size, 5);
+  assert.ok(t.naechsteId > Math.max(...t.baender.map((b) => b.id)));
 });
 
 test('Spielstand aus v0.2.0 läuft weiter', () => {
@@ -255,12 +346,23 @@ test('Spielstand aus v0.2.0 läuft weiter', () => {
   spieleBis((x) => x.platziert >= 40, { s });
 });
 
+test('Spielstand aus v0.3.0 läuft weiter, entfallenes Werkzeug wird erstattet', () => {
+  const alt = { version: 2, geld: 5, platziert: 40, spielzeit: 1500, gekauft: ['werkzeuge-1', 'gurt-2', 'zange-2', 'schaufel'], warBeimHaendler: true, hand: null, ofen: { erz: 2, kohle: 1, fluessig: 0, schmilzt: 1, rest: 3 }, walzwerk: { bloecke: 0, traeger: 1 }, bauten: [{ id: 1, art: 'form', x: -0.9, z: -1.2, dreh: 0, zustand: 'kuehlt', rest: 11, dauer: 12 }], lager: [], naechsteId: 2, figur: { x: 0, z: 3, blick: 0 } };
+  const s = entpacke(JSON.stringify(alt));
+  assert.deepEqual([s.geld, s.gekauft, s.baender, s.bandstuecke], [35, ['werkzeuge-1', 'schaufel'], [], 0]);
+  assert.deepEqual([koennen(s).walze, koennen(s).gurt, koennen(s).zange], [2, 2, 2], '„Zu zweit“ wirkt sofort');
+  assert.equal(entpacke(packe(s)).geld, 35, 'die Erstattung gibt es nur einmal');
+  spieleBis((x) => x.platziert >= 50, { s });
+});
+
 test('kaputte Spielstände bringen das Spiel nicht zum Absturz', () => {
   for (const text of ['', 'null', '[]', '{}', '{"version":99}', 'kein json', null]) assert.equal(entpacke(text), null);
   const s = entpacke('{"version":2,"geld":-5,"platziert":99999,"gekauft":["schaufel","quatsch","schaufel","form","__proto__"],"bauten":[{"art":"rakete"},{"art":"form","x":"a"}],"hand":{"art":"gold"},"figur":{"x":"a","z":1e9}}');
   assert.deepEqual([s.geld, s.platziert, s.gekauft, s.hand, s.figur.z], [0, TURMTEILE.length, ['schaufel'], null, GRENZE.z2]);
   assert.deepEqual([s.bauten.length, s.lager.length], [0, 1], 'eine Form ohne Platz landet im Lager');
   assert.match(naechsterSchritt({ ...s, platziert: 0, ofen: { erz: 9, kohle: 9, fluessig: 1, schmilzt: 0, rest: 0 } }).text, /Stell deine Form auf/);
+  const b = entpacke('{"version":3,"baender":[{"zellen":[[0,3],[0.5,3]],"ware":[{"art":"gold","ort":1},{"art":"erz","ort":"x"},{"art":"erz","ort":99}]},{"zellen":[[0,3],[2,3]]},{"zellen":[[0.3,3],[0.8,3]]},{"zellen":"nein"},null],"bandstuecke":-4}');
+  assert.deepEqual([b.baender.length, b.baender[0].ware, b.bandstuecke], [1, [{ art: 'erz', ort: 1 }], 0]);
   assert.equal(entpacke('{"version":2}').bauten.length, 1);
   assert.equal(entpacke('{"version":1}').bauten.length, 1);
 });

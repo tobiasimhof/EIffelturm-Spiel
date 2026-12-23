@@ -2,6 +2,9 @@
 
 import * as THREE from 'three';
 import { BAUARTEN } from '../daten/baustelle.js';
+import { ANFANG } from '../daten/werte.js';
+import { wegeVonArm } from '../regeln/transport.js';
+import { greifarm } from './baender.js';
 import { kasten, rolle, modell, glut, stoffEisen } from './formen.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
@@ -28,7 +31,7 @@ function form() {
     gruppe: g,
     zeige(b) {
       eisen.visible = b.zustand !== undefined && b.zustand !== 'leer';
-      stoffHeiss.userData.heiss(b.zustand === 'kuehlt' ? 0.18 + 0.82 * Math.min(1, b.rest / (b.dauer ?? 12)) : 0.12);
+      stoffHeiss.userData.heiss(b.zustand === 'kuehlt' ? 0.18 + 0.82 * Math.min(1, b.rest / (b.dauer ?? ANFANG.abkuehlen)) : 0.12);
     },
   };
 }
@@ -92,12 +95,13 @@ export function weltBalken() {
   };
 }
 
-export function baueBauten(zahnrad) {
+export function baueBauten(zahnrad, waren) {
   const gruppe = new THREE.Group(), steht = new Map();
   const NEU = {
     form,
     ruehrmaschine: () => dampfmaschine({ breite: 0.9, kessel: 0.6, farbe: KUPFER, raeder: [0.1], zahnrad }),
     walzmotor: () => dampfmaschine({ breite: 1.3, kessel: 0.95, farbe: GRUEN, raeder: [-0.2, 0.22], zahnrad }),
+    greifarm: () => greifarm(waren),
   };
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
   const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.55, depthWrite: false });
@@ -131,10 +135,10 @@ export function baueBauten(zahnrad) {
         m.gruppe.position.set(b.x, 0, b.z);
         m.gruppe.rotation.y = b.dreh ? Math.PI / 2 : 0;
         const an = !!laeuft[b.art];
-        m.zeige(b, an, dt);
+        m.zeige(b, an, dt, b.art === 'greifarm' ? wegeVonArm(s, b) : undefined);
         if (an && m.rauch) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
         m.balken.gruppe.position.set(b.x, 0.62, b.z);
-        m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? 12) + 0.001 : 0, kamera);
+        m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? ANFANG.abkuehlen) + 0.001 : 0, kamera);
       }
       for (const [art, o] of Object.entries(umrisse)) {
         o.visible = !!ort && s.bau?.baute.art === art;
