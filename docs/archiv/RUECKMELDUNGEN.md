@@ -2,6 +2,20 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – zum ersten Plan für v0.5.0
+
+- Wofür der Greifarm da ist, war nicht klar. Bänder werden wohl erst mit den Maschinen richtig nützlich.
+- Werkzeug ergibt wenig Sinn, wenn man bald automatisieren kann. In erfolgreichen Incremental Games arbeitet man zuerst lange mit immer besserem Werkzeug. Vorbild ist das Spiel, in dem man den Mond putzt.
+- Gewünschte Reihenfolge: Werkzeug bis 5 kg, dann viele Formen, dann Stärke und Walze, dann langsam automatisieren. Das Geld je Gang soll dabei von 1 auf 5 steigen.
+- Tragen soll über Stärke und XP laufen, das Walzen von mehreren Blöcken als Upgrade der Walze.
+- Greifarm freischalten und danach extra kaufen. Upgrade und Kauf überall trennen.
+- Gut: Bänder, die sich zu sauberen Ecken verbinden, und das Bezahlen beim Ziehen.
+- Wunsch: Eingang und Ausgang an Greifarm und Maschinen sehen.
+- Das Ablegen auf dem Walztisch und die Anzeige der Mengen waren im Plan unverständlich erklärt.
+- Das Spiel sieht schon gut aus. Frage, wie viel mit den vorhandenen Modellen noch möglich ist.
+
+**Daraus wurde:** v0.4.2, Entscheidungen Nr. 67 bis 71, neuer Plan für v0.5.0.
+
 ## 23.12.2026 – nach dem Spielen von v0.4.0
 
 - Anfangs etwas verwirrend, inzwischen gut. Nach 10 Minuten ist noch Lust da, weil die Upgrades bezahlbar sind und man schnell vorankommt.

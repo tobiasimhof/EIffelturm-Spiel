@@ -8,17 +8,17 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.4.1 vom 23.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
-| **Letzter Schritt** | v0.4.0 ist gespielt: Laden, Erklärungen, Klang und Tempo gefallen, nach 10 Minuten ist noch Lust da. Die Bestandsaufnahme zeigt, wo es hakt: gebündelte Verbesserungen, unklare Förderbänder und Käufe ohne Wirkung. |
-| **Nächster Schritt** | v0.5.0: die Grundlage aufräumen, keine neuen Funktionen. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. |
+| **Aktuelle Version** | v0.4.2 vom 23.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
+| **Letzter Schritt** | Plan für die Anfangsphase neu geschrieben: erst Werkzeug, dann Formen, dann Walze und Stärke, erst danach automatisieren. Vorbild ist „Moon Sweepers“, die Zahlen sind mit dem Test-Bot durchgespielt. |
+| **Nächster Schritt** | v0.5.0: die neue Anfangsphase. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. Danach v0.6.0 (Förderbänder und Greifarme verständlicher) und v0.7.0 (die Baustelle beleben). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Förderband bezahlen:** direkt beim Ziehen (Vorschlag) oder einzeln beim Händler?
-2. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
+1. **Stärke:** Bekommt man XP bei der Arbeit, für jeden getragenen Block und Träger (Vorschlag), oder nur an einem Trainingsgerät?
+2. **Material je Block:** Sind 2 kg Erz und 2 kg Kohle in Ordnung? Damit zählt Werkzeug von Anfang an.
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels
 5. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?

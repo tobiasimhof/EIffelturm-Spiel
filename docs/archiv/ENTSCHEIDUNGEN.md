@@ -70,3 +70,8 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 64 | 23.12.2026 | Nach v0.4.0 kommt zuerst eine Bestandsaufnahme statt neuer Funktionen. | Wenn die Grundlage nach wenigen Minuten keinen Spaß macht, helfen auch neue Funktionen nicht. |
 | 65 | 23.12.2026 | Zwei Stück tragen und zwei Blöcke walzen werden getrennte Verbesserungen. Ändert Nr. 61. Umsetzung in v0.5.0. | Vier Verbesserungen in einem Kauf sind unübersichtlich. Dass zwei Blöcke durch die Walze gehen, fiel erst spät auf. |
 | 66 | 23.12.2026 | Ein Bandstück kostet 1 Geld, es gibt keine Pakete mehr. Ergänzt Nr. 8. Umsetzung in v0.5.0. | Im Vergleich zum Eimer bekam man zu viel auf einmal. |
+| 67 | 23.12.2026 | Die Anfangsphase läuft zuerst über Werkzeug, dann Formen, dann Walze und Stärke. Automatisiert wird erst, wenn man im Schnitt 5 Geld je Gang bekommt. | Sonst lohnt sich Werkzeug nicht, weil man es bald nicht mehr braucht. So machen es auch erfolgreiche Spiele dieser Art. |
+| 68 | 23.12.2026 | Mehr tragen kommt über Stärke und XP, mehr walzen ist ein Upgrade der Walze. Präzisiert Nr. 65, ergänzt Nr. 28 und 29. | Die Figur und die Maschine verbessern sich getrennt. |
+| 69 | 23.12.2026 | Freischalten und Kaufen bleiben getrennt, auch beim Greifarm. Beim Freischalten ist nichts mehr dabei. | Ein Upgrade ist etwas anderes als eine Maschine, und man soll sich keine Zeit sparen. |
+| 70 | 23.12.2026 | Bandstücke bezahlt man beim Ziehen. Ergänzt Nr. 66. | Weniger Klicks, und man sieht sofort den Preis. |
+| 71 | 23.12.2026 | Greifarme und Maschinen zeigen Eingang und Ausgang. | Man soll sehen, wo ein Band hingehört. |
