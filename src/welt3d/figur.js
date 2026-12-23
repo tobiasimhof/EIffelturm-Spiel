@@ -12,7 +12,7 @@ export function baueFigur(gltf, dinge) {
   const mixer = new THREE.AnimationMixer(gltf.scene);
   // Jede Bewegung in „Körper“ und „Arme“ teilen: So kann die Figur laufen und dabei tragen
   const spiel = {};
-  for (const name of ['idle', 'walk', 'holding-both', 'interact-right', 'attack-melee-right']) {
+  for (const name of ['idle', 'walk', 'holding-both', 'interact-right']) {
     const clip = gltf.animations.find((a) => a.name === name);
     for (const [teil, filter] of [['arme', istArm], ['koerper', (s) => !istArm(s)]]) {
       const spuren = clip.tracks.filter(filter);
@@ -36,10 +36,12 @@ export function baueFigur(gltf, dinge) {
   halter.position.set(0, 0.34, 0.27);
   halter.add(...Object.values(dinge));
   gruppe.add(halter);
-  let zeit = 0, blick = null;
+  let zeit = 0, blick = null, geste = 0;
 
   return {
     gruppe,
+    // Kurze Handbewegung nach einem Klick
+    greif() { geste = 0.32; spiel.arme['interact-right'].time = spiel.koerper['interact-right'].time = 0; },
     zeige(s, dt, laeuft, arbeitet) {
       zeit += dt;
       const f = s.figur;
@@ -48,15 +50,19 @@ export function baueFigur(gltf, dinge) {
       const d = Math.atan2(Math.sin(f.blick - blick), Math.cos(f.blick - blick));
       blick += d * Math.min(1, dt * 12);
       gruppe.rotation.y = blick;
-      const nietet = arbeitet && s.arbeit?.id === 'platzieren' && s.arbeit.fortschritt > 0.25;
+      geste -= dt;
       const walzt = arbeitet && s.arbeit?.id === 'walzen' && s.arbeit.fortschritt > 0.04;
-      const traegt = s.hand && !nietet && !walzt;
-      const bewegung = laeuft ? 'walk' : nietet ? 'attack-melee-right' : arbeitet && !traegt ? 'interact-right' : 'idle';
+      // Beim Walzen liegt ein Block schon auf dem Tisch
+      const menge = (s.hand?.menge ?? 0) - (walzt && s.hand ? 1 : 0), traegt = menge > 0;
+      const bewegung = laeuft ? 'walk' : arbeitet || geste > 0 ? 'interact-right' : 'idle';
       mische('koerper', bewegung, dt);
-      mische('arme', traegt ? 'holding-both' : bewegung, dt);
+      mische('arme', traegt ? 'holding-both' : geste > 0 ? 'interact-right' : bewegung, dt);
       spiel.koerper.walk.timeScale = spiel.arme.walk.timeScale = 1.25;
       mixer.update(dt);
-      for (const [art, o] of Object.entries(dinge)) o.visible = s.hand?.art === art && !nietet && !walzt;
+      for (const [art, o] of Object.entries(dinge)) {
+        o.visible = traegt && s.hand.art === art;
+        if (o.visible) o.userData.menge(menge);
+      }
       halter.position.y = 0.34 + (laeuft ? Math.abs(Math.sin(zeit * 9)) * 0.025 : 0);
     },
   };

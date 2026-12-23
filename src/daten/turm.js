@@ -1,36 +1,82 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
-// v0.2.0: ein Probestück, der erste Fuß mit 64 Trägern. Der ganze Turm folgt später.
+//
+// Maßstab: 1 Meter = 0,32 Einheiten. Der ganze Turm hat am Ende 18.038 Teile.
+// Jetzt gibt es den ersten von vier Pfeilern, vom Boden bis zur ersten Etage (57,6 m).
 
-import { STATIONEN } from './baustelle.js';
+import { PFEILER } from './baustelle.js';
 
-const SOCKEL = 0.45; // Höhe der Steinsockel
-const STUFEN = 4;
-const STUFENHOEHE = 1.15;
+export const MASSSTAB = 0.32;
+export const SOCKEL_HOEHE = 0.6;
+const HOEHE = 57.6 * MASSSTAB - SOCKEL_HOEHE;
+const FELDER = 4; // große Kreuze übereinander
+const STUFEN = 4; // Stücke je Feld in den Eckstielen
+const MEHR_STEGE = 10; // so werden es glatt 1.500 Teile
+const ECKEN = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
 
-// Eckpunkte des Fußes in einer bestimmten Stufe: nach oben schmaler und leicht zur Turmmitte geneigt
-function ecken(stufe) {
-  const halb = 1.1 - stufe * 0.1;
-  const neigung = stufe * 0.16;
-  const { x, z } = STATIONEN.turm;
-  const y = SOCKEL + stufe * STUFENHOEHE;
-  return [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [x + a * halb + neigung, y, z + b * halb - neigung]);
+export const TURM_MITTE = { x: PFEILER.x + 50 * MASSSTAB, z: PFEILER.z - 50 * MASSSTAB };
+
+const misch = (a, b, t) => a.map((w, i) => w + (b[i] - w) * t);
+const laenge = (a, b) => Math.hypot(...a.map((w, i) => b[i] - w));
+
+// Ecke eines Vierecks auf Höhe t (0 = Sockel, 1 = erste Etage). Der Pfeiler wird nach oben
+// schmaler und neigt sich zur Turmmitte.
+function ecke(i, t, halb) {
+  const [a, b] = ECKEN[i], weg = 22.5 * MASSSTAB * (1.12 * t - 0.12 * t * t);
+  return [PFEILER.x + weg + a * halb, SOCKEL_HOEHE + HOEHE * t, PFEILER.z - weg + b * halb];
+}
+const mitteHalb = (t) => 3.55 - 1.45 * t; // Abstand der Eckstiele von der Pfeilermitte
+// Jeder Eckstiel ist selbst ein kleiner Gitterkasten mit vier Kanten
+function kante(stiel, k, t) {
+  const m = ecke(stiel, t, mitteHalb(t)), d = 0.42 - 0.12 * t;
+  return [m[0] + ECKEN[k][0] * d, m[1], m[2] + ECKEN[k][1] * d];
 }
 
-function ersterFuss() {
+// Eine lange Strecke in Trägerlängen teilen
+function stuecke(von, bis, art, n = Math.max(1, Math.round(laenge(von, bis) / 1.35))) {
+  return Array.from({ length: n }, (_, i) => ({ art, von: misch(von, bis, i / n), bis: misch(von, bis, (i + 1) / n) }));
+}
+
+function pfeiler() {
   const teile = [];
-  for (let s = 0; s < STUFEN; s++) {
-    const unten = ecken(s);
-    const oben = ecken(s + 1);
-    for (let i = 0; i < 4; i++) teile.push({ art: 'stuetze', stufe: s, von: unten[i], bis: oben[i] });
-    for (let i = 0; i < 4; i++) teile.push({ art: 'riegel', stufe: s, von: oben[i], bis: oben[(i + 1) % 4] });
-    for (let i = 0; i < 4; i++) {
-      teile.push({ art: 'strebe', stufe: s, von: unten[i], bis: oben[(i + 1) % 4] });
-      teile.push({ art: 'strebe', stufe: s, von: unten[(i + 1) % 4], bis: oben[i] });
+  let mehrStege = MEHR_STEGE;
+  // Ring um den Fuß jedes Eckstiels
+  for (let e = 0; e < 4; e++) for (let k = 0; k < 4; k++) teile.push({ art: 'ring', von: kante(e, k, 0), bis: kante(e, (k + 1) % 4, 0) });
+  for (let feld = 0; feld < FELDER; feld++) {
+    for (let st = 0; st < STUFEN; st++) {
+      const u = (feld + st / STUFEN) / FELDER, o = (feld + (st + 1) / STUFEN) / FELDER;
+      for (let e = 0; e < 4; e++) {
+        for (let k = 0; k < 4; k++) teile.push({ art: 'kante', von: kante(e, k, u), bis: kante(e, k, o) });
+        for (let k = 0; k < 4; k++) teile.push({ art: 'strebe', von: kante(e, (k + st) % 4, u), bis: kante(e, (k + st + 1) % 4, o) });
+        for (let k = 0; k < 4; k++) teile.push({ art: 'ring', von: kante(e, k, o), bis: kante(e, (k + 1) % 4, o) });
+      }
     }
+    const u = feld / FELDER, o = (feld + 1) / FELDER;
+    // Auf jeder Seite ein großes Kreuz aus Doppelträgern
+    for (let e = 0; e < 4; e++) {
+      const f = (e + 1) % 4;
+      for (const [a, b] of [[e, f], [f, e]]) {
+        const A = ecke(a, u, mitteHalb(u)), B = ecke(b, o - 0.045, mitteHalb(o));
+        // Die zweite Strebe läuft knapp außen an der ersten vorbei
+        const weit = a === e ? 0 : 0.09, aussen = [weit * (ECKEN[e][0] + ECKEN[f][0]), 0, weit * (ECKEN[e][1] + ECKEN[f][1])];
+        const plus = (p, y) => [p[0] + aussen[0], p[1] + y, p[2] + aussen[2]], hoch = 0.17, runter = -0.17;
+        const eins = stuecke(plus(A, hoch), plus(B, hoch), 'kreuz'), zwei = stuecke(plus(A, runter), plus(B, runter), 'kreuz', eins.length);
+        eins.forEach((t, i) => { teile.push(t, zwei[i]); if (i % 2 === 0 || mehrStege-- > 0) teile.push({ art: 'steg', von: zwei[i].bis, bis: t.bis }); });
+      }
+    }
+    // Darüber rundherum ein Gitterträger
+    for (let e = 0; e < 4; e++) {
+      const f = (e + 1) % 4;
+      const oben = stuecke(ecke(e, o, mitteHalb(o)), ecke(f, o, mitteHalb(o)), 'riegel');
+      const unten = stuecke(ecke(e, o - 0.04, mitteHalb(o)), ecke(f, o - 0.04, mitteHalb(o)), 'riegel', oben.length);
+      oben.forEach((t, i) => {
+        teile.push(unten[i], t, { art: 'steg', von: unten[i].von, bis: t.bis });
+        if (i) teile.push({ art: 'steg', von: unten[i].von, bis: t.von });
+      });
+    }
+    // Innen ein Kreuz, damit sich nichts verzieht
+    for (const [a, b] of [[0, 2], [1, 3]]) teile.push(...stuecke(ecke(a, o, mitteHalb(o)), ecke(b, o, mitteHalb(o)), 'riegel'));
   }
   return teile;
 }
 
-export const SOCKEL_HOEHE = SOCKEL;
-export const SOCKEL_ECKEN = ecken(0);
-export const TURMTEILE = ersterFuss();
+export const TURMTEILE = pfeiler();

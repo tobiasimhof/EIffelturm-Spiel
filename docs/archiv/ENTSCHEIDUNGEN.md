@@ -54,3 +54,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 48 | 23.12.2026 | Das Geld je Träger hängt nicht von der Höhe ab. Mehr Geld kommt über polierte Träger und Glück, Glanzstücke bringen deutlich mehr. | Der Fokus soll sich später aufs Polieren und aufs Glück verschieben. |
 | 49 | 23.12.2026 | v0.2.0 zeigt nur den ersten Fuß als Probestück mit 64 Trägern. | Erst soll sich die Handarbeit gut anfühlen, dann lohnt sich der große Bauplan. |
 | 50 | 23.12.2026 | Fast alle Handgriffe gehen mit einem kurzen Tastendruck. Halten muss man nur, wenn man das Eisen aus dem Ofen lässt und wenn man es durch die Walze zieht. Umsetzung in v0.3.0. | Ständiges Halten stört. Bei den zwei schweren Handgriffen passt es. |
+| 51 | 23.12.2026 | Das Rühren startet man mit einem Klick, danach arbeitet der Ofen allein. Ergänzt Nr. 50. | In der Zeit kann man schon Nachschub holen. |
+| 52 | 23.12.2026 | Mit dem Tragegurt trägt man 2, später 3 Träger. Vorläufig, erst ausprobieren. Das Training soll später noch mehr erlauben. Ergänzt Nr. 29. | Sonst ist das Laufen der Engpass, und andere Käufe bringen wenig. |
+| 53 | 23.12.2026 | Träger gibt man unten an einem Seilzug ab, das Nieten passiert oben von allein. Geld gibt es sofort. | Man kann gleich weiterlaufen, und hohe Teile sind kein Problem. |
+| 54 | 23.12.2026 | Der erste Pfeiler hat 1.500 Träger und seine endgültige Größe. Ersetzt das Probestück aus Nr. 49. | Er ist schon ein Teil des fertigen Turms und muss später nicht neu gebaut werden. |
+| 55 | 23.12.2026 | Die ersten zwei Maschinen sind Rührmaschine und Walzmotor. Sie rasten neben Ofen und Walzwerk ein. | Sie ersetzen genau die Handgriffe, die am meisten Zeit kosten. |
+| 56 | 23.12.2026 | Preise zwischen 8 und 60 Geld, Ziel sind 3 bis 6 Minuten zwischen zwei Käufen. Präzisiert Nr. 40. | Mit einem Bot nach den echten Regeln gemessen. |

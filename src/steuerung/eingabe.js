@@ -1,22 +1,25 @@
 // Tastatur, Maus und Stift. Meldet nur, was gedrückt ist, entscheidet nichts.
 //
-// Maus: ins Bild klicken fängt den Zeiger, dann einfach umsehen.
-// Stift oder Finger (und Maus, wenn das Fangen nicht geht): ziehen, um sich umzusehen.
+// Maus: ins Bild klicken fängt den Zeiger, dann einfach umsehen. Linke Taste = E.
+// Stift oder Finger (und Maus, wenn das Fangen nicht geht): ziehen, um sich umzusehen,
+// antippen = E drücken, ruhig liegen lassen = E halten.
 
 const TASTEN = {
-  KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun',
+  KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun', KeyQ: 'umstellen', KeyR: 'drehen',
   ArrowUp: 'blickHoch', ArrowDown: 'blickRunter', ArrowLeft: 'blickLinks', ArrowRight: 'blickRechts',
 };
-const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun' };
+const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun', q: 'umstellen', r: 'drehen' };
 const wofuer = (e) => TASTEN[e.code] ?? BUCHSTABEN[e.key?.toLowerCase()];
+const TIPP_WEG = 9, TIPP_ZEIT = 350, HALTEN_AB = 230; // Pixel und Millisekunden
 
-export function baueEingabe(leinwand, { aufMenue, aufErsteTaste = () => {} }) {
-  const gedrueckt = new Set();
-  let dx = 0, dy = 0, rad = 0, aktiv = false, ziehtMit = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
+export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
+  const gedrueckt = new Set(), geklickt = new Set();
+  let dx = 0, dy = 0, rad = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
   const gefangen = () => document.pointerLockElement === leinwand;
+  const runter = (t) => { if (!gedrueckt.has(t)) geklickt.add(t); gedrueckt.add(t); };
+  const hoch = (t) => gedrueckt.delete(t);
 
   addEventListener('keydown', (e) => {
-    aufErsteTaste();
     if (e.key === 'Escape' || (e.code === 'KeyP' && !e.repeat)) {
       // Esc löst den gefangenen Zeiger und kommt je nach Browser zusätzlich als Taste an
       if (!e.repeat && performance.now() - menueSeit > 300) aufMenue();
@@ -26,17 +29,25 @@ export function baueEingabe(leinwand, { aufMenue, aufErsteTaste = () => {} }) {
     if (!aktiv || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '+' || e.key === '-') { rad += e.key === '+' ? -1 : 1; return; }
     const t = wofuer(e);
-    if (t) { gedrueckt.add(t); e.preventDefault(); }
+    if (!t) return;
+    e.preventDefault();
+    if (!e.repeat) runter(t);
   });
-  addEventListener('keyup', (e) => { const t = wofuer(e); if (t) gedrueckt.delete(t); });
+  addEventListener('keyup', (e) => { const t = wofuer(e); if (t) hoch(t); });
   addEventListener('blur', () => gedrueckt.clear());
 
   leinwand.addEventListener('pointerdown', (e) => {
     zeigerArt = e.pointerType;
     if (!aktiv) return;
+    if (gefangen()) { if (e.button === 0) runter('tun'); return; }
     if (e.pointerType === 'mouse') api.fange();
-    if (gefangen() || ziehtMit !== null) return;
-    ziehtMit = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (zieht !== null) return;
+    const kannFangen = e.pointerType === 'mouse' && api.brauchtKlick(); // dieser Klick fängt nur die Maus
+    zieht = { id: e.pointerId, x: e.clientX, y: e.clientY, weg: 0, seit: performance.now(), haelt: false, stumm: kannFangen };
+    if (!kannFangen) {
+      const meins = zieht;
+      meins.warte = setTimeout(() => { if (zieht === meins && meins.weg < TIPP_WEG) { meins.haelt = true; runter('tun'); } }, HALTEN_AB);
+    }
     try { leinwand.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
   });
   leinwand.addEventListener('pointermove', (e) => {
@@ -46,15 +57,33 @@ export function baueEingabe(leinwand, { aufMenue, aufErsteTaste = () => {} }) {
       if (Math.abs(e.movementX) + Math.abs(e.movementY) < 600) { dx += e.movementX; dy += e.movementY; }
       return;
     }
-    if (ziehtMit?.id !== e.pointerId) return;
-    dx += (e.clientX - ziehtMit.x) * 1.4; dy += (e.clientY - ziehtMit.y) * 1.4;
-    ziehtMit.x = e.clientX; ziehtMit.y = e.clientY;
+    if (zieht?.id !== e.pointerId) return;
+    const mx = e.clientX - zieht.x, my = e.clientY - zieht.y;
+    zieht.x = e.clientX; zieht.y = e.clientY; zieht.weg += Math.hypot(mx, my);
+    // Eine ruhige Hand zittert auch: erst ab ein paar Pixeln dreht sich die Kamera
+    if (zieht.haelt || zieht.weg < TIPP_WEG) return;
+    dx += mx * 1.4; dy += my * 1.4;
   });
-  const los = (e) => { if (ziehtMit?.id === e.pointerId) ziehtMit = null; };
+  const los = (e) => {
+    if (e.pointerType === 'mouse' && e.button === 0) hoch('tun');
+    if (zieht?.id !== e.pointerId) return;
+    clearTimeout(zieht.warte);
+    if (zieht.haelt) hoch('tun');
+    else if (e.type === 'pointerup' && aktiv && !zieht.stumm && zieht.weg < TIPP_WEG && performance.now() - zieht.seit < TIPP_ZEIT) geklickt.add('tun');
+    zieht = null;
+  };
   leinwand.addEventListener('pointerup', los);
   leinwand.addEventListener('pointercancel', los);
   leinwand.addEventListener('contextmenu', (e) => e.preventDefault());
   leinwand.addEventListener('wheel', (e) => { if (aktiv) rad += Math.sign(e.deltaY) * Math.min(1.5, Math.abs(e.deltaY) / 80); e.preventDefault(); }, { passive: false });
+
+  // Die Hinweise unten im Bild sind auch Knöpfe
+  for (const [t, o] of Object.entries(knoepfe)) {
+    o.addEventListener('pointerdown', (e) => { if (!aktiv) return; e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch { /* egal */ } runter(t); });
+    for (const art of ['pointerup', 'pointercancel', 'lostpointercapture']) o.addEventListener(art, () => hoch(t));
+    o.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
   document.addEventListener('pointerlockchange', () => {
     if (gefangen()) fehlversuche = 0;
     else if (aktiv) { menueSeit = performance.now(); aufMenue(); }
@@ -70,15 +99,16 @@ export function baueEingabe(leinwand, { aufMenue, aufErsteTaste = () => {} }) {
     },
     aktiv(an) {
       aktiv = an;
-      if (an) return;
-      gedrueckt.clear(); ziehtMit = null; dx = dy = rad = 0;
-      if (gefangen()) document.exitPointerLock();
+      gedrueckt.clear(); geklickt.clear();
+      if (zieht) clearTimeout(zieht.warte);
+      zieht = null; dx = dy = rad = 0;
+      if (!an && gefangen()) document.exitPointerLock();
     },
     // Kann der Browser den Zeiger nicht fangen (manche Tablets), bleibt das Ziehen
     brauchtKlick: () => aktiv && zeigerArt === 'mouse' && !gefangen() && !!leinwand.requestPointerLock && fehlversuche < 3,
     ist: (t) => gedrueckt.has(t),
-    // Bewegung seit dem letzten Bild
-    hole() { const r = { dx, dy, rad }; dx = dy = rad = 0; return r; },
+    // Bewegung und Klicks seit dem letzten Bild
+    hole() { const r = { dx, dy, rad, klicks: new Set(geklickt) }; dx = dy = rad = 0; geklickt.clear(); return r; },
   };
   return api;
 }

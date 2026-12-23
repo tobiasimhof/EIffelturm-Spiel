@@ -1,31 +1,31 @@
-// Alle Zahlen für Tempo, Mengen und Geld. Wer die Balance ändern will, ändert nur hier etwas.
+// Alle Zahlen für Tempo, Mengen und Geld. Preise stehen in angebot.js.
 
-// Sekunden, die man die Taste halten muss (Abkühlen läuft von allein)
+// Sekunden. „herauslassen“ und „walzen“ muss man halten, der Rest läuft von allein.
 export const ZEITEN = {
-  aufnehmen: 1,
-  einwerfen: 0.4,
-  ruehren: 5,
-  kelleFuellen: 1,
-  giessen: 1,
-  abkuehlen: 12,
-  blockNehmen: 0.5,
-  walzen: 4,
-  traegerNehmen: 0.5,
-  platzieren: 4,
+  schmelzen: 5,
+  herauslassen: 1.5,
 };
 
 export const MENGEN = {
-  handKg: 1, // so viel Erz oder Kohle passt in die Hand
   erzJeTraeger: 1,
   kohleJeTraeger: 1,
-  traegerTragen: 1,
-  formen: 1,
+};
+
+// Was man ohne Käufe kann. Käufe überschreiben einzelne Werte (angebot.js, „wirkt“).
+export const ANFANG = {
+  hol: 1, // kg Erz oder Kohle auf einmal
+  kelle: 1, // Formen, die eine Kelle füllt
+  zange: 1, // Blöcke auf einmal
+  gurt: 1, // Träger auf einmal
+  ofen: 1, // Portionen je Schmelze (1 Portion = 1 Träger)
+  abkuehlen: 12, // Sekunden in der Form
+  walzen: 4, // Sekunden je Block
 };
 
 export const GELD = { jeTraeger: 1 };
 
 export const FIGUR = {
-  tempo: 3.4, // Schritte: Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß)
+  tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß)
   radius: 0.24,
   reichweite: 0.75, // so nah muss man am Rand einer Station stehen
 };

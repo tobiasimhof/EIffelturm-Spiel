@@ -1,8 +1,11 @@
-// Spielt nur mit den Regeln, ohne Grafik: sucht den Weg zum nächsten Ziel und hält dort E.
+// Spielt nur mit den Regeln, ohne Grafik: sucht den Weg zum nächsten Ziel, klickt oder hält dort E,
+// kauft immer das Günstigste und stellt es auf.
 
-import { neuesSpiel, schritt, naechsterSchritt, aktionAn } from '../src/regeln/spiel.js';
-import { bewege, stationenInReichweite } from '../src/regeln/bewegung.js';
-import { STATIONEN, HINDERNISSE } from '../src/daten/baustelle.js';
+import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
+import { bewege } from '../src/regeln/bewegung.js';
+import { kaufbarBei, kaufe, preisVon } from '../src/regeln/ausbau.js';
+import { alleStationen, alleHindernisse, beginneBau, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
+import { STATIONEN } from '../src/daten/baustelle.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
 
@@ -24,8 +27,8 @@ function versperrt(a, b, o, luft) {
 }
 
 // Nächster Wegpunkt auf dem kürzesten Weg zum Ziel (um Ecken herum)
-export function wegpunkt(von, ziel) {
-  const andere = HINDERNISSE.filter((o) => o !== ziel);
+export function wegpunkt(von, ziel, hindernisse) {
+  const andere = hindernisse.filter((o) => o.schluessel !== ziel.schluessel);
   // Der erste Schritt darf knapper sein, falls man schon dicht an einer Wand steht
   const frei = (a, b) => !andere.some((o) => versperrt(a, b, o, a === von ? 0.2 : LUFT - 0.06));
   if (frei(von, ziel)) return ziel;
@@ -51,19 +54,44 @@ export function wegpunkt(von, ziel) {
   return knoten[i];
 }
 
-export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel() } = {}) {
-  let punkt = null, neuBei = 0;
+
+// Gute Plätze für weitere Formen, in dieser Reihenfolge
+export const PLAETZE = [[-0.9, -2.2], [-0.9, -3.2], [-0.8, 0.4], [-3.4, -3.4], [0.9, 0.4], [-2.8, 0.8], [2.6, 0.6]];
+
+// Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
+export function stelleAllesAuf(s) {
+  while (s.lager.length) {
+    beginneBau(s);
+    const { baute } = s.bau, st = { ruehrmaschine: STATIONEN.ofen, walzmotor: STATIONEN.walzwerk }[baute.art];
+    const orte = st ? [zielOrt(s, st.x - 3, st.z), zielOrt(s, st.x, st.z - 2), zielOrt(s, st.x + 2, st.z)] : PLAETZE.map(([x, z]) => ({ x, z }));
+    const ort = orte.find((o) => passt(s, baute, o.x, o.z, 0));
+    if (!ort) throw new Error(`Kein Platz für ${baute.art}`);
+    stelleHin(s, ort);
+  }
+}
+
+// kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten
+export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [] } = {}) {
+  let punkt = null, neuBei = 0, will = null;
   while (!ziel(s)) {
     if (s.spielzeit > maxSekunden) throw new Error(`Nicht geschafft in ${maxSekunden} s: ${JSON.stringify(s)}`);
-    const soll = STATIONEN[naechsterSchritt(s).ziel];
-    const nah = stationenInReichweite(s.figur);
-    const dort = soll && nah.includes(soll);
-    if (soll && !dort) {
-      if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll); neuBei = s.spielzeit + 0.2; }
-      bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt);
+    if (kauft && !s.hand && !will) will = ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
+    const id = will?.bei ?? naechsterSchritt(s).ziel;
+    const soll = alleStationen(s).find((st) => st.schluessel === id);
+    const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
+    if (dort && will) {
+      kaeufe.push({ name: will.name, preis: preisVon(s, will), min: s.spielzeit / 60, traeger: s.platziert });
+      kaufe(s, will.id);
+      stelleAllesAuf(s);
+      for (let i = 0; i < 4 / dt; i++) schritt(s, dt, null); // 4 Sekunden im Fenster des Händlers
+      will = null;
+      continue;
     }
-    const station = nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? null;
-    schritt(s, dt, station, dort);
+    if (soll && !dort) {
+      if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, alleHindernisse(s)); neuBei = s.spielzeit + 0.4; }
+      bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt, alleHindernisse(s));
+    }
+    schritt(s, dt, hier, { haelt: dort, klick: dort });
     s.ereignisse.length = 0;
   }
   return s;

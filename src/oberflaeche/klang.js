@@ -11,6 +11,11 @@ export const GERAEUSCHE = {
   glocke: { dateien: ['impact-sounds/impactBell_heavy_000'], laut: 0.5 },
   geld: { dateien: ['interface-sounds/confirmation_001'], laut: 0.5 },
   klick: { dateien: ['interface-sounds/click_001'], laut: 0.5 },
+  auf: { dateien: ['interface-sounds/open_001'], laut: 0.45 },
+  zu: { dateien: ['interface-sounds/close_001'], laut: 0.45 },
+  kauf: { dateien: ['interface-sounds/confirmation_002'], laut: 0.55 },
+  nein: { dateien: ['interface-sounds/error_004'], laut: 0.4 },
+  hinstellen: { dateien: ['interface-sounds/drop_001'], laut: 0.8 },
 };
 
 export function baueKlang(laut) {

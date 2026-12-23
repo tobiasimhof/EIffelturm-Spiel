@@ -1,6 +1,10 @@
-// Startet alle Browser-Tests gleichzeitig. Aufruf: npm run test:browser
+// Startet alle Browser-Tests, höchstens drei gleichzeitig (mehr macht sie nur langsamer). Aufruf: npm run test:browser
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-for (const [name, ...mehr] of [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['steuerung'], ['stift']]) {
-  spawn(process.execPath, [path.join(__dirname, `${name}.cjs`), ...mehr], { stdio: 'inherit' }).on('exit', (code) => { if (code) process.exitCode = 1; });
+const offen = [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['steuerung'], ['stift'], ['handel']];
+function naechster() {
+  if (!offen.length) return;
+  const [name, ...mehr] = offen.shift();
+  spawn(process.execPath, [path.join(__dirname, `${name}.cjs`), ...mehr], { stdio: 'inherit' }).on('exit', (code) => { if (code) process.exitCode = 1; naechster(); });
 }
+for (let i = 0; i < 3; i++) naechster();

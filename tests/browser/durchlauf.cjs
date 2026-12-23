@@ -1,73 +1,80 @@
-// Spielt mit echter Tastatur: schaut sich mit der Maus um, läuft mit W, hält E, prüft Anzeigen und Spielstand.
-// Aufruf mit „anfang“ (erster Träger ab null) oder „ende“ (letzter Träger des Fußes)
+// Spielt einen ganzen Kreislauf im Browser: schaut sich mit der Maus um, läuft mit W, drückt oder hält E.
+// Aufruf mit „anfang“ (erster Träger ab null) oder „ende“ (letzter Träger des Pfeilers)
+//
+// Gelenkt wird in der Seite selbst, mit denselben Ereignissen wie von einer echten Tastatur und Maus.
+// Von außen kämen sie auf einem Testrechner ohne Grafikkarte sekundenlang verspätet an.
 
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
 
-(async () => {
-  const { wegpunkt } = await import('../bot.js');
-  const { STATIONEN } = await import('../../src/daten/baustelle.js');
-  const ende = process.argv[2] === 'ende', anzahl = ende ? 64 : 1;
-  const t = await starte({ breite: 960, hoehe: 540 });
-  // Beim Laufen echtes Tempo, beim Halten von E vorspulen (die Zeiten prüfen die Regel-Tests)
-  let schnell = 1;
-  const tempo = async (w) => { if (w !== schnell) { schnell = w; await t.seite.evaluate((x) => { window.__spiel.tempo = x; }, w); } };
-  const { seite } = t;
-  const unten = new Set();
-  const halte = async (tasten) => {
-    for (const k of [...unten]) if (!tasten.includes(k)) { unten.delete(k); await seite.keyboard.up(k); }
-    for (const k of tasten) if (!unten.has(k)) { unten.add(k); await seite.keyboard.down(k); }
+async function spiele(anzahl) {
+  const { wegpunkt } = await import('/tests/bot.js');
+  const { FEST } = await import('/src/daten/baustelle.js');
+  const s = window.__spiel, unten = new Set(), texte = new Set();
+  const taste = (art, k) => window.dispatchEvent(new KeyboardEvent(art, { code: `Key${k}`, key: k.toLowerCase(), bubbles: true }));
+  const halte = (...tasten) => {
+    for (const k of [...unten]) if (!tasten.includes(k)) { unten.delete(k); taste('keyup', k); }
+    for (const k of tasten) if (!unten.has(k)) { unten.add(k); taste('keydown', k); }
   };
+  const sichtbar = (id) => !document.getElementById(id).hidden;
+  let klickPause = 0;
+  return new Promise((fertig) => {
+    const uhr = setInterval(() => {
+      if (s.stand.platziert >= anzahl) { clearInterval(uhr); halte(); s.tempo = 1; fertig([...texte].sort()); return; }
+      const { ziel, text } = s.naechster(), st = s.stationen().find((x) => x.schluessel === ziel);
+      if (s.hier()?.schluessel !== ziel) {
+        // Wie ein Mensch: mit der Maus zum Ziel schauen und W drücken
+        s.tempo = 1;
+        const f = s.stand.figur, p = wegpunkt(f, st, [...FEST, ...s.stationen().filter((x) => x.baute)]);
+        const w = s.kamera.drehung - Math.atan2(f.x - p.x, f.z - p.z), dx = Math.atan2(Math.sin(w), Math.cos(w)) / 0.0026;
+        for (let i = 0; i < 4; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: dx / 4, movementY: 0, pointerType: 'mouse' }));
+        halte('W');
+      } else if (!sichtbar('tun')) { halte(); s.tempo = /^Warte/.test(text) ? 3 : 1; }
+      else if (sichtbar('tun-halten')) {
+        // Beim Halten und Warten vorspulen, die Zeiten prüfen die Regel-Tests
+        texte.add(`${document.getElementById('tun-text').textContent} (halten)`);
+        s.tempo = 3; halte('E');
+      } else {
+        texte.add(document.getElementById('tun-text').textContent);
+        s.tempo = 1; halte();
+        if (klickPause-- <= 0) { klickPause = 5; taste('keydown', 'E'); taste('keyup', 'E'); }
+      }
+    }, 30);
+  });
+}
+
+(async () => {
+  const ende = process.argv[2] === 'ende', anzahl = ende ? 1500 : 1;
+  const t = await starte({ breite: 960, hoehe: 540 }), { seite } = t;
+  seite.setDefaultTimeout(80000);
   try {
     await t.oeffne();
     if (ende) {
-      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 1, geld: 63, platziert: 63, spielzeit: 1800, hand: { art: 'erz', menge: 1 }, ofen: { erz: 0, kohle: 1 }, figur: { x: -5, z: 0.5, blick: 0 } })));
+      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 2, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, hand: { art: 'erz', menge: 1 }, ofen: { erz: 0, kohle: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: -5, z: 0.5, blick: 0 } })));
       await t.oeffne();
     }
-
-    await seite.evaluate(() => document.getElementById('spielen').click());
-    const start = Date.now(), texte = new Set();
-    for (;;) {
-      const z = await seite.evaluate(() => {
-        const s = window.__spiel;
-        return { f: s.stand.figur, ziel: s.naechster().ziel, nah: s.nah().map((x) => x.name), platziert: s.stand.platziert, geld: s.stand.geld,
-          a: s.stand.arbeit, zeit: s.stand.spielzeit, zustand: s.zustand,
-          tun: document.getElementById('tun').hidden ? null : document.getElementById('tun-text').textContent };
-      });
-      assert.equal(z.zustand, 'spiel');
-      if (z.tun) texte.add(z.tun);
-      if (z.platziert >= anzahl) { console.log(`   ${ende ? 'letzter' : 'erster'} Träger bei ${z.zeit.toFixed(0)} s Spielzeit, ${Math.round((Date.now() - start) / 1000)} s echt`); break; }
-      if (Date.now() - start > 170000) throw new Error(`Zu langsam: ${JSON.stringify(z)}`);
-      const st = STATIONEN[z.ziel];
-      if (z.nah.includes(st.name)) {
-        await halte(['e']);
-        await tempo(3);
-      } else {
-        await tempo(1);
-        // Wie ein Mensch: mit der Maus zum Ziel schauen und W drücken
-        const p = wegpunkt(z.f, st);
-        await seite.evaluate((q) => {
-          const s = window.__spiel, f = s.stand.figur, w = s.kamera.drehung - Math.atan2(f.x - q.x, f.z - q.z);
-          const dx = Math.atan2(Math.sin(w), Math.cos(w)) / 0.0026;
-          for (let i = 0; i < 4; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: dx / 4, movementY: 0, pointerType: 'mouse' }));
-        }, p);
-        await halte(['w']);
-      }
-      await seite.waitForTimeout(15);
-    }
-    await halte([]);
-    if (!ende) assert.deepEqual([...texte].sort(), ['Block herausnehmen', 'Eisen umrühren', 'Erz aufnehmen', 'In den Ofen werfen', 'In die Form gießen', 'Kelle füllen', 'Kohle aufnehmen', 'Träger aufnehmen', 'Träger festnieten', 'Zum Träger walzen']);
-    await seite.waitForTimeout(300);
-    assert.equal(await seite.textContent('#geld'), String(anzahl));
-    assert.equal(await seite.textContent('#traeger'), `${anzahl} / 64`);
-    if (ende) { assert.match(await seite.textContent('#ziel'), /Der erste Fuß steht!/); }
+    await seite.click('#spielen');
+    await seite.waitForFunction(() => !!document.pointerLockElement);
+    const start = Date.now();
+    const zuLange = new Promise((_, nein) => { setTimeout(() => nein(new Error('Zu langsam')), 75000).unref(); });
+    const texte = await Promise.race([seite.evaluate(spiele, anzahl), zuLange]);
+    console.log(`   ${ende ? 'letzter' : 'erster'} Träger bei ${Math.round(await seite.evaluate(() => window.__spiel.stand.spielzeit))} s Spielzeit, ${Math.round((Date.now() - start) / 1000)} s echt`);
+    if (!ende) assert.deepEqual(texte, ['Block herausnehmen', 'Durch die Walze ziehen (halten)', 'Eisen herauslassen (halten)', 'Erz nehmen', 'Hochziehen lassen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle nehmen', 'Rühren und schmelzen', 'Träger nehmen']);
+    const geld = ende ? '701' : '1';
+    await seite.waitForFunction((g) => document.getElementById('geld').textContent === g, geld);
+    assert.equal(await seite.textContent('#traeger'), `${ende ? '1.500' : 1} / 1.500`);
+    if (ende) assert.match(await seite.textContent('#ziel'), /Der erste Pfeiler steht!/);
     // Neu laden: Der Spielstand ist noch da
     await t.oeffne();
     assert.equal(await seite.textContent('#spielen'), 'Weiterspielen');
-    assert.equal(await seite.textContent('#geld'), String(anzahl));
-    assert.ok((await seite.evaluate(() => window.__spiel.stand.spielzeit)) > 30);
+    assert.equal(await seite.textContent('#geld'), geld);
+    assert.ok((await seite.evaluate(() => window.__spiel.stand.spielzeit)) > 20);
     assert.deepEqual(t.fehler, []);
     console.log(`ok: Durchlauf mit Tastatur, ${ende ? 'Ende' : 'Anfang'}`);
-  } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Durchlauf', e); await t.foto('durchlauf-fehler'); }
+  } catch (e) {
+    process.exitCode = 1;
+    console.error('FEHLGESCHLAGEN: Durchlauf', e, await seite.evaluate(() => JSON.stringify([window.__spiel?.naechster(), window.__spiel?.stand])).catch(() => ''));
+    await t.foto('durchlauf-fehler');
+  }
   await t.zu();
 })();

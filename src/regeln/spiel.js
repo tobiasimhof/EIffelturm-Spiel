@@ -1,13 +1,18 @@
-// Die Spielregeln der Handarbeit. Kennt weder 3D noch Oberfläche.
+// Die Spielregeln der Herstellung. Kennt weder 3D noch Oberfläche.
 //
-// Der Kreislauf: Erz und Kohle holen, in den Ofen werfen, rühren, mit der Kelle in die Form gießen,
-// abkühlen lassen, Block herausnehmen, walzen, Träger zum Turm tragen, platzieren, Geld.
+// Der Kreislauf: Erz und Kohle holen, in den Ofen werfen, Schmelze starten, mit der Kelle in die Form gießen,
+// abkühlen lassen, Block herausnehmen, walzen, Träger zum Seilzug tragen, Geld.
+// Klicken löst genau einen Handgriff aus. Halten muss man nur beim Herauslassen und beim Walzen.
 
 import { ZEITEN, MENGEN, GELD } from '../daten/werte.js';
-import { START } from '../daten/baustelle.js';
+import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
+import { WARE } from '../daten/angebot.js';
+import { koennen, lageVon, kaufbarBei } from './ausbau.js';
+import { alleStationen, hatBaute } from './bauen.js';
+import { stationenInReichweite } from './bewegung.js';
 
-export const STAND_VERSION = 1;
+export const STAND_VERSION = 2;
 
 export function neuesSpiel() {
   return {
@@ -15,155 +20,250 @@ export function neuesSpiel() {
     geld: 0,
     platziert: 0,
     spielzeit: 0,
+    gekauft: [], // Kennungen aus angebot.js
+    warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger', menge }
-    ofen: { erz: 0, kohle: 0, fluessig: false },
-    formen: Array.from({ length: MENGEN.formen }, () => ({ zustand: 'leer', rest: 0 })), // leer, kuehlt, fertig
-    walzwerk: { traeger: 0 },
+    ofen: { erz: 0, kohle: 0, fluessig: 0, schmilzt: 0, rest: 0 },
+    walzwerk: { bloecke: 0, traeger: 0, lauf: 0 }, // lauf: Fortschritt des Walzmotors in Sekunden
+    bauten: [{ id: 1, ...ERSTE_FORM, zustand: 'leer', rest: 0 }], // Formen (leer, kuehlt, fertig) und Maschinen
+    lager: [], // gekauft, aber noch nicht hingestellt
+    bau: null, // was man gerade hinstellt: { baute, dreh, alt }
+    naechsteId: 2,
     figur: { ...START },
-    arbeit: null, // { id, station, fortschritt (0 bis 1) }
+    arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
     ereignisse: [], // für Geräusche und Effekte, wird von außen geleert
   };
 }
 
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
-const ofenBereit = (s) => s.ofen.erz >= MENGEN.erzJeTraeger && s.ofen.kohle >= MENGEN.kohleJeTraeger;
-const freieForm = (s) => s.formen.some((f) => f.zustand === 'leer');
+export const formen = (s) => s.bauten.filter((b) => b.art === 'form');
+const freieFormen = (s) => formen(s).filter((f) => f.zustand === 'leer').length;
+const motor = (s) => hatBaute(s, 'walzmotor');
 
-function nimm(s, art, menge = 1) {
-  s.hand = { art, menge: (s.hand?.menge ?? 0) + menge };
+// So viele Portionen könnte der Ofen jetzt schmelzen
+function schmelzbar(s, k) {
+  if (s.ofen.schmilzt) return 0;
+  return Math.max(0, Math.min(k.ofen - s.ofen.fluessig, Math.floor(s.ofen.erz / MENGEN.erzJeTraeger), Math.floor(s.ofen.kohle / MENGEN.kohleJeTraeger)));
+}
+function starteSchmelze(s, menge) {
+  s.ofen.erz -= menge * MENGEN.erzJeTraeger;
+  s.ofen.kohle -= menge * MENGEN.kohleJeTraeger;
+  Object.assign(s.ofen, { schmilzt: menge, rest: ZEITEN.schmelzen });
 }
 
-// Jede Aktion: wann sie geht, wie lange sie dauert und was sie bewirkt.
-// Steht eine Station mehrfach da, gilt die erste Aktion, die gerade möglich ist.
+function nimm(s, art, menge) { s.hand = { art, menge: (s.hand?.menge ?? 0) + menge }; }
+function gib(s, menge = 1) { s.hand = s.hand.menge > menge ? { ...s.hand, menge: s.hand.menge - menge } : null; }
+const traegt = (s, art) => s.hand?.art === art;
+const platzFuer = (s, art, max) => !s.hand || (s.hand.art === art && s.hand.menge < max);
+
+// Jede Aktion: wann sie geht und was sie bewirkt. Mit „dauer“ muss man halten, sonst reicht ein Klick.
+// An jeder Station gilt die erste Aktion, die gerade möglich ist.
 const AKTIONEN = [
   ...['erz', 'kohle'].map((art) => ({
-    id: `${art}-nehmen`, art, text: art === 'erz' ? 'Erz aufnehmen' : 'Kohle aufnehmen', dauer: ZEITEN.aufnehmen,
-    geht: (s) => !s.hand || (s.hand.art === art && s.hand.menge < MENGEN.handKg),
-    tu: (s) => nimm(s, art, MENGEN.handKg - (s.hand?.menge ?? 0)),
+    id: `${art}-nehmen`, art, text: art === 'erz' ? 'Erz nehmen' : 'Kohle nehmen',
+    geht: (s, st, k) => platzFuer(s, art, k.hol),
+    tu: (s, st, k) => nimm(s, art, k.hol - (s.hand?.menge ?? 0)),
   })),
   {
-    id: 'einwerfen', art: 'ofen', text: 'In den Ofen werfen', dauer: ZEITEN.einwerfen,
-    geht: (s) => s.hand?.art === 'erz' || s.hand?.art === 'kohle',
+    id: 'einwerfen', art: 'ofen', text: 'In den Ofen werfen',
+    geht: (s) => traegt(s, 'erz') || traegt(s, 'kohle'),
     tu: (s) => { s.ofen[s.hand.art] += s.hand.menge; s.hand = null; },
   },
   {
-    id: 'kelle-fuellen', art: 'ofen', text: 'Kelle füllen', dauer: ZEITEN.kelleFuellen,
-    // Nur mit freier Form, sonst stünde man mit voller Kelle da und käme nicht weiter
-    geht: (s) => !s.hand && s.ofen.fluessig && freieForm(s),
-    tu: (s) => { s.ofen.fluessig = false; nimm(s, 'kelle'); },
+    id: 'zurueckgiessen', art: 'ofen', text: 'Zurück in den Ofen gießen',
+    geht: (s) => traegt(s, 'kelle') && !freieFormen(s), // sonst stünde man mit voller Kelle da
+    tu: (s) => { s.ofen.fluessig += s.hand.menge; s.hand = null; },
   },
   {
-    id: 'ruehren', art: 'ofen', text: 'Eisen umrühren', dauer: ZEITEN.ruehren,
-    geht: (s) => !s.hand && !s.ofen.fluessig && ofenBereit(s),
-    tu: (s) => {
-      s.ofen.erz -= MENGEN.erzJeTraeger;
-      s.ofen.kohle -= MENGEN.kohleJeTraeger;
-      s.ofen.fluessig = true;
+    id: 'herauslassen', art: 'ofen', text: 'Eisen herauslassen', dauer: () => ZEITEN.herauslassen,
+    geht: (s) => !s.hand && s.ofen.fluessig > 0 && freieFormen(s) > 0,
+    tu: (s, st, k) => {
+      const menge = Math.min(k.kelle, s.ofen.fluessig, freieFormen(s));
+      s.ofen.fluessig -= menge;
+      nimm(s, 'kelle', menge);
     },
   },
   {
-    id: 'giessen', art: 'form', text: 'In die Form gießen', dauer: ZEITEN.giessen,
-    geht: (s, st) => s.hand?.art === 'kelle' && s.formen[st.nr].zustand === 'leer',
-    tu: (s, st) => { s.formen[st.nr] = { zustand: 'kuehlt', rest: ZEITEN.abkuehlen }; s.hand = null; },
+    id: 'schmelzen', art: 'ofen', text: 'Rühren und schmelzen',
+    geht: (s, st, k) => !s.hand && schmelzbar(s, k) > 0,
+    tu: (s, st, k) => starteSchmelze(s, schmelzbar(s, k)),
   },
   {
-    id: 'block-nehmen', art: 'form', text: 'Block herausnehmen', dauer: ZEITEN.blockNehmen,
-    geht: (s, st) => !s.hand && s.formen[st.nr].zustand === 'fertig',
-    tu: (s, st) => { s.formen[st.nr] = { zustand: 'leer', rest: 0 }; nimm(s, 'block'); },
+    id: 'giessen', art: 'form', text: 'In die Form gießen',
+    geht: (s, st) => traegt(s, 'kelle') && st.baute.zustand === 'leer',
+    tu: (s, st, k) => { Object.assign(st.baute, { zustand: 'kuehlt', rest: k.abkuehlen, dauer: k.abkuehlen }); gib(s); },
   },
   {
-    id: 'walzen', art: 'walzwerk', text: 'Zum Träger walzen', dauer: ZEITEN.walzen,
-    geht: (s) => s.hand?.art === 'block',
-    tu: (s) => { s.hand = null; s.walzwerk.traeger += 1; },
+    id: 'block-nehmen', art: 'form', text: 'Block herausnehmen',
+    geht: (s, st, k) => st.baute.zustand === 'fertig' && platzFuer(s, 'block', k.zange),
+    tu: (s, st) => { Object.assign(st.baute, { zustand: 'leer', rest: 0 }); nimm(s, 'block', 1); },
   },
   {
-    id: 'traeger-nehmen', art: 'walzwerk', text: 'Träger aufnehmen', dauer: ZEITEN.traegerNehmen,
-    geht: (s) => s.walzwerk.traeger > 0 && (!s.hand || (s.hand.art === 'traeger' && s.hand.menge < MENGEN.traegerTragen)),
-    tu: (s) => { s.walzwerk.traeger -= 1; nimm(s, 'traeger'); },
+    id: 'auflegen', art: 'walzwerk', text: 'Auf den Tisch legen',
+    geht: (s) => traegt(s, 'block') && motor(s),
+    tu: (s) => { s.walzwerk.bloecke += s.hand.menge; s.hand = null; },
   },
   {
-    id: 'platzieren', art: 'turm', text: 'Träger festnieten', dauer: ZEITEN.platzieren,
-    geht: (s) => s.hand?.art === 'traeger' && !fertig(s),
+    id: 'walzen', art: 'walzwerk', text: 'Durch die Walze ziehen', dauer: (k) => k.walzen,
+    geht: (s) => !motor(s) && (traegt(s, 'block') || (!s.hand && s.walzwerk.bloecke > 0 && !s.walzwerk.traeger)),
+    tu: (s) => { if (s.hand) gib(s); else s.walzwerk.bloecke -= 1; s.walzwerk.traeger += 1; },
+  },
+  {
+    id: 'traeger-nehmen', art: 'walzwerk', text: 'Träger nehmen',
+    geht: (s, st, k) => s.walzwerk.traeger > 0 && platzFuer(s, 'traeger', k.gurt),
+    tu: (s, st, k) => { const m = Math.min(s.walzwerk.traeger, k.gurt - (s.hand?.menge ?? 0)); s.walzwerk.traeger -= m; nimm(s, 'traeger', m); },
+  },
+  {
+    id: 'abgeben', art: 'seilzug', text: 'Hochziehen lassen',
+    geht: (s) => traegt(s, 'traeger') && !fertig(s),
     tu: (s) => {
-      s.platziert += 1;
-      s.geld += GELD.jeTraeger;
-      s.hand = s.hand.menge > 1 ? { art: 'traeger', menge: s.hand.menge - 1 } : null;
-      if (fertig(s)) s.ereignisse.push({ typ: 'fuss-fertig' });
+      const menge = Math.min(s.hand.menge, TURMTEILE.length - s.platziert);
+      s.platziert += menge;
+      s.geld += menge * GELD.jeTraeger;
+      s.hand = null;
+      s.ereignisse.push({ typ: 'platziert', menge, geld: menge * GELD.jeTraeger });
+      if (fertig(s)) s.ereignisse.push({ typ: 'pfeiler-fertig' });
     },
+  },
+  {
+    id: 'sprechen', art: 'haendler', text: 'Ansehen, was es gibt',
+    geht: () => true,
+    tu: (s, st) => { s.warBeimHaendler = true; s.ereignisse.push({ typ: 'haendler', haendler: st.haendler }); },
   },
 ];
 
 // Was kann man an dieser Station gerade tun? (null = nichts)
-export function aktionAn(s, station) {
-  return AKTIONEN.find((a) => a.art === station.art && a.geht(s, station)) ?? null;
+export function aktionAn(s, st) {
+  if (s.bau) return null;
+  const k = koennen(s);
+  return AKTIONEN.find((a) => a.art === st.art && a.geht(s, st, k)) ?? null;
 }
 
+// Von allen Stationen in Reichweite die nächste, an der man etwas tun kann
+export function stationHier(s) {
+  const nah = stationenInReichweite(s.figur, alleStationen(s));
+  return nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? null;
+}
+
+const SCHON = { erz: 'Du trägst schon Erz', kohle: 'Du trägst schon Kohle', kelle: 'Erst die Kelle ausgießen', block: 'Der Block muss zum Walzwerk', traeger: 'Der Träger muss zum Seilzug' };
+
 // Warum geht an dieser Station gerade nichts?
-export function hinweisAn(s, station) {
-  if (station.art === 'ofen') {
-    if (s.hand) return null;
-    if (s.ofen.fluessig) return 'Die Form ist noch belegt';
+export function hinweisAn(s, st) {
+  if (s.bau) return null;
+  if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest)} s`;
+  if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
+  if (st.art === 'ofen') {
+    if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s`;
+    if (s.ofen.fluessig) return 'Gerade ist keine Form frei';
     if (!s.ofen.erz && !s.ofen.kohle) return 'Der Ofen braucht Erz und Kohle';
     return s.ofen.erz ? 'Es fehlt noch Kohle' : 'Es fehlt noch Erz';
   }
-  if (station.art === 'form') {
-    const f = s.formen[station.nr];
-    if (f.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(f.rest)} s`;
-    if (f.zustand === 'leer' && !s.hand) return 'Hier kommt flüssiges Eisen hinein';
-  }
-  if (station.art === 'walzwerk' && !s.hand) return 'Hier wird ein Block zum Träger';
-  if (station.art === 'turm') {
-    if (fertig(s)) return 'Der erste Fuß steht!';
-    if (!s.hand) return 'Hier kommt der nächste Träger hin';
-  }
+  if (st.art === 'form') return 'Hier kommt flüssiges Eisen hinein';
+  if (st.art === 'walzwerk') return s.walzwerk.bloecke ? 'Der Walzmotor arbeitet' : 'Hier wird ein Block zum Träger';
+  if (st.art === 'seilzug') return fertig(s) ? 'Der erste Pfeiler steht!' : 'Hier gibst du Träger ab';
+  if (st.art === 'ruehrmaschine') return 'Startet den Ofen von allein';
+  if (st.art === 'walzmotor') return 'Walzt, was auf dem Tisch liegt';
   return null;
 }
+const BRAUCHT_FREIE_HAND = ['erz', 'kohle', 'ofen', 'form', 'walzwerk'];
 
-// Ein Zeitschritt. station = wo die Figur steht (oder null), haelt = E gedrückt
-export function schritt(s, dt, station, haelt) {
+// Was ohne einen Handgriff weiterläuft: Ofen, Formen, Walzmotor
+export function laufenLassen(s, dt) {
   s.spielzeit += dt;
-  s.formen.forEach((f, nr) => {
-    if (f.zustand !== 'kuehlt') return;
+  const k = koennen(s);
+  if (s.ofen.schmilzt) {
+    s.ofen.rest -= dt;
+    if (s.ofen.rest <= 0) {
+      s.ofen.fluessig += s.ofen.schmilzt;
+      Object.assign(s.ofen, { schmilzt: 0, rest: 0 });
+      s.ereignisse.push({ typ: 'geschmolzen' });
+    }
+  } else if (hatBaute(s, 'ruehrmaschine')) {
+    const menge = schmelzbar(s, k);
+    if (menge) { starteSchmelze(s, menge); s.ereignisse.push({ typ: 'ruehrt' }); }
+  }
+  for (const f of formen(s)) {
+    if (f.zustand !== 'kuehlt') continue;
     f.rest -= dt;
     if (f.rest <= 0) {
-      s.formen[nr] = { zustand: 'fertig', rest: 0 };
-      s.ereignisse.push({ typ: 'abgekuehlt', nr });
+      Object.assign(f, { zustand: 'fertig', rest: 0 });
+      s.ereignisse.push({ typ: 'abgekuehlt', baute: f });
     }
-  });
-
-  const aktion = station && aktionAn(s, station);
-  if (!aktion) { s.arbeit = null; return; }
-  if (s.arbeit?.id !== aktion.id || s.arbeit.station !== station) {
-    s.arbeit = { id: aktion.id, station, fortschritt: 0 };
   }
+  if (motor(s) && s.walzwerk.bloecke > 0) {
+    s.walzwerk.lauf += dt;
+    if (s.walzwerk.lauf >= k.walzen) {
+      s.walzwerk.lauf = 0;
+      s.walzwerk.bloecke -= 1;
+      s.walzwerk.traeger += 1;
+      s.ereignisse.push({ typ: 'gewalzt' });
+    }
+  } else s.walzwerk.lauf = 0;
+}
+
+// Ein Zeitschritt. haelt = Taste unten, klick = gerade gedrückt. Gibt zurück, ob der Klick etwas ausgelöst hat.
+export function schritt(s, dt, st, { haelt = false, klick = false } = {}) {
+  laufenLassen(s, dt);
+  const aktion = st && aktionAn(s, st);
+  if (!aktion?.dauer) s.arbeit = null;
+  if (!aktion) return false;
+  const k = koennen(s);
+  if (!aktion.dauer) {
+    if (!klick) return false;
+    aktion.tu(s, st, k);
+    s.ereignisse.push({ typ: 'erledigt', id: aktion.id, station: st });
+    return true;
+  }
+  if (s.arbeit?.id !== aktion.id || s.arbeit.schluessel !== st.schluessel) s.arbeit = { id: aktion.id, schluessel: st.schluessel, fortschritt: 0 };
   if (haelt) {
-    s.arbeit.fortschritt += dt / aktion.dauer;
+    s.arbeit.fortschritt += dt / aktion.dauer(k);
     if (s.arbeit.fortschritt >= 1) {
       s.arbeit = null;
-      aktion.tu(s, station);
-      s.ereignisse.push({ typ: 'erledigt', id: aktion.id });
+      aktion.tu(s, st, k);
+      s.ereignisse.push({ typ: 'erledigt', id: aktion.id, station: st });
     }
   } else {
     // Losgelassen: Der Balken läuft langsam zurück, man verliert nicht alles
     s.arbeit.fortschritt = Math.max(0, s.arbeit.fortschritt - dt * 0.5);
   }
+  return klick;
 }
 
-// Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt
+const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
+const zuForm = (f) => `baute-${f.id}`;
+
+// Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.
+// ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
-  if (fertig(s)) return { ziel: null, text: 'Der erste Fuß steht! Wie es weitergeht, kommt in der nächsten Version.' };
+  const k = koennen(s), menge = s.hand?.menge ?? 0;
+  if (s.bau) return { ziel: null, text: s.bau.baute.art === 'form' ? 'Such einen Platz für die Form' : `Stell sie direkt neben ${s.bau.baute.art === 'walzmotor' ? 'das Walzwerk' : 'den Ofen'}` };
+  if (fertig(s)) return { ziel: null, text: 'Der erste Pfeiler steht! Bald geht es weiter.' };
+  const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), voll = alleFormen.filter((f) => f.zustand === 'fertig');
   switch (s.hand?.art) {
     case 'erz': return { ziel: 'ofen', text: 'Wirf das Erz in den Ofen' };
     case 'kohle': return { ziel: 'ofen', text: 'Wirf die Kohle in den Ofen' };
-    case 'kelle': return { ziel: 'form1', text: 'Gieß das flüssige Eisen in die Form' };
-    case 'block': return { ziel: 'walzwerk', text: 'Bring den Block zum Walzwerk' };
-    case 'traeger': return { ziel: 'turm', text: 'Trag den Träger zum Turm und niete ihn fest' };
+    case 'kelle': return leer.length ? { ziel: zuForm(naechste(s, leer)), text: 'Gieß das flüssige Eisen in die Form' } : { ziel: 'ofen', text: 'Keine Form frei: Gieß das Eisen zurück' };
+    case 'block':
+      if (menge < k.zange && voll.length) return { ziel: zuForm(naechste(s, voll)), text: 'Nimm noch einen Block mit' };
+      return { ziel: 'walzwerk', text: motor(s) ? 'Leg den Block auf den Tisch am Walzwerk' : 'Bring den Block zum Walzwerk und zieh ihn durch' };
+    case 'traeger': return { ziel: 'seilzug', text: `Bring ${menge > 1 ? 'die' : 'den'} Träger zum Seilzug` };
   }
-  if (s.walzwerk.traeger > 0) return { ziel: 'walzwerk', text: 'Nimm den fertigen Träger mit' };
-  if (s.formen[0].zustand === 'fertig') return { ziel: 'form1', text: 'Nimm den Block aus der Form' };
-  if (s.ofen.fluessig && freieForm(s)) return { ziel: 'ofen', text: 'Füll die Kelle mit flüssigem Eisen' };
-  if (!s.ofen.fluessig && ofenBereit(s)) return { ziel: 'ofen', text: 'Rühr das Eisen im Ofen um' };
-  if (s.ofen.erz < MENGEN.erzJeTraeger) return { ziel: 'erz', text: 'Hol Erz' };
-  if (s.ofen.kohle < MENGEN.kohleJeTraeger) return { ziel: 'kohle', text: 'Hol Kohle' };
-  return { ziel: 'form1', text: 'Warte, bis das Eisen abgekühlt ist' };
+  if (!s.warBeimHaendler && lageVon(s, WARE.schaufel) === 'kaufbar') return { ziel: 'werkzeuge', text: 'Kauf dir beim Händler die Schaufel' };
+  if (s.walzwerk.traeger >= k.gurt) return { ziel: 'walzwerk', text: k.gurt > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' };
+  if (voll.length) return { ziel: zuForm(naechste(s, voll)), text: 'Nimm den Block aus der Form' };
+  if (s.walzwerk.bloecke && !motor(s) && !s.walzwerk.traeger) return { ziel: 'walzwerk', text: 'Zieh den Block durch die Walze' };
+  if (s.ofen.fluessig && leer.length) return { ziel: 'ofen', text: 'Lass das Eisen aus dem Ofen: E gedrückt halten' };
+  if (schmelzbar(s, k)) return { ziel: 'ofen', text: 'Starte die Schmelze' };
+  // Genug für die nächste Schmelze vorholen, während Ofen und Formen arbeiten
+  if (s.ofen.erz < k.ofen) return { ziel: 'erz', text: 'Hol Erz' };
+  if (s.ofen.kohle < k.ofen) return { ziel: 'kohle', text: 'Hol Kohle' };
+  if (s.walzwerk.traeger) return { ziel: 'walzwerk', text: 'Nimm den fertigen Träger mit' };
+  if (s.ofen.schmilzt && leer.length) return { ziel: 'ofen', text: 'Warte, bis das Eisen geschmolzen ist' };
+  if (s.walzwerk.bloecke) return { ziel: 'walzwerk', text: 'Warte auf den Walzmotor' };
+  const kuehlt = alleFormen.filter((f) => f.zustand === 'kuehlt').sort((a, b) => a.rest - b.rest)[0];
+  if (kuehlt) return { ziel: zuForm(kuehlt), text: 'Warte, bis das Eisen abgekühlt ist' };
+  return s.lager.length ? { ziel: null, text: 'Stell deine Form auf: Taste Q' } : { ziel: 'ofen', text: 'Warte, bis das Eisen geschmolzen ist' };
 }
+
+// Zeigt über dem Händler an, dass man sich etwas leisten kann
+export const lohntBesuch = (s) => Object.values(STATIONEN).filter((st) => st.art === 'haendler' && kaufbarBei(s, st.haendler).length).map((st) => st.schluessel);

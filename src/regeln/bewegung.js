@@ -1,7 +1,7 @@
 // Laufen und Zusammenstoßen, ohne 3D
 
 import { FIGUR } from '../daten/werte.js';
-import { GRENZE, HINDERNISSE, STATIONEN } from '../daten/baustelle.js';
+import { GRENZE } from '../daten/baustelle.js';
 
 const klemme = (w, min, max) => Math.min(max, Math.max(min, w));
 
@@ -24,15 +24,21 @@ function abstandZu(o, x, z) {
 }
 
 // Bewegt die Figur in Richtung (rx, rz). Gibt zurück, ob sie wirklich läuft.
-export function bewege(figur, rx, rz, dt) {
+export function bewege(figur, rx, rz, dt, hindernisse) {
   const l = Math.hypot(rx, rz);
   if (l < 1e-3) return false;
   const weg = FIGUR.tempo * dt * Math.min(1, l);
   figur.x += (rx / l) * weg;
   figur.z += (rz / l) * weg;
   figur.blick = Math.atan2(rx, rz);
-  for (let runde = 0; runde < 2; runde++) {
-    for (const o of HINDERNISSE) {
+  schiebeHeraus(figur, hindernisse);
+  return true;
+}
+
+// Steckt die Figur in etwas drin, kommt sie auf dem kürzesten Weg heraus
+export function schiebeHeraus(figur, hindernisse) {
+  for (let runde = 0; runde < 3; runde++) {
+    for (const o of hindernisse) {
       const a = abstandZu(o, figur.x, figur.z);
       if (a.d < FIGUR.radius) {
         figur.x += a.nx * (FIGUR.radius - a.d);
@@ -42,12 +48,11 @@ export function bewege(figur, rx, rz, dt) {
   }
   figur.x = klemme(figur.x, GRENZE.x1, GRENZE.x2);
   figur.z = klemme(figur.z, GRENZE.z1, GRENZE.z2);
-  return true;
 }
 
 // Alle Stationen in Reichweite, die nächste zuerst
-export function stationenInReichweite(figur) {
-  return Object.values(STATIONEN)
+export function stationenInReichweite(figur, stationen) {
+  return stationen
     .map((station) => ({ station, d: abstandZu(station, figur.x, figur.z).d }))
     .filter((e) => e.d <= FIGUR.reichweite)
     .sort((a, b) => a.d - b.d)

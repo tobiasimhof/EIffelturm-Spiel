@@ -22,7 +22,16 @@ export function traegerForm() {
   return verschmelze(teile);
 }
 
-const DICKE = { stuetze: 1.5, riegel: 1, strebe: 0.75 };
+// Ohne Nieten für den Turm: Dort hängen Tausende davon
+export function traegerEinfach() {
+  return verschmelze([
+    { g: kasten(0.13, 0.03, 1), f: EISEN, p: [0, 0.06, 0.5] },
+    { g: kasten(0.13, 0.03, 1), f: EISEN, p: [0, -0.06, 0.5] },
+    { g: kasten(0.04, 0.09, 1), f: DUNKEL, p: [0, 0, 0.5] },
+  ]);
+}
+
+const DICKE = { kante: 1.15, ring: 0.6, strebe: 0.55, kreuz: 0.95, riegel: 0.95, steg: 0.55 };
 const vor = new THREE.Vector3(0, 0, 1), dir = new THREE.Vector3();
 
 // Lage eines Bauteils aus dem Bauplan als Matrix
