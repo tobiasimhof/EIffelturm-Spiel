@@ -1,3 +1,6 @@
 # Steuerung
 
-Maus, Tastatur und Kamera. Übersetzt Eingaben in Aktionen wie „gehe vorwärts“ oder „hebe auf“. Für Steam kann hier später ein Controller dazukommen.
+- `eingabe.js`: Tastatur, Maus, Stift und Finger
+- `kamera.js`: Kamera hinter der Figur
+
+Für Steam kann hier später ein Controller dazukommen.

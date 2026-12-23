@@ -7,4 +7,16 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 
 | Datei | Paket | Wofür | Verändert? |
 |---|---|---|---|
-| noch nichts ausgewählt | | | |
+| `modelle/mini-characters/character-worker.glb` | Mini Characters | Spielfigur | nein |
+| `modelle/factory-kit/cog-a.glb` | Factory Kit | Zahnräder am Walzwerk | nein |
+| `modelle/nature-kit/tree_*.glb`, `plant_bushLarge.glb`, `grass_large.glb` | Nature Kit | Bäume, Büsche, Gras | Farben im Spiel angepasst |
+| `modelle/nature-kit/fence_planks.glb`, `log_stack.glb` | Nature Kit | Zaun, Holzstapel | Farben im Spiel angepasst |
+| `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte | nein |
+| `klang/impact-sounds/impactMining_*.ogg` | Impact Sounds | Erz und Kohle aufnehmen | nein |
+| `klang/impact-sounds/impactSoft_heavy_*.ogg` | Impact Sounds | einwerfen, gießen, rühren | nein |
+| `klang/impact-sounds/impactMetal_heavy_*.ogg` | Impact Sounds | nieten | nein |
+| `klang/impact-sounds/impactPlate_medium_*.ogg` | Impact Sounds | walzen, Eisen aufnehmen, fertig abgekühlt | nein |
+| `klang/impact-sounds/impactBell_heavy_000.ogg` | Impact Sounds | Turmfuß fertig | nein |
+| `klang/interface-sounds/confirmation_001.ogg`, `click_001.ogg` | Interface Sounds | Geld, Knöpfe | nein |
+
+Das Ofenfeuer ist kein Sound von Kenney, sondern wird im Spiel aus Rauschen erzeugt.

@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – zum Plan für v0.2.0
+
+- Steuerung mit WASD, Maus, Mausrad und E gefällt. Esc soll ein richtiges Menü öffnen, unter anderem mit Pause, Einstellungen, Ton und Speichern.
+- Gespielt wird auch am Tablet, dann immer mit Tastatur und Stift.
+- Der Turm soll so viele Teile haben wie das Original. Der zweite Turm soll ähnlich weiter wachsen.
+- Die Höhe soll nichts mit dem Geld zu tun haben. Mehr Geld soll später über polierte Teile und Glück kommen, die seltenen Teile dürfen deutlich mehr bringen. Am wichtigsten ist das Verhältnis.
+- Plan freigegeben, nach dem Testen direkt live stellen.
+
+**Daraus wurde:** v0.2.0, Entscheidungen Nr. 45 bis 49.
+
 ## 23.12.2026 – nach v0.1.1
 
 - Der Turm soll aus mehreren Tausend Teilen bestehen, nicht aus 600. Als Orientierung dient die Blockzahl eines ähnlichen Spiels, in dem man eine Pyramide baut.

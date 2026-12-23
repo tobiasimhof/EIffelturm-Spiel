@@ -2,14 +2,31 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Geplant: v0.2.0 – die erste spielbare Version (wartet auf OK)
+## v0.2.0 – die erste spielbare Version (23.12.2026)
 
-- **Ziel:** Der Kreislauf der Handarbeit ist spielbar: holen, rühren, gießen, abkühlen, walzen, tragen, platzieren, Geld.
-- **Baustelle:** zwei Haufen, ein Ofen, eine Form, ein Walzwerk, der erste Fuß des Turms mit etwa 60 Trägern.
-- **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand, E halten zum Arbeiten, Esc Pause. Kamera hinter der Figur. Noch kein Springen.
-- **Anzeigen:** Geld, platzierte Träger, was man trägt, Hinweis auf den nächsten Schritt. Einige Geräusche, automatisches Speichern.
-- **Zeiten (Startwerte):** aufnehmen je 1 s, rühren 5 s, gießen 2 s, abkühlen 12 s, walzen 4 s, platzieren 4 s. Mit Wegen etwa 30 s je Träger.
-- **Noch nicht dabei:** Händler, Maschinen, Arbeiter, Training, der ganze Turm.
+**Plan**
+- Der Kreislauf der Handarbeit ist spielbar: holen, rühren, gießen, abkühlen, walzen, tragen, platzieren, Geld. Noch ohne Händler, Maschinen, Arbeiter, Training und ganzen Turm.
+
+**Was**
+- Baustelle an der Seine mit zwei Haufen, Ofen, Form, Walzwerk und dem ersten Turmfuß als Probestück mit 64 Trägern.
+- Figur läuft, trägt und arbeitet. Funken, Rauch und glühendes Eisen, das in der Form sichtbar abkühlt.
+- Steuerung mit Tastatur und Maus, dazu Ziehen mit dem Stift, Pfeiltasten und Plus/Minus für das Tablet.
+- Startbild und Menü mit Pause, Lautstärke, Schatten, Tempo beim Umsehen, Vollbild, Speichern und „Von vorn beginnen“ mit Rückfrage.
+- Hinweis auf den nächsten Schritt, Pfeil am Ziel und am Bildrand. Geräusche. Automatisches Speichern alle 10 Sekunden und nach jedem Träger.
+- Zeiten in Sekunden: aufnehmen 1, einwerfen 0,4, rühren 5, Kelle füllen 1, gießen 1, abkühlen 12, walzen 4, platzieren 4.
+
+**Warum so**
+- Die volle Kelle gibt es nur, wenn eine Form frei ist. Sonst könnte man sich festspielen.
+- Beim Loslassen läuft der Balken langsam zurück, damit ein kurzer Aussetzer nicht alles kostet.
+- Hinter jeder Programmdatei steht die Versionsnummer, damit der Browser nach einem Update nicht alte und neue Dateien mischt.
+
+**Geprüft**
+- 14 Tests ohne Grafik, darunter: 10 Träger in knapp 5 Minuten, der ganze Fuß lässt sich zu Ende bauen, keine Sackgassen bei 40 zufälligen Spielverläufen, kaputte Spielstände.
+- 4 Durchläufe im echten Browser: erster und letzter Träger mit Tastatur, Maus und Menü, Tablet-Größe mit Stift und Finger, Neuladen mit Spielstand.
+- Bilder aller Arbeitsschritte angesehen.
+
+**Nicht geprüft**
+- Echtes Tablet und echte Grafikkarte: Der Testrechner hat beides nicht. Die Bewegung der gefangenen Maus kam im Test aus nachgestellten Werten. Ob sich alles flüssig anfühlt, zeigt erst das Ausprobieren.
 
 ## v0.1.2 – Vergleichsspiel, Turmgröße, Rückmeldungen (23.12.2026, nur Doku)
 

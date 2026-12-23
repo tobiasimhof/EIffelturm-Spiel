@@ -48,3 +48,8 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 42 | 23.12.2026 | Keine feste Spielzeit mehr. Ersetzt Nr. 2. | Sie ergibt sich aus Turmgröße und Tempo. |
 | 43 | 23.12.2026 | Abkühlen dauert 10 bis 15 Sekunden. | Mit 30 Sekunden wäre das angepeilte Tempo am Anfang nicht zu schaffen. |
 | 44 | 23.12.2026 | Rückmeldungen stehen im Archiv nur noch zusammengefasst, nicht wörtlich. | Das Repo ist öffentlich. |
+| 45 | 23.12.2026 | Steuerung: WASD, Maus zum Umsehen, Mausrad für den Abstand, E zum Arbeiten, Esc für das Menü mit Pause, Einstellungen, Ton und Speichern. | So kennt man es von PC-Spielen auf Steam. |
+| 46 | 23.12.2026 | Zusätzlich läuft das Spiel auf dem Tablet mit Tastatur und Stift: ziehen zum Umsehen, Menü-Knopf, Tasten für den Abstand. Eine Handy-Version gibt es weiterhin nicht. | Tobias testet oft am Tablet. |
+| 47 | 23.12.2026 | Der erste Turm hat 18.038 Teile wie das Original. Der zweite wird ähnlich gesteigert wie im Vergleichsspiel, dort etwa 4,5-mal so viele. Präzisiert Nr. 41. | Die Größe liegt nah am Vergleichsspiel und passt zum echten Turm. |
+| 48 | 23.12.2026 | Das Geld je Träger hängt nicht von der Höhe ab. Mehr Geld kommt über polierte Träger und Glück, Glanzstücke bringen deutlich mehr. | Der Fokus soll sich später aufs Polieren und aufs Glück verschieben. |
+| 49 | 23.12.2026 | v0.2.0 zeigt nur den ersten Fuß als Probestück mit 64 Trägern. | Erst soll sich die Handarbeit gut anfühlen, dann lohnt sich der große Bauplan. |

@@ -1,0 +1,10 @@
+{
+  "name": "eiffelturm-spiel",
+  "private": true,
+  "type": "module",
+  "description": "3D-Aufbauspiel, in dem man den Eiffelturm baut.",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "test:browser": "node tests/browser/alle.cjs"
+  }
+}
