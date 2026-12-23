@@ -2,29 +2,55 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Geplant: v0.5.0 – Die Grundlage aufräumen (wartet auf OK)
+## Geplant: v0.5.0 – Die Anfangsphase neu (wartet auf OK)
 
-**Aus der Rückmeldung**
-- **„Zu zweit statt einzeln“ aufteilen:** Eine Verbesserung lässt zwei Blöcke durch die Walze, eine andere lässt zwei Stück tragen. Die Kelle wächst mit dem Ofen mit. Für drei Stück genauso.
-- **Blöcke auf den Tisch legen:** Kurz E legt den Block am Walzwerk ab, E halten walzt alles, was dort liegt. Ohne das bringt die breitere Walze allein nichts.
-- **Zeigen, was man kann:** In der Handanzeige steht „1 von 2 Blöcken“. Nach einem Kauf sagt eine kurze Meldung, was jetzt neu geht.
-- **Förderband:** Ein Stück kostet 1 Geld, Zehnerpacks gibt es nicht mehr. Bezahlt wird direkt beim Ziehen. Aufgehobene Stücke behält man.
-- **Man sieht, was dem Band fehlt:** Lädt nichts darauf, steht am Anfang ein Hinweis auf den Greifarm. Die Erklärung nennt die drei Wege, die gehen. Vom Ofen in die Form geht es nicht, das Gießen bleibt Handarbeit.
-- **Ecken:** Setzt man ein Band an ein anderes an, werden sie eins. Bisher blieb dazwischen eine Holzwand stehen.
+**Ziel:** Erst wird das Werkzeug besser, dann kommen mehr Formen, dann Walze und Stärke, und erst danach wird automatisiert. Aus 1 Geld je Gang werden Schritt für Schritt 5.
 
-**Aus der Bestandsaufnahme**
-- **Kein Kauf ohne Wirkung:** Der Bauplan für Rührmaschine und Walzmotor bringt die Maschine gleich mit. Bisher zahlte man zweimal, und der erste Kauf tat nichts. Preise neu abstimmen, auch Eimer gegen Förderband.
-- **Hinweise prüfen:** Nach einigen Käufen wurde der Bot langsamer. Klären, ob die Hinweise einen Umweg schicken oder der Kauf selbst nichts taugt.
-- **Greifarm:** rastet möglichst so ein, dass er sein Ziel direkt erreicht.
-- **Pfeil zum Ziel:** darf nicht hinter dem Hinweis oben verschwinden.
-- **Test:** misst künftig jeden Kauf im ganzen Spiel, nicht nur die ersten fünf.
+| Abschnitt | Was besser wird | Stufen und Preise |
+|---|---|---|
+| 1. Werkzeug | kg Erz oder Kohle je Gang | Hand 1, Handschaufel 2 (4 Geld), Schaufel 3 (6), Eimer 5 (8), Schubkarre 10 (16) |
+| 2. Formen und Ofen | Blöcke gleichzeitig | Formen 2 bis 5 (10, 13, 20, 25), Ofen 2 bis 5 (10, 12, 22, 25). Die Kelle wächst mit dem Ofen. |
+| 3. Walze und Stärke | Blöcke je Zug, Stück beim Tragen | Walze 2 bis 5 (10, 18, 24, 28). Stärke 2 bis 5 über XP (20, 70, 160, 300). |
+| 4. Automatisieren | | öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt |
 
-**Noch nicht dabei:** Gießmaschine, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+Die Reihenfolge ist nicht vorgeschrieben, sie ergibt sich aus Preis und Nutzen.
 
-**Gemessen für den Plan** (Bot, Sekunden je Träger)
-- Aufteilen ohne den Tisch: vorher 10,8, nur breite Walze 10,8, nur zu zweit tragen 11,5, beides 9,4.
-- Aufteilen mit dem Tisch, bei drei Formen: vorher 10,9, nur breite Walze 10,2, nur zu zweit tragen 10,5, beides 9,1. Mit zwei Formen bringt das Tragen allein noch nichts.
-- Im ganzen Spiel brachten 11 von 31 Käufen in dem Moment nichts, oder der Bot wurde danach sogar langsamer. Die Werte schwanken, weil der Bot stur den Hinweisen folgt.
+**Damit das Werkzeug am Anfang zählt**
+- Ein Block braucht 2 kg Erz und 2 kg Kohle statt je 1 kg.
+- Die Haufen stehen weiter vom Ofen weg.
+- Abkühlen dauert 5 statt 10 Sekunden.
+
+**Außerdem**
+- Kurz E legt Blöcke auf den Walztisch, E halten walzt so viele davon, wie die Walze schafft.
+- Die Anzeige zeigt, was noch geht („1 von 2 Blöcken“), und nach einem Kauf steht kurz da, was neu ist.
+- Schnelleres Abkühlen und schnelleres Walzen rücken in die Zeit nach dem ersten Automatisieren.
+- Alte Spielstände beginnen von vorn, weil sich fast alle Zahlen ändern.
+
+**Danach, v0.6.0 – Automatisieren verständlich machen**
+- Freischalten bei den Upgrades und Kaufen beim Händler für Werkzeuge bleiben getrennt, auch beim Greifarm. Nach dem Freischalten sagt eine Meldung, wo man die Maschine kauft.
+- Greifarme, Maschinen und Stationen zeigen Eingang und Ausgang am Boden, damit man weiß, wo ein Band hingehört.
+- Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
+
+**Danach, v0.7.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+
+**Gemessen für den Plan** (Bot in einer Kopie, Sekunden je Träger)
+- Mit den Zahlen von v0.4.0 bringt besseres Werkzeug allein nichts: 17,0 mit der Hand, 17,2 mit 5 kg. Man wartet nur auf die Form.
+- Mit den neuen Zahlen und nur einer Form, Werkzeug mit 1 bis 5 kg: 25,8 → 19,0 → 17,4 → 13,8 → 13,5.
+- Ist alles auf Stufe 5, sind es 5,1. Ohne die Schubkarre blieben es 9,0, die letzten Käufe hätten also kaum etwas gebracht.
+- Mit den Preisen oben: erster Kauf nach 1,9 Minuten, längste Pause 3,6 Minuten, zum ersten Mal 5 auf einmal nach 29 Minuten, alles gekauft nach 41 Minuten. Ein Mensch braucht länger.
+- Noch nicht gemessen: wie es mit dem Automatisieren danach weitergeht.
+
+## v0.4.2 – Rückmeldung, Vergleich mit „Moon Sweepers“ und neuer Plan (23.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung zum ersten Plan für v0.5.0 festgehalten und den Plan neu geschrieben. Der alte Plan steht noch in der Fassung von v0.4.1.
+- „Moon Sweepers“ als zweites Vergleichsspiel in `docs/SPIEL.md` aufgenommen.
+
+**Warum**
+- Die Anfangsphase soll zuerst über Werkzeug laufen, bevor man etwas automatisiert.
+
+**Geprüft**
+- Reihenfolge, Zeiten und Preise mit dem Bot in einer Kopie durchgespielt. Ein Probebild mit vielen weiteren Modellen aus dem Lager angesehen. Am Spiel selbst wurde nichts geändert.
 
 ## v0.4.1 – Rückmeldung zu v0.4.0, Bestandsaufnahme und Plan für v0.5.0 (23.12.2026, nur Doku)
 

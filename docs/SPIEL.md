@@ -113,12 +113,12 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 | Träger | Wie er entsteht | Wozu |
 |---|---|---|
 | **Normal** | aus dem Walzwerk | erster Turm |
-| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt mehr Geld (im Vergleichsspiel doppelt so viel) |
-| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt sehr viel mehr Geld (im Vergleichsspiel 30-fach), einziges Material für den zweiten Turm |
+| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt mehr Geld (im Pyramidenspiel doppelt so viel) |
+| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt sehr viel mehr Geld (im Pyramidenspiel 30-fach), einziges Material für den zweiten Turm |
 
 - Die Poliermaschine kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man **Glück** freischalten. Vorher gibt es keine Glanzstücke.
 - Glück startet bei etwa 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
-- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Vergleichsspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
+- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
 ## Der Turm
 
@@ -136,7 +136,9 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 - **Geld hängt nicht von der Höhe ab.** Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
 - **Gemessen in v0.4.0** mit einem Bot, der ohne Pause arbeitet und immer das Günstigste kauft: erster Kauf nach 3,6 Minuten, längste Pause zwischen zwei Käufen etwa 5 Minuten, alles gekauft nach knapp 2 Stunden, Pfeiler fertig nach 2,2 Stunden. Am Anfang dauert ein Träger 17 Sekunden, am Ende 2,6. Ein Mensch braucht länger.
 
-## Vergleichsspiel
+## Vergleichsspiele
+
+### How They Built the Pyramids
 
 „How They Built the Pyramids“ (Pattez Games, erschienen am 13.11.2026) ist unserem Konzept ähnlich und kommt sehr gut an. Es dient nur als Vergleich für Zahlen und Tempo. Namen, Texte und Grafik sind bei uns eigene. Stand der Zahlen: Dezember 2026, teils von Fans gesammelt.
 
@@ -147,6 +149,18 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 - **Was uns unterscheidet:** glühendes Eisen mit Ofen und Walzwerk, ein offener Turm mit Etagen, auf den man hinaufsteigt, der ansteckende Streik mit Wasserschlauch, ein ganzer Turm aus spiegelblankem Eisen.
 
 Quellen: [Steam](https://store.steampowered.com/app/5458210/How_They_Built_the_Pyramids/), [Fan-Wiki](https://howtheybuiltpyramids.com/guide/first-hours/)
+
+### Moon Sweepers
+
+„Moon Sweepers“ (DragDrop Games, erschienen am 23.10.2026) ist das Spiel, in dem man den Mond putzt. Auf Steam sind rund 83 % von etwa 22.500 Bewertungen positiv. Stand der Zahlen: Dezember 2026, Preise von Fans gesammelt, für Spielstände aus der Zeit vor dem Update 1.1.
+
+- **Werkzeug zuerst:** Man beginnt mit einer Zahnbürste. Danach kommen Nagelbürste (5), Handbürste (10), Besen (25), breiter Besen (75) und extrabreiter Besen (150).
+- **Automatisieren danach:** Bauwerkzeug (50), Packmaschine (100), Förderband (0,50 je Meter), Saugroboter (250).
+- **Was gefällt:** der Anfang mit immer besserem Werkzeug und der sichtbare Fortschritt.
+- **Was stört:** Nach allen Käufen ist erst etwa 1 % des Mondes sauber, danach wartet man nur noch. Fan-Anleitungen raten, die breiten Besen zu überspringen, weil sie sich nicht lohnen. Das Update 1.1 hat alles verlangsamt und verärgert viele. Einige stören sich an Texten und Symbolen, die nach KI aussehen.
+- **Lehren für uns:** günstige, sofort spürbare erste Werkzeuge. Kein Kauf, den man besser überspringt. Nichts künstlich strecken. Der Turm braucht bis zum Schluss neue Ziele, sonst wartet man auch bei uns nur noch.
+
+Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Preisliste](https://wikily.gg/moon-sweepers/prices), [Anleitung auf Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3834621180)
 
 ## Rangliste
 
