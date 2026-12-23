@@ -2,6 +2,39 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
+## Geplant: v0.4.0 – Käufe, die man versteht, und die ersten Förderbänder (wartet auf OK)
+
+**Teil 1: aus der Rückmeldung**
+- **Nur noch die Walze halten.** Das Eisen lässt man mit einem Klick aus dem Ofen.
+- **Mehrere Blöcke durch die Walze:** „Zu zweit statt einzeln“ wirkt sofort und schaltet nicht mehr nur frei. Kelle, Zange, Walze und Gurt schaffen damit alle 2 Stück. „Schweres Werkzeug“ macht daraus 3. Die sechs einzelnen Werkzeuge dafür entfallen. Wer sie schon hat, bekommt das Geld zurück.
+- **Erklärung vor dem Kauf:** Antippen zeigt erst, was es ist, was sich ändert (vorher und nachher mit Zahlen), bei welchem Arbeitsschritt es hilft und was danach möglich wird. Gekauft wird mit einem eigenen Knopf.
+- **„Das bremst dich gerade“:** Der Händler nennt den Engpass und markiert, was dagegen hilft.
+- **Bessere Reihenfolge:** Die zweite Form wird der erste Kauf, nicht die Schaufel. Abkühlen dauert am Anfang 10 statt 12 Sekunden.
+- **Neuer Test:** Jeder empfohlene Kauf muss die Arbeit messbar schneller machen.
+
+**Teil 2: Förderbänder und Greifarm**
+- **Förderband:** im Techbaum freischalten, dann Anfang und Ende anklicken. Dazwischen legt sich das Band von allein. Bezahlt wird je Stück, umlegen kostet nichts.
+- **Greifarm:** hebt Erz, Kohle, Blöcke oder Träger von einer Station auf das Band. Am Ende des Bandes fällt alles von allein in die nächste Station.
+- **Ziel:** Mit Rührmaschine, Walzmotor, Bändern und Greifarmen läuft am Ende alles allein, nur das Gießen macht man noch selbst.
+
+**Noch nicht dabei:** Gießmaschine, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+
+**Gemessen für den Plan** (Bot, Sekunden je Träger)
+- Mit einer Form wartet man etwa 6 von 19 Sekunden auf das Abkühlen. Schaufel, größerer Ofen, Kelle und Zange bringen in dieser Lage 0 %, der Tragegurt 8 %. Die zweite Form bringt über 40 %, wenn das Herauslassen nur ein Klick ist.
+- Mit der neuen Reihenfolge: zweite Form 32 %, größerer Ofen 10 %, alles zu zweit samt Walze 25 %. Ohne die Walze bringt derselbe Kauf nur 2 %.
+- Der Weg vom Walzwerk zum Seilzug ist kurz. Deshalb lohnt sich der Gurt erst zusammen mit der Walze.
+
+## v0.3.1 – Rückmeldung zu v0.3.0 und Plan für v0.4.0 (23.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung nach dem Spielen festgehalten, Plan für v0.4.0 aufgeschrieben.
+
+**Warum**
+- Der erste Kauf war nicht verständlich und brachte nichts. Das Spiel empfahl zuerst die Schaufel, obwohl sie allein nicht hilft.
+
+**Geprüft**
+- Nutzen der ersten Käufe mit dem Bot gemessen und Änderungen in einer Kopie ausprobiert. Dabei fiel auf, dass der Bot in der Lücke zwischen zwei Formen hängen bleiben kann. Das wird mit v0.4.0 behoben und betrifft nur den Test, nicht das Spiel.
+
 ## v0.3.0 – Händler, Techbaum und der erste Pfeiler (23.12.2026)
 
 **Plan**

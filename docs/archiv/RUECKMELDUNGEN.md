@@ -2,6 +2,18 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – nach dem Spielen von v0.3.0
+
+- Läuft sehr flüssig und macht Spaß. Der Anfang ist mühsam, das ist aber in Ordnung, weil es dafür die Upgrades gibt.
+- Die Händler sehen gut aus, das Umstellen mit Q funktioniert. Maschinen wurden noch nicht gekauft, es waren erst etwa 20 Geld verdient.
+- Beim Kaufen fehlt eine Erklärung, was man bekommt und wozu es gut ist. Beim ersten Kauf für 8 Geld war das nicht klar.
+- Alles soll mit einem Klick gehen, nur die Walze soll man halten müssen.
+- Gefällt: Man füllt den Ofen selbst, er schafft am Anfang nur ein Stück, und dafür gibt es ein Upgrade.
+- 2 Träger tragen bringt noch nichts, weil nur ein Stück durch die Walze passt.
+- Der nächste Schritt darf wieder größer sein.
+
+**Daraus wurde:** v0.3.1, Entscheidung Nr. 57, Plan für v0.4.0.
+
 ## 23.12.2026 – zum Plan für v0.3.0
 
 - Der Ofen soll nach dem Start allein arbeiten.
