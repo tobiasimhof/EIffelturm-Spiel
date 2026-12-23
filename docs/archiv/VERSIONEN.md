@@ -2,6 +2,41 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
+## Geplant: v0.5.0 – Die Grundlage aufräumen (wartet auf OK)
+
+**Aus der Rückmeldung**
+- **„Zu zweit statt einzeln“ aufteilen:** Eine Verbesserung lässt zwei Blöcke durch die Walze, eine andere lässt zwei Stück tragen. Die Kelle wächst mit dem Ofen mit. Für drei Stück genauso.
+- **Blöcke auf den Tisch legen:** Kurz E legt den Block am Walzwerk ab, E halten walzt alles, was dort liegt. Ohne das bringt die breitere Walze allein nichts.
+- **Zeigen, was man kann:** In der Handanzeige steht „1 von 2 Blöcken“. Nach einem Kauf sagt eine kurze Meldung, was jetzt neu geht.
+- **Förderband:** Ein Stück kostet 1 Geld, Zehnerpacks gibt es nicht mehr. Bezahlt wird direkt beim Ziehen. Aufgehobene Stücke behält man.
+- **Man sieht, was dem Band fehlt:** Lädt nichts darauf, steht am Anfang ein Hinweis auf den Greifarm. Die Erklärung nennt die drei Wege, die gehen. Vom Ofen in die Form geht es nicht, das Gießen bleibt Handarbeit.
+- **Ecken:** Setzt man ein Band an ein anderes an, werden sie eins. Bisher blieb dazwischen eine Holzwand stehen.
+
+**Aus der Bestandsaufnahme**
+- **Kein Kauf ohne Wirkung:** Der Bauplan für Rührmaschine und Walzmotor bringt die Maschine gleich mit. Bisher zahlte man zweimal, und der erste Kauf tat nichts. Preise neu abstimmen, auch Eimer gegen Förderband.
+- **Hinweise prüfen:** Nach einigen Käufen wurde der Bot langsamer. Klären, ob die Hinweise einen Umweg schicken oder der Kauf selbst nichts taugt.
+- **Greifarm:** rastet möglichst so ein, dass er sein Ziel direkt erreicht.
+- **Pfeil zum Ziel:** darf nicht hinter dem Hinweis oben verschwinden.
+- **Test:** misst künftig jeden Kauf im ganzen Spiel, nicht nur die ersten fünf.
+
+**Noch nicht dabei:** Gießmaschine, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+
+**Gemessen für den Plan** (Bot, Sekunden je Träger)
+- Aufteilen ohne den Tisch: vorher 10,8, nur breite Walze 10,8, nur zu zweit tragen 11,5, beides 9,4.
+- Aufteilen mit dem Tisch, bei drei Formen: vorher 10,9, nur breite Walze 10,2, nur zu zweit tragen 10,5, beides 9,1. Mit zwei Formen bringt das Tragen allein noch nichts.
+- Im ganzen Spiel brachten 12 von 31 Käufen in dem Moment nichts, oder der Bot wurde danach sogar langsamer. Die Werte schwanken, weil der Bot stur den Hinweisen folgt.
+
+## v0.4.1 – Rückmeldung zu v0.4.0, Bestandsaufnahme und Plan für v0.5.0 (23.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung nach dem Spielen festgehalten, das Spiel durchgemessen und den Plan für v0.5.0 aufgeschrieben.
+
+**Warum**
+- Vor neuen Funktionen soll die Grundlage stimmen (Entscheidung Nr. 64).
+
+**Geprüft**
+- Nutzen aller Käufe mit dem Bot gemessen, das Aufteilen in einer Kopie ausprobiert, die unschöne Ecke im Bild nachgestellt. Am Spiel selbst wurde nichts geändert.
+
 ## v0.4.0 – Käufe, die man versteht, und die ersten Förderbänder (23.12.2026)
 
 **Plan**

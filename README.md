@@ -8,16 +8,16 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.4.0 vom 23.12.2026 |
-| **Letzter Schritt** | Käufe werden vorher erklärt und lohnen sich von Anfang an. Halten muss man nur noch beim Walzen. Dazu gibt es Förderbänder zum Langziehen und Greifarme. |
-| **Nächster Schritt** | Tobias spielt v0.4.0. Danach **erst eine Bestandsaufnahme, keine neuen Funktionen**: alles durchgehen, die Grundlage prüfen und klären, wo es hakt und ob das Spiel nach den ersten Minuten noch Lust auf mehr macht. |
+| **Aktuelle Version** | v0.4.1 vom 23.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
+| **Letzter Schritt** | v0.4.0 ist gespielt: Laden, Erklärungen, Klang und Tempo gefallen, nach 10 Minuten ist noch Lust da. Die Bestandsaufnahme zeigt, wo es hakt: gebündelte Verbesserungen, unklare Förderbänder und Käufe ohne Wirkung. |
+| **Nächster Schritt** | v0.5.0: die Grundlage aufräumen, keine neuen Funktionen. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Spielspaß:** Was hält einen nach den ersten Minuten im Spiel? Das ist die Hauptfrage der Bestandsaufnahme.
+1. **Förderband bezahlen:** direkt beim Ziehen (Vorschlag) oder einzeln beim Händler?
 2. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels

@@ -2,6 +2,17 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – nach dem Spielen von v0.4.0
+
+- Anfangs etwas verwirrend, inzwischen gut. Nach 10 Minuten ist noch Lust da, weil die Upgrades bezahlbar sind und man schnell vorankommt.
+- Gefällt: Ansicht des Ladens, Erklärungen, Aufbau der Upgrades, steigende Preise bei den Formen, Stimmung und Klang, Tempo, Zoom, Tastenbelegung.
+- Dass zwei Blöcke auf einmal durch die Walze gehen, wurde erst spät klar. Danach ging alles viel schneller. Tragen und Walzen sollen getrennte Verbesserungen sein, vier auf einmal sind zu viel.
+- Preise: Der Eimer kostet fast so viel wie das Freischalten der Förderbänder, bei denen man gleich sehr viele Stücke bekommt. Besser wäre 1 Münze je Bandstück.
+- Förderband: Zwischen Form und Walze passierte ohne Greifarm nichts, was eher gut ankam. Vom Ofen in die Form ging es auch nicht. So entstand der Eindruck, das Band sei am Anfang nur zum Befüllen des Ofens da.
+- Das Band um die Ecke sieht noch nicht gut aus.
+
+**Daraus wurde:** v0.4.1, Entscheidungen Nr. 65 und 66, Plan für v0.5.0.
+
 ## 23.12.2026 – zum Plan für v0.4.0
 
 - Plan freigegeben, mit zwei Änderungen.

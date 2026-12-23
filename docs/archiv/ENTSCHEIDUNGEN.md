@@ -68,3 +68,5 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 62 | 23.12.2026 | Die zweite Form ist mit 12 Geld der günstigste Kauf, die Schaufel kostet 15. Abkühlen dauert am Anfang 10 Sekunden. | Gemessen: Am Anfang bremst nur das Warten auf die eine Form. |
 | 63 | 23.12.2026 | Greifarme heben Dinge auf Bänder oder direkt in die Station daneben und nehmen nur, was gebraucht wird. Ergänzt Nr. 30. | So staut sich nichts, und man muss nichts ausrechnen. |
 | 64 | 23.12.2026 | Nach v0.4.0 kommt zuerst eine Bestandsaufnahme statt neuer Funktionen. | Wenn die Grundlage nach wenigen Minuten keinen Spaß macht, helfen auch neue Funktionen nicht. |
+| 65 | 23.12.2026 | Zwei Stück tragen und zwei Blöcke walzen werden getrennte Verbesserungen. Ändert Nr. 61. Umsetzung in v0.5.0. | Vier Verbesserungen in einem Kauf sind unübersichtlich. Dass zwei Blöcke durch die Walze gehen, fiel erst spät auf. |
+| 66 | 23.12.2026 | Ein Bandstück kostet 1 Geld, es gibt keine Pakete mehr. Ergänzt Nr. 8. Umsetzung in v0.5.0. | Im Vergleich zum Eimer bekam man zu viel auf einmal. |
