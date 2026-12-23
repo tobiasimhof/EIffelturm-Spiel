@@ -18,7 +18,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await seite.textContent('#traeger'), '64 / 1.500');
-    assert.match(await seite.textContent('#ziel'), /beim Händler die Schaufel/);
+    assert.match(await seite.textContent('#ziel'), /Schau mal bei den Händlern vorbei/);
 
     // Werkzeughändler: E öffnet, die Zeit läuft weiter, die Maus ist frei
     await geheZu(6.4, 0.4);
@@ -30,10 +30,21 @@ const { starte } = require('./hilfe.cjs');
     const rest = await s(() => window.__spiel.stand.bauten[0].rest);
     await bis((r) => window.__spiel.stand.bauten[0].rest < r - 0.3, rest);
     assert.deepEqual([await lage('schaufel'), await lage('eimer'), await lage('form'), await lage('walzmotor')], ['kaufbar', 'gesperrt', 'gesperrt', 'gesperrt']);
-    await seite.click('[data-ware="eimer"]', { force: true });
-    assert.equal(await seite.textContent('#handel-geld'), '40', 'Gesperrtes kann man nicht kaufen');
+    assert.ok(await seite.isVisible('#handel-leer') && !(await seite.isVisible('#kaufen')), 'ohne Auswahl keine Empfehlung');
+    // Antippen erklärt nur: was es ist, was sich ändert und was danach möglich wird
+    await seite.click('[data-ware="eimer"]');
+    assert.match(await seite.textContent('#kaufen-nicht'), /Vorher nötig: „Schaufel“/);
+    assert.ok(!(await seite.isVisible('#kaufen')), 'Gesperrtes kann man nicht kaufen');
     await seite.click('[data-ware="schaufel"]');
-    await bis(() => document.getElementById('handel-geld').textContent === '28');
+    assert.equal(await seite.textContent('#handel-geld'), '40', 'Antippen kauft nichts');
+    assert.match(await seite.textContent('#was-text'), /dreimal seltener/);
+    assert.match((await seite.textContent('#was-aendert')).replace(/\s+/g, ' '), /Erz oder Kohle je Gang1 kg3 kg/);
+    assert.deepEqual(await seite.locator('#was-hilft .an').allTextContents(), ['Holen']);
+    assert.match(await seite.textContent('#was-danach'), /Eimer/);
+    await t.foto('erklaerung');
+    await seite.click('#kaufen');
+    await bis(() => document.getElementById('handel-geld').textContent === '25');
+    assert.match(await seite.textContent('#kaufen-nicht'), /Hast du/);
     assert.equal(await lage('schaufel'), 'gekauft');
     await t.foto('regal');
     await seite.keyboard.press('Escape');
@@ -45,8 +56,13 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Upgrades');
     assert.deepEqual([await lage('ofen-1'), await lage('ofen-2'), await lage('formen-1')], ['kaufbar', 'gesperrt', 'kaufbar']);
+    // Alles passt am Tablet ohne Rollen ins Fenster
+    assert.ok(await s(() => { const o = document.getElementById('handel-inhalt'), e = document.getElementById('erklaerung'); return o.scrollHeight <= o.clientHeight + 1 && e.scrollHeight <= e.clientHeight + 1; }), 'der Techbaum passt ganz ins Bild');
+    await seite.click('[data-ware="transport-1"]');
+    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 40\. Dir fehlen noch 15/);
     await t.foto('techbaum');
     await seite.click('[data-ware="formen-1"]');
+    await seite.click('#kaufen');
     await bis(() => window.__spiel.zustand === 'spiel' && window.__spiel.stand.bau?.baute.art === 'form');
     await bis(() => !document.getElementById('drehen').hidden);
 
@@ -76,7 +92,7 @@ const { starte } = require('./hilfe.cjs');
 
     // Alles ist gespeichert
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [8, ['schaufel', 'formen-1'], 2, 64]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [13, ['schaufel', 'formen-1'], 2, 64]);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Händler, Techbaum und Hinstellen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Händler', e); await t.foto('handel-fehler'); }

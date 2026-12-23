@@ -1,0 +1,160 @@
+// Förderbänder: die Bandstücke, die wandernden Pfeile, alles was darauf fährt und die Vorschau beim Verlegen.
+// Gleiche Teile werden zusammen gezeichnet, so bleiben auch viele Bänder flüssig.
+
+import * as THREE from 'three';
+import { BAND } from '../daten/werte.js';
+import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
+import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
+
+const Z = BAND.zelle, HOCH = 0.13, GUMMI = '#4b4038';
+const rand = (b, t, x, z) => ({ g: kasten(b, 0.13, t), f: HOLZ, p: [x, 0.075, z] });
+// Alle Stücke laufen nach rechts (+x). Ecken biegen nach vorn (+z) oder hinten (-z) ab.
+const STUECKE = {
+  gerade: () => [
+    { g: kasten(Z, 0.05, 0.38), f: GUMMI, p: [0, 0.095, 0] }, { g: kasten(Z, 0.06, 0.3), f: HOLZ2, p: [0, 0.035, 0] },
+    rand(Z, 0.055, 0, 0.215), rand(Z, 0.055, 0, -0.215),
+    { g: rolle(0.03, 0.47, 6), f: MESSING, r: [Math.PI / 2, 0, 0], p: [Z / 2 - 0.03, 0.085, 0] },
+  ],
+  vorn: () => ecke(1),
+  hinten: () => ecke(-1),
+};
+const ecke = (i) => [
+  { g: kasten(0.44, 0.05, 0.44), f: GUMMI, p: [-0.03, 0.095, 0.03 * i] }, { g: kasten(0.36, 0.06, 0.36), f: HOLZ2, p: [0, 0.035, 0] },
+  rand(0.055, Z, 0.215, 0), rand(Z, 0.055, 0, -0.215 * i), rand(0.055, 0.055, -0.215, 0.215 * i),
+  { g: rolle(0.05, 0.15, 6), f: EISEN2, p: [0.215, 0.08, -0.215 * i] },
+];
+const pfeilForm = () => verschmelze([-1, 1].map((i) => ({ g: kasten(0.15, 0.012, 0.045), f: '#d9b061', r: [0, i * 0.75, 0], p: [0, 0, i * 0.05] })));
+
+const winkel = (dx, dz) => Math.atan2(-dz, dx);
+const mische = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+// Wo liegt etwas, das „ort“ Bandstücke weit gefahren ist? In Ecken dreht es sich weich mit.
+export function lageAuf(zellen, ort) {
+  const n = zellen.length, i = Math.max(0, Math.min(n - 2, Math.floor(ort))), f = Math.min(1, ort - i);
+  const richtung = (k) => { const a = zellen[Math.max(0, Math.min(n - 2, k))], b = zellen[Math.max(0, Math.min(n - 2, k)) + 1]; return [b[0] - a[0], b[1] - a[1]]; };
+  let r = richtung(i);
+  if (f < 0.35) r = mische(richtung(i - 1), r, 0.5 + f / 0.7);
+  else if (f > 0.65) r = mische(r, richtung(i + 1), (f - 0.65) / 0.7);
+  const [x, z] = mische(zellen[i], zellen[i + 1], f);
+  return { x, z, w: winkel(...r) };
+}
+
+// Teile, die es oft gibt: wächst bei Bedarf mit
+function schar(geo, stoff, gruppe) {
+  let netz = null, n = 0;
+  const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), oben = new THREE.Vector3(0, 1, 0);
+  const sorge = (anzahl) => {
+    if (netz && netz.instanceMatrix.count >= anzahl) return;
+    const neu = new THREE.InstancedMesh(geo, stoff, Math.max(32, anzahl * 2));
+    neu.frustumCulled = false;
+    neu.receiveShadow = true;
+    if (netz) { neu.instanceMatrix.array.set(netz.instanceMatrix.array); neu.castShadow = netz.castShadow; gruppe.remove(netz); netz.dispose(); }
+    netz = neu;
+    gruppe.add(netz);
+  };
+  sorge(1);
+  return {
+    beginne() { n = 0; },
+    setze(x, y, z, w) { sorge(n + 1); netz.setMatrixAt(n++, m.compose(p.set(x, y, z), q.setFromAxisAngle(oben, w), s)); },
+    fertig() { netz.count = n; netz.instanceMatrix.needsUpdate = true; },
+    set schatten(an) { netz.castShadow = an; },
+    set stoff(neu) { netz.material = neu; },
+  };
+}
+
+export function baueBaender(waren) {
+  const gruppe = new THREE.Group();
+  const stuecke = Object.fromEntries(Object.entries(STUECKE).map(([art, f]) => [art, schar(verschmelze(f()), stoff, gruppe)]));
+  const pfeile = schar(pfeilForm(), stoff, gruppe);
+  const fracht = Object.fromEntries(Object.entries(waren).map(([art, w]) => [art, schar(w.geo, w.stoff, gruppe)]));
+  for (const f of Object.values(fracht)) f.schatten = true;
+
+  const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.6, depthWrite: false });
+  const schlecht = new THREE.MeshBasicMaterial({ color: '#d5452c', transparent: true, opacity: 0.55, depthWrite: false });
+  const vorschau = schar(kasten(0.46, 0.1, 0.46), gut, gruppe);
+  const vorPfeile = schar(pfeilForm(), new THREE.MeshBasicMaterial({ color: '#ffffff' }), gruppe);
+
+  let gebaut = null, umbau = -1, zeit = 0;
+  function lege(s) {
+    for (const st of Object.values(stuecke)) st.beginne();
+    for (const { zellen } of s.baender) zellen.forEach((c, i) => {
+      const a = zellen[i - 1] ?? [2 * c[0] - zellen[1][0], 2 * c[1] - zellen[1][1]], b = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
+      const dx = c[0] - a[0], dz = c[1] - a[1], seite = -dz * (b[0] - c[0]) + dx * (b[1] - c[1]);
+      stuecke[Math.abs(seite) < 1e-6 ? 'gerade' : seite > 0 ? 'vorn' : 'hinten'].setze(c[0], 0, c[1], winkel(dx, dz));
+    });
+    for (const st of Object.values(stuecke)) st.fertig();
+  }
+
+  return {
+    gruppe,
+    // zug: beim Verlegen { zellen, geht }, sonst null
+    zeige(s, dt, zug) {
+      if (gebaut !== s || umbau !== s.umbau) { lege(s); gebaut = s; umbau = s.umbau; }
+      zeit += dt;
+      const weiter = (zeit * BAND.tempo) % 1;
+      pfeile.beginne();
+      for (const f of Object.values(fracht)) f.beginne();
+      for (const b of s.baender) {
+        for (let i = 0; i < b.zellen.length - 1; i++) { const l = lageAuf(b.zellen, i + weiter); pfeile.setze(l.x, HOCH - 0.006, l.z, l.w); }
+        for (const w of b.ware) { const l = lageAuf(b.zellen, w.ort); fracht[w.art].setze(l.x, HOCH, l.z, l.w); }
+      }
+      pfeile.fertig();
+      for (const f of Object.values(fracht)) f.fertig();
+      vorschau.beginne(); vorPfeile.beginne();
+      if (zug) {
+        vorschau.stoff = zug.geht ? gut : schlecht;
+        zug.zellen.forEach((c) => vorschau.setze(c[0], 0.07, c[1], 0));
+        if (zug.zellen.length > 1) for (let i = 0; i < zug.zellen.length - 1; i++) { const l = lageAuf(zug.zellen, i + weiter); vorPfeile.setze(l.x, 0.14, l.z, l.w); }
+      }
+      vorschau.fertig(); vorPfeile.fertig();
+    },
+    // So hoch steht die Figur hier: Über Bänder kann man laufen
+    hoehe: (s, x, z) => (s.baender.some((b) => b.zellen.some((c) => Math.abs(c[0] - x) < 0.36 && Math.abs(c[1] - z) < 0.36)) ? HOCH : 0),
+  };
+}
+
+// Der Greifarm: ein kleiner Schwenkkran mit Haken, wie er damals auf Baustellen stand
+export function greifarm(waren) {
+  const g = new THREE.Group(), dreht = new THREE.Group(), haken = new THREE.Group();
+  const fuss = new THREE.Mesh(verschmelze([
+    { g: kasten(0.48, 0.08, 0.48), f: HOLZ2, p: [0, 0.04, 0] }, { g: kasten(0.3, 0.1, 0.3), f: EISEN2, p: [0, 0.12, 0] },
+    { g: rolle(0.05, 0.75, 8), f: HOLZ, p: [0, 0.52, 0] }, { g: rolle(0.075, 0.06, 8), f: MESSING, p: [0, 0.92, 0] },
+  ]), stoff);
+  const ausleger = new THREE.Mesh(verschmelze([
+    { g: kasten(0.07, 0.07, 1.05), f: HOLZ, p: [0, 0.86, 0.36] },
+    { g: kasten(0.045, 0.045, 0.62), f: EISEN2, p: [0, 0.65, 0.27], r: [-0.72, 0, 0] },
+    { g: kasten(0.17, 0.14, 0.17), f: EISEN2, p: [0, 0.79, -0.2] },
+  ]), stoff);
+  const seil = new THREE.Mesh(kasten(0.022, 1, 0.022), stoffEisen);
+  const greifer = new THREE.Mesh(verschmelze([
+    { g: rolle(0.04, 0.07, 8), f: MESSING }, { g: kasten(0.2, 0.03, 0.05), f: EISEN2, p: [0, -0.04, 0] },
+    { g: kasten(0.03, 0.09, 0.05), f: EISEN2, p: [-0.09, -0.08, 0] }, { g: kasten(0.03, 0.09, 0.05), f: EISEN2, p: [0.09, -0.08, 0] },
+  ]), stoff);
+  for (const o of [fuss, ausleger, greifer]) o.castShadow = o.receiveShadow = true;
+  const last = Object.fromEntries(Object.entries(waren).map(([art, w]) => { const o = new THREE.Mesh(w.geo, w.stoff); o.castShadow = true; o.position.y = -0.24; return [art, o]; }));
+  haken.add(greifer, ...Object.values(last));
+  dreht.add(ausleger, seil, haken);
+  g.add(fuss, dreht);
+  let ist = null;
+  const weich = (t) => t * t * (3 - 2 * t);
+  return {
+    gruppe: g,
+    zeige(b, _, dt, wege = []) {
+      const w = wege[b.weg ?? 0] ?? wege[0];
+      const wo = (ziel) => (ziel ? { w: Math.atan2(ziel[0] - b.x, ziel[1] - b.z), r: Math.min(0.82, Math.max(0.42, Math.hypot(ziel[0] - b.x, ziel[1] - b.z))) } : { w: 0.6, r: 0.6 });
+      const von = wo(w && [w.von.x, w.von.z]), nach = wo(w?.nach);
+      // Hinweg mit Last, Rückweg leer. Dazwischen wartet er über der Quelle.
+      const t = b.rest > 0 && b.dauer ? weich(1 - Math.min(1, b.rest / b.dauer)) : 1, f = b.hand ? t : 1 - t;
+      const d = Math.atan2(Math.sin(nach.w - von.w), Math.cos(nach.w - von.w));
+      const soll = { w: von.w + d * f, r: von.r + (nach.r - von.r) * f, h: 0.42 + Math.sin(f * Math.PI) * 0.18 };
+      if (!ist || !dt) ist = { ...soll };
+      else for (const k of ['r', 'h']) ist[k] = THREE.MathUtils.damp(ist[k], soll[k], 14, dt);
+      ist.w += Math.atan2(Math.sin(soll.w - ist.w), Math.cos(soll.w - ist.w)) * (dt ? 1 - Math.exp(-dt * 20) : 1);
+      dreht.rotation.y = ist.w;
+      haken.position.set(0, ist.h, ist.r);
+      seil.position.set(0, (0.86 + ist.h) / 2, ist.r);
+      seil.scale.y = Math.max(0.01, 0.86 - ist.h);
+      for (const [art, o] of Object.entries(last)) o.visible = b.hand === art;
+    },
+  };
+}

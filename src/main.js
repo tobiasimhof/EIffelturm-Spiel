@@ -1,9 +1,11 @@
 // Verbindet Regeln, 3D-Welt, Steuerung und Oberfläche
 
 import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
-import { bewege, stationenInReichweite } from './regeln/bewegung.js';
+import { abstandZu, bewege, stationenInReichweite } from './regeln/bewegung.js';
 import { kaufe } from './regeln/ausbau.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
+import { armBei, bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, stationAmEnde } from './regeln/transport.js';
+import { WARE } from './daten/angebot.js';
 import { STATIONEN } from './daten/baustelle.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
@@ -30,16 +32,16 @@ const welt = await baueWelt(leinwand, {
 });
 const eingabe = baueEingabe(leinwand, {
   aufMenue: () => ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), umstellen: el('umstellen') },
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), umstellen: el('umstellen'), band: el('band') },
 });
 const handel = baueHandel({
-  zu: weiter,
+  zu: weiter, angesehen: () => klang.spiele('klick'),
   kaufen(id) {
-    if (!kaufe(s, id)) { klang.spiele('nein'); handel.nein(id); return; }
+    if (!kaufe(s, id)) { klang.spiele('nein'); handel.nein(); return; }
     klang.spiele('kauf');
     speichereStand(s);
-    // Formen und Maschinen stellt man gleich selbst hin
-    if (s.lager.length) { weiter(); beginneBau(s); } else handel.zeige();
+    // Formen, Maschinen und Greifarme stellt man gleich selbst hin
+    if (WARE[id].bringt) { weiter(); beginneBau(s); } else handel.zeige();
   },
 });
 const menue = baueMenue(einst, {
@@ -55,6 +57,7 @@ wendeAn();
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   zustand = 'spiel';
+  hielt = false;
   el('start').hidden = true;
   menue.schliesse();
   handel.schliesse();
@@ -112,15 +115,17 @@ let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0;
 
 // Was macht die Taste Q gerade?
 function umstellbar() {
-  if (s.bau) return { art: 'abbrechen' };
+  if (s.bau || s.bandbau) return { art: 'abbrechen' };
   if (s.lager.length) return { art: 'aufstellen', was: s.lager[0].art };
-  const st = stationenInReichweite(s.figur, alleStationen(s)).find((x) => x.baute);
+  const st = stationenInReichweite(s.figur, alleStationen(s)).find((x) => x.baute), b = bandHier(s);
+  if (b && (!st || b.d < abstandZu(st, s.figur.x, s.figur.z).d)) return { art: 'band', band: b.band };
   return st ? { art: 'umstellen', was: st.baute.art, baute: st.baute } : null;
 }
 function stelleUm() {
   const u = umstellbar();
   if (!u) return;
-  if (u.art === 'abbrechen') brichBauAb(s);
+  if (u.art === 'abbrechen') { brichBauAb(s); s.bandbau = null; }
+  else if (u.art === 'band') hebeBandAuf(s, u.band);
   else if (u.art === 'aufstellen') beginneBau(s);
   else hebeAuf(s, u.baute);
   klang.spiele('klick');
@@ -137,15 +142,57 @@ function bauOrt() {
   return zielOrt(s, s.figur.x + x * weit, s.figur.z + z * weit);
 }
 
+// Förderband ziehen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen.
+// Wer nur kurz klickt, setzt den Anfang und klickt danach auf das Ziel.
+const BAND_WEIT = 9; // so weit reicht man von der Figur aus
+let gezogen = null, hielt = false, bandZug = null;
+function ziehBand(e, haelt) {
+  if (!s.bandbau) { gezogen = bandZug = null; hielt = haelt; return; }
+  const b = s.bandbau, klick = e.klicks.has('tun'), { x, z } = s.figur;
+  let p = e.punkt && kamera.boden((e.punkt.x / innerWidth) * 2 - 1, 1 - (e.punkt.y / innerHeight) * 2);
+  if (!p && b.von && gezogen && (haelt || hielt)) {
+    // Die Maus schiebt das Ende über den Boden. Beim Loslassen gilt noch, wohin man gezogen hat
+    const k = 0.0012 * kamera.abstand * einst.umsehen, [rx, rz] = kamera.laufrichtung(-e.dy * k * 1.7, e.dx * k);
+    p = [gezogen[0] + rx, gezogen[1] + rz];
+  }
+  if (!p) {
+    // Sonst liegt der Punkt vor der Figur. Blick nach oben: weiter weg
+    const w = Math.min(7, Math.max(0.9, 4 - kamera.neigung * 3.6)), [vx, vz] = kamera.laufrichtung(1, 0);
+    p = [x + vx * w, z + vz * w];
+  }
+  const weit = Math.hypot(p[0] - x, p[1] - z);
+  if (weit > BAND_WEIT) p = [x + ((p[0] - x) * BAND_WEIT) / weit, z + ((p[1] - z) * BAND_WEIT) / weit];
+  gezogen = p;
+  const zelle = bandZelle(s, ...p, !!b.von);
+  if (klick && !b.von) { if (zelle) { b.von = zelle; klang.spiele('klick'); } else klang.spiele('nein'); }
+  const id = `${b.von}|${zelle}|${s.umbau}|${s.bandstuecke}`;
+  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
+  bandZug.text = !b.von ? (!zelle ? 'Hier ist kein Platz' : armBei(s, zelle) ? 'Hier am Greifarm anfangen' : 'Hier anfangen') : {
+    kurz: 'Bis zum Ziel ziehen', weg: 'Hier ist kein Weg frei', stuecke: `Dafür brauchst du ${bandZug.zellen.length} Stück, du hast ${s.bandstuecke}`,
+  }[bandZug.grund] ?? `Bis ${ZUM[stationAmEnde(s, zelle)?.art] ?? 'hier'}: ${bandZug.zellen.length} von ${s.bandstuecke} Stück`;
+  // Losgelassen: verlegen, wenn es geht. Sonst bleibt der Anfang stehen, und man zieht einfach weiter
+  if (b.von && !haelt && (hielt || klick)) {
+    if (bandZug.geht) { legeBand(s, b.von, zelle); gezogen = bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
+  }
+  hielt = haelt;
+}
+const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
+
 function spielzug(dt) {
   const e = eingabe.hole();
   const tasten = (a, b) => (eingabe.ist(a) ? 1 : 0) - (eingabe.ist(b) ? 1 : 0);
   const k = 0.0026 * einst.umsehen;
-  kamera.drehe(e.dx * k + tasten('blickRechts', 'blickLinks') * dt * 2.2, e.dy * k + tasten('blickRunter', 'blickHoch') * dt * 1.3, e.rad);
+  // Beim Ziehen eines Bandes bewegt die Maus das Ende. Läuft es aus dem Bild, dreht sich die Kamera mit
+  const zieht = s.bandbau?.von && eingabe.ist('tun') && gezogen, rand = zieht ? kamera.imBild(...gezogen)[0] : 0;
+  const mit = Math.abs(rand) > 0.7 ? Math.sign(rand) * dt * 1.5 : 0;
+  kamera.drehe((zieht ? mit : e.dx * k) + tasten('blickRechts', 'blickLinks') * dt * 2.2, (zieht ? 0 : e.dy * k) + tasten('blickRunter', 'blickHoch') * dt * 1.3, e.rad);
 
   if (e.klicks.has('umstellen')) stelleUm();
+  if (e.klicks.has('band')) { if (s.bandbau) s.bandbau = null; else beginneBand(s); klang.spiele('klick'); }
+  eingabe.malen(!!s.bandbau);
+  ziehBand(e, eingabe.ist('tun'));
   if (e.klicks.has('drehen') && s.bau) { s.bau.dreh = s.bau.dreh ? 0 : 1; klang.spiele('klick'); }
-  klickRest = e.klicks.has('tun') ? KLICK_GILT : klickRest - dt;
+  klickRest = e.klicks.has('tun') && !s.bandbau ? KLICK_GILT : klickRest - dt;
   if (s.bau && klickRest > 0) {
     klickRest = 0;
     if (!stelleHin(s, bauOrt())) klang.spiele('nein');
@@ -187,7 +234,9 @@ function meldeEreignisse() {
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
     if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
-    if (x.typ === 'platziert') { klang.spiele('geld'); anzeige.geldPlus(x.geld); speichereStand(s); }
+    // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
+    if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
+    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: alle.some((y) => y.id === 'abgeben') ? 1 : 0.35 }); anzeige.geldPlus(x.geld); speichereStand(s); }
     if (x.typ === 'haendler') sprich(x.haendler);
   }
 }
@@ -210,13 +259,13 @@ function bild(jetzt) {
   if (zustand !== 'pause') {
     if (zustand === 'start') kamera.drehe(dt * 0.04, 0, 0);
     kamera.folge(s.figur, dt, alleHindernisse(s));
-    welt.zeige(s, dt, { ...zug, ort, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel) });
+    welt.zeige(s, dt, { ...zug, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel) });
     if (zeichnen) welt.zeichner.render(welt.szene, kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);
   }
   const amZug = zustand === 'spiel' && zug.station;
   anzeige.zeige(s, {
-    schritt: naechster, haelt: zug.haelt, bau: ort, umstellen: umstellbar(),
+    schritt: naechster, haelt: zug.haelt, bau: ort, zug: spielt && s.bandbau ? bandZug : null, umstellen: umstellbar(),
     aktion: amZug ? aktionAn(s, zug.station) : null,
     hinweis: amZug ? hinweisAn(s, zug.station) : null,
     klick: eingabe.brauchtKlick(),
@@ -232,7 +281,7 @@ requestAnimationFrame(bild);
 window.__spiel = {
   get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
-  kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s), ort: bauOrt,
+  kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s), ort: bauOrt, band: () => bandZug,
 };
 
 // Alles bereit

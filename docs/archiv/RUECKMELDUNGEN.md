@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 23.12.2026 – zum Plan für v0.4.0
+
+- Plan freigegeben, mit zwei Änderungen.
+- Förderbänder soll man langziehen. Das ist am PC einfacher, und dafür wird das Spiel entwickelt.
+- Der Händler soll nicht verraten, was gerade bremst, weil das die eigene Spielweise wegnimmt.
+- Danach erst einmal alles prüfen und die Grundlage richtig aufstellen. Wenn Leute nach wenigen Minuten keine Lust mehr haben, ist das Spiel schlecht. Mit Teil 1 und 2 sollte sich gut zeigen, wo es hakt.
+
+**Daraus wurde:** v0.4.0, Entscheidungen Nr. 58 bis 64.
+
 ## 23.12.2026 – nach dem Spielen von v0.3.0
 
 - Läuft sehr flüssig und macht Spaß. Der Anfang ist mühsam, das ist aber in Ordnung, weil es dafür die Upgrades gibt.

@@ -9,7 +9,8 @@ import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueStationen } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
-import { trageDinge } from './dinge.js';
+import { baueBaender } from './baender.js';
+import { baueWaren, trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
 import { baueFigur } from './figur.js';
 import { baueEffekte } from './effekte.js';
@@ -60,14 +61,16 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const traegerGeo = traegerForm();
   const umgebung = baueUmgebung(szene, szenen);
   const stationen = baueStationen(szenen.zahnrad, traegerGeo);
-  const bauten = baueBauten(szenen.zahnrad);
+  const waren = baueWaren(traegerGeo);
+  const bauten = baueBauten(szenen.zahnrad, waren);
+  const baender = baueBaender(waren);
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const turm = baueTurm(traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
-  szene.add(stationen.gruppe, bauten.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -84,12 +87,13 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // Einmalige Effekte zu Ereignissen aus den Regeln
     ereignis(e) {
       if (e.typ === 'erledigt') figur.greif();
-      if (e.id === 'einwerfen' || e.id === 'schmelzen' || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
+      if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
+      if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
-    // ort: wohin man gerade eine Baute stellen will. ziel: Station mit dem Pfeil
-    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, kamera }) {
+    // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
+    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, kamera }) {
       zeit += dt;
       umgebung.zeige(dt);
       stationen.zeige(s, dt, arbeitet);
@@ -97,16 +101,17 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         ort, kamera, laeuft: { ruehrmaschine: s.ofen.schmilzt > 0, walzmotor: s.walzwerk.bloecke > 0 },
         rauch: (p, id) => effekte.schornstein(p, dt, false, id),
       });
+      baender.zeige(s, dt, zug);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); });
-      figur.zeige(s, dt, laeuft, arbeitet);
+      figur.zeige(s, dt, laeuft, arbeitet, baender.hoehe(s, s.figur.x, s.figur.z));
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
       const was = arbeitet ? s.arbeit?.id : null;
       effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);
       funkenZeit -= dt;
       if (funkenZeit <= 0) {
         funkenZeit = 0.12;
-        if (s.ofen.schmilzt || was === 'herauslassen') effekte.funkenBei(stationen.ofen.maul, was ? 3 : 1, 0.8);
+        if (s.ofen.schmilzt) effekte.funkenBei(stationen.ofen.maul, 1, 0.8);
         if (was === 'walzen' || (s.walzwerk.lauf > 0)) effekte.funkenBei(stationen.walzwerk.spalt, 2, 0.8);
       }
       effekte.zeige(dt);

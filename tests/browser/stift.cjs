@@ -69,14 +69,30 @@ const { starte } = require('./hilfe.cjs');
     await stift('mousePressed', 600, 300); await stift('mouseReleased', 600, 300);
     await bis(() => !window.__spiel.stand.bau && window.__spiel.stand.bauten.length === 1);
     // Beim Händler kaufen
-    await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: 6.4, z: 0.4 }); s.geld = 12; });
+    await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: 6.4, z: 0.4 }); s.geld = 15; });
     await bis(() => document.getElementById('tun-text').textContent === 'Ansehen, was es gibt');
     await tippe('#tun');
     await bis(() => window.__spiel.zustand === 'handel');
     await tippe('[data-ware="schaufel"]');
+    assert.deepEqual(await seite.evaluate(() => window.__spiel.stand.gekauft), [], 'Antippen zeigt nur die Erklärung');
+    await tippe('#kaufen');
     await bis(() => window.__spiel.stand.gekauft.includes('schaufel'));
     await tippe('#handel-zu');
     await bis(() => window.__spiel.zustand === 'spiel');
+    // Förderband direkt auf den Boden zeichnen, die Kamera bleibt dabei stehen
+    await seite.evaluate(() => { const s = window.__spiel; s.stand.bandstuecke = 20; Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.drehe(s.kamera.drehung, 0.6 - s.kamera.neigung, 2); });
+    await seite.waitForTimeout(600);
+    await tippe('#band');
+    await bis(() => !!window.__spiel.stand.bandbau && document.getElementById('band').hidden);
+    b = await hole();
+    await stift('mousePressed', 480, 330);
+    await bis(() => !!window.__spiel.stand.bandbau?.von);
+    for (let i = 1; i <= 6; i++) { await stift('mouseMoved', 480 + i * 35, 330); await seite.waitForTimeout(60); }
+    await bis(() => window.__spiel.band()?.zellen.length > 3);
+    await t.foto('band-stift');
+    await stift('mouseReleased', 690, 330);
+    await bis(() => window.__spiel.stand.baender.length === 1 && !window.__spiel.stand.bandbau);
+    assert.equal((await hole()).w, b.w, 'beim Zeichnen dreht sich nichts');
     await tippe('#menueknopf'); await seite.waitForTimeout(300);
     assert.equal((await hole()).z, 'pause');
     await t.foto('tablet-menue');

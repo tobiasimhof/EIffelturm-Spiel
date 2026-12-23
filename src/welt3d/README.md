@@ -6,8 +6,9 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun
 - `stationen.js`: Haufen, Ofen, Walzwerk
 - `bauten.js`: Formen, Maschinen und der Umriss beim Hinstellen
+- `baender.js`: Förderbänder, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
 - `haendler.js`: die beiden Stände
-- `dinge.js`: was die Figur trägt
+- `dinge.js`: was die Figur trägt und was auf den Bändern liegt
 - `traeger.js`, `turm.js`: der Träger, der Turm und der Seilzug
 - `figur.js`: die Spielfigur und ihre Bewegungen
 - `effekte.js`: Funken und Rauch

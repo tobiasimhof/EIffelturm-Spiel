@@ -1,6 +1,7 @@
 // Die Spielfigur (Kenney, Mini Characters) mit ihren Bewegungen und dem, was sie trägt
 
 import * as THREE from 'three';
+import { koennen } from '../regeln/ausbau.js';
 
 const ARME = ['arm-left', 'arm-right'];
 const istArm = (spur) => ARME.some((a) => spur.name.startsWith(a));
@@ -36,24 +37,26 @@ export function baueFigur(gltf, dinge) {
   halter.position.set(0, 0.34, 0.27);
   halter.add(...Object.values(dinge));
   gruppe.add(halter);
-  let zeit = 0, blick = null, geste = 0;
+  let zeit = 0, blick = null, geste = 0, hoch = 0;
 
   return {
     gruppe,
     // Kurze Handbewegung nach einem Klick
     greif() { geste = 0.32; spiel.arme['interact-right'].time = spiel.koerper['interact-right'].time = 0; },
-    zeige(s, dt, laeuft, arbeitet) {
+    // hoehe: worauf sie steht, zum Beispiel auf einem Förderband
+    zeige(s, dt, laeuft, arbeitet, hoehe = 0) {
       zeit += dt;
       const f = s.figur;
-      gruppe.position.set(f.x, 0, f.z);
+      hoch = THREE.MathUtils.damp(hoch, hoehe, 18, dt);
+      gruppe.position.set(f.x, hoch, f.z);
       if (blick === null) blick = f.blick;
       const d = Math.atan2(Math.sin(f.blick - blick), Math.cos(f.blick - blick));
       blick += d * Math.min(1, dt * 12);
       gruppe.rotation.y = blick;
       geste -= dt;
       const walzt = arbeitet && s.arbeit?.id === 'walzen' && s.arbeit.fortschritt > 0.04;
-      // Beim Walzen liegt ein Block schon auf dem Tisch
-      const menge = (s.hand?.menge ?? 0) - (walzt && s.hand ? 1 : 0), traegt = menge > 0;
+      // Was gerade durch die Walze läuft, hat sie nicht mehr in der Hand
+      const menge = Math.max(0, (s.hand?.menge ?? 0) - (walzt ? koennen(s).walze : 0)), traegt = menge > 0;
       const bewegung = laeuft ? 'walk' : arbeitet || geste > 0 ? 'interact-right' : 'idle';
       mische('koerper', bewegung, dt);
       mische('arme', traegt ? 'holding-both' : geste > 0 ? 'interact-right' : bewegung, dt);

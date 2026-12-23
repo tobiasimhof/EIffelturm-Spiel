@@ -185,8 +185,8 @@ function walzwerk(zahnradVorlage, traegerGeo) {
   g.add(kurbel);
 
   const blockStoff = glut();
-  const block = new THREE.Mesh(kasten(1, 0.13, 0.2), blockStoff);
-  g.add(block);
+  // Was gerade durch die Walze läuft: bis zu drei Blöcke nebeneinander
+  const laufen = [0, 1, 2].map(() => { const o = new THREE.Mesh(kasten(1, 0.13, 0.2), blockStoff); g.add(o); return o; });
   // Blöcke, die auf den Walzmotor warten
   const wartet = [0, 1, 2, 3].map((i) => {
     const o = new THREE.Mesh(kasten(0.42, 0.13, 0.2), blockStoff);
@@ -215,12 +215,15 @@ function walzwerk(zahnradVorlage, traegerGeo) {
       walzen[0].rotation.z = -winkel; walzen[1].rotation.z = winkel;
       raeder[0].rotation.z = -winkel; raeder[1].rotation.z = winkel + 0.35;
       kurbel.rotation.z = winkel;
-      block.visible = w > 0;
-      block.scale.set(0.42 + w * 0.5, 1.2 - w * 0.4, 1 - w * 0.25);
-      block.position.set(-0.55 + w * 1.05, 0.68, 0);
+      const n = Math.min(koennen(s).walze, s.walzwerk.bloecke || (s.hand?.art === 'block' ? s.hand.menge : 0));
+      laufen.forEach((o, i) => {
+        o.visible = w > 0 && i < n;
+        o.scale.set(0.42 + w * 0.5, 1.2 - w * 0.4, (1 - w * 0.25) * (n > 2 ? 0.75 : 0.95));
+        o.position.set(-0.55 + w * 1.05, 0.68, (i - (n - 1) / 2) * (n > 2 ? 0.17 : 0.22));
+      });
       blockStoff.userData.heiss(0.75 - w * 0.35);
       stapel.forEach((o, i) => { o.visible = i < s.walzwerk.traeger; });
-      wartet.forEach((o, i) => { o.visible = i < s.walzwerk.bloecke - (motor ? 1 : 0); });
+      wartet.forEach((o, i) => { o.visible = i < s.walzwerk.bloecke - (motor ? n : 0); });
     },
   };
 }

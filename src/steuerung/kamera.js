@@ -9,7 +9,7 @@ const klemme = THREE.MathUtils.clamp;
 export function baueKamera() {
   const kamera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 320);
   let drehung = START.blick + Math.PI, neigung = 0.4, abstand = 5.4, ist = 5.4;
-  const mitte = new THREE.Vector3(START.x, AUGENHOEHE, START.z), richtung = new THREE.Vector3(), soll = new THREE.Vector3();
+  const mitte = new THREE.Vector3(START.x, AUGENHOEHE, START.z), richtung = new THREE.Vector3(), soll = new THREE.Vector3(), strahl = new THREE.Vector3();
 
   // Wie weit kommt die Kamera nach hinten, bevor sie in einer Station steckt?
   function platz(max, hindernisse) {
@@ -52,6 +52,15 @@ export function baueKamera() {
       // Weiter nach oben schauen: So sieht man den ganzen Pfeiler
       kamera.lookAt(mitte.x, mitte.y + 0.12 + Math.tan(n - neigung) * ist, mitte.z);
     },
+    // Auf welche Stelle am Boden zeigt ein Punkt im Bild (x und y von -1 bis 1)? null: in den Himmel
+    boden(x, y) {
+      strahl.set(x, y, 0.5).unproject(kamera).sub(kamera.position).normalize();
+      if (strahl.y > -0.02) return null;
+      const w = -kamera.position.y / strahl.y;
+      return [kamera.position.x + strahl.x * w, kamera.position.z + strahl.z * w];
+    },
+    // Und umgekehrt: Wo im Bild liegt diese Stelle am Boden?
+    imBild(x, z) { strahl.set(x, 0, z).project(kamera); return [strahl.x, strahl.y]; },
     // Welche Richtung ist „vorwärts“, vom Bild aus gesehen?
     laufrichtung(vor, rechts) {
       const s = Math.sin(drehung), c = Math.cos(drehung);

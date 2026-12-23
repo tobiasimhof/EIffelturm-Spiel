@@ -2,9 +2,10 @@
 // kauft immer das Günstigste und stellt es auf.
 
 import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
-import { bewege } from '../src/regeln/bewegung.js';
+import { abstandZu, bewege } from '../src/regeln/bewegung.js';
 import { kaufbarBei, kaufe, preisVon } from '../src/regeln/ausbau.js';
-import { alleStationen, alleHindernisse, beginneBau, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
+import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
+import { bandZelle, beginneBand, legeBand } from '../src/regeln/transport.js';
 import { STATIONEN } from '../src/daten/baustelle.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
@@ -29,8 +30,9 @@ function versperrt(a, b, o, luft) {
 // Nächster Wegpunkt auf dem kürzesten Weg zum Ziel (um Ecken herum)
 export function wegpunkt(von, ziel, hindernisse) {
   const andere = hindernisse.filter((o) => o.schluessel !== ziel.schluessel);
-  // Der erste Schritt darf knapper sein, falls man schon dicht an einer Wand steht
-  const frei = (a, b) => !andere.some((o) => versperrt(a, b, o, a === von ? 0.2 : LUFT - 0.06));
+  // Steht man schon dicht an etwas, darf der erste Schritt genau so knapp sein, aber nicht knapper
+  const knapp = new Map(andere.map((o) => [o, Math.min(LUFT - 0.06, abstandZu(o, von.x, von.z).d - 0.02)]));
+  const frei = (a, b) => !andere.some((o) => versperrt(a, b, o, a === von ? knapp.get(o) : LUFT - 0.06));
   if (frei(von, ziel)) return ziel;
   const punkte = andere.flatMap((o) => {
     if (o.r) return Array.from({ length: 8 }, (_, i) => ({ x: o.x + Math.cos(i * Math.PI / 4) * (o.r + LUFT) * 1.09, z: o.z + Math.sin(i * Math.PI / 4) * (o.r + LUFT) * 1.09 }));
@@ -50,32 +52,63 @@ export function wegpunkt(von, ziel, hindernisse) {
     }
   }
   let i = knoten.length - 1;
-  while (vor[i] > 0) i = vor[i];
+  // Punkte, auf denen man schon steht, überspringen. Sonst tritt man dort auf der Stelle.
+  while (vor[i] > 0 && Math.hypot(knoten[vor[i]].x - von.x, knoten[vor[i]].z - von.z) > 0.03) i = vor[i];
   return knoten[i];
 }
 
 
 // Gute Plätze für weitere Formen, in dieser Reihenfolge
-export const PLAETZE = [[-0.9, -2.2], [-0.9, -3.2], [-0.8, 0.4], [-3.4, -3.4], [0.9, 0.4], [-2.8, 0.8], [2.6, 0.6]];
+export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [0.9, 0.7], [2.7, 0.7], [-3.4, -3.4], [-0.9, 1.9], [-2.8, 1.2]];
+
+// So baut der Bot seine Bänder, der Reihe nach: erst der Greifarm, dann das Band vom Arm bis zum Ziel
+export const BANDPLAN = [
+  { arm: [2, -2.3] }, { von: [2, -3], bis: [2, -4.5] }, // Träger zum Seilzug
+  { arm: [0.6, -0.2] }, { arm: [2.2, -0.2] }, // Blöcke direkt aus den Formen aufs Walzwerk
+  { arm: [0.3, -1.6] }, { von: [1, -3.5], bis: [1, -1.5] }, { arm: [0.3, -3.1] }, // und die hinteren über ein Band
+  { arm: [-5.6, 0.6] }, { von: [-5, 0.3], bis: [-4, 0] }, // Erz zum Ofen
+  { arm: [-5.4, -3.3] }, { von: [-4.8, -3], bis: [-4, -2.5] }, // Kohle zum Ofen
+];
+const offenerPlan = (s) => BANDPLAN.slice(s.planNr ?? 0);
 
 // Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
 export function stelleAllesAuf(s) {
-  while (s.lager.length) {
+  for (let n = s.lager.length; n > 0; n--) {
+    if (s.lager[0].art === 'greifarm') { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
     const { baute } = s.bau, st = { ruehrmaschine: STATIONEN.ofen, walzmotor: STATIONEN.walzwerk }[baute.art];
-    const orte = st ? [zielOrt(s, st.x - 3, st.z), zielOrt(s, st.x, st.z - 2), zielOrt(s, st.x + 2, st.z)] : PLAETZE.map(([x, z]) => ({ x, z }));
+    const orte = st ? [zielOrt(s, st.x - 3, st.z), zielOrt(s, st.x + 2, st.z), zielOrt(s, st.x, st.z - 2)] : PLAETZE.map(([x, z]) => ({ x, z }));
     const ort = orte.find((o) => passt(s, baute, o.x, o.z, 0));
     if (!ort) throw new Error(`Kein Platz für ${baute.art}`);
     stelleHin(s, ort);
   }
+  for (const p of offenerPlan(s)) {
+    if (p.arm) {
+      if (!s.lager.length) return;
+      beginneBau(s);
+      const ort = zielOrt(s, ...p.arm);
+      if (!stelleHin(s, ort)) { brichBauAb(s); return; } // steht gerade selbst im Weg: beim nächsten Mal
+    } else {
+      if (!beginneBand(s)) return;
+      if (!legeBand(s, bandZelle(s, ...p.von), bandZelle(s, ...p.bis, true))) { s.bandbau = null; return; }
+    }
+    s.planNr = (s.planNr ?? 0) + 1;
+  }
+}
+// Bänder und Greifarme kauft er nur, solange sein Plan noch welche braucht
+function willKaufen(s) {
+  const plan = offenerPlan(s), braucht = { greifarm: plan.some((p) => p.arm) && !s.lager.length, band: plan.some((p) => p.von) && s.bandstuecke < 6 };
+  return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten
 export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [] } = {}) {
-  let punkt = null, neuBei = 0, will = null;
+  let punkt = null, neuBei = 0, will = null, zuletzt = s.spielzeit, stand = s.platziert;
   while (!ziel(s)) {
     if (s.spielzeit > maxSekunden) throw new Error(`Nicht geschafft in ${maxSekunden} s: ${JSON.stringify(s)}`);
-    if (kauft && !s.hand && !will) will = ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
+    if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
+    if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
+    if (kauft && !s.hand && !will) { if (s.lager.length || s.bandstuecke) stelleAllesAuf(s); will = willKaufen(s); }
     const id = will?.bei ?? naechsterSchritt(s).ziel;
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;

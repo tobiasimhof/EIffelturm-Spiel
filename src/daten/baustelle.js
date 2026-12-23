@@ -27,6 +27,7 @@ export const BAUARTEN = {
   form: { name: 'Form', b: 1.5, t: 0.7, h: 0.3 },
   ruehrmaschine: { name: 'Rührmaschine', b: 0.9, t: 0.9, h: 1.3, neben: 'ofen' },
   walzmotor: { name: 'Walzmotor', b: 1.3, t: 0.9, h: 1.3, neben: 'walzwerk' },
+  greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
 };
 
 export const ERSTE_FORM = { art: 'form', x: -0.9, z: -1.2, dreh: 0 };

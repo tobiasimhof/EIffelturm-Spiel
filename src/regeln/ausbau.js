@@ -19,14 +19,18 @@ export function koennen(s) {
 // So viele Stück einer Baute hat man insgesamt, auch im Lager und gerade in der Hand
 export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau ? [s.bau.baute] : [])].filter((b) => b.art === art).length;
 
+// Bandstücke, die man noch hat, und die verlegten
+export const alleBandstuecke = (s) => s.baender.reduce((n, b) => n + b.zellen.length, s.bandstuecke);
+// Wie oft man eine Ware schon hat, die es mehrmals gibt
+export const stueckzahl = (s, w) => (w.bringt ? anzahl(s, w.bringt) : Math.floor(alleBandstuecke(s) / w.baender));
+
 export function preisVon(s, w) {
-  // Die ersten zwei Formen hat man schon, ab der dritten wird es teurer
-  return w.preis + (w.teurer ? w.teurer * Math.max(0, anzahl(s, w.bringt) - 2) : 0);
+  return w.preis + (w.teurer ? w.teurer * Math.max(0, stueckzahl(s, w) - w.frei) : 0);
 }
 
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
-  if (w.hoechstens) { if (anzahl(s, w.bringt) >= w.hoechstens) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
+  if (w.hoechstens) { if (stueckzahl(s, w) >= w.hoechstens) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
   else if (hatGekauft(s, w.id)) return 'gekauft';
   if (w.braucht?.some((id) => !hatGekauft(s, id))) return 'gesperrt';
   return s.geld >= preisVon(s, w) ? 'kaufbar' : 'teuer';
@@ -40,6 +44,7 @@ export function kaufe(s, id) {
   if (!w || lageVon(s, w) !== 'kaufbar') return false;
   s.geld -= preisVon(s, w);
   if (!w.hoechstens) s.gekauft.push(id);
+  if (w.baender) s.bandstuecke += w.baender;
   if (w.bringt) s.lager.push({ id: s.naechsteId++, art: w.bringt, ...(w.bringt === 'form' ? { zustand: 'leer', rest: 0 } : {}) });
   s.ereignisse.push({ typ: 'gekauft', ware: id });
   return true;

@@ -6,7 +6,7 @@ import { GRENZE } from '../daten/baustelle.js';
 const klemme = (w, min, max) => Math.min(max, Math.max(min, w));
 
 // Abstand vom Rand eines Hindernisses, dazu die Richtung von dort zur Figur
-function abstandZu(o, x, z) {
+export function abstandZu(o, x, z) {
   if (o.r) {
     const dx = x - o.x, dz = z - o.z;
     const l = Math.hypot(dx, dz) || 1e-6;
