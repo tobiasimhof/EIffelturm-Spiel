@@ -2,6 +2,29 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
+## Geplant: v0.3.0 – Händler, Techbaum und der erste Pfeiler (wartet auf OK)
+
+- **Ziel:** Das Geld bekommt einen Sinn, und die Produktion wächst Schritt für Schritt.
+- **Klicken statt halten:** Halten nur beim Eisen herauslassen und beim Walzen. Ein Klick löst genau einen Handgriff aus. Linke Maustaste und Antippen mit dem Stift wirken wie E. Vorschlag: Rühren startet man mit einem Klick, danach arbeitet der Ofen allein.
+- **Händler für Werkzeuge und Maschinen:** Schaufel, Eimer, größere Kelle, Blockzange, Tragegurt, weitere Formen, die ersten zwei Maschinen.
+- **Händler für Upgrades:** Techbaum mit vier Spalten (Werkzeuge, Ofen, Formen, Walzwerk). Gekauft, kaufbar und gesperrt sind auf einen Blick zu unterscheiden.
+- **Selbst hinstellen:** Formen und Maschinen erscheinen als Umriss vor der Figur, grün heißt passt. Aufheben und umstellen geht jederzeit ohne Kosten.
+- **Erste Maschinen als Ziel:** Rührmaschine (Ofen startet von allein) und Walzmotor (walzt ohne Halten).
+- **Erster Pfeiler in endgültiger Größe** mit etwa 1.500 Trägern, Teil des Bauplans mit 18.038 Teilen. Träger gibt man unten ab, ein Seilzug zieht sie hoch. Der alte Spielstand bleibt gültig.
+- **Startpreise:** Schaufel 12, Formen freischalten 20 (die zweite Form ist dabei), danach 15 bis 100. Durchgerechnet: Durch das Klicken dauern 10 Träger nur noch gut 4 statt 5 Minuten, die Schaufel gibt es weiterhin nach etwa 5 Minuten. Mehr Erz und mehr Formen allein bringen wenig, weil man danach vor allem läuft. Deshalb gibt es auch Kelle, Zange und Tragegurt für mehrere Stück. Ziel sind 3 bis 6 Minuten zwischen zwei Käufen.
+- **Noch nicht dabei:** Förderbänder, Arbeiter, Streik, Training, Polieren und Glück, die anderen drei Pfeiler.
+
+## v0.2.1 – Rückmeldung zu v0.2.0 und Plan für v0.3.0 (23.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung nach dem ersten Spielen festgehalten, Plan für v0.3.0 aufgeschrieben.
+
+**Warum**
+- Die Händler sind der nächste große Schritt, und das Halten der Taste war der einzige Kritikpunkt.
+
+**Geprüft**
+- Tempo und Preise mit einem Rechenmodell überschlagen. Es trifft den gemessenen Wert aus v0.2.0 (4,7 zu 4,75 Minuten für 10 Träger).
+
 ## v0.2.0 – die erste spielbare Version (23.12.2026)
 
 **Plan**

@@ -30,7 +30,7 @@ Erz und Kohle holen → im Ofen rühren → in eine Form gießen → abkühlen �
 - **Menge:** 1 kg Erz + 1 kg Kohle = 1 Träger. Das Verhältnis ist immer gleich.
 - **Erz und Kohle:** zwei Haufen, die nie leer werden. Mit der Hand nimmt man 1 kg, mit der Schaufel 3 kg, mit dem Eimer 5 kg. Man trägt immer nur eine Sorte.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen.
-- **Handgriffe:** hingehen, Taste gedrückt halten, ein Balken füllt sich. Keine Geschicklichkeitsprüfung.
+- **Handgriffe:** Keine Geschicklichkeitsprüfung. Ab v0.3.0 genügt für fast alles ein kurzer Druck auf E. Gedrückt halten muss man nur noch, wenn man das Eisen aus dem Ofen lässt und wenn man es durch die Walze zieht. (In v0.2.0 hält man E noch überall.)
 - **Abkühlen:** läuft in der Form als Countdown, 12 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Träger:** nur eine Sorte. Fertige Träger stapeln sich am Walzwerk, bis man sie abholt. Am Anfang trägt man nur einen.
 - **Platzieren:** Das Nieten gehört dazu, Nieten muss man nicht herstellen. Danach gibt es sofort Geld. Das nächste Bauteil leuchtet als Umriss am Turm.
