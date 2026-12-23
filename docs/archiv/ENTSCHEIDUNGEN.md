@@ -24,3 +24,23 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 18 | 23.12.2026 | Doku schlank: `README.md`, `CLAUDE.md`, `docs/SPIEL.md` und 3 Archivdateien. Vorbild ist ErstesSpiel. | Dort ist das Archiv auf 8 Dateien mit etwa 1,6 MB gewachsen. |
 | 19 | 23.12.2026 | Nach OK zum Plan und erfolgreichem Test direkt nach `main` mergen. | Der Live-Link bleibt aktuell. |
 | 20 | 23.12.2026 | Richtung für die Herstellung: Hämmern und Walzen sind möglich. Die genaue Kette ist noch offen. | Mehr Möglichkeiten für Automatisierung und Maschinen. Außerdem wurde Puddeleisen historisch gehämmert und gewalzt, nicht gegossen. |
+| 21 | 23.12.2026 | Kette: holen, rühren, gießen, abkühlen, walzen, tragen, platzieren. Das Hämmern entfällt. Ersetzt die Richtung aus Nr. 20. | Gewartet wird nur an der Form. So kann man wählen, ob man zuerst auf Masse geht oder auf andere Dinge. |
+| 22 | 23.12.2026 | Nur ein Ofen für Erz und Kohle, kein Hochofen. | Einfach halten. |
+| 23 | 23.12.2026 | Zwei Haufen für Erz und Kohle, die nie leer werden. Hand 1 kg, Schaufel 3 kg, Eimer 5 kg. | Leichter Fortschritt schon am Anfang. |
+| 24 | 23.12.2026 | 1 kg Erz + 1 kg Kohle = 1 Träger, immer gleiches Verhältnis. | Niemand soll rechnen müssen. |
+| 25 | 23.12.2026 | Nur eine Sorte Träger. | So ein Spiel lebt davon, dass es sehr einfach ist. |
+| 26 | 23.12.2026 | Geld gibt es, sobald ein Träger platziert ist. Das Nieten gehört zum Platzieren. | Turm und Kontostand wachsen zusammen. |
+| 27 | 23.12.2026 | Handgriffe ohne Geschicklichkeitsprüfung: Taste halten, Balken füllt sich. Einzige Ausnahme ist das Training. | Einfach halten. |
+| 28 | 23.12.2026 | Trainingspark mit XP und eigenem Level je Wert. Man trifft einen grünen Bereich, der kleiner wird. Ergänzt Nr. 7: Alles kostet Geld, nur die Figur verbessert man mit XP. | Bringt Abwechslung. |
+| 29 | 23.12.2026 | Werkzeug bestimmt, wie viel Erz und Kohle man holt. Stärke bestimmt, wie viele Träger man trägt. | Man muss beides verbessern. |
+| 30 | 23.12.2026 | Maschinen automatisieren einen Schritt, Arbeiter beschleunigen ihn, Förderbänder transportieren nur. Präzisiert Nr. 7. | Klare Aufgaben für jeden Kauf. |
+| 31 | 23.12.2026 | Weitere Öfen, Formen und Walzwerke kann man kaufen und platzieren. Auch das Aufsammeln von Erz und Kohle bekommt eine Maschine. | Die Fabrik soll sich ganz automatisieren und ausbauen lassen. |
+| 32 | 23.12.2026 | Man entscheidet frei, wofür man sein Geld zuerst ausgibt. Alle Grundlagen stehen von Anfang an, dann gibt es 3 bis 4 Richtungen. | Echte Wahl für den Spieler. |
+| 33 | 23.12.2026 | Drei Händler mit Menü: Arbeiter, Werkzeuge und Maschinen, Upgrades (Techbaum). Freischalten und Kaufen sind getrennt. | Man weiß immer, wo man hinmuss. |
+| 34 | 23.12.2026 | Arbeiter mit verschiedenen Stärken, Angebot wechselt ständig, gute sind teurer. Einmaliger Preis, kein Lohn. | Regelmäßiges Vorbeischauen lohnt sich. |
+| 35 | 23.12.2026 | Arbeiter streiken und werden mit dem Wasserschlauch wieder munter gemacht, danach 30 Sekunden schneller. Streik steckt an, eine Kantine hilft. Keine Peitsche. | Witziger und passend zu Frankreich. 1888 wurde am Turm wirklich gestreikt. |
+| 36 | 23.12.2026 | Nach oben geht es über Treppe und Förderbänder. Kran und Aufzug bleiben offen. | Das Eisen soll nicht ständig unten bleiben. |
+| 37 | 23.12.2026 | Spätere Bereiche regelt der Techbaum über Preis und Voraussetzungen, nicht über die Turmhöhe. | Durch den Preis dauert es ohnehin, bis man sie hat. |
+| 38 | 23.12.2026 | Poliermaschine erst nach einiger Spielzeit, danach Glück. Polierte Träger bringen mehr Geld, Glanzstücke entstehen zufällig. | Glück soll man sich erst erarbeiten. |
+| 39 | 23.12.2026 | Der zweite Turm besteht nur aus spiegelblanken Glanzstücken. Glück steigt bis auf 100 %. Präzisiert Nr. 11. | Glück bekommt so ein großes Ziel. |
+| 40 | 23.12.2026 | Startwert der Balance: 1 Träger = 1 Geld, kleine Schaufel nach etwa 10 Trägern oder 5 Minuten, zweite Form für 20 Geld. | Das Verhältnis zählt. Man soll nicht schon nach einer Minute durchstarten. |
