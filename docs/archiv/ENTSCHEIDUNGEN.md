@@ -60,3 +60,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 54 | 23.12.2026 | Der erste Pfeiler hat 1.500 Träger und seine endgültige Größe. Ersetzt das Probestück aus Nr. 49. | Er ist schon ein Teil des fertigen Turms und muss später nicht neu gebaut werden. |
 | 55 | 23.12.2026 | Die ersten zwei Maschinen sind Rührmaschine und Walzmotor. Sie rasten neben Ofen und Walzwerk ein. | Sie ersetzen genau die Handgriffe, die am meisten Zeit kosten. |
 | 56 | 23.12.2026 | Preise zwischen 8 und 60 Geld, Ziel sind 3 bis 6 Minuten zwischen zwei Käufen. Präzisiert Nr. 40. | Mit einem Bot nach den echten Regeln gemessen. |
+| 57 | 23.12.2026 | Halten muss man nur noch beim Walzen, alles andere ist ein Klick. Ändert Nr. 50. Umsetzung in v0.4.0. | Das Walzen soll der eine besondere Handgriff sein. |

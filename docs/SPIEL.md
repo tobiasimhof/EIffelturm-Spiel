@@ -35,7 +35,7 @@ Erz und Kohle holen → im Ofen schmelzen → in eine Form gießen → abkühlen
 - **Menge:** 1 kg Erz + 1 kg Kohle = 1 Träger. Das Verhältnis ist immer gleich.
 - **Erz und Kohle:** zwei Haufen, die nie leer werden. Mit der Hand nimmt man 1 kg, mit der Schaufel 3 kg, mit dem Eimer 5 kg. Man trägt immer nur eine Sorte.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen. Ein Klick startet die Schmelze, danach arbeitet er 5 Sekunden allein. In der Zeit kann man schon Nachschub holen.
-- **Handgriffe:** Keine Geschicklichkeitsprüfung. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Herauslassen des Eisens (1,5 Sekunden) und beim Walzen (4 Sekunden).
+- **Handgriffe:** Keine Geschicklichkeitsprüfung. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Herauslassen des Eisens (1,5 Sekunden) und beim Walzen (4 Sekunden). Ab v0.4.0 muss man nur noch beim Walzen halten.
 - **Abkühlen:** läuft in der Form von allein, am Anfang 12 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Träger:** nur eine Sorte. Fertige Träger stapeln sich am Walzwerk, bis man sie abholt. Am Anfang trägt man einen, mit dem Tragegurt 2 und später 3. Das Training soll das später noch erhöhen.
 - **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.

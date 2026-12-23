@@ -8,21 +8,20 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.3.0 vom 23.12.2026 |
-| **Letzter Schritt** | Klicken statt halten, zwei Händler, Techbaum, selbst hinstellen, die ersten zwei Maschinen und der erste Pfeiler mit 1.500 Trägern. |
-| **Nächster Schritt** | v0.3.0 ausprobieren. Danach v0.4.0 planen, Vorschlag: Förderbänder und weitere Maschinen. |
+| **Aktuelle Version** | v0.3.1 vom 23.12.2026 (nur Doku, im Spiel steht weiter Version 0.3.0) |
+| **Letzter Schritt** | v0.3.0 ist gespielt: läuft am Tablet sehr flüssig, Händler und Umstellen gefallen. Die ersten Käufe sind aber unklar und bringen zu wenig. Der Plan für v0.4.0 ist geschrieben. |
+| **Nächster Schritt** | v0.4.0: verständliche Käufe, die sich sofort lohnen, dazu Förderbänder und Greifarme. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff, gedrückt halten nur beim Herauslassen und Walzen. Q umstellen, R drehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Tragegurt:** Fühlt es sich gut an, mit dem Gurt 2 und später 3 Träger zu tragen? Das Training soll später noch mehr erlauben.
+1. **Förderbänder:** Zieht man eine Linie von Anfang bis Ende, oder setzt man jedes Stück einzeln? Vorschlag im Plan für v0.4.0: eine Linie.
 2. **Trainingspark:** Wie teilen sich die XP auf? Klären wir beim Spielen.
-3. **Förderbänder:** Wie genau platziert man sie?
-4. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu? Wie wird das Abgeben automatisiert?
-5. **Name** des Spiels
-6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu? Wie wird das Abgeben automatisiert?
+4. **Name** des Spiels
+5. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 
