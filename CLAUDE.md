@@ -31,7 +31,7 @@
 - **`docs/SPIEL.md`:** betroffenen Text ersetzen. Hier steht nur, was aktuell gilt.
 - **`docs/archiv/VERSIONEN.md`:** neuer Eintrag oben mit Datum, was, warum und wie geprüft. Der Plan steht kurz mit dabei.
 - **`docs/archiv/ENTSCHEIDUNGEN.md`:** neue Zeile unten. Alte Zeilen nie löschen. Wird eine Entscheidung geändert, kommt eine neue Zeile dazu, die auf die alte verweist.
-- **`docs/archiv/RUECKMELDUNGEN.md`:** neuer Eintrag oben, möglichst in Tobias' Worten.
+- **`docs/archiv/RUECKMELDUNGEN.md`:** neuer Eintrag oben, von Claude zusammengefasst. Keine wörtlichen Zitate, das Repo ist öffentlich.
 - **Nichts darf verloren gehen:** Bringt ein Chat nur Feedback oder Planung, das als kleine Doku-Version festhalten.
 
 ## Technische Regeln
@@ -42,4 +42,5 @@
 - **Dateinamen:** klein geschrieben, ohne Umlaute und Leerzeichen. Der Live-Link unterscheidet Groß- und Kleinschreibung.
 - **Repo-Name:** `EIffelturm-Spiel` mit großem I an zweiter Stelle.
 - **Rechtliches:** keine nächtliche Beleuchtung des Turms, weder im Spiel noch in Bildern (laut Betreiber geschützt). Der Turm bei Tag ist frei nutzbar.
+- **Andere Spiele** dienen nur als Vergleich für Mechaniken und Zahlen: eigene Namen, eigene Texte, eigene Grafik.
 - Träger und Turm baut Claude selbst. Kenney-Modelle dürfen zerlegt und neu zusammengesetzt werden.
