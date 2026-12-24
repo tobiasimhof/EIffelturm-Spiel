@@ -32,8 +32,10 @@ test('das Spiel lädt nichts aus dem Lager und alle Assets sind da', async () =>
   assert.ok(modelle.length >= 9 && klang.length >= 25);
   for (const d of [...modelle, ...klang]) assert.ok(da(d), `fehlt: ${d}`);
   // Umgekehrt: nichts liegt ungenutzt herum
-  const liegt = alle('assets').filter((d) => /\.(glb|ogg)$/.test(d)).sort();
-  assert.deepEqual(liegt, [...new Set([...modelle, ...klang])].sort());
+  const schrift = [...lies('src/oberflaeche/stil.css').matchAll(/url\("\.\.\/\.\.\/(assets\/schriften\/[^"]+)"\)/g)].map((m) => m[1]);
+  assert.equal(schrift.length, 2);
+  const liegt = alle('assets').filter((d) => /\.(glb|ogg|woff2)$/.test(d)).sort();
+  assert.deepEqual(liegt, [...new Set([...modelle, ...klang, ...schrift])].sort());
   for (const p of new Set(liegt.map((d) => d.split('/').slice(0, 3).join('/')))) assert.ok(da(`${p}/License.txt`), `Lizenz fehlt: ${p}`);
 });
 

@@ -96,3 +96,5 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 90 | 24.12.2026 | Auf Dauer setzt man Träger selbst ein. Sie kommen über eine Sammelstation am Boden und einen Kran zu einer Sammelstation oben. Im ersten Pfeiler setzt der Seilzug sie weiter allein ein. Ändert für später Nr. 72. | Dann lohnen sich Treppe, Tempo, Sprungkraft und Stärke. |
 | 91 | 24.12.2026 | Wie viele Träger man auf einmal trägt, soll später von der Stärke abhängen. Einzelheiten klärt „Grill Me“ vor v0.10.0. Ergänzt Nr. 86. | Figur und Maschine verbessern sich getrennt. |
 | 92 | 24.12.2026 | Das Gießen bleibt vorerst Handarbeit. | Später zusammen mit den Maschinen entscheiden. |
+| 93 | 24.12.2026 | Oberflächen wie Holz, Ziegel und Rost berechnet die Grafikkarte, statt Bilddateien zu laden. Abschaltbar im Menü. | Bleibt scharf aus jeder Nähe, passt auf alle eigenen Modelle und kostet keine Ladezeit. |
+| 94 | 24.12.2026 | Schrift für Überschriften, Knöpfe und Schilder: Zilla Slab (OFL). | Frei nutzbar, auch für Steam. Kräftige Serifen passen zur Zeit um 1887. |

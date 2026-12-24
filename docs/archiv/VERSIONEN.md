@@ -4,25 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 und v0.9.0 sind freigegeben (24.12.2026).** Der Stil im Vergleichsbild gefällt, die neuen Preise gelten, das Gießen bleibt Handarbeit. Beide werden in einem Zug umgesetzt, bleiben aber zwei Versionen mit eigenem Merge-Commit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
-
-### Plan v0.8.0 – Grafik aus der Nähe
-
-Ziel: Holz sieht aus wie Holz, Ziegel wie Ziegel, Eisen wie Eisen. Regeln und Preise bleiben gleich.
-
-1. **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Flecken und Rost, rauer Stein. Das berechnet die Grafikkarte, es kommen keine Bilddateien dazu.
-2. **Kanten:** wirken abgerundet und leicht abgenutzt statt messerscharf.
-3. **Boden:** Sand mit Körnung, Fahrspuren, Bohlenwege zwischen den Stationen, dunkle Erde und Schutt an Ofen und Haufen.
-4. **Licht:** wärmere Sonne, dunklere Ecken und Bodenkanten. Glühendes Eisen und das Ofenfeuer strahlen sichtbar auf ihre Umgebung.
-5. **Bessere Modelle,** wo man am nächsten steht: Ofenöffnung mit Bogen und Glut, Walzwerk mit Achsen und Zahnrädern aus Metall, Formen, Seilzug mit gewickeltem Seil, Hände und Werkzeuge.
-6. **Aufräumen:** Der Balken über dem Ofen verdeckt aus der Nähe das Bild. Eine frei nutzbare Schrift wird mitgeliefert, damit das Spiel auf jedem Gerät gleich aussieht.
-7. **Menü:** Schalter „Feine Oberflächen“, falls das Tablet zu langsam wird.
-
-Nicht dabei: neue Figuren, Häuser, Bäume und Musik.
-
-Vorweg zu klären: Auf dem Testrechner ohne Grafikkarte wird der Browser manchmal minutenlang sehr langsam, dann laufen Browser-Tests in die Zeitgrenze („Zu langsam“). Beschäftigt ist dabei der Teil, der die Seite zusammensetzt, nicht das Spiel. Das gab es auch schon mit v0.6.0. Zuerst prüfen, ob die Tests ohne bewegte Anzeigen (zum Beispiel den hüpfenden Pfeil) stabil laufen.
-
-**Vorversuch vom 24.12.2026:** [Vergleichsbild](entwuerfe/v0.8.0-vergleich.jpg), links v0.7.0, rechts der Versuch. Der Code liegt als [Patch](entwuerfe/v0.8.0-material.patch) daneben und passt auf v0.7.0 (`git apply docs/archiv/entwuerfe/v0.8.0-material.patch`). Gemessen ohne Grafikkarte: 4,6 bis 4,8 statt 5 Bilder je Sekunde. Bekannte Schwächen: Die Steinchen im Sand sehen aus wie Löcher, Zahnräder und Werkzeuge in der Hand haben noch kein Material, die Zuordnung läuft nur über die Farbe, an schrägen Kanten flimmert es leicht.
+**Stand: v0.8.0 ist fertig, v0.9.0 ist freigegeben und folgt direkt.** Die neuen Preise gelten, das Gießen bleibt Handarbeit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
 
 ### Plan v0.9.0 – Verständlicher spielen und automatisieren
 
@@ -44,12 +26,36 @@ Vorweg zu klären: Auf dem Testrechner ohne Grafikkarte wird der Browser manchma
 
 **v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
 
+## v0.8.0 – Grafik aus der Nähe (24.12.2026)
+
+**Plan (freigegeben):** Holz sieht aus wie Holz, Ziegel wie Ziegel, Eisen wie Eisen. Dazu ein Boden mit Spuren, wärmeres Licht, sichtbare Glut, bessere Modelle an den Stationen, eine eigene Schrift und ein Schalter im Menü. Regeln und Preise bleiben gleich.
+
+**Was** ([Vorher-Nachher-Bild](entwuerfe/v0.8.0-vorher-nachher.jpg))
+- **Material:** Holz hat Maserung und Bretterfugen, Ziegel haben Fugen und Ruß, Eisen hat Nieten, Flecken und Rost, Stein ist rau. Kanten wirken rund und abgewetzt. Das berechnet die Grafikkarte, es gibt keine Bilddateien dafür (`src/welt3d/stoffe.js`).
+- **Runde Teile** wie Schornsteine, Räder, Eimer und Stiele sind jetzt wirklich rund schattiert statt eckig.
+- **Boden:** Sand mit Körnung und Kieseln, Wagenspuren, Fußspuren, Bohlenwege zwischen den Stationen, Asche am Ofen, Kohlenstaub und rote Erde an den Haufen, lose Steine. Weiche Schatten unter allem, was steht.
+- **Licht:** wärmere Sonne, kräftigere Schatten. Im Ofen züngeln Flammen über einem Glutbett. Ofen, heiße Formen und Walzwerk werfen einen Lichtschein.
+- **Neue Modelle:** Ofen mit gemauertem Bogen, Eckeisen und Rinne. Walzwerk mit Rollgang, Lagern, Spindeln und eigenen Zahnrädern. Formen mit Formsand und Abdruck. Seilzug mit gewickeltem Seil. Hände mit runden Fingern.
+- **Balken** über dem Ofen verschwindet aus der Nähe, dort steht die Zeit ohnehin unten im Bild. Die Balken über den Formen sind aus der Nähe kleiner.
+- **Schrift:** „Zilla Slab“ (frei nutzbar, OFL) liegt bei. Überschriften sehen jetzt auf jedem Gerät gleich aus.
+- **Menü:** Schalter „Feine Oberflächen“.
+
+**Anders als im Plan**
+- Das Zahnrad von Kenney ist durch ein eigenes ersetzt, weil es kein passendes Material annehmen konnte. Es liegt nicht mehr in `assets/`.
+- Der Vorversuch (Patch) ist entfernt, weil der Code jetzt im Spiel steckt.
+
+**Browser-Tests laufen stabil.** Ursache der Zeitüberschreitungen war die gefangene Maus: Der ferngesteuerte Browser schickt sich dabei endlos selbst Bewegungen und schafft statt 60 nur 2 Bilder je Sekunde. Mit einem echten Browser hat das nichts zu tun. Die Tests bilden das Fangen jetzt nach, das echte Fangen prüft `steuerung.cjs` einmal extra. Alle zusammen brauchen damit gut eine Minute statt bis zu zwei.
+
+**Geprüft**
+- 32 Regel-Tests, alle 6 Browser-Läufe, 35 Szenen als Bild angesehen, Schalter an und aus ohne Fehler.
+- Zeit je Bild auf einem Rechner ohne Grafikkarte, im Schnitt über fünf Stellen: 85 Millisekunden vorher, 122 bis 131 jetzt, 104 mit ausgeschaltetem Schalter. Mit Grafikkarte nicht gemessen. Ob es auf dem Tablet flüssig bleibt, muss Tobias ausprobieren.
+
 ## v0.7.1 – Plan für v0.8.0 und v0.9.0 (24.12.2026, nur Doku)
 
 **Was**
 - Rückmeldung zu v0.6.0 und v0.7.0 festgehalten.
 - Plan für die nächsten beiden Versionen ausgearbeitet, Trainingspark wieder aufgenommen.
-- Vergleichsbild und Vorversuch zur Grafik im Ordner `entwuerfe/` abgelegt.
+- Vergleichsbild und Vorversuch zur Grafik im Ordner `entwuerfe/` abgelegt (der Vorversuch ist seit v0.8.0 im Spiel).
 
 **Warum**
 - Tobias macht in einem neuen Chat weiter. Alles dafür Nötige soll im Repo stehen.

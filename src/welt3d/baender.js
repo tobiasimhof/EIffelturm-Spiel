@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { BAND } from '../daten/werte.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
+import { standschatten } from './stoffe.js';
 import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
 const Z = BAND.zelle, HOCH = 0.13, GUMMI = '#4b4038';
@@ -134,7 +135,7 @@ export function greifarm(waren) {
   const last = Object.fromEntries(Object.entries(waren).map(([art, w]) => { const o = new THREE.Mesh(w.geo, w.stoff); o.castShadow = true; o.position.y = -0.24; return [art, o]; }));
   haken.add(greifer, ...Object.values(last));
   dreht.add(ausleger, seil, haken);
-  g.add(fuss, dreht);
+  g.add(fuss, dreht, standschatten([[0, 0, 0.5, 0.5]]));
   let ist = null;
   const weich = (t) => t * t * (3 - 2 * t);
   return {

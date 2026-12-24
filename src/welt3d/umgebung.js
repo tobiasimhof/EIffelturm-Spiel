@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { GRENZE, STATIONEN, PFEILER } from '../daten/baustelle.js';
 import { TURM_MITTE } from '../daten/turm.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
+import { bodenStoff, standschatten } from './stoffe.js';
+import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
@@ -37,6 +39,90 @@ function wolken() {
     gruppe.add(o);
   }
   return gruppe;
+}
+
+// Das Gelände der Baustelle, noch einmal viermal so fein: Wagenspuren, Fußspuren, Asche und Schutt
+const FELD = { x: -12.5, z: -18.5, l: 26 };
+const WEGE = [
+  [[0, 7.6], [0.1, 4], [1.6, 1.6], [6, 1.15], [10.6, 1.2]], // Wagen zu den Händlern
+  [[-0.3, 7.6], [-0.9, 4.6], [-3.6, 2.6], [-5.6, 2.9]], // zum Erz
+  [[-1.4, 3.6], [-3.4, 1.3], [-4.9, -1.2], [-5.6, -4.6], [-7.6, -5.4]], // zur Kohle
+  [[4.6, 1.3], [4.5, -2], [3.4, -5.2], [2.8, -8.6]], // zum Pfeiler
+];
+const GAENGE = [[[-5.8, 1.1], [-4.2, 0.4], [-3.4, 0.2]], [[-5.8, -2.9], [-5, -1], [-4.2, 0.2]], [[-3.4, 0.2], [-0.9, 0.15], [2.3, 0.2]], [[2.3, 0.2], [0.8, -1.4], [0.7, -4]], [[2.3, 0.4], [6.4, 0.6], [9.2, 0.6]], [[-0.8, 4.6], [-2.5, 2.4], [-5.8, 1.6]]];
+function baufeld(grob, X, Z, k) {
+  const n = 2048, m = n / FELD.l, b = document.createElement('canvas'), z = zufallsquelle(77);
+  b.width = b.height = n;
+  const c = b.getContext('2d');
+  c.drawImage(grob, X(FELD.x), Z(FELD.z), FELD.l * k, FELD.l * k, 0, 0, n, n);
+  c.setTransform(m, 0, 0, m, -FELD.x * m, -FELD.z * m); // ab hier in Metern
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const flecken = (x, y, r, anzahl, farben, gross) => { for (let i = 0; i < anzahl; i++) { const w = z() * 7, a = Math.sqrt(z()) * r; c.fillStyle = farben[Math.floor(z() * farben.length)]; c.beginPath(); c.ellipse(x + Math.cos(w) * a, y + Math.sin(w) * a, gross * (0.4 + z()), gross * (0.25 + z() * 0.6), z() * 3, 0, 7); c.fill(); } };
+  const dunkel = (x, y, r, farbe, wie) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${farbe},${wie})`); g.addColorStop(0.55, `rgba(${farbe},${wie * 0.7})`); g.addColorStop(1, `rgba(${farbe},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  // Grobe und feine Flecken im Sand
+  const alles = () => [FELD.x + z() * FELD.l, FELD.z + z() * FELD.l];
+  for (let i = 0; i < 260; i++) { const [x, y] = alles(); dunkel(x, y, 0.5 + z() * 1.3, z() < 0.55 ? '150,112,68' : '244,224,184', 0.1 + z() * 0.12); }
+  // Wege, auf denen man läuft: festgetreten, mit Fußspuren
+  const punkte = (weg, schritt) => { const kurve = new THREE.CatmullRomCurve3(weg.map(([x, y]) => new THREE.Vector3(x, 0, y))), l = kurve.getLength(), aus = []; for (let i = 0; i <= l / schritt; i++) { const u = Math.min(1, (i * schritt) / l), p = kurve.getPointAt(u), t = kurve.getTangentAt(u); aus.push([p.x, p.z, t.x, t.z]); } return aus; };
+  const spur = (ps, seite, breite, farbe) => { c.strokeStyle = farbe; c.lineWidth = breite; c.beginPath(); ps.forEach(([x, y, tx, ty], i) => { const a = x - ty * seite, d = y + tx * seite; if (i) c.lineTo(a, d); else c.moveTo(a, d); }); c.stroke(); };
+  for (const g of GAENGE) { const ps = punkte(g, 0.2); spur(ps, 0, 1.0, 'rgba(158,118,72,.13)'); spur(ps, 0.05, 0.6, 'rgba(150,110,66,.14)'); }
+  for (const g of GAENGE) for (let r = 0; r < 3; r++) punkte(g, 0.27).forEach(([x, y, tx, ty], i) => {
+    if (z() < 0.25) return;
+    const s = (r - 1) * 0.24 + (i % 2 ? 0.055 : -0.055) + (z() - 0.5) * 0.06, w = Math.atan2(ty, tx) + (z() - 0.5) * 0.3 + (r % 2 ? Math.PI : 0), a = x - ty * s, d = y + tx * s;
+    c.save(); c.translate(a, d); c.rotate(w);
+    c.fillStyle = 'rgba(116,82,46,.30)'; c.beginPath(); c.ellipse(0.02, 0, 0.044, 0.022, 0, 0, 7); c.ellipse(-0.045, 0, 0.022, 0.018, 0, 0, 7); c.fill();
+    c.restore();
+  });
+  // Wagenspuren: zwei Rinnen, in der Mitte die Hufe
+  for (const weg of WEGE) {
+    const ps = punkte(weg, 0.12);
+    for (const seite of [-0.33, 0.33]) {
+      spur(ps, seite, 0.2, 'rgba(146,106,62,.16)'); spur(ps, seite, 0.085, 'rgba(112,78,44,.34)');
+      spur(ps, seite - 0.065, 0.03, 'rgba(248,230,192,.30)');
+    }
+    ps.forEach(([x, y], i) => { if (i % 3 === 0) { c.strokeStyle = 'rgba(112,80,46,.28)'; c.lineWidth = 0.02; c.beginPath(); c.arc(x + (z() - 0.5) * 0.2, y + (z() - 0.5) * 0.2, 0.035, z() * 6, z() * 6 + 4.5); c.stroke(); } });
+  }
+  // Asche am Ofen, Kohlenstaub und rote Erde an den Haufen
+  const { ofen, kohle, erz, walzwerk, seilzug } = STATIONEN;
+  dunkel(ofen.x, ofen.z + 0.7, 2.3, '58,44,36', 0.5); dunkel(ofen.x, ofen.z, 1.9, '58,44,36', 0.5);
+  dunkel(kohle.x, kohle.z, 2.3, '34,30,34', 0.72); dunkel(erz.x, erz.z, 2.3, '126,62,36', 0.6);
+  dunkel(walzwerk.x, walzwerk.z + 0.4, 1.9, '84,58,38', 0.34); dunkel(seilzug.x, seilzug.z, 1.4, '104,76,46', 0.3);
+  flecken(kohle.x, kohle.z, 2.2, 700, ['rgba(30,28,34,.5)', 'rgba(56,52,60,.4)'], 0.035);
+  flecken(erz.x, erz.z, 2.2, 700, ['rgba(140,68,40,.5)', 'rgba(110,52,34,.45)', 'rgba(190,110,70,.4)'], 0.035);
+  flecken(ofen.x, ofen.z + 0.7, 2.0, 600, ['rgba(48,40,38,.4)', 'rgba(120,104,92,.35)', 'rgba(196,184,170,.3)'], 0.03);
+  flecken(walzwerk.x, walzwerk.z + 0.3, 1.6, 260, ['rgba(70,48,40,.4)', 'rgba(120,64,40,.35)'], 0.022);
+  // Kleine Kiesel überall
+  for (let i = 0; i < 2600; i++) { const [x, y] = alles(), r = 0.008 + z() * 0.018; c.fillStyle = 'rgba(110,82,52,.35)'; c.beginPath(); c.ellipse(x + r * 0.5, y + r * 0.4, r * 1.2, r * 0.8, 0, 0, 7); c.fill(); c.fillStyle = ['rgba(236,220,190,.8)', 'rgba(188,164,128,.8)', 'rgba(164,150,136,.8)'][i % 3]; c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0, 0, 7); c.fill(); }
+  return b;
+}
+
+// Bohlenwege vom Ofen zu Walzwerk, Seilzug und Händlern. Nur zum Ansehen: Man läuft und baut darauf wie auf Sand
+function bohlen() {
+  const z = zufallsquelle(31), teile = [], farben = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
+  const reihe = (x1, z1, x2, z2, breit) => {
+    const l = Math.hypot(x2 - x1, z2 - z1), w = Math.atan2(-(z2 - z1), x2 - x1);
+    for (let d = 0.12; d < l; d += 0.255) {
+      if (z() < 0.05) continue; // hier fehlt eine
+      const t = d / l, dreh = w + (z() - 0.5) * 0.07;
+      teile.push({ g: kasten(0.235, 0.03, breit * (0.94 + z() * 0.1)), f: farben[Math.floor(z() * 4)], m: 'holz', p: [x1 + (x2 - x1) * t + (z() - 0.5) * 0.02, 0.006 + z() * 0.006, z1 + (z2 - z1) * t + (z() - 0.5) * 0.08], r: [(z() - 0.5) * 0.012, dreh, (z() - 0.5) * 0.02] });
+    }
+  };
+  reihe(-4.4, 0.32, 3.2, 0.32, 0.86);
+  reihe(0.62, -0.2, 0.62, -4.3, 0.8);
+  reihe(5.3, 0.62, 10.3, 0.62, 0.8);
+  return modell(teile);
+}
+
+// Lose Steine um Haufen und Ofen
+function schutt() {
+  const z = zufallsquelle(53), teile = [];
+  const streue = (x, zz, innen, aussen, n, farben, gross) => { for (let i = 0; i < n; i++) { const w = z() * 7, a = innen + (aussen - innen) * z() ** 1.7, r = gross * (0.35 + z() * z()); teile.push({ g: brocken(r), f: farben[Math.floor(z() * farben.length)], m: 'stein', p: [x + Math.cos(w) * a, r * 0.45, zz + Math.sin(w) * a], r: [z() * 3, z() * 3, 0], s: [1, 0.75, 1] }); } };
+  const { ofen, kohle, erz } = STATIONEN;
+  streue(erz.x, erz.z, 1.15, 2.3, 70, FARBE_ERZ, 0.055);
+  streue(kohle.x, kohle.z, 1.15, 2.3, 70, FARBE_KOHLE, 0.055);
+  streue(ofen.x, ofen.z, 1.05, 2.0, 50, ['#8a7f76', '#6d625b', '#b8664b', ...FARBE_KOHLE], 0.04);
+  for (let i = 0; i < 150; i++) { const x = GRENZE.x1 + z() * (GRENZE.x2 - GRENZE.x1), y = GRENZE.z1 + z() * (GRENZE.z2 - GRENZE.z1), r = 0.012 + z() * 0.03; teile.push({ g: brocken(r), f: ['#cdb894', '#a99880', '#bfae92', '#94877a'][i % 4], m: 'stein', p: [x, r * 0.4, y], r: [z() * 3, z() * 3, 0], s: [1, 0.7, 1] }); }
+  return modell(teile);
 }
 
 // Der Boden wird einmal als Bild gemalt: Wiese, sandige Baustelle, ausgetretene Wege
@@ -87,10 +173,8 @@ function boden() {
   for (const [st, farbe, r] of [[S.erz, 'rgba(140,75,50,.4)', 1.7], [S.kohle, 'rgba(45,42,52,.45)', 1.7], [S.ofen, 'rgba(70,55,50,.3)', 1.7]]) {
     c.fillStyle = farbe; c.beginPath(); c.ellipse(X(st.x), Z(st.z), r * k, r * 0.85 * k, 0, 0, 7); c.fill();
   }
-  const bild = new THREE.CanvasTexture(b);
-  bild.colorSpace = THREE.SRGBColorSpace;
-  bild.anisotropy = 8;
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(BODEN, BODEN).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: bild, roughness: 1 }));
+  const alsBild = (x) => { const t = new THREE.CanvasTexture(x); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(BODEN, BODEN).rotateX(-Math.PI / 2), bodenStoff(alsBild(b), alsBild(baufeld(b, X, Z, k)), FELD));
   o.position.set(BODEN_X, 0, BODEN_Z);
   o.receiveShadow = true;
   const fern = new THREE.Mesh(new THREE.CircleGeometry(WEIT, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#93b45f', roughness: 1 }));
@@ -184,7 +268,7 @@ function vieleVon(vorlage, orte, schatten) {
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
   const wolkenGruppe = wolken();
-  gruppe.add(himmel(), wolkenGruppe, ...boden(), ...haeuser(), ...seine());
+  gruppe.add(himmel(), wolkenGruppe, ...boden(), bohlen(), schutt(), ...haeuser(), ...seine());
 
   const z = zufallsquelle(12), R = 0.9;
   const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R };
@@ -228,7 +312,7 @@ export function baueUmgebung(szene, modelle) {
   const kram = [];
   for (const [x, zz, w] of [[11.75, 3.5, 0.1], [11.72, 2.7, 0], [-10.4, -12, 0.1]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
   for (const [x, zz] of [[11.72, -6.3], [11.7, -5.7], [-10.4, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
-  gruppe.add(modell(kram));
+  gruppe.add(modell(kram), standschatten([[11.75, 3.5, 0.6, 0.6], [11.72, 2.7, 0.6, 0.6], [-10.4, -12, 0.6, 0.6], [11.72, -6.3, 0.5, 0.5], [11.7, -5.7, 0.5, 0.5], [-10.4, 5.3, 0.5, 0.5]]));
   szene.add(gruppe);
   return { zeige(dt) { wolkenGruppe.rotation.y += dt * 0.003; } };
 }

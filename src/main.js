@@ -56,7 +56,7 @@ const menue = baueMenue(einst, {
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
 });
 
-function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); kamera.sichtfeld(einst.sichtfeld); }
+function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
 function weiter() {
@@ -315,7 +315,7 @@ requestAnimationFrame(bild);
 window.__spiel = {
   get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
-  feiert: () => welt.feiert, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
+  feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };
 
 // Alles bereit

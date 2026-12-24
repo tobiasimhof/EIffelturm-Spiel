@@ -222,12 +222,15 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
 - Haufen, Ofen, Formen, Walzwerk, Maschinen, Förderbänder, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Seilzug, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
+- **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
+- **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
+- **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Poliermaschine, Trainingsgeräte, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
-**Die nächste Design-Stufe.** Punkt 1 ist als v0.8.0 geplant, siehe Ausblick in `archiv/VERSIONEN.md`. Das Spiel wirkt noch sehr einfach. Das liegt weniger an fehlenden Modellen als an glatten Flächen ohne Material, flachem Licht, leerem Boden und einer Oberfläche mit Standardschrift.
+**Wie es weitergeht**
 
-1. **Ohne etwas zu besorgen:** weiche Schatten in Ecken und unter Dingen, wärmeres Licht, Leuchten bei glühendem Eisen, Dunst in der Ferne. Boden mit Spuren, Bohlen und Schutt. Holz, Eisen und Ziegel mit sichtbarem Material. Eigene Modelle mit abgeschrägten Kanten, Nieten und Gebrauchsspuren. Bessere Arbeitsbewegungen, eigene freie Schrift und überarbeitete Symbole. Das bringt am meisten.
+1. **Ohne etwas zu besorgen:** Häuser, Bäume und Figuren an den neuen Stil anpassen, bessere Arbeitsbewegungen, überarbeitete Symbole.
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
 3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
 

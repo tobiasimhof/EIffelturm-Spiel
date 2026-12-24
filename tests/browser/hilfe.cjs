@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const WURZEL = path.resolve(__dirname, '../..');
 const AUSGABE = path.join(WURZEL, 'test-output');
-const ARTEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.png': 'image/png', '.ogg': 'audio/ogg' };
+const ARTEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.png': 'image/png', '.ogg': 'audio/ogg', '.woff2': 'font/woff2' };
 
 function server() {
   return new Promise((fertig) => {
@@ -21,14 +21,25 @@ function server() {
   });
 }
 
-// frisch: bei jedem Laden ohne Spielstand beginnen
-async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, ...mehr } = {}) {
+// Der ferngesteuerte Browser schickt sich bei gefangener Maus endlos selbst Bewegungen und kommt dann kaum noch
+// zum Rechnen (2 statt 60 Bilder je Sekunde). Deshalb tun die Tests nur so, als wäre die Maus gefangen
+function mausNachgebaut() {
+  let fest = null;
+  const setze = (e) => { if (fest === e) return; fest = e; setTimeout(() => document.dispatchEvent(new Event('pointerlockchange'))); };
+  Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get: () => fest });
+  Element.prototype.requestPointerLock = function fange() { setze(this); return Promise.resolve(); };
+  Document.prototype.exitPointerLock = () => setze(null);
+}
+
+// frisch: bei jedem Laden ohne Spielstand beginnen. mausEcht: die Maus wirklich fangen
+async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, mausEcht = false, ...mehr } = {}) {
   const { chromium } = require('playwright');
   fs.mkdirSync(AUSGABE, { recursive: true });
   const web = await server();
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: dichte, ...mehr });
   const seite = await kontext.newPage();
+  if (!mausEcht) await seite.addInitScript(mausNachgebaut);
   if (frisch) await seite.addInitScript(() => localStorage.clear());
   const fehler = [];
   seite.on('pageerror', (e) => fehler.push(`Fehler: ${e.message}`));
