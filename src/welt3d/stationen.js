@@ -2,13 +2,13 @@
 
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
-import { ZEITEN } from '../daten/werte.js';
+import { ANFANG } from '../daten/werte.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatBaute } from '../regeln/bauen.js';
-import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
+import { kasten, rolle, brocken, kugel, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
 import { feuerStoff, glut, hof, schein, standschatten } from './stoffe.js';
 
-const ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
+const KUPFER = '#b8643c', ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
 export const EISEN = '#565467', EISEN2 = '#444254', HOLZ = '#a9764c', HOLZ2 = '#8a5d3b', MESSING = '#d9a441';
 export const FARBE_ERZ = ['#b5603c', '#9c4f34', '#c97a4d', '#8a4a38'];
 export const FARBE_KOHLE = ['#2c2b33', '#3a3944', '#23222a', '#474654'];
@@ -75,12 +75,6 @@ function ofen() {
     { g: kasten(1.0, 0.13, 0.5), f: EISEN2, p: [0, 0.245, 0.53] },
     { g: kasten(0.05, 0.09, 0.44), f: EISEN, p: [-0.475, 0.355, 0.56] }, { g: kasten(0.05, 0.09, 0.44), f: EISEN, p: [0.475, 0.355, 0.56] },
     { g: kasten(0.38, 0.09, 0.045), f: EISEN, p: [-0.31, 0.355, 0.762] }, { g: kasten(0.38, 0.09, 0.045), f: EISEN, p: [0.31, 0.355, 0.762] },
-    // Kästen für den Vorrat
-    { g: kasten(0.68, 0.3, 0.05), f: HOLZ, p: [0.5, 1.47, 0.42] },
-    { g: kasten(0.68, 0.3, 0.05), f: HOLZ, p: [0.5, 1.47, -0.12] },
-    { g: kasten(0.05, 0.3, 0.49), f: HOLZ2, p: [0.185, 1.47, 0.15] },
-    { g: kasten(0.05, 0.3, 0.49), f: HOLZ2, p: [0.815, 1.47, 0.15] },
-    { g: kasten(0.03, 0.26, 0.49), f: HOLZ2, p: [0.5, 1.46, 0.15] },
   ];
   // Bogensteine und Laibung um die Öffnung, in der Mitte der Schlussstein
   for (let i = 0; i <= 8; i++) {
@@ -153,7 +147,42 @@ function ofen() {
   ]);
   g.add(anbau, balg, dritter);
 
-  // Vorrat an Erz und Kohle, damit man sieht, was schon drin ist
+  // Heißer Wind: ein Ring um den Schornstein mit Rohr zum Feuer, danach noch ein Kessel daneben
+  const ring = (y, r) => ({ g: new THREE.TorusGeometry(r, 0.045, 8, 24), f: KUPFER, r: [Math.PI / 2, 0, 0], p: [-0.35, y, -0.28] });
+  const wind = [
+    modell([ring(1.95, 0.4), { g: rolle(0.045, 0.7, 10), f: KUPFER, p: [-0.35, 1.62, 0.12] }, { g: rolle(0.075, 0.08, 10), f: MESSING, p: [-0.35, 1.4, 0.12] }], stoffEisen),
+    modell([ring(2.5, 0.37), { g: rolle(0.17, 0.85, 16), f: '#6f6d7c', p: [-0.72, 1.75, -0.5] }, { g: kugel(0.17), f: '#6f6d7c', p: [-0.72, 2.17, -0.5] },
+      ...[1.5, 2.0].map((y) => ({ g: rolle(0.18, 0.05, 16), f: MESSING, p: [-0.72, y, -0.5] })), { g: rolle(0.04, 0.45, 8), f: KUPFER, r: [0, 0, 0.6], p: [-0.66, 2.38, -0.44] }], stoffEisen),
+  ];
+  // Hochofen: ein gemauerter Kegel um den Schornstein, oben schlagen Flammen heraus
+  const kegel = modell([
+    { g: rolle(0.56, 0.95, 16, 0.36), f: ZIEGEL2, p: [-0.35, 1.78, -0.28] }, { g: rolle(0.53, 0.07, 16), f: EISEN, p: [-0.35, 1.62, -0.28] }, { g: rolle(0.44, 0.07, 16), f: EISEN, p: [-0.35, 2.05, -0.28] },
+  ]);
+  const flamme = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 10), glut());
+  flamme.position.set(-0.35, 3.6, -0.28);
+  flamme.material.userData.heiss(0.95);
+  g.add(...wind, kegel, flamme);
+
+  // Kasten für Erz und Kohle: Je größer das Lager, desto höher ist er. Man sieht, wie voll er ist
+  const HOEHEN = [0.3, 0.52, 0.8], kaesten = HOEHEN.map((h, i) => {
+    const holz = i === 2 ? '#7d7b8c' : HOLZ, holz2 = i === 2 ? '#6a6878' : HOLZ2, y = 1.32 + h / 2;
+    return modell([
+      { g: kasten(0.68, h, 0.05), f: holz, p: [0.5, y, 0.42] }, { g: kasten(0.68, h, 0.05), f: holz, p: [0.5, y, -0.12] },
+      { g: kasten(0.05, h, 0.49), f: holz2, p: [0.185, y, 0.15] }, { g: kasten(0.05, h, 0.49), f: holz2, p: [0.815, y, 0.15] }, { g: kasten(0.03, h - 0.04, 0.49), f: holz2, p: [0.5, y - 0.01, 0.15] },
+      ...(i ? [0.12, h - 0.1].map((d) => ({ g: kasten(0.71, 0.05, 0.6), f: i === 2 ? MESSING : EISEN, p: [0.5, 1.32 + d, 0.15] })) : []),
+    ]);
+  });
+  const haufen2 = [FARBE_ERZ, FARBE_KOHLE].map((farben, nr) => {
+    const zz = zufallsquelle(20 + nr), o = new THREE.Group(), sockel = modell([{ g: kasten(0.28, 1, 0.46), f: farben[1], p: [0, -0.5, 0] }]);
+    o.add(sockel, modell([
+      ...Array.from({ length: 14 }, (_, i) => ({ g: brocken(0.07 + zz() * 0.03), f: farben[i % 4], p: [(zz() - 0.5) * 0.2, 0, (zz() - 0.5) * 0.36], r: [i, i * 2, 0] })),
+    ]));
+    o.userData.sockel = sockel;
+    o.position.set(nr ? 0.655 : 0.345, 0, 0.15);
+    return o;
+  });
+  g.add(...kaesten, ...haufen2);
+  // Die ersten Stücke liegen noch einzeln darin
   const vorrat = [];
   for (let i = 0; i < 12; i++) {
     const erz = i < 6;
@@ -172,9 +201,20 @@ function ofen() {
     get maul() { return inWelt(g, 0, 0.5, 0.6); },
     zeige(s, dt) {
       zeit += dt;
-      const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen : 0;
+      const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer : 0;
       const voll = s.ofen.fluessig || s.ofen.schmilzt;
-      const stufe = koennen(s).ofen;
+      const { ofen: stufe, lager, schmelzen } = koennen(s);
+      wind[0].visible = schmelzen < ANFANG.schmelzen; wind[1].visible = schmelzen < ANFANG.schmelzen - 1;
+      kegel.visible = flamme.visible = stufe > 5;
+      if (stufe > 5) { wind[0].position.y = 0.42; flamme.scale.set(1 + Math.sin(zeit * 17) * 0.12, 0.8 + Math.sin(zeit * 11) * 0.2 + (s.ofen.schmilzt ? 0.4 : 0), 1); }
+      const kiste = lager > 50 ? 2 : lager > ANFANG.lager ? 1 : 0;
+      kaesten.forEach((o, i) => { o.visible = i === kiste; });
+      haufen2.forEach((o, nr) => {
+        const menge = nr ? s.ofen.kohle : s.ofen.erz, hoch = Math.min(1, menge / lager) * (HOEHEN[kiste] - 0.1);
+        o.visible = menge > 6;
+        o.position.y = 1.36 + hoch;
+        o.userData.sockel.scale.y = hoch + 0.03;
+      });
       anbau.visible = stufe >= 2; zweiter.visible = stufe === 3 || stufe === 4; balg.visible = stufe >= 4; dritter.visible = stufe >= 5;
       const druck = 0.75 + (s.ofen.schmilzt ? Math.sin(zeit * 6) * 0.25 : 0);
       balgFalten.scale.y = druck; balgDeckel.position.y = 0.21 * druck + 0.02; balgDeckel.rotation.z = (1 - druck) * 0.25;
@@ -188,7 +228,7 @@ function ofen() {
       bettStoff.userData.heiss((0.42 + hitze * 0.4) * flackern);
       bad.visible = !!voll;
       badStoff.userData.heiss(0.35 + hitze * 0.6);
-      vorrat.forEach((o, i) => { o.visible = i % 6 < (i < 6 ? s.ofen.erz : s.ofen.kohle); });
+      vorrat.forEach((o, i) => { const menge = i < 6 ? s.ofen.erz : s.ofen.kohle; o.visible = i % 6 < menge && menge <= 6; });
     },
   };
 }

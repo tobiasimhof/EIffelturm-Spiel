@@ -63,7 +63,8 @@ async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false
     }, wohin),
     async oeffne() {
       await seite.goto(web.adresse);
-      await seite.waitForSelector('#spielen:not([hidden])', { timeout: 60000 });
+      // Stürzt schon der Start ab, nicht erst lange warten
+      await Promise.race([seite.waitForSelector('#spielen:not([hidden])', { timeout: 60000 }), seite.waitForEvent('pageerror', { timeout: 60000 }).then((e) => { throw e; }, () => new Promise(() => {}))]);
       await seite.evaluate((x) => { window.__spiel.zeichnen = x; }, zeichnen);
     },
     async zu() { await browser.close(); web.zu(); },

@@ -1,8 +1,10 @@
 // Wo geht etwas hinein, wo kommt etwas heraus? Für die Pfeile am Boden, sobald man ein Band zieht oder etwas hinstellt.
 // Hinein geht es nur an den Eingängen. Haufen und Formen kann man von jeder Seite leeren, dort ist der Pfeil ein Vorschlag.
 
-import { darfBand } from './ausbau.js';
+import { darfBand, darfRinne } from './ausbau.js';
 import { GIBT, alleStationen, alsStation, quellenBei, zelleFrei } from './bauen.js';
+import { anlage } from './anlagen.js';
+import { amOfen } from './rinne.js';
 import { NIMMT, armBei, artenBeimZiehen, bandZelle, wegeVonArm } from './transport.js';
 
 export const NAME = { erz: 'Erz', kohle: 'Kohle', block: 'Blöcke', traeger: 'Träger' };
@@ -27,9 +29,10 @@ const heraus = (p, text) => ({ x: p.x, z: p.z, dx: p.dx, dz: p.dz, rein: false, 
 // Die Tafeln am Boden, die immer da sind, sobald man Bänder ziehen darf: { x, z, dx, dz (wohin der Pfeil zeigt), rein }
 export function tafeln(s) {
   if (!darfBand(s)) return [];
+  const rinne = darfRinne(s) && !s.baender.some((b) => b.rinne && amOfen(s, b));
   return alleStationen(s).filter((st) => st.rein && st.art !== 'seilzug').flatMap((st) => [
     ...eingaengeVon(st).filter((p) => zelleFrei(s, p.x, p.z)).map((p) => hinein(p, NIMMT[st.art])),
-    ...(GIBT[st.art] && st.raus.length ? [ausgangVon(st)].filter((p) => zelleFrei(s, p.x, p.z)).map((p) => heraus(p, '')) : []),
+    ...((GIBT[st.art] || (rinne && st.art === 'ofen')) && st.raus.length ? [ausgangVon(st)].filter((p) => zelleFrei(s, p.x, p.z)).map((p) => heraus(p, '')) : []),
   ]);
 }
 
@@ -61,7 +64,11 @@ export function anschluesse(s, ort = null) {
     }
   };
   if (s.bau) { if (s.bau.baute.art === 'greifarm') ausgaenge(); eingaenge(Object.keys(NAME)); return aus; }
+  if (s.bandbau.rinne) return [];
   if (!s.bandbau.von) {
+    // Vorn am Ofen beginnt die Gießrinne
+    if (darfRinne(s)) for (const a of anlage(s, 'ofen').rinne.slice(0, 1)) if (frei({ x: a.zelle[0], z: a.zelle[1] })) aus.push(heraus({ x: a.zelle[0], z: a.zelle[1], dx: a.n[0], dz: a.n[1] }, 'Flüssiges Eisen: Rinne hier anfangen'));
+    const mitRinne = aus.length;
     // Ein Greifarm ohne Band: Genau dort geht es los
     for (const arm of s.bauten.filter((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length)) {
       const art = GIBT[quellenBei(s, arm.x, arm.z)[0]?.art], ziel = art && alle.find((o) => NIMMT[o.art]?.includes(art));
@@ -69,7 +76,7 @@ export function anschluesse(s, ort = null) {
       const w = Math.atan2(ziel.x - arm.x, ziel.z - arm.z), dx = Math.sin(w), dz = Math.cos(w), c = bandZelle(s, arm.x + dx * 0.6, arm.z + dz * 0.6);
       if (c && armBei(s, c)) aus.push(heraus({ x: c[0], z: c[1], dx, dz }, 'Band hier anfangen'));
     }
-    if (!aus.length) ausgaenge();
+    if (aus.length === mitRinne) ausgaenge();
     return aus;
   }
   // Beim Ziehen zählt nur noch, wo das ankommen kann, was der Greifarm am Anfang nimmt

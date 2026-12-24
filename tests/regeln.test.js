@@ -9,12 +9,12 @@ import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.
 import { alsStation, alleHindernisse, alleStationen, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, passt, quellenBei, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
 import { anlage } from '../src/regeln/anlagen.js';
 import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
-import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, nimmZurueck, setzeAnfang, unterwegs } from '../src/regeln/transport.js';
+import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, nimmZurueck, rinneVon, setzeAnfang, unterwegs } from '../src/regeln/transport.js';
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin, ziehHoch } from '../src/regeln/turmbau.js';
 import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
 import { EBENEN, GERUEST, HEUHAUFEN } from '../src/daten/geruest.js';
-import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SPALTEN } from '../src/daten/angebot.js';
+import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
 import { FIGUR, ANFANG, BAND, GELD, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
@@ -166,13 +166,13 @@ test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   assert.equal(lageVon(s, WARE['schlag-4']), 'gesperrt');
   assert.equal(kaufe(s, 'schlag-4'), false);
   assert.equal(kaufe(s, 'gibt-es-nicht'), false);
-  // Formen: am Anfang bis zu fünf, jede wird teurer. Später noch drei mehr
+  // Formen: am Anfang bis zu fünf, jede wird teurer. Später noch sieben mehr
   const preise = [], kaufeFormen = () => { while (lageVon(s, WARE.form) === 'kaufbar') { preise.push(preisVon(s, WARE.form)); kaufe(s, 'form'); } };
   kaufeFormen();
   assert.deepEqual([preise, lageVon(s, WARE.form), anzahl(s, 'form')], [[15, 22, 28, 36], 'voll', 5]);
   s.automatik = true;
   kaufeFormen();
-  assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[42, 50, 58], 'voll', 8]);
+  assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[42, 50, 58, 66, 74, 82, 90], 'voll', 12]);
 });
 
 test('Automatisieren gibt es erst, wenn zum ersten Mal 5 fertige Träger auf dem Walztisch liegen', () => {
@@ -201,15 +201,15 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   for (let r = 0; r < 60; r++) for (const w of ANGEBOT) kaufe(s, w.id);
   for (const w of ANGEBOT) {
     assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)), w.id);
-    assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || SPALTEN[w.spalte]), w.id);
+    assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || Object.values(SEITEN).filter((x) => x.spalten[w.spalte]).length === 1), w.id);
     for (const k of Object.keys(w.wirkt ?? {})) assert.ok(k in ANFANG && WERTE[k], k);
     assert.ok(w.text.length > 30 && w.hilft.length && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);
   }
   for (const w of ANGEBOT) assert.ok(w.neu?.length > 10 || w.bringt, `${w.id} braucht eine Meldung nach dem Kauf`);
   stelleAllesAuf(s);
-  assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 10, '8 Formen und 2 Maschinen haben Platz');
-  assert.equal(s.baender.length, 5, 'und alle Bänder des Bots auch');
-  for (const b of s.baender) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
+  assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 14, '12 Formen und 2 Maschinen haben Platz');
+  assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
+  for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
   const summe = 1e6 - s.geld, bringt = TURMTEILE.length * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
   console.log(`   alles zusammen kostet ${summe} Geld, der Pfeiler bringt mit allen Prämien ${bringt}`);
   assert.ok(summe < bringt * 0.85, 'mit einem Pfeiler kann man sich alles leisten');
@@ -285,7 +285,7 @@ test('Band Stück für Stück: Nach jedem Klick geht es am Ende weiter, am Ziel 
   const s = mitBand();
   beginneBand(s);
   setzeAnfang(s, bandAnfang(s, 1, 2));
-  assert.deepEqual(s.bandbau, { von: [1, 2], band: null });
+  assert.deepEqual(s.bandbau, { von: [1, 2], band: null, rinne: false });
   assert.ok(legeBand(s, [1, 2], [1, 2]), 'ein einzelnes Stück geht auch');
   const [band] = s.baender;
   assert.deepEqual([band.zellen, s.geld, s.bandbau.von, s.bandbau.band === band], [[[1, 2]], 29, [1, 2], true]);
@@ -302,7 +302,7 @@ test('Band Stück für Stück: Nach jedem Klick geht es am Ende weiter, am Ziel 
   const t = mitBand();
   beginneBand(t); setzeAnfang(t, bandAnfang(t, 1, 2)); legeBand(t, [1, 2], [1, 1.5]);
   nimmZurueck(t); nimmZurueck(t);
-  assert.deepEqual([t.baender.length, t.geld, t.bandbau], [0, 30, { von: null, band: null }]);
+  assert.deepEqual([t.baender.length, t.geld, t.bandbau], [0, 30, { von: null, band: null, rinne: false }]);
   nimmZurueck(t);
   assert.equal(t.bandbau, null, 'noch einmal Q bricht ab');
 });
@@ -333,7 +333,7 @@ test('Teilweise abbauen: Das Band verschwindet ab der Stelle, die man anschaut, 
   assert.ok(hebeBandAuf(s, band, hier.nr));
   assert.deepEqual([band.zellen, s.geld, s.ereignisse.at(-1).geld], [[[4, 3], [4.5, 3]], 28, 3]);
   assert.deepEqual([band.ware.map((w) => w.art), s.walzwerk.traeger], [['block'], 1], 'nur was hinten lag, kommt zurück');
-  assert.deepEqual(bandAnfang(s, 4.6, 3.1), { zelle: [4.5, 3], band }, 'am Rest kann man weiterbauen');
+  assert.deepEqual(bandAnfang(s, 4.6, 3.1), { zelle: [4.5, 3], band, rinne: false }, 'am Rest kann man weiterbauen');
   assert.ok(hebeBandAuf(s, band));
   assert.deepEqual([s.baender.length, s.geld], [0, 30]);
 });
@@ -352,7 +352,7 @@ test('Greifarm und Band bringen Träger zum Seilzug, Erz und Kohle zum Ofen, Bl�
   s = mitArm(-5.6, 0.6);
   assert.ok(zieh(s, [-5, 0.3], [-4.3, -1.3]));
   warte(s, 60);
-  assert.equal(s.ofen.erz + unterwegs(s).erz, koennen(s).ofen * 2 + 2, 'nur so viel, wie gebraucht wird');
+  assert.equal(s.ofen.erz + unterwegs(s).erz, koennen(s).lager, 'nur so viel, wie gebraucht wird');
   assert.equal(laeuftAllein(s).kohle, undefined);
   assert.equal(naechsterSchritt(s).ziel, 'kohle', 'Erz muss man nicht mehr holen');
   s = mitArm(0.3, -1.6);
@@ -395,6 +395,123 @@ test('Bänder führen auf andere Bänder, ein volles Band wartet', () => {
   assert.equal(s.platziert, TURMTEILE.length);
   assert.ok(vorher > 0 && unterwegs(s).traeger <= 14);
   for (const b of s.baender) for (let i = 1; i < b.ware.length; i++) assert.ok(b.ware[i - 1].ort - b.ware[i].ort >= BAND.abstand - 1e-6, 'nichts liegt übereinander');
+});
+
+// Zieht eine Gießrinne vom Ofen über diese Stellen
+function rinne(s, ...punkte) {
+  assert.ok(beginneBand(s));
+  const o = anlage(s, 'ofen'), [{ ort }] = o.raus, anfang = bandAnfang(s, ...ort);
+  setzeAnfang(s, anfang);
+  assert.ok(s.bandbau.rinne, 'vorn am Ofen beginnt eine Rinne');
+  for (const p of punkte) assert.ok(legeBand(s, s.bandbau.von, bandZelle(s, ...p, true)), `${p}`);
+  s.bandbau = null;
+  return s.baender.at(-1);
+}
+const mitRinne = () => Object.assign(mitAllem('transport-1', 'rinne', 'ofen-2', 'ofen-3'), { geld: 100, warBeimHaendler: true, automatik: true });
+const eisen = (s) => s.ofen.fluessig + s.ofen.schmilzt + unterwegs(s).eisen + formen(s).filter((f) => f.zustand !== 'leer').length;
+
+test('Gießrinne: Das Eisen läuft vom Ofen von allein in die Formen daneben, nichts geht verloren', () => {
+  const ohne = Object.assign(neuesSpiel(), { geld: 50, gekauft: ['transport-1'] });
+  beginneBand(ohne);
+  assert.match(bandText(ohne, bandAnfang(ohne, -3, -0.2).zelle), /brauchst du die Gießrinne/);
+  assert.ok(!bandAnfang(ohne, -3, -0.2).rinne);
+
+  const s = mitRinne();
+  s.bauten.push({ id: 50, art: 'form', x: -0.9, z: -2.5, dreh: 0, zustand: 'leer', rest: 0 }, { id: 51, art: 'form', x: 3, z: 3, dreh: 0, zustand: 'leer', rest: 0 });
+  s.umbau++;
+  assert.match(naechsterSchritt(s).text, /Gießrinne/);
+  const r = rinne(s, [-2, 0], [-2, -3]);
+  assert.equal(s.geld, 100 - 2 * r.zellen.length, 'jedes Stück kostet 2');
+  assert.deepEqual(rinneVon(s, r).formen.map((f) => f.baute.id).sort(), [1, 50], 'die dritte Form steht zu weit weg');
+  assert.ok(!r.zellen.some((c, i) => r.zellen.findIndex((d) => `${d}` === `${c}`) !== i));
+  Object.assign(s.ofen, { erz: 9, kohle: 9, fluessig: 3 });
+  for (let i = 0; i < 80; i++) { schritt(s, 0.05, null); assert.equal(eisen(s), 3, 'jede Portion ist irgendwo'); }
+  assert.deepEqual(formen(s).map((f) => f.zustand), ['kuehlt', 'kuehlt', 'leer']);
+  assert.equal(s.ofen.fluessig, 1, 'nur so viel, wie Formen an der Rinne frei sind');
+  assert.equal(aktionAn(s, S.ofen).id, 'herauslassen', 'die dritte Form füllt man selbst');
+  mach(s, S.ofen, 'herauslassen');
+  mach(s, form(s, 2), 'giessen');
+  assert.equal(aktionAn(s, S.ofen)?.id, 'schmelzen');
+  assert.ok(!/Lass das Eisen/.test(naechsterSchritt(s).text));
+});
+
+test('Gießrinne: Ist die Form inzwischen voll oder weg, fließt das Eisen weiter oder zurück', () => {
+  const s = mitRinne(), r = rinne(s, [-2, 0], [-2, -3]);
+  s.ofen.fluessig = 2;
+  warte(s, 0.3);
+  assert.equal(unterwegs(s).eisen, 1);
+  Object.assign(formen(s)[0], { zustand: 'fertig' });
+  warte(s, 0.1);
+  assert.deepEqual([unterwegs(s).eisen, s.ofen.fluessig], [0, 2], 'zurück in den Ofen');
+  Object.assign(formen(s)[0], { zustand: 'leer' });
+  warte(s, 0.3);
+  const t = entpacke(packe(s));
+  assert.deepEqual([t.ofen.fluessig, t.baender[0].rinne, t.baender[0].ware], [2, true, []], 'auch beim Speichern geht nichts verloren');
+  assert.ok(hebeBandAuf(s, r));
+  assert.deepEqual([s.ofen.fluessig, s.geld], [2, 100], 'beim Aufheben auch nicht');
+  // Am umgestellten Ofen liegt die Rinne an der falschen Stelle
+  rinne(s, [-2, 0], [-2, -1]);
+  assert.ok(hebeAnlageAuf(s, 'ofen') && stelleHin(s, zielOrt(s, -5, 4)));
+  assert.match(bandHinweise(s)[0].text, /vorn am Ofen/);
+  warte(s, 3);
+  assert.equal(formen(s)[0].zustand, 'leer');
+});
+
+test('Gießrinne: läuft auch an einem gedrehten Ofen, und auf Bänder kommt nie flüssiges Eisen', () => {
+  for (const dreh of [0, 1, 2, 3]) {
+    const s = mitRinne();
+    s.bauten = [];
+    s.anlagen = { ofen: { x: -1.25, z: 2.25, dreh } };
+    s.figur.x = 5;
+    s.umbau++;
+    const { n, ort } = anlage(s, 'ofen').raus[0], weit = [ort[0] + n[0] * 2, ort[1] + n[1] * 2];
+    beginneBand(s); setzeAnfang(s, bandAnfang(s, ...ort));
+    assert.ok(legeBand(s, s.bandbau.von, bandZelle(s, ...weit, true)), `gedreht ${dreh}`);
+    s.bandbau = null;
+    assert.ok(rinneVon(s, s.baender[0]).am, `gedreht ${dreh}`);
+    // Ein Band, das daneben aufhört, ist nicht mit der Rinne verbunden
+    const [x, z] = s.baender[0].zellen.at(-1);
+    s.baender.push({ id: 70, zellen: [[x + 1, z], [x + 0.5, z]], ware: [] });
+    s.umbau++;
+    assert.equal(anschlussVon(s, s.baender[1]).nach, null);
+  }
+});
+
+test('Mehr Nachschub: größeres Lager am Ofen, doppelte Greifer und flotte Bänder', () => {
+  const lauf = (...ids) => {
+    const s = mitArm(-5.6, 0.6);
+    s.gekauft = [...s.gekauft, ...ids];
+    assert.ok(zieh(s, [-5, 0.3], [-4.3, -1.3]));
+    warte(s, 40);
+    const da = s.ofen.erz + unterwegs(s).erz;
+    s.umbau++;
+    warte(s, 160);
+    return { da, voll: s.ofen.erz + unterwegs(s).erz, s };
+  };
+  const vorher = lauf(), nachher = lauf('lager-1', 'transport-2', 'transport-3', 'band-1');
+  assert.deepEqual([vorher.voll, nachher.voll], [12, 30]);
+  assert.ok(nachher.da >= 30 && vorher.da <= 12);
+  assert.match(hinweisAn({ ...nachher.s, automatik: true, ofen: { ...nachher.s.ofen, schmilzt: 1, rest: 3 } }, S.ofen), /Vorrat: \d+ Erz, 0 Kohle \(Platz für je 30\)/);
+  // Hält er gerade zwei Stücke und man stellt ihn um, sind beide noch da
+  const { s } = lauf('lager-1', 'transport-3'), arm = s.bauten.at(-1);
+  s.ofen.erz = 0;
+  for (let i = 0; i < 100 && (arm.menge ?? 0) < 2; i++) schritt(s, 0.05, null);
+  assert.equal(arm.menge, 2);
+  const summe = s.ofen.erz + unterwegs(s).erz;
+  hebeAuf(s, arm);
+  assert.equal(s.ofen.erz + unterwegs(s).erz, summe);
+});
+
+test('Hochofen: 8 Blöcke je Schmelze, die Kelle fasst weiter 5, heißer Wind macht ihn schneller', () => {
+  const s = mitAllem(...['ofen-2', 'ofen-3', 'ofen-4', 'ofen-5', 'ofen-6', 'wind-1', 'wind-2']);
+  s.bauten.push(...Array.from({ length: 8 }, (_, i) => ({ id: 60 + i, art: 'form', x: 5 + (i % 2) * 2, z: 2 + (i >> 1), dreh: 0, zustand: 'leer', rest: 0 })));
+  Object.assign(s.ofen, { erz: 9, kohle: 9 });
+  mach(s, S.ofen, 'schmelzen');
+  assert.equal(s.ofen.schmilzt, 8);
+  warte(s, 3.1);
+  assert.equal(s.ofen.fluessig, 8);
+  mach(s, S.ofen, 'herauslassen');
+  assert.deepEqual([s.hand.menge, s.ofen.fluessig], [5, 3]);
 });
 
 test('Umbauen: Jede Anlage lässt sich versetzen und drehen, ihr Inhalt und ihre Maschinen kommen mit', () => {
@@ -690,7 +807,7 @@ test('Pfeile am Boden: Eingang und Ausgang stimmen, sind frei und zeigen richtig
   for (const a of anschluesse(leer)) assert.ok(zelleFrei(leer, a.x, a.z), a.text);
   assert.equal(bauText(leer, zielOrt(leer, -0.9, -0.3)), 'Hier hinstellen (nimmt Blöcke)');
   assert.equal(bauText(leer, zielOrt(leer, 4, -1.5)), 'Hier hinstellen (nimmt Träger)');
-  assert.equal(bauText(leer, zielOrt(leer, -3.4, 0)), 'Flüssiges Eisen geht nur mit der Kelle');
+  assert.equal(bauText(leer, zielOrt(leer, -3.4, 0)), 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
   assert.equal(bauText(leer, zielOrt(leer, 6, 4)), 'Hier gibt es nichts zu holen');
 });
 

@@ -4,13 +4,25 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.14.1 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 bis 4 in einem Zug.
+**Stand: v0.8.0 bis v0.15.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 bis 3 in einem Zug.
 
-1. **v0.15.0 – Ofen ausbauen:** Flüssiges Eisen fließt von allein in die Formen, größeres Lager am Ofen, mehr Nachschub.
-2. **v0.16.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
-3. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
-4. **v0.18.0 – Kran** von Lager zu Lager.
-5. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+1. **v0.16.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
+2. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
+3. **v0.18.0 – Kran** von Lager zu Lager.
+4. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.15.0 – Gießrinne und ein größerer Ofen (24.12.2026)
+
+**Plan:** Tobias kam nicht dahinter, wie flüssiges Eisen vom Ofen in die Formen kommt. Das ging bisher nur mit der Kelle. Dazu war das Lager am Ofen klein, der Nachschub zu langsam für viele Formen, und es gab nichts mehr zu kaufen.
+
+**Was** ([Bild](entwuerfe/v0.15.0-giessrinne.jpg))
+- **Gießrinne** (Upgrades, Seite „Fabrik“, 70 Geld): eine gemauerte Rinne, in der flüssiges Eisen fließt. Man legt sie wie ein Band mit B, sie beginnt vorn an der Ofenöffnung. Formen direkt daneben füllen sich von allein. Ein Stück kostet 2 Geld und kommt beim Aufheben ganz zurück. Bis zu zwei Rinnen, beim Legen steht dabei, wie viele Formen sie füllen.
+- **Lager am Ofen:** 12 kg je Sorte, mit Vorratskasten 30, mit Vorratsbunker 100. Den Füllstand sieht man am Kasten und liest ihn unten im Bild.
+- **Mehr Nachschub:** Doppelte Greifer heben zwei Stücke auf einmal, Flotte Bänder fahren gut anderthalbmal so schnell.
+- **Mehr Eisen:** Heißer Wind (4 s je Schmelze), Winderhitzer (3 s) und der Hochofen (8 Blöcke je Schmelze). Alle drei sieht man am Ofen. Formen gibt es jetzt bis zu 12.
+- **Techbaum mit zwei Seiten:** „Handarbeit“ und „Fabrik“. Ein oranger Punkt zeigt, wo man sich etwas leisten kann.
+
+**Geprüft:** 68 Regel-Tests, davon 5 neue (Rinne an allen vier Seiten eines gedrehten Ofens, nichts geht verloren, Speichern, Lager, Doppelgreifer, Hochofen). Alle neun Browser-Läufe mit Maus, Tastatur und Stift, der neue legt eine Rinne und lässt sie laufen. Bilder angesehen. Mit dem Stift gezogen wurde die Rinne nicht eigens, sie nutzt dieselbe Bedienung wie das Band.
 
 ## v0.14.1 – Kein Rauschen mehr beim Laufen (24.12.2026)
 

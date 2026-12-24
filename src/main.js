@@ -154,7 +154,7 @@ function umstellbar() {
   const strahl = kamera.strahl(), alle = imBlick(s.figur, alleStationen(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
   const b = genau ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
-  if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `Band ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : 'Förderband aufheben' };
+  if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
   if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
@@ -196,8 +196,9 @@ function ziehBand(e, haelt) {
   if (!b.von && klick) { const anfang = bandAnfang(s, ...p); if (anfang) setzeAnfang(s, anfang); klang.spiele(anfang ? 'klick' : 'nein'); }
   const zelle = b.von ? (b.band && darauf === b.band ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
   const id = `${b.von}|${zelle}|${s.umbau}|${s.geld}`;
-  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle, b.band) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
+  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle, b.band, b.rinne) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
   bandZug.text = bandText(s, zelle, bandZug);
+  bandZug.rinne = b.rinne || (!b.von && bandAnfang(s, ...p)?.rinne);
   if (b.von && !haelt && (hielt || klick)) {
     if (bandZug.geht) { legeBand(s, b.von, zelle, !!darauf); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
   }
@@ -307,6 +308,7 @@ function meldeEreignisse() {
       anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes am Turm: ${weiterMit.name}` : 'Der erste Pfeiler steht!']], 'gold');
     }
     if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
+    if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert') { klang.spiele('geld', { leiser: x.seilzug ? 0.35 : 0.8 }); if (x.seilzug) anzeige.geldPlus(x.geld); speichereStand(s); }

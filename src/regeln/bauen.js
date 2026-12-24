@@ -3,6 +3,7 @@
 import { BAUARTEN, GRENZE, SOCKEL, aufgestellt, gedreht } from '../daten/baustelle.js';
 import { FREIHALTEN } from '../daten/geruest.js';
 import { FIGUR, BAND } from '../daten/werte.js';
+import { darfRinne } from './ausbau.js';
 import { anlage, anlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
 import { abstandZu } from './bewegung.js';
 import { aufRaster, hilfslinien, stellenInLinie } from './einrasten.js';
@@ -65,7 +66,7 @@ export function warumNicht(s, baute, x, z, dreh) {
   if (teile.some((o) => aufBand(s, o, 0))) return 'Hier liegt ein Förderband';
   const andere = alleHindernisse(s);
   if (teile.some((t) => andere.some((o) => ueberlappt(t, o)) || FREIHALTEN.some((o) => ueberlappt(t, o, 0)))) return nein;
-  if (baute.art === 'greifarm' && !quellenBei(s, x, z).length) return anOfen(s, x, z, 0.9) ? NUR_KELLE : 'Hier gibt es nichts zu holen';
+  if (baute.art === 'greifarm' && !quellenBei(s, x, z).length) return anOfen(s, x, z, 0.9) ? ohneRinne(s) : 'Hier gibt es nichts zu holen';
   if (teile.some((o) => ueberlappt(o, { x: s.figur.x, z: s.figur.z, r: FIGUR.radius - LUECKE }))) return 'Hier stehst du selbst';
   return null;
 }
@@ -127,7 +128,8 @@ export function zielOrt(s, x, z) {
 
 // Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
 const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger' };
-export const NUR_KELLE = 'Flüssiges Eisen geht nur mit der Kelle';
+// Flüssiges Eisen kommt weder auf ein Band noch an einen Greifarm. Dann sagen, was stattdessen geht
+export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen: Taste B, vorn am Ofen anfangen' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
 export const anOfen = (s, x, z, weit) => abstandZu(anlage(s, 'ofen'), x, z).d < weit;
 export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
@@ -148,14 +150,21 @@ export function beginneBau(s) {
 export function rette(s, art) {
   if (art === 'block') s.walzwerk.bloecke++;
   else if (art === 'traeger') s.walzwerk.traeger++;
+  else if (art === 'eisen') s.ofen.fluessig++;
   else if (art) s.ofen[art]++;
+}
+
+export function leereGreifer(s, baute) {
+  if (!baute.hand) return;
+  for (let i = baute.menge ?? 1; i > 0; i--) rette(s, baute.hand);
+  Object.assign(baute, { hand: null, menge: 0, rest: 0 });
 }
 
 export function hebeAuf(s, baute) {
   const i = s.bauten.indexOf(baute);
   if (s.bau || s.bandbau || i < 0) return false;
   s.bauten.splice(i, 1);
-  if (baute.hand) { rette(s, baute.hand); baute.hand = null; baute.rest = 0; }
+  leereGreifer(s, baute);
   s.umbau++;
   s.bau = { baute, dreh: baute.dreh, alt: { x: baute.x, z: baute.z, dreh: baute.dreh } };
   s.arbeit = null;

@@ -12,6 +12,8 @@ const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3,
 const bis = (name, n) => Array.from({ length: n - 1 }, (_, i) => `${name}-${i + 2}`);
 const HAND = [...bis('schlag', 5), ...bis('trag', 4), ...bis('ofen', 5), ...bis('walze', 5)]; // alles aus der Anfangsphase
 const ALLES = [...HAND, 'tempo-1', 'tempo-2', 'kuehl-1', 'plan-ruehren', 'plan-walzen', 'transport-1'];
+const NEUES = [...ALLES, 'rinne'];
+const RINNE = { ...band(20, [-3, 0], [-2, 0]), rinne: true }; RINNE.zellen.push(...[0.5, 1, 1.5, 2, 2.5].map((d) => [-2, -d])); RINNE.ware = [{ art: 'eisen', ort: 5.4, ziel: 3 }, { art: 'eisen', ort: 2.6, ziel: 1 }];
 const reihe = (n, zustand = 'fertig') => Array.from({ length: n }, (_, i) => f(i + 1, i < 3 ? -0.9 : 0.5, -1.2 - (i % 3), zustand, zustand === 'kuehlt' ? 3 : 0));
 // Am Erzhaufen, von vorn gesehen. taste: so lange klicken, bis das Bild gemacht ist
 const amErz = (schlag, trag, menge) => ({ figur: { x: -5.6, z: 1.7 }, los: { erz: 0.4, kohle: 0 }, hand: menge ? { art: 'erz', menge } : null, gekauft: [...bis('schlag', schlag), ...bis('trag', trag)], klopfe: true, hin: [-6.9, 0.45, 1.3] });
@@ -91,6 +93,14 @@ const BILDER = {
   'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-5, 0], [-5, -0.5], [-5, -1], [-5, -1.5], [-4.5, -1.5]], ware: [{ art: 'erz', ort: 5.2 }, { art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
   'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 20, gekauft: ALLES, zieh: [-330, -110] },
   'band-zu-lang': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 5, gekauft: ALLES, zieh: [-330, -110] },
+  // Gießrinne: beim Verlegen, im Betrieb und ohne Form
+  'rinne-anfang': { hin: [-3.1, 0, 0.1], figur: { x: -1.6, z: 2.4 }, gekauft: NEUES, geld: 80, taste: 'b' },
+  'rinne-ziehen': { hin: [-3.1, 0, 0.1], figur: { x: -1.2, z: 2 }, gekauft: NEUES, geld: 80, zieh: [330, 40] },
+  rinne: { hin: [-2, 0.2, -0.6], figur: { x: -1.2, z: 2 }, gekauft: NEUES, bauten: [f(1, -0.9, -1.2), f(2, -0.9, 1.2), f(3, -0.9, -2.2), f(4, -3.1, 1.2)], baender: [RINNE], ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
+  'rinne-nah': { hin: [-2.6, 0.2, 0], figur: { x: -1.7, z: 1 }, gekauft: NEUES, bauten: [f(1, -0.9, -1.2), f(2, -0.9, 1.6), f(3, -0.9, -2.2)], baender: [RINNE], ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
+  hochofen: { hin: [-3.5, 2.3, -1.4], figur: { x: -5.2, z: 1.6 }, gekauft: [...NEUES, 'ofen-6', 'wind-1', 'wind-2', 'lager-1', 'lager-2'], ofen: { erz: 70, kohle: 40, schmilzt: 8, rest: 2 } },
+  'ofen-lager': { hin: [-3.05, 1.3, -1.25], figur: { x: -1.6, z: 0.6 }, gekauft: [...NEUES, 'wind-1', 'lager-1'], ofen: { erz: 25, kohle: 12, schmilzt: 3, rest: 2 } },
+  'techbaum-fabrik': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: ALLES, taste: 'e', ware: 'rinne' },
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
   halb: { hin: [2.6, 5, -10.6], figur: { x: -4, z: 5 }, platziert: 800 },
   fertig: { hin: [2.6, 6.5, -10.6], figur: { x: -7, z: 5.5 }, platziert: 1500, geld: 640, gekauft: ALLES, bauten: VIELE, zahlen: true },

@@ -23,6 +23,7 @@ export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau ? [s.bau.b
 export const stueckzahl = (s, w) => anzahl(s, w.bringt);
 // Förderbänder zieht man, sobald man sie freigeschaltet hat
 export const darfBand = (s) => hatGekauft(s, 'transport-1');
+export const darfRinne = (s) => hatGekauft(s, 'rinne');
 
 export function preisVon(s, w) {
   // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form hat man schon.

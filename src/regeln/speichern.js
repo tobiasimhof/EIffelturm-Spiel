@@ -1,7 +1,7 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
-import { alleHindernisse, liegtImWeg, rette, rueckeMaschinen, stehtImWeg } from './bauen.js';
+import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { insLager, liesAnlagen, zieheUm } from './umzug.js';
 import { HOECHSTENS, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
@@ -37,6 +37,7 @@ function lesBand(b, id) {
     && c[0] > GRENZE.x1 && c[0] < GRENZE.x2 && c[1] > GRENZE.z1 && c[1] < GRENZE.z2
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
+  if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
   return { id, zellen, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
@@ -45,7 +46,7 @@ function lesBaute(b, id) {
   const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else aus.dreh %= 2;
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
-  if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, rest: 0 });
+  if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 });
   return aus;
 }
 
@@ -73,7 +74,7 @@ export function entpacke(text) {
   s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
-  s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0) };
+  s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0), dauer: zahl(roh.ofen?.dauer, 1, 60, 5) };
   s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
   let id = 1;
   const alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 60).map((b) => lesBaute(b, id++)).filter(Boolean);
@@ -84,6 +85,8 @@ export function entpacke(text) {
     s.naechsteId = id;
   }
   s.baender = liste(roh.baender).slice(0, 60).map((b) => lesBand(b, id++)).filter(Boolean);
+  // Was gerade durch eine Gießrinne floss, ist wieder im Ofen
+  for (const b of s.baender) if (b.rinne) { s.ofen.fluessig += b.fluessig; delete b.fluessig; }
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
@@ -95,7 +98,7 @@ export function entpacke(text) {
   for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
   for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
   s.ereignisse.length = 0;
-  for (const b of s.lager) if (b.hand) { rette(s, b.hand); b.hand = null; }
+  for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, GRENZE.x1, GRENZE.x2, s.figur.x),
     z: zahl(roh.figur?.z, GRENZE.z1, GRENZE.z2, s.figur.z),

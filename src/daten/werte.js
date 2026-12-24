@@ -1,13 +1,13 @@
 // Alle Zahlen für Tempo, Mengen und Geld. Preise stehen in angebot.js.
 
 export const ZEITEN = {
-  schmelzen: 5, // Sekunden, läuft von allein
   schlag: 0.25, // Sekunden zwischen zwei Schlägen. Schneller klicken bringt nichts.
 };
 
 export const MENGEN = {
   erzJeTraeger: 1,
   kohleJeTraeger: 1,
+  kelle: 5, // So viele Formen füllt eine Kelle höchstens, auch wenn der Ofen mehr schmilzt
   meilenstein: 5, // Liegen so viele fertige Träger auf dem Walztisch, darf man automatisieren
 };
 
@@ -16,10 +16,14 @@ export const ANFANG = {
   schlaege: 10, // Schläge, bis 1 kg Erz oder Kohle losbricht
   hol: 1, // kg Erz oder Kohle je Gang
   ofen: 1, // Blöcke je Schmelze. So viele Formen füllt auch eine Kelle.
+  schmelzen: 5, // Sekunden je Schmelze, läuft von allein
+  lager: 12, // kg Erz und kg Kohle, bis zu denen Greifarme und Bänder den Ofen füllen. Von Hand geht mehr hinein.
   walze: 1, // Blöcke auf einmal durch die Walze ziehen. So viele Träger passen auch auf den Tisch.
   abkuehlen: 5, // Sekunden in der Form
   walzen: 4, // Sekunden je Zug. Das ist der einzige Handgriff, bei dem man die Taste hält.
   arm: 2, // Sekunden, bis ein Greifarm ein Stück umgeladen hat und wieder zurück ist
+  greift: 1, // so viele Stücke nimmt ein Greifarm auf einmal
+  band: 2.4, // Bandstücke je Sekunde, so schnell fahren die Förderbänder
 };
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
@@ -38,9 +42,14 @@ export const TRAINING = {
 // Förderbänder
 export const BAND = {
   zelle: 0.5, // Kantenlänge eines Bandstücks
-  tempo: 2.4, // Bandstücke je Sekunde
   abstand: 0.95, // Bandstücke zwischen zwei Waren
   preis: 1, // Geld je Bandstück, bezahlt beim Ziehen. Beim Aufheben gibt es alles zurück.
+};
+// Gießrinnen verlegt man genauso wie Förderbänder
+export const RINNE = {
+  preis: 2, // Geld je Stück, beim Aufheben gibt es alles zurück
+  tempo: 3, // so viele Stücke fließt das Eisen je Sekunde
+  nah: 0.6, // so weit von der Mitte eines Stücks darf die Form liegen
 };
 
 export const GELD = {

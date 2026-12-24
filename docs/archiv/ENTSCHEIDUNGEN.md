@@ -140,3 +140,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 134 | 24.12.2026 | Anlagen stehen im selben Raster wie die Förderbänder. | So liegt jeder Eingang genau vor einem Bandstück, egal wie man dreht. |
 | 135 | 24.12.2026 | Alte Spielstände ziehen einmal automatisch um, ohne Kosten. | Niemand soll seine Fabrik neu bauen müssen. |
 | 136 | 24.12.2026 | v0.14.0 wird dieses Umbauen, die Sammelstation rückt auf v0.15.0, Laufband und Sprungkraft auf v0.16.0, der Kran auf v0.17.0. Ändert Nr. 121. | Die Sammelstation lebt von Bändern, die sich gut legen lassen. |
+| 137 | 24.12.2026 | Alle Schritte bis zum Kran werden nacheinander umgesetzt, ohne Rückfrage dazwischen, jeder als eigene Version: v0.15.0 Ofen, v0.16.0 Sammelstation, v0.17.0 Laufband und Sprungkraft, v0.18.0 Kran. Ändert Nr. 136. | Wunsch von Tobias. Jede Version bleibt einzeln wiederherstellbar. |
+| 138 | 24.12.2026 | Flüssiges Eisen läuft in einer eigenen Gießrinne, nie auf einem Förderband. Sie beginnt immer am Ofen und füllt Formen, die daneben stehen. | So war es in echten Gießereien. Man sieht sofort, was Eisen ist und was Ware. |
+| 139 | 24.12.2026 | Rinne und Band werden gleich bedient: Taste B, der Anfang entscheidet, was es wird. | Keine neue Taste, nichts Neues zu lernen. |
+| 140 | 24.12.2026 | Die Kelle bleibt bei höchstens 5 Blöcken, auch mit dem Hochofen (8). | Der Hochofen soll die Rinne belohnen. |
+| 141 | 24.12.2026 | Das Lager am Ofen gilt nur für Maschinen. Von Hand darf man immer einwerfen. | Niemand soll mit vollen Händen vor dem Ofen stehen. |
+| 142 | 24.12.2026 | Der Techbaum bekommt zwei Seiten: Handarbeit und Fabrik. | 20 Karten passen am Tablet nicht lesbar auf eine Seite. Am Anfang sieht man nur, was man schon brauchen kann. |
