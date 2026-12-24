@@ -79,7 +79,11 @@ const { starte } = require('./hilfe.cjs');
     const gross = seite.viewportSize();
     for (const [width, height] of [[1206, 550], [1280, 600], [1280, 660]]) {
       await seite.setViewportSize({ width, height });
-      assert.ok(await passt(), `der Techbaum passt ganz ins Bild bei ${width} × ${height}`);
+      for (const seiteVomBaum of ['fabrik', 'hand']) {
+        await seite.click(`[data-seite="${seiteVomBaum}"]`);
+        assert.deepEqual([await seite.isVisible('[data-ware="ofen-2"]'), await seite.isVisible('[data-ware="rinne"]')], [seiteVomBaum === 'hand', seiteVomBaum === 'fabrik']);
+        assert.ok(await passt(), `der Techbaum (${seiteVomBaum}) passt ganz ins Bild bei ${width} × ${height}`);
+      }
     }
     await seite.setViewportSize(gross);
     await s(() => { window.__spiel.stand.geld = 5; });
@@ -168,6 +172,8 @@ const { starte } = require('./hilfe.cjs');
     assert.deepEqual([await lage('plan-ruehren'), await lage('plan-walzen'), await lage('transport-1'), await lage('kuehl-2')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
 
     // Freischalten und kaufen sind zwei Dinge: Beim Förderband ist nichts dabei, und die Meldung sagt, wo es weitergeht
+    assert.match(await seite.getAttribute('[data-seite="fabrik"]', 'class') ?? '', /lohnt/, 'ein Punkt zeigt, dass es dort etwas gibt');
+    await seite.click('[data-seite="fabrik"]');
     await seite.click('[data-ware="transport-1"]');
     assert.match(await seite.textContent('#handel-was'), /Jedes Stück kostet 1 Geld.*Greifarm \(bei Werkzeuge\)/s);
     await seite.click('#kaufen');

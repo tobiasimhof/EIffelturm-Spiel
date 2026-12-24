@@ -5,7 +5,7 @@ import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regel
 import { abstandZu } from '../src/regeln/bewegung.js';
 import { laufe } from '../src/regeln/klettern.js';
 import { imWeg, kletterpunkt } from './kletterer.js';
-import { darfBand, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
+import { darfBand, darfRinne, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
 import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
 import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
@@ -66,7 +66,7 @@ export function wegpunkt(von, ziel, hindernisse) {
 
 
 // Gute Plätze für weitere Formen, in dieser Reihenfolge
-export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [-0.9, 1.9], [2.7, 0.7], [-2.8, 1.2], [2.7, 1.9], [-2.8, 2.4]];
+export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [-0.9, 1.9], [2.7, 0.7], [-3.05, 1.2], [2.7, 1.9], [-3.05, 2.4], [2.7, 3.1], [1, 3.4], [-0.9, 3.2], [-4.6, 3.2]];
 
 // So baut der Bot seine Bänder, der Reihe nach: erst der Greifarm, dann das Band vom Arm bis zum Ziel
 export const BANDPLAN = [
@@ -76,6 +76,8 @@ export const BANDPLAN = [
   { arm: [-5.6, 0.6] }, { von: [-5, 0], bis: [-4.3, -1.3] }, // Erz zum Ofen
   { arm: [-5.4, -3.3] }, { von: [-4.8, -3], bis: [-3, -2.2] }, // Kohle zum Ofen
 ];
+// Zwei Gießrinnen vom Ofen: hinten an den Formen vorbei und vorn
+export const RINNEN = [{ von: [-3, 0], bis: [-2, -4] }, { von: [-3.5, 0], bis: [-2, 2] }];
 const offenerPlan = (s) => BANDPLAN.slice(s.planNr ?? 0);
 
 // Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
@@ -84,10 +86,16 @@ export function stelleAllesAuf(s) {
     if (s.lager[0].art === 'greifarm') { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
     const { baute } = s.bau, { an } = BAUARTEN[baute.art];
-    const orte = an ? [zielOrt(s, anlage(s, an).x, anlage(s, an).z)] : PLAETZE.map(([x, z]) => ({ x, z }));
+    const orte = an ? [zielOrt(s, anlage(s, an).x - 0.5, anlage(s, an).z)] : PLAETZE.map(([x, z]) => ({ x, z }));
     const ort = orte.find((o) => passt(s, baute, o.x, o.z, o.dreh ?? 0));
     if (!ort) throw new Error(`Kein Platz für ${baute.art}`);
     stelleHin(s, ort);
+  }
+  for (const p of RINNEN.slice(s.baender.filter((b) => b.rinne).length)) {
+    if (s.lager.some((b) => b.art === 'form') || !darfRinne(s) || s.geld < 26 || !beginneBand(s)) break;
+    setzeAnfang(s, bandAnfang(s, ...p.von));
+    legeBand(s, s.bandbau.von, bandZelle(s, ...p.bis, true));
+    s.bandbau = null;
   }
   for (const p of offenerPlan(s)) {
     if (p.arm) {

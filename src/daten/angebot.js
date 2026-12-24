@@ -12,8 +12,11 @@ export const HAENDLER = {
   upgrades: { name: 'Upgrades', gruss: 'Such dir aus, was zu dir passt.' },
 };
 
-// Die Spalten des Techbaums
-export const SPALTEN = { ofen: 'Ofen', walze: 'Walze', tempo: 'Tempo', maschinen: 'Maschinen', transport: 'Transport' };
+// Der Techbaum: Seiten mit ihren Spalten
+export const SEITEN = {
+  hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
+  fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', tempo: 'Walze', maschinen: 'Maschinen', transport: 'Transport' } },
+};
 
 // Der Weg vom Erz zum Turm. Die Erklärung zeigt, wo ein Kauf hilft.
 export const SCHRITTE = { losschlagen: 'Losschlagen', holen: 'Holen', schmelzen: 'Schmelzen', giessen: 'Gießen', abkuehlen: 'Abkühlen', walzen: 'Walzen', tragen: 'Tragen' };
@@ -23,10 +26,14 @@ export const WERTE = {
   schlaege: ['Schläge für 1 kg', ''],
   hol: ['Erz oder Kohle je Gang', 'kg'],
   ofen: ['Blöcke je Schmelze', ''],
+  schmelzen: ['Eine Schmelze', 's'],
+  lager: ['Vorrat je Sorte im Ofen', 'kg'],
   walze: ['Blöcke auf einmal walzen', ''],
   abkuehlen: ['Abkühlen in der Form', 's'],
   walzen: ['Einmal durch die Walze', 's'],
-  arm: ['Ein Stück umladen', 's'],
+  arm: ['Einmal umladen', 's'],
+  greift: ['Stücke auf einmal', ''],
+  band: ['Bandstücke je Sekunde', ''],
 };
 
 export const ANGEBOT = [
@@ -45,7 +52,7 @@ export const ANGEBOT = [
     text: 'Fasst 3 kg. Ein Gang zu jedem Haufen reicht dann für drei Träger.', tipp: 'Du kannst auch losgehen, wenn er noch nicht voll ist.', neu: 'Du trägst 3 kg auf einmal' },
   { id: 'trag-4', bei: 'werkzeuge', name: 'Schubkarre', preis: 32, braucht: ['trag-3'], wirkt: { hol: 5 }, hilft: ['holen'],
     text: '5 kg auf einmal, und du musst sie nicht mehr tragen, nur noch schieben.', neu: 'Du holst 5 kg auf einmal' },
-  { id: 'form', bei: 'werkzeuge', name: 'Weitere Form', preis: [15, 22, 28, 36, 42, 50, 58], anfangs: 5, hoechstens: 8, bringt: 'form', hilft: ['giessen', 'abkuehlen'],
+  { id: 'form', bei: 'werkzeuge', name: 'Weitere Form', preis: [15, 22, 28, 36, 42, 50, 58, 66, 74, 82, 90], anfangs: 5, hoechstens: 12, bringt: 'form', hilft: ['giessen', 'abkuehlen'],
     text: 'In jeder Form kühlt ein Block ab. Mit mehr Formen kühlen mehr Blöcke gleichzeitig, und du wartest weniger.', tipp: 'Du stellst sie selbst hin und kannst sie jederzeit umstellen.' },
   { id: 'ruehrmaschine', bei: 'werkzeuge', name: 'Rührmaschine', preis: 65, hoechstens: 1, spaeter: true, braucht: ['plan-ruehren'], bringt: 'ruehrmaschine', hilft: ['schmelzen'],
     text: 'Startet den Ofen von allein, sobald Erz und Kohle darin liegen.', tipp: 'Sie rastet vorn am Ofen ein und zieht mit ihm um.' },
@@ -71,9 +78,21 @@ export const ANGEBOT = [
     text: 'Einmal in Fahrt, zieht es vier Blöcke auf einmal durch, ohne dass du länger kurbelst.', tipp: 'Wie viele Träger du auf einmal wegträgst, bestimmt deine Stärke.', neu: 'Walzt 4 Blöcke auf einmal' },
   { id: 'walze-5', bei: 'upgrades', spalte: 'walze', name: 'Große Walzstraße', preis: 65, braucht: ['walze-4'], wirkt: { walze: 5 }, hilft: ['walzen'],
     text: 'Fünf Blöcke auf einmal. Mehr geht von Hand nicht.', tipp: 'Liegen zum ersten Mal 5 fertige Träger auf dem Tisch, darfst du automatisieren.', neu: 'Walzt 5 Blöcke auf einmal' },
-  { id: 'kuehl-1', bei: 'upgrades', spalte: 'tempo', name: 'Feuchter Sand', preis: 55, spaeter: true, wirkt: { abkuehlen: 4 }, hilft: ['abkuehlen'],
+  { id: 'lager-1', bei: 'upgrades', spalte: 'hitze', name: 'Vorratskasten', preis: 35, spaeter: true, wirkt: { lager: 30 }, hilft: ['holen', 'schmelzen'],
+    text: 'Ein höherer Kasten auf dem Ofen. Greifarme und Bänder füllen ihn weiter auf, bis 30 kg Erz und 30 kg Kohle darin liegen.', tipp: 'Läuft der Ofen trotzdem leer, kommt zu wenig an: Stell einen zweiten Greifarm an den Haufen.', neu: 'Der Ofen fasst 30 kg Erz und 30 kg Kohle' },
+  { id: 'lager-2', bei: 'upgrades', spalte: 'hitze', name: 'Vorratsbunker', preis: 110, spaeter: true, braucht: ['lager-1'], wirkt: { lager: 100 }, hilft: ['holen', 'schmelzen'],
+    text: 'Ein großer Bunker mit Eisenbändern. 100 kg von jeder Sorte reichen für 100 Träger.', neu: 'Der Ofen fasst 100 kg Erz und 100 kg Kohle' },
+  { id: 'wind-1', bei: 'upgrades', spalte: 'hitze', name: 'Heißer Wind', preis: 90, spaeter: true, wirkt: { schmelzen: 4 }, hilft: ['schmelzen'],
+    text: 'Vorgewärmte Luft macht das Feuer heißer. Jede Schmelze ist schneller fertig.', neu: 'Schmelzen dauert nur noch 4 Sekunden' },
+  { id: 'wind-2', bei: 'upgrades', spalte: 'hitze', name: 'Winderhitzer', preis: 170, spaeter: true, braucht: ['wind-1'], wirkt: { schmelzen: 3 }, hilft: ['schmelzen'],
+    text: 'Ein Kessel, der den Wind glühend heiß macht. Schneller schmilzt es nirgends in Paris.', neu: 'Schmelzen dauert nur noch 3 Sekunden' },
+  { id: 'rinne', bei: 'upgrades', spalte: 'giessen', name: 'Gießrinne', preis: 70, spaeter: true, braucht: ['transport-1'], hilft: ['giessen'],
+    text: 'Das flüssige Eisen läuft von allein in die Formen. Du legst die Rinne wie ein Förderband: Taste B, vorn an der Ofenöffnung anfangen und dicht an den Formen vorbeiführen. Jedes Stück kostet 2 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Zwei Reihen Formen mit der Rinne in der Mitte brauchen am wenigsten Platz.', neu: 'Taste B, dann vorn am Ofen anfangen und an den Formen vorbei' },
+  { id: 'ofen-6', bei: 'upgrades', spalte: 'giessen', name: 'Hochofen', preis: 220, spaeter: true, braucht: ['rinne', 'ofen-5'], wirkt: { ofen: 8 }, hilft: ['schmelzen', 'giessen'],
+    text: 'Acht Blöcke in einer Schmelze. Das schafft nur die Gießrinne weg, in die Kelle passt nicht mehr als bisher.', tipp: 'Lohnt sich ab acht Formen an der Rinne.', neu: 'Schmilzt 8 Blöcke auf einmal' },
+  { id: 'kuehl-1', bei: 'upgrades', spalte: 'giessen', name: 'Feuchter Sand', preis: 55, spaeter: true, wirkt: { abkuehlen: 4 }, hilft: ['abkuehlen'],
     text: 'Feuchter Sand zieht die Hitze schneller heraus. Das gilt für alle deine Formen.', neu: 'Abkühlen dauert nur noch 4 Sekunden' },
-  { id: 'kuehl-2', bei: 'upgrades', spalte: 'tempo', name: 'Kühlwasser', preis: 95, spaeter: true, braucht: ['kuehl-1'], wirkt: { abkuehlen: 3 }, hilft: ['abkuehlen'],
+  { id: 'kuehl-2', bei: 'upgrades', spalte: 'giessen', name: 'Kühlwasser', preis: 95, spaeter: true, braucht: ['kuehl-1'], wirkt: { abkuehlen: 3 }, hilft: ['abkuehlen'],
     text: 'Wasser aus der Seine kühlt alle deine Formen.', neu: 'Abkühlen dauert nur noch 3 Sekunden' },
   { id: 'tempo-1', bei: 'upgrades', spalte: 'tempo', name: 'Geölte Walzen', preis: 45, spaeter: true, wirkt: { walzen: 3 }, hilft: ['walzen'],
     text: 'Die Walzen laufen leichter, und du musst kürzer halten.', neu: 'Walzen dauert nur noch 3 Sekunden' },
@@ -87,6 +106,10 @@ export const ANGEBOT = [
     text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du legst es mit Taste B, Stück für Stück oder in einem Zug. Am Ofen und am Walzwerk dockt es von selbst an. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-2', bei: 'upgrades', spalte: 'transport', name: 'Flinke Greifarme', preis: 80, spaeter: true, braucht: ['transport-1'], wirkt: { arm: 1 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Greifarme arbeiten doppelt so schnell.', neu: 'Alle Greifarme sind doppelt so schnell' },
+  { id: 'transport-3', bei: 'upgrades', spalte: 'transport', name: 'Doppelte Greifer', preis: 140, spaeter: true, braucht: ['transport-2'], wirkt: { greift: 2 }, hilft: ['holen', 'tragen'],
+    text: 'Jeder Greifarm nimmt zwei Stücke auf einmal. So kommt mehr Erz und Kohle in den Ofen, und die Träger sind schneller weg.', neu: 'Greifarme nehmen 2 Stücke auf einmal' },
+  { id: 'band-1', bei: 'upgrades', spalte: 'transport', name: 'Flotte Bänder', preis: 100, spaeter: true, braucht: ['transport-1'], wirkt: { band: 4 }, hilft: ['holen', 'tragen'],
+    text: 'Alle deine Förderbänder fahren fast doppelt so schnell. So passt auch mehr darüber.', neu: 'Alle Förderbänder fahren schneller' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));

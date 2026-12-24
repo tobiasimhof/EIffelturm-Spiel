@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { gedreht } from '../daten/baustelle.js';
-import { ZEITEN } from '../daten/werte.js';
 import { lohntBesuch } from '../regeln/spiel.js';
 import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
@@ -151,7 +150,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
-      const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
+      const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' || e.typ === 'gegossen' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
@@ -185,7 +184,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: this.hoehe(s), haufen: haufen && anlage(s, haufen) });
       if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
       gruppen.ofen.localToWorld(ofenBalken.gruppe.position.set(0, 1.15, 0.95));
-      ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera, 2.9);
+      ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;
       effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);
       funkenZeit -= dt;

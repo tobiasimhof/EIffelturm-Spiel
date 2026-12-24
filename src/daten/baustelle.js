@@ -4,12 +4,13 @@
 export const PFEILER = { x: 2.6, z: -10.6, halb: 4 }; // Mitte und halbe Breite des ersten Pfeilers am Boden
 
 // Die großen Anlagen mit ihrem Platz am Anfang. Man kann sie verschieben und drehen, dann steht der neue Platz im Spielstand.
-// rein: Bandstücke, von denen aus ein Förderband hineinführt, raus: wo etwas herauskommt. Beides von der Mitte aus
+// rein: Bandstücke, von denen aus ein Förderband hineinführt, raus: wo etwas herauskommt,
+// rinne: Stücke, an denen eine Gießrinne anfangen kann. Alles von der Mitte aus
 // gesehen, solange nichts gedreht ist: x, z und die Richtung nach außen. wen: für „Such einen Platz für …“
 const AM_ANFANG = {
   erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', x: -7, z: 1.3, r: 1.05, h: 0.9 },
   kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
-  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]] },
+  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
   seilzug: { art: 'seilzug', name: 'Seilzug', wen: 'den Seilzug', x: 0.5, z: -4.75, b: 1.3, t: 0.9, h: 0.8, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
@@ -23,13 +24,13 @@ export const gedreht = (x, z, dreh) => [[x, z], [z, 0 - x], [0 - x, 0 - z], [0 -
 // Eine Anlage an diesem Platz, so wie die Regeln eine Station sehen.
 // rein: zelle = Bandstück davor, ort = wohin ein Greifarm ablegt. raus: ort = woher er nimmt. n = Richtung nach außen
 export function aufgestellt(id, { x, z, dreh = 0 }) {
-  const { rein = [], raus = [], ...st } = AM_ANFANG[id], quer = dreh % 2 === 1;
+  const { rein = [], raus = [], rinne = [], ...st } = AM_ANFANG[id], quer = dreh % 2 === 1;
   const aufPlatz = (dx, dz) => { const [a, b] = gedreht(dx, dz, dreh); return [x + a, z + b]; };
   const drin = (dx, dz, nx, nz) => { const weg = nx ? Math.abs(dx) - st.b / 2 + 0.25 : Math.abs(dz) - st.t / 2 + 0.25; return aufPlatz(dx - nx * weg, dz - nz * weg); };
   const seite = ([dx, dz, nx, nz]) => ({ zelle: aufPlatz(dx, dz), ort: drin(dx, dz, nx, nz), n: gedreht(nx, nz, dreh) });
   return {
     ...st, schluessel: id, x, z, dreh, ...(st.r ? {} : { b: quer ? st.t : st.b, t: quer ? st.b : st.t }),
-    rein: rein.map(seite), raus: raus.map(seite),
+    rein: rein.map(seite), raus: raus.map(seite), rinne: rinne.map(seite),
   };
 }
 

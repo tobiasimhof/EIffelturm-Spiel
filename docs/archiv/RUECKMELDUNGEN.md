@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 zu v0.14.0, zweiter Teil: Ofen und neue Ziele
+
+- Unklar war, wie heißes Eisen vom Ofen auf ein Band oder in die Formen kommt. → Gießrinne (v0.15.0).
+- Der Ofen hat ein begrenztes Lager. Das soll sich ausbauen lassen, damit er nicht leer läuft. → Vorratskasten und Vorratsbunker.
+- Wer mehr Formen baut, soll auch den Nachschub zum Ofen erhöhen können. → Doppelte Greifer, Flotte Bänder.
+- Bei 627 von 1.500 Trägern war alles gekauft und noch Geld übrig. → zehn neue Verbesserungen und vier weitere Formen.
+- Die nächsten Schritte sollen alle nacheinander kommen, am Ende gibt es einen Bericht.
+
 ## 24.12.2026 – zu v0.14.0, Auftrag für die nächsten Schritte
 
 - Alles fühlt sich viel besser an. Die Fabrik ist komplett ausgebaut, es gibt nichts mehr zu verbessern (rund 300 Geld übrig, 627 von 1.500 Trägern).

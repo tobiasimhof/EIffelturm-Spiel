@@ -2,7 +2,7 @@
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
 import { MENGEN } from '../daten/werte.js';
-import { ANGEBOT, HAENDLER, SCHRITTE, SPALTEN, WARE, WERTE } from '../daten/angebot.js';
+import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
 import { anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
@@ -11,7 +11,7 @@ const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
 // Die drei Regalbretter beim Händler für Werkzeuge
 const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
 const abWann = (s) => `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? ' So viele passen erst mit der Großen Walzstraße darauf.' : ''}`;
-const mitEinheit = (zahl, einheit) => `${zahl}${einheit ? ` ${einheit}` : ''}`;
+const mitEinheit = (zahl, einheit) => `${zahl.toLocaleString('de-DE')}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
   let offen = null, stand = null, alt = '', wahl = null;
@@ -36,17 +36,29 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     s.append(...ANGEBOT.filter((w) => w.bei === 'werkzeuge' && passt(w)).map(karte));
     regal.append(s);
   }
-  const baum = document.createElement('div');
-  baum.className = 'baum';
-  for (const [spalte, name] of Object.entries(SPALTEN)) {
-    const s = document.createElement('section');
-    s.innerHTML = `<h3>${name}</h3>`;
-    const waren = ANGEBOT.filter((w) => w.spalte === spalte);
-    s.append(...waren.map(karte));
-    // Eine Linie nur dorthin, wo das Nächste das Vorige braucht
-    waren.forEach((w, i) => karten.get(w.id).classList.toggle('kette', !!waren[i + 1]?.braucht?.includes(w.id)));
-    baum.append(s);
+  // Der Techbaum hat mehrere Seiten, oben blättert man um
+  const baum = document.createElement('div'), reiter = document.createElement('div'), seiten = {};
+  reiter.className = 'reiter';
+  document.querySelector('#handel .titel').after(reiter);
+  for (const [id, { name: titel, spalten }] of Object.entries(SEITEN)) {
+    const seite = document.createElement('div'), knopf = document.createElement('button');
+    seite.className = 'baum';
+    seite.style.setProperty('--spalten', Object.keys(spalten).length);
+    knopf.textContent = titel; knopf.dataset.seite = id;
+    knopf.addEventListener('click', () => { angesehen(); blaettere(id); });
+    for (const [spalte, name] of Object.entries(spalten)) {
+      const s = document.createElement('section');
+      s.innerHTML = `<h3>${name}</h3>`;
+      const waren = ANGEBOT.filter((w) => w.spalte === spalte);
+      s.append(...waren.map(karte));
+      // Eine Linie nur dorthin, wo das Nächste das Vorige braucht
+      waren.forEach((w, i) => karten.get(w.id).classList.toggle('kette', !!waren[i + 1]?.braucht?.includes(w.id)));
+      seite.append(s);
+    }
+    reiter.append(knopf); baum.append(seite);
+    seiten[id] = { seite, knopf, waren: ANGEBOT.filter((w) => w.spalte in spalten) };
   }
+  function blaettere(neu) { for (const [id, { seite, knopf }] of Object.entries(seiten)) { seite.hidden = id !== neu; knopf.setAttribute('aria-pressed', id === neu); } }
   const inhalt = { werkzeuge: regal, upgrades: baum };
   el('handel-inhalt').append(regal, baum);
   el('handel-zu').addEventListener('click', zu);
@@ -103,6 +115,9 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
       el('handel-name').textContent = HAENDLER[haendler].name;
       el('handel-gruss').textContent = HAENDLER[haendler].gruss;
       for (const [id, o] of Object.entries(inhalt)) o.hidden = id !== haendler;
+      reiter.hidden = haendler !== 'upgrades';
+      // Gleich die Seite zeigen, auf der es etwas zu kaufen gibt
+      blaettere(Object.keys(seiten).find((id) => seiten[id].waren.some((w) => ['kaufbar', 'teuer'].includes(lageVon(s, w)))) ?? 'fabrik');
       el('handel').hidden = false;
       el('handel-inhalt').scrollTop = 0;
       api.zeige();
@@ -121,6 +136,8 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
         k.querySelector('.preis').innerHTML = lage === 'gekauft' || lage === 'voll' ? HAKEN
           : `${lage === 'gesperrt' ? SCHLOSS : '<i class="muenze"></i>'}<span>${preisVon(stand, w)}</span>`;
       }
+      // Ein Punkt am Reiter: Dort kann man sich etwas leisten
+      for (const { knopf, waren } of Object.values(seiten)) knopf.classList.toggle('lohnt', waren.some((w) => lageVon(stand, w) === 'kaufbar'));
       erklaere();
     },
     // Kurzes Wackeln, wenn etwas nicht geht

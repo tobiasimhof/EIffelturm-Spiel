@@ -8,21 +8,22 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.14.1 vom 24.12.2026 |
-| **Letzter Schritt** | v0.14.1: Das Rauschen beim Laufen ist weg. Davor v0.14.0: Bänder Stück für Stück, kleine Maschinen, alles lässt sich umstellen. |
-| **Nächster Schritt** | v0.15.0: Flüssiges Eisen fließt von allein in die Formen, der Ofen bekommt mehr Lager und Nachschub. Danach Sammelstation, Laufband und Sprungkraft, Kran, alles in einem Zug. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | vv0.15.0 vom 24.12.2026 |
+| **Letzter Schritt** | v0.15.0: Die Gießrinne bringt flüssiges Eisen von allein in die Formen. Größeres Lager und mehr Nachschub am Ofen, zehn neue Verbesserungen, Techbaum mit zwei Seiten. |
+| **Nächster Schritt** | v0.16.0: Sammelstation statt Seilzug. Danach Laufband und Sprungkraft, dann der Kran, alles in einem Zug. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
-2. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
-3. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
-4. **Kran (v0.17.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
-5. **Name** des Spiels
-6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+2. **Gießrinne (neu in v0.15.0):** Findet man ohne Erklärung heraus, dass sie vorn am Ofen beginnt? Reichen zwei Rinnen?
+3. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
+4. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
+5. **Kran (v0.18.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
+6. **Name** des Spiels
+7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

@@ -1,8 +1,8 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
+import { TURMTEILE } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
-import { darfBand, koennen } from '../regeln/ausbau.js';
+import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { brauchtXp, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
 
@@ -111,7 +111,7 @@ export function baueAnzeige() {
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
       zeige('band', darfBand(s) && s.figur.y <= 1 && !bau);
-      setze('band-text', zug ? 'Band fertig' : 'Förderband ziehen');
+      setze('band-text', zug ? (zug.rinne ? 'Rinne fertig' : 'Band fertig') : darfRinne(s) ? 'Band oder Rinne' : 'Förderband ziehen');
       zeige('drehen', kannDrehen(s));
       zeige('frei', kannEinrasten(s));
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');

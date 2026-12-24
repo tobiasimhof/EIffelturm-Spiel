@@ -1,12 +1,14 @@
-// Förderbänder: die Bandstücke, die wandernden Pfeile, alles was darauf fährt und die Vorschau beim Verlegen.
+// Förderbänder und Gießrinnen: die Stücke, die wandernden Pfeile, alles was darauf fährt und die Vorschau beim Verlegen.
 // Gleiche Teile werden zusammen gezeichnet, so bleiben auch viele Bänder flüssig.
 
 import * as THREE from 'three';
 import { BAND } from '../daten/werte.js';
-import { anschlussVon } from '../regeln/transport.js';
+import { anlage } from '../regeln/anlagen.js';
+import { koennen } from '../regeln/ausbau.js';
+import { anschlussVon, rinneVon } from '../regeln/transport.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
-import { standschatten } from './stoffe.js';
-import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
+import { glut, standschatten } from './stoffe.js';
+import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
 const Z = BAND.zelle, HOCH = 0.13, GUMMI = '#4b4038';
 const rand = (b, t, x, z) => ({ g: kasten(b, 0.13, t), f: HOLZ, p: [x, 0.075, z] });
@@ -26,7 +28,29 @@ const STUECKE = {
   hinten: () => ecke(-1),
   rampe: () => rampe(-Z / 2),
   steil: () => rampe(Z / 2),
+  rinne: () => trog(-0.17, 0.17),
+  rinneEnde: () => [...trog(-0.17, 0.17), { g: kasten(0.1, 0.18, 0.3), f: '#cdbfa6', p: [0.205, 0.225, 0] }],
+  rinneVorn: () => trogEcke(1),
+  rinneHinten: () => trogEcke(-1),
+  ablauf: () => [ // eiserner Auslauf über den Rand zur Form
+    { g: kasten(0.46, 0.03, 0.22), f: EISEN, r: [0, 0, -0.1], p: [0.35, 0.315, 0] },
+    ...[-0.11, 0.11].map((z) => ({ g: kasten(0.46, 0.07, 0.03), f: EISEN2, r: [0, 0, -0.1], p: [0.35, 0.33, z] })),
+  ],
+  trichter: () => [ // vorn am Ofen: fängt das Eisen auf und leitet es in die Rinnen
+    { g: kasten(0.3, 0.2, 1.06), f: STEIN2, p: [0, 0.1, 0] }, { g: kasten(0.28, 0.03, 0.9), f: SCHLACKE, p: [0, 0.205, 0] },
+    ...[-0.49, 0.49].map((z) => ({ g: kasten(0.32, 0.17, 0.1), f: ZIEGEL, p: [0, 0.225, z] })),
+  ],
 };
+// Gießrinne: ein gemauerter Trog, innen schwarz von der Schlacke
+const STEIN2 = '#bfb199', ZIEGEL = '#a35540', SCHLACKE = '#352c2c', RINNE_HOCH = 0.235;
+const trog = (...waende) => [
+  { g: kasten(Z, 0.2, 0.44), f: STEIN2, p: [0, 0.1, 0] }, { g: kasten(Z, 0.03, 0.26), f: SCHLACKE, p: [0, 0.205, 0] },
+  ...waende.flatMap((z) => [{ g: kasten(Z / 2 - 0.01, 0.17, 0.12), f: ZIEGEL, p: [-Z / 4, 0.225, z] }, { g: kasten(Z / 2 - 0.01, 0.17, 0.12), f: '#b0604a', p: [Z / 4, 0.225, z] }]),
+];
+const trogEcke = (i) => [
+  { g: kasten(Z - 0.03, 0.2, Z - 0.03), f: STEIN2, p: [0, 0.1, 0] }, { g: kasten(0.42, 0.03, 0.42), f: SCHLACKE, p: [-0.04, 0.205, 0.04 * i] },
+  { g: kasten(Z, 0.17, 0.12), f: ZIEGEL, p: [0, 0.225, -0.19 * i] }, { g: kasten(0.12, 0.17, 0.38), f: '#b0604a', p: [0.19, 0.225, 0.06 * i] }, { g: kasten(0.12, 0.17, 0.12), f: ZIEGEL, p: [-0.19, 0.225, 0.19 * i] },
+];
 // Am Eingang von Ofen und Walzwerk steigt das Band zum Tisch hinauf. Kommt es dort um die Ecke, ist die Rampe kurz und steil.
 // Sie reicht von „ab“ bis RAND, gemessen ab der Mitte des letzten Stücks
 const RAND = 0.39, HINAUF = 0.44;
@@ -95,6 +119,10 @@ export function baueBaender(waren) {
   const pfeile = schar(pfeilForm(), stoff, gruppe);
   const fracht = Object.fromEntries(Object.entries(waren).map(([art, w]) => [art, schar(w.geo, w.stoff, gruppe)]));
   for (const f of Object.values(fracht)) f.schatten = true;
+  // Wo gerade Eisen fließt, glüht der Trog durchgehend
+  const strom = glut();
+  strom.userData.heiss(0.62);
+  const faden = schar(kasten(Z, 0.02, 0.17), strom, gruppe), becken = schar(kasten(0.3, 0.02, 0.88), strom, gruppe);
 
   const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.6, depthWrite: false });
   const schlecht = new THREE.MeshBasicMaterial({ color: '#d5452c', transparent: true, opacity: 0.55, depthWrite: false });
@@ -108,6 +136,7 @@ export function baueBaender(waren) {
     bahn.clear();
     const offen = new Map(); // Stelle -> von hier mündet etwas ein
     for (const b of s.baender) {
+      if (b.rinne) { legeRinne(s, b); continue; }
       const { vor, nach, seitlich, rein } = anschlussVon(s, b), danach = rein ? dahinter(b.zellen.at(-1), rein.n) : nach;
       const zellen = [...(vor ? [vor] : []), ...b.zellen, ...(danach ? [danach] : [])];
       // Ein einzelnes Stück hat noch keine Richtung
@@ -116,6 +145,7 @@ export function baueBaender(waren) {
       if (seitlich) offen.set(`${nach}`, b.zellen.at(-1));
     }
     for (const b of s.baender) {
+      if (b.rinne) continue;
       const weg = bahn.get(b), { zellen, ab } = weg;
       for (let i = ab; i < ab + b.zellen.length; i++) {
         const c = zellen[i], a = zellen[i - 1] ?? [2 * c[0] - zellen[i + 1][0], 2 * c[1] - zellen[i + 1][1]], n = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
@@ -132,16 +162,46 @@ export function baueBaender(waren) {
     for (const st of Object.values(stuecke)) st.fertig();
   }
 
+  // Eine Rinne ist auch zu sehen, wenn sie nicht am Ofen anfängt. Dann fließt nur nichts
+  function legeRinne(s, b) {
+    const { am, formen } = rinneVon(s, b), eins = b.zellen.length === 1, [x, z] = b.zellen[0], n = am?.n ?? (eins ? [-1, 0] : [b.zellen[1][0] > x ? 1 : b.zellen[1][0] < x ? -1 : 0, b.zellen[1][1] > z ? 1 : b.zellen[1][1] < z ? -1 : 0]);
+    const zellen = [[x - n[0] * Z, z - n[1] * Z], ...b.zellen];
+    bahn.set(b, { zellen, ab: 1, mehr: 0, steigt: null, am });
+    b.zellen.forEach((c, k) => {
+      const a = zellen[k], danach = zellen[k + 2], dx = c[0] - a[0], dz = c[1] - a[1], eck = danach ? -dz * (danach[0] - c[0]) + dx * (danach[1] - c[1]) : 0;
+      stuecke[eck > 1e-6 ? 'rinneVorn' : eck < -1e-6 ? 'rinneHinten' : danach ? 'rinne' : 'rinneEnde'].setze(c[0], 0, c[1], winkel(dx, dz));
+    });
+    for (const f of formen) stuecke.ablauf.setze(b.zellen[f.i][0], 0, b.zellen[f.i][1], winkel(...f.n));
+    if (am) { const m = beckenOrt(s); stuecke.trichter.setze(m.x, 0, m.z, m.w); }
+  }
+  // Das Becken liegt mittig zwischen Ofen und den ersten Stücken, für beide Rinnen gemeinsam
+  function beckenOrt(s) {
+    const o = anlage(s, 'ofen'), [{ ort, n }] = o.raus;
+    return { x: ort[0] + n[0] * 0.37, z: ort[1] + n[1] * 0.37, w: winkel(...n) };
+  }
+
   return {
     gruppe,
     // zug: beim Verlegen { zellen, geht }, sonst null
     zeige(s, dt, zug) {
       if (gebaut !== s || umbau !== s.umbau) { lege(s); gebaut = s; umbau = s.umbau; }
-      zeit += dt;
-      const weiter = (zeit * BAND.tempo) % 1;
+      zeit = (zeit + dt * koennen(s).band) % 1;
+      const weiter = zeit;
+      faden.beginne(); becken.beginne();
+      let laeuftAus = false;
       pfeile.beginne();
       for (const f of Object.values(fracht)) f.beginne();
       for (const b of s.baender) {
+        if (!b.rinne || !b.ware.length) continue;
+        const { zellen, ab, am } = bahn.get(b), von = Math.max(0, Math.floor(b.ware.at(-1).ort)), bis = Math.min(b.zellen.length - 1, Math.round(b.ware[0].ort));
+        for (let i = von; i < bis; i++) { const l = lageAuf(zellen, ab + i + 0.5); faden.setze(l.x, RINNE_HOCH - 0.005, l.z, winkel(b.zellen[i + 1][0] - b.zellen[i][0], b.zellen[i + 1][1] - b.zellen[i][1])); }
+        for (const w of b.ware) { const l = lageAuf(zellen, ab + w.ort); fracht.eisen.setze(l.x, RINNE_HOCH, l.z, l.w); }
+        laeuftAus ||= !!am && b.ware.at(-1).ort < 0.6;
+      }
+      if (laeuftAus) { const m = beckenOrt(s); becken.setze(m.x, RINNE_HOCH - 0.003, m.z, m.w); }
+      faden.fertig(); becken.fertig();
+      for (const b of s.baender) {
+        if (b.rinne) continue;
         const { zellen, ab, mehr, steigt } = bahn.get(b), letztes = ab + b.zellen.length - 1;
         // Höhe und Neigung auf der Rampe am Ende
         const auf = (ort) => { if (steigt === null) return [0, 0]; const u = (ort - letztes) * Z, h = rampenHoehe(u, steigt); return [h, h > 0 && h < HINAUF ? Math.atan2(HINAUF, RAND - steigt) : 0]; };
@@ -168,7 +228,7 @@ export function baueBaender(waren) {
       vorschau.fertig(); vorPfeile.fertig();
     },
     // So hoch steht die Figur hier: Über Bänder kann man laufen
-    hoehe: (s, x, z) => (s.baender.some((b) => b.zellen.some((c) => Math.abs(c[0] - x) < 0.36 && Math.abs(c[1] - z) < 0.36)) ? HOCH : 0),
+    hoehe: (s, x, z) => { const b = s.baender.find((o) => o.zellen.some((c) => Math.abs(c[0] - x) < 0.36 && Math.abs(c[1] - z) < 0.36)); return b ? (b.rinne ? RINNE_HOCH : HOCH) : 0; },
   };
 }
 
@@ -190,8 +250,9 @@ export function greifarm(waren) {
     { g: kasten(0.03, 0.09, 0.05), f: EISEN2, p: [-0.09, -0.08, 0] }, { g: kasten(0.03, 0.09, 0.05), f: EISEN2, p: [0.09, -0.08, 0] },
   ]), stoff);
   for (const o of [fuss, ausleger, greifer]) o.castShadow = o.receiveShadow = true;
-  const last = Object.fromEntries(Object.entries(waren).map(([art, w]) => { const o = new THREE.Mesh(w.geo, w.stoff); o.castShadow = true; o.position.y = -0.24; return [art, o]; }));
-  haken.add(greifer, ...Object.values(last));
+  // Mit den doppelten Greifern hängen zwei Stücke daran
+  const last = Object.fromEntries(Object.entries(waren).map(([art, w]) => [art, [0, 1].map((i) => { const o = new THREE.Mesh(w.geo, w.stoff); o.castShadow = true; o.position.set(0, -0.24 - i * 0.15, 0); return o; })]));
+  haken.add(greifer, ...Object.values(last).flat());
   dreht.add(ausleger, seil, haken);
   g.add(fuss, dreht, standschatten([[0, 0, 0.5, 0.5]]));
   let ist = null;
@@ -213,7 +274,7 @@ export function greifarm(waren) {
       haken.position.set(0, ist.h, ist.r);
       seil.position.set(0, (0.86 + ist.h) / 2, ist.r);
       seil.scale.y = Math.max(0.01, 0.86 - ist.h);
-      for (const [art, o] of Object.entries(last)) o.visible = b.hand === art;
+      for (const [art, stuecke] of Object.entries(last)) stuecke.forEach((o, i) => { o.visible = b.hand === art && i < (b.menge ?? 1); });
     },
   };
 }

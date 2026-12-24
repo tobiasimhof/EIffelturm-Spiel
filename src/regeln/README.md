@@ -8,6 +8,7 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `bauen.js`: Formen, Maschinen und ganze Anlagen hinstellen und umstellen
 - `einrasten.js`: Formen in einer Linie, Hilfslinien
 - `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, umladen
+- `rinne.js`: Gießrinne: wo sie anfängt, welche Formen daneben stehen, wie das Eisen fließt
 - `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile und Tafeln am Boden
 - `training.js`: Trainingspark: Zeiger, grüner Bereich, XP und Stärke
 - `turmbau.js`: welche Teile sitzen, Geld dafür, Prämie für fertige Bauabschnitte
