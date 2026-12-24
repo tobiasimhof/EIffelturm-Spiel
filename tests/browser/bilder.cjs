@@ -58,7 +58,7 @@ const BILDER = {
   trainieren: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 18 } },
   stemmen: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 4, xp: 40 }, stemmt: 'treffer' },
   daneben: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 1, xp: 4 }, stemmt: 'daneben' },
-  staerker: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 44 }, stemmt: 'treffer' },
+  staerker: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 104 }, stemmt: 'treffer' },
   'zu-schwer': { hin: [2.3, 0.6, -1.3], figur: { x: 1.9, z: -0.3 }, gekauft: ['walze-2', 'walze-3'], walzwerk: { bloecke: 0, traeger: 3 }, taste: 'e' },
   band: { hin: [2, 0.2, -3.6], figur: { x: 3.4, z: -3.6 }, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2, -3], [2, -4.5], [['traeger', 2.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
   'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-4.5, 0.5], [-4, 0.5], [-4, 0]], ware: [{ art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
@@ -116,10 +116,10 @@ const BILDER = {
         const { stemmt } = BILDER[name];
         if (stemmt) {
           await seite.waitForFunction(() => !!window.__spiel.stand.uebung);
-          await seite.evaluate((w) => { const u = window.__spiel.stand.uebung; u.pause = 0; u.phase = w === 'treffer' ? u.mitte : u.mitte > 0.5 ? 0.1 : 0.9; }, stemmt);
+          await seite.evaluate((w) => { const u = window.__spiel.stand.uebung; window.__spiel.tempo = 0.001; u.serie = 5; u.breit = 0.16; u.sperre = 0; u.phase = w === 'treffer' ? u.mitte : u.mitte > 0.5 ? 0.1 : 0.9; }, stemmt);
           await seite.keyboard.press('e', { delay: 60 });
-          await seite.waitForFunction(() => window.__spiel.stand.uebung?.pause > 0);
-          await seite.evaluate(() => { window.__spiel.tempo = 0.02; window.__spiel.stand.uebung.pause = 0.4; });
+          await seite.waitForFunction(() => window.__spiel.stand.uebung?.erfolg !== null);
+          await seite.evaluate(() => { window.__spiel.tempo = 0.02; });
         }
         // Normal schnell, bis der Träger oben ankommt
         if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await t.blicke('seilzug'); await seite.waitForTimeout(300); await seite.keyboard.press('e', { delay: 60 }); await t.blicke(BILDER[name].hin); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }

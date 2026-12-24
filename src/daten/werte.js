@@ -24,16 +24,15 @@ export const ANFANG = {
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
 export const TRAINING = {
-  staerke: [30, 45, 70, 90], // XP bis zur nächsten Stufe
-  treffer: 2, // XP, wenn man den grünen Bereich trifft. Daneben gibt es nichts.
+  staerke: [80, 105, 140, 180], // XP bis zur nächsten Stufe
+  treffer: [2, 2, 2, 3, 3, 4, 4, 5], // XP für den ersten, zweiten, dritten … Treffer in Folge, danach immer so viel wie der letzte. Daneben gibt es nichts.
   tempo: 0.85, // so viel der Skala schafft der Zeiger je Sekunde
   breit: 0.3, // Anteil der Skala, der am Anfang grün ist
   kleiner: 0.88, // so viel davon bleibt nach jedem Treffer
   schmal: 0.12, // schmaler wird er nicht
-  oben: 0.42, // Sekunden nach einem Treffer, so lange ist die Hantel oben
-  daneben: 0.75, // Sekunden nach einem Fehler
-  anfang: 0.5, // Sekunden, bis der Zeiger losläuft
-  schauen: 0.28, // so lange vorher sieht man den nächsten grünen Bereich
+  voraus: [0.42, 0.7], // so weit läuft der Zeiger bis zur Mitte des nächsten grünen Bereichs
+  sperre: 0.6, // Sekunden nach einem Fehler, in denen kein Klick zählt. Der Zeiger läuft weiter.
+  anfang: 0.3, // Sekunden am Anfang, in denen noch kein Klick zählt
 };
 
 // Förderbänder
@@ -47,7 +46,7 @@ export const BAND = {
 export const GELD = {
   jeTraeger: 1, // immer gleich, egal wie hoch
   // Prämie für jeden fertigen Bauabschnitt (turm.js, ABSCHNITTE), auf einen Schlag
-  praemien: [20, 24, 28, 34, 40, 46, 50, 50, 50, 50, 50, 50, 55, 55, 55, 55, 65, 75, 75, 80, 80, 90, 90, 100, 200],
+  praemien: [20, 24, 28, 65, 70, 70, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 80, 80, 80, 85, 85, 90, 90, 100, 200],
 };
 
 export const FIGUR = {

@@ -2,6 +2,20 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.10.0 nach gut 20 Minuten, Freigabe für v0.11.0
+
+- Das Training lohnt sich und gibt dem Spiel mehr Tiefe. Das Treffen gefällt.
+- Es soll nach einem Treffer nicht stehen bleiben, nur kurz die XP zeigen und gleich weiterlaufen.
+- Ein kleinerer Bereich darf mehr XP bringen. Dafür sollen die Stufen von Mal zu Mal länger dauern: Stärke 2 etwa 25 Sekunden, Stärke 3 etwa 32.
+- Der Trainingspark ist damit fertig, bis man den Turm betreten kann.
+- Stand nach gut 20 Minuten: Druckluftbohrer gekauft, trägt 3 kg, die Schubkarre fehlt noch. Bis zu den Maschinen ist Tobias noch nicht gekommen.
+- Vor den Maschinen muss man recht viel im Techbaum kaufen. Idee: ab 112 Trägern mehr Prämie, damit es wieder für ein bis zwei Upgrades reicht.
+- Am Tablet war die unterste Reihe im Fenster „Upgrades“ abgeschnitten.
+- Idee: Der Seilzug könnte jetzt schon durch eine Sammelstation ersetzt werden. Man legt das Eisen dort ab oder setzt es direkt an einen der vier Plätze.
+- Den Händler mit den Arbeitern erst einbauen, wenn es Richtung Maschinen geht.
+
+**Daraus wurde:** v0.11.0, Entscheidungen Nr. 105 bis 110. Die Sammelstation ist als v0.12.0 vorgesehen.
+
 ## 24.12.2026 – erster Eindruck von v0.9.0, Freigabe für v0.10.0
 
 - Die Grafik gefällt sehr gut, das Spiel kommt der Idee immer näher. v0.9.0 wird noch getestet.

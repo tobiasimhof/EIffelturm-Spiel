@@ -260,6 +260,7 @@ function meldeEreignisse() {
     }
     // Jeder Treffer in Folge klingt etwas höher
     if (x.typ === 'gestemmt') {
+      if (x.treffer) anzeige.xpPlus(x.xp);
       if (x.treffer) klang.spiele('blech', { hoehe: 0.8 + Math.min(10, x.serie) * 0.06, leiser: 0.9 });
       else { klang.spiele('hammer', { hoehe: 0.6, leiser: 0.45 }); kamera.ruck(0.02); }
     }

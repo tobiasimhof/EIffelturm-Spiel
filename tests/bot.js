@@ -137,7 +137,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
       bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt, alleHindernisse(s));
     }
     if (dort && id === 'hantel') { // im richtigen Moment klicken, ab und zu daneben
-      const u = s.uebung, will = !u || u.pause > 0 ? null : treffer < (versuche + 1) * trifft - 1e-9;
+      const u = s.uebung, will = !u || u.sperre > 0 ? null : treffer < (versuche + 1) * trifft - 1e-9;
       const klick = will === null ? false : will ? imGruenen({ ...u, breit: u.breit * 0.5 }) : !imGruenen(u);
       if (klick) { versuche++; if (will) treffer++; }
       schritt(s, dt, hier, { klick });

@@ -48,7 +48,7 @@ const { starte } = require('./hilfe.cjs');
     assert.match(await seite.textContent('#kaufen-nicht'), /Vorher nötig: „Fäustel“/);
     assert.ok(!(await seite.isVisible('#kaufen')), 'Gesperrtes kann man nicht kaufen');
     await seite.click('[data-ware="walzmotor"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen/);
+    assert.match(await seite.textContent('#kaufen-nicht'), /sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen.*Großen Walzstraße/);
     await seite.click('[data-ware="schlag-2"]');
     assert.equal(await seite.textContent('#handel-geld'), '40', 'Antippen kauft nichts');
     assert.match(await seite.textContent('#was-text'), /doppelt so schnell/);
@@ -75,6 +75,13 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Upgrades');
     assert.deepEqual([await lage('ofen-2'), await lage('ofen-3'), await lage('walze-2'), await lage('transport-1')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
     assert.ok(await passt(), 'der Techbaum passt ganz ins Bild');
+    // Auch wenn am Tablet die Leisten des Browsers Platz wegnehmen
+    const gross = seite.viewportSize();
+    for (const [width, height] of [[1206, 550], [1280, 600], [1280, 660]]) {
+      await seite.setViewportSize({ width, height });
+      assert.ok(await passt(), `der Techbaum passt ganz ins Bild bei ${width} × ${height}`);
+    }
+    await seite.setViewportSize(gross);
     await s(() => { window.__spiel.stand.geld = 5; });
     await seite.click('[data-ware="ofen-2"]');
     assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 20\. Dir fehlen noch 15/);
@@ -128,13 +135,13 @@ const { starte } = require('./hilfe.cjs');
     assert.equal(await lage('plan-ruehren'), null);
     await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; x.platziert = 109; });
     await bis(() => document.getElementById('abschnitt-zahl').textContent === '45 / 48');
-    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#praemie-zahl')], ['Eckstiele, Stück 2', '34']);
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#praemie-zahl')], ['Eckstiele, Stück 2', '65']);
     await t.blicke('seilzug');
     await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.geld === 45 + 5 + 34);
+    await bis(() => window.__spiel.stand.geld === 45 + 5 + 65);
     assert.equal(await s(() => window.__spiel.stand.automatik), false);
-    assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+34 Prämie.*Eckstiele, Stück 3/);
+    assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+65 Prämie.*Eckstiele, Stück 3/);
     assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Eckstiele, Stück 3', '2 / 48']);
     await t.foto('praemie');
     // Zum ersten Mal 5 fertige Träger auf dem Tisch: Jetzt gibt es Maschinen. Die Meldung wartet, bis die erste zu lesen war
@@ -157,7 +164,7 @@ const { starte } = require('./hilfe.cjs');
     assert.match(await seite.textContent('#handel-was'), /Jedes Stück kostet 1 Geld.*Greifarm \(bei Werkzeuge\)/s);
     await seite.click('#kaufen');
     await bis(() => window.__spiel.stand.gekauft.includes('transport-1'));
-    assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 5 + 34 - 30, 'handel']);
+    assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 5 + 65 - 30, 'handel']);
     await seite.click('#handel-zu');
     await bis(() => /Greifarme gibt es jetzt beim Händler für Werkzeuge/.test(document.getElementById('meldung').textContent));
     assert.ok(await seite.isVisible('#band'));

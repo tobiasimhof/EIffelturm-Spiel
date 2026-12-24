@@ -497,6 +497,8 @@ test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien we
   assert.equal(ABSCHNITTE.at(-1).bis, TURMTEILE.length);
   // Die erste Prämie reicht für das nächste Werkzeug und noch etwas dazu
   assert.ok(ABSCHNITTE[0].praemie >= WARE['schlag-3'].preis + WARE['trag-2'].preis);
+  // Ab 112 Trägern reicht jede bis zum Automatisieren für zwei Käufe (der Reihe nach das Günstigste)
+  for (const a of ABSCHNITTE.filter((x) => x.bis >= 112 && x.bis <= 208)) assert.ok(a.praemie >= WARE['walze-3'].preis + WARE['trag-4'].preis, a.name);
 });
 
 test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man darüber hinaus abgibt', () => {
