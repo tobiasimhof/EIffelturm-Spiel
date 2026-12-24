@@ -4,13 +4,36 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.12.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 121).
+**Stand: v0.8.0 bis v0.13.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128).
 
-1. **v0.13.0 – Auf den Turm:** Treppe, Springen, Stürze, Träger selbst einsetzen, angepasste Prämien. Der Seilzug nimmt nur noch Träger vom Förderband an. Freigegeben.
-2. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz.
-3. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark.
-4. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
-5. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben.
+1. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
+2. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
+3. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
+4. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.13.0 – Auf den Turm (24.12.2026)
+
+**Plan (freigegeben, mit einer Änderung von Tobias):** Jeden Träger setzt man selbst ein. Eine Treppe wächst mit, man kann springen, abkürzen und herunterfallen. Der Seilzug nimmt nur noch Träger vom Förderband. Die Prämien werden angepasst. Tobias wollte die erste Treppe erst mit 112 statt mit 64 Trägern.
+
+**Was** ([Bild](entwuerfe/v0.13.0-auf-den-turm.jpg))
+- **Selbst einsetzen** (`src/regeln/einsetzen.js`): ein Klick in die weiße Struktur, der Träger rastet ein. Die Reihenfolge ist nur noch an derselben Ecke fest, sonst wählt man frei. Der Spielstand merkt sich, welche Teile schon sitzen.
+- **Holzgerüst** (`src/daten/geruest.js`): 8 Ebenen mit Steg, Seil, Treppe und Brettern als Abkürzung. Drei Heuhaufen. Der Zaun steht dafür weiter außen.
+- **Springen, Fallen, Landen** (`src/regeln/klettern.js`): Leertaste oder Knopf im Bild. Ein tiefer Sturz kostet 1 bis 3 Sekunden, dazu ein französischer Ausruf.
+- **Prämien:** 28, 34, 44, 115, dann 120, zum Schluss 250 (vorher 20, 24, 28, 65, 70, 70, dann 75). Zusammen 2.956 statt 1.917 Geld.
+- **Große Walzstraße:** kostet 65 statt 50. Sonst kämen Stufe 4 und 5 der Walze im selben Moment.
+
+**Warum**
+- Das Selberbauen steht im Vordergrund, und die Wege nach oben geben Stärke, Tempo und Sprungkraft einen Zweck. Weil die Wege länger sind, gibt es mehr Prämie.
+
+**Alte Spielstände** laufen weiter. Treppe und Stege stehen gleich so hoch, wie schon gebaut ist. Stand etwas dort, wo jetzt Treppe oder Heu ist, liegt es im Lager und lässt sich mit Q aufstellen.
+
+**Übergang bis v0.14.0:** Führt ein Förderband zum Seilzug, bauen die Maschinen den Turm noch allein weiter.
+
+**Geprüft**
+- 54 Regel-Tests. Neu: freie Wahl am Turm, jedes der 1.500 Teile ist erreichbar, Springen, alle Treppen, Sturz, Heu, Bretter, Spielstand.
+- Alle 7 Browser-Läufe. Einer trägt den letzten Träger mit Tastatur und Maus zu Fuß über alle acht Treppen nach oben, einer setzt mit dem Stift ein und springt mit dem Knopf. Bilder angesehen.
+- Bot: Automatisieren nach 43 Minuten (vorher 41), höchstens 5,3 Minuten zwischen zwei Käufen (vorher 4,7), ohne Training 47 und 7,9. Die erlaubte Grenze im Test steigt deshalb von 5,0 auf 5,5 Minuten, ohne Training von 6 auf 8,5.
+- Mit dem ganzen Gerüst zeichnet das Spiel doppelt so viele Dreiecke wie am Anfang (334.000 statt 162.000). Ob es am Tablet flüssig bleibt, lässt sich hier nicht messen.
 
 ## v0.12.0 – Formen rasten in einer Linie ein (24.12.2026)
 

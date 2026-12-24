@@ -12,7 +12,7 @@ const klemme = THREE.MathUtils.clamp;
 export function baueKamera() {
   const kamera = new THREE.PerspectiveCamera(65, 16 / 9, 0.05, 320);
   kamera.rotation.order = 'YXZ';
-  let drehung = 0, neigung = RUHIG, hoch = 0, takt = 0, schwung = 0, stoss = 0, zeit = 0;
+  let drehung = 0, neigung = RUHIG, letzte = null, versatz = 0, nick = 0, liegen = 0, takt = 0, schwung = 0, stoss = 0, zeit = 0;
   const auge = new THREE.Vector3(START.x, FIGUR.auge, START.z), v = new THREE.Vector3();
 
   const api = {
@@ -29,18 +29,28 @@ export function baueKamera() {
     // Kleiner Ruck beim Zuschlagen
     ruck(kraft) { stoss = kraft; },
 
-    // figur.x und figur.z ist, wo man steht. hoehe: worauf man steht, zum Beispiel auf einem Förderband
-    folge(figur, dt, { laeuft = false, hoehe = 0, wackeln = true } = {}) {
-      hoch = THREE.MathUtils.damp(hoch, hoehe, 14, dt);
-      schwung = THREE.MathUtils.damp(schwung, laeuft ? 1 : 0, 9, dt);
-      if (laeuft) takt += (dt * Math.PI) / FIGUR.schritt;
+    // Gelandet: Man geht kurz in die Knie
+    federe(kraft) { nick = Math.min(0.4, kraft); },
+
+    // figur.x und figur.z ist, wo man steht. hoehe: worauf man steht, zum Beispiel auf einem Förderband.
+    // luft: Man springt oder fällt. liegt: wie sehr man nach einem Sturz am Boden liegt (0 bis 1)
+    folge(figur, dt, { laeuft = false, hoehe = 0, luft = false, liegt = 0, wackeln = true } = {}) {
+      // Stufen nimmt der Blick weich, beim Springen und Fallen geht er genau mit
+      if (letzte !== null && !luft && Math.abs(hoehe - letzte) < 0.5) versatz -= hoehe - letzte;
+      letzte = hoehe;
+      versatz = THREE.MathUtils.damp(versatz, 0, 14, dt);
+      nick = THREE.MathUtils.damp(nick, 0, 9, dt);
+      liegen = THREE.MathUtils.damp(liegen, liegt, 9, dt);
+      const hoch = hoehe + versatz - nick * 0.5 - liegen * 0.55;
+      schwung = THREE.MathUtils.damp(schwung, laeuft && !luft ? 1 : 0, 9, dt);
+      if (laeuft && !luft) takt += (dt * Math.PI) / FIGUR.schritt;
       stoss = THREE.MathUtils.damp(stoss, 0, 16, dt);
       auge.set(figur.x, FIGUR.auge + hoch, figur.z);
       const w = wackeln ? schwung : 0;
       kamera.position.copy(auge);
       kamera.position.y += Math.abs(Math.sin(takt)) * 0.022 * w;
       kamera.position.addScaledVector(v.set(Math.cos(drehung), 0, -Math.sin(drehung)), Math.cos(takt) * 0.009 * w);
-      kamera.rotation.set(-neigung - (wackeln ? stoss : 0), drehung, 0);
+      kamera.rotation.set(-neigung - (wackeln ? stoss : 0), drehung, liegen * 0.3);
       kamera.updateMatrixWorld();
     },
     // Fürs Startbild: ein ruhiger Blick über die ganze Baustelle

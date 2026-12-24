@@ -5,6 +5,8 @@ import { alleHindernisse, liegtImWeg, rette, stehtImWeg } from './bauen.js';
 import { HOECHSTENS, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
+import { grund } from './klettern.js';
+import { gesetzte } from './turmbau.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { WARE } from '../daten/angebot.js';
 import { BAND } from '../daten/werte.js';
@@ -14,7 +16,7 @@ const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
 
 export function packe(s) {
-  const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, ...stand } = s;
+  const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, liegt, ...stand } = s;
   // Was man gerade in der Hand hat, um es hinzustellen, kommt an den alten Platz oder ins Lager
   if (bau?.alt) stand.bauten = [...s.bauten, { ...bau.baute, ...bau.alt }];
   else if (bau) stand.lager = [bau.baute, ...s.lager];
@@ -54,6 +56,8 @@ export function entpacke(text) {
   const s = neuesSpiel();
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
+  s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
+  gesetzte(s); // bis v0.12.0 setzte der Seilzug alles der Reihe nach ein
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.warBeimHaendler = roh.warBeimHaendler === true;
@@ -88,9 +92,12 @@ export function entpacke(text) {
   s.figur = {
     x: zahl(roh.figur?.x, GRENZE.x1, GRENZE.x2, s.figur.x),
     z: zahl(roh.figur?.z, GRENZE.z1, GRENZE.z2, s.figur.z),
+    y: zahl(roh.figur?.y, 0, 30, 0),
     blick: zahl(roh.figur?.blick, -10, 10, s.figur.blick),
   };
-  schiebeHeraus(s.figur, alleHindernisse(s));
+  // Oben am Turm steht man wieder dort. Wer gerade sprang oder fiel, steht auf dem, was darunter ist
+  s.figur.y = grund(s, s.figur.x, s.figur.z, s.figur.y + 0.1).y;
+  if (s.figur.y < 0.08) schiebeHeraus(s.figur, alleHindernisse(s));
   // Eine Form, die abkühlt, aber keine Zeit mehr hat, ist fertig
   for (const f of formen(s)) if (f.zustand === 'kuehlt' && f.rest <= 0) f.zustand = 'fertig';
   return s;

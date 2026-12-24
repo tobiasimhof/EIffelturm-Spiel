@@ -33,7 +33,7 @@ export const BAUARTEN = {
 
 export const ERSTE_FORM = { art: 'form', x: -0.9, z: -1.2, dreh: 0 };
 
-export const START = { x: -0.8, z: 4.6, blick: Math.PI };
+export const START = { x: -0.8, y: 0, z: 4.6, blick: Math.PI }; // y: so hoch steht man über dem Boden
 
-// Weiter kann man nicht laufen (Zaun)
-export const GRENZE = { x1: -10, x2: 11.3, z1: -16.5, z2: 6.5 };
+// Weiter kann man nicht laufen (Zaun). Hinten rechts ist Platz, weil sich der Pfeiler dorthin neigt
+export const GRENZE = { x1: -10, x2: 15, z1: -23, z2: 6.5 };

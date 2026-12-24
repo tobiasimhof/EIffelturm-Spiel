@@ -33,10 +33,25 @@ const BILDER = {
   ofen3: { hin: [-3.4, 1.1, -1.4], figur: { x: -2.6, z: 0.6 }, gekauft: [...bis('ofen', 3), ...bis('walze', 3)], ofen: { schmilzt: 3, rest: 3 } },
   seilzug: { hin: [1.2, 2.2, -8], figur: { x: 0.4, z: -3.9 }, platziert: 380, plus: 1 },
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
+  // Am Turm: Träger selbst einsetzen, Treppe, Stege, Abkürzungen
+  fuesse: { hin: [-0.9, 0.7, -7], figur: { x: -0.3, z: -4.2 }, platziert: 3, hand: { art: 'traeger', menge: 1 } },
+  einsetzen: { hin: [6.35, 2.27, -7.5], figur: { x: 5.2, z: -5.5 }, platziert: 75, hand: { art: 'traeger', menge: 3 }, staerke: { stufe: 3, xp: 0 } },
+  eingesetzt: { hin: [6.35, 2.27, -7.5], figur: { x: 5.2, z: -5.5 }, platziert: 75, hand: { art: 'traeger', menge: 3 }, staerke: { stufe: 3, xp: 0 }, setzt: true },
+  treppe: { hin: [4.4, 1.7, -7.4], figur: { x: 1.4, z: -2.6 }, platziert: 118 },
+  bretter: { hin: [0, 1.7, -6.6], figur: { x: 2.2, z: -4 }, platziert: 118 },
+  steg: { hin: [7.2, 3.6, -7.6], figur: { x: 2.6, y: 2.83, z: -6.9 }, platziert: 170, hand: { art: 'traeger', menge: 2 } },
+  treppe2: { hin: [10.6, 5, -14], figur: { x: 9.6, y: 2.83, z: -8.2 }, platziert: 300 },
+  hinunter: { hin: [5, 0, -1], figur: { x: 4.5, y: 7.3, z: -9.1 }, platziert: 610 },
+  steg3: { hin: [2.6, 8.6, -14], figur: { x: 1.6, y: 7.3, z: -9.2 }, platziert: 610, hand: { art: 'traeger', menge: 2 } },
+  oben: { hin: [2, 0, 2], figur: { x: 7, y: 18.44, z: -14.7 }, platziert: 1400 },
+  heu: { hin: [-3.9, 0.3, -8.6], figur: { x: -4.4, z: -5.6 }, platziert: 118 },
+  sturz: { hin: [2, 3, -8], figur: { x: 2.6, z: -4 }, platziert: 230, faellt: 7 },
+  geruest: { hin: [5, 6, -12], figur: { x: -5, z: 3 }, platziert: 1000, zahlen: true },
+  seite: { hin: [8, 7, -14], figur: { x: 14.6, z: -4 }, platziert: 1400 },
   // Ein Bauabschnitt wird fertig, vorher und in dem Moment
   abschnitt: { hin: [0.4, 0.9, -8], figur: { x: -2.2, z: -4.6 }, platziert: 12, hand: { art: 'traeger', menge: 1 } },
   abschnitt2: { hin: [2.4, 1.6, -9], figur: { x: 2.6, z: -4.4 }, platziert: 70 },
-  praemie: { hin: [0.8, 1.7, -7], figur: { x: 0.6, z: -3.9 }, platziert: 63, hand: { art: 'traeger', menge: 1 }, abgeben: true },
+  praemie: { hin: [-0.77, 1.71, -14.56], figur: { x: 1.1, z: -13 }, platziert: 63, hand: { art: 'traeger', menge: 1 }, abgeben: true },
   hinstellen: { hin: [0.2, 0, -0.4], figur: { x: -0.3, z: 1.6 }, lager: [f(9, 0, 0)], bau: true },
   'passt-nicht': { hin: [-1.2, 0, -1], figur: { x: -1.6, z: 0.6 }, lager: [f(9, 0, 0)], bau: true },
   'formen-linie': { hin: [1.1, 0, 0.75], figur: { x: 0.4, z: 3 }, bauten: [f(1, -0.9, -1.2), f(2, -0.9, -0.1), f(3, -0.9, 1), f(4, 1.1, -0.1)], lager: [f(9, 0, 0)], bau: true },
@@ -83,6 +98,8 @@ const BILDER = {
     Object.assign(BILDER.fabrik, rest, { geld: 86, hand: null });
   }
   const namen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BILDER);
+  // Hält „+1“ oder einen Ausruf an, damit sie auf dem Bild zu sehen sind
+  const halteAn = (seite, wahl) => seite.waitForFunction((w) => { const o = document.querySelector(w); if (!o) return false; o.remove = () => {}; o.style.animation = 'none'; return true; }, wahl, { polling: 20, timeout: 9000 });
   // Zwei Browser teilen sich die Arbeit, mehr macht ein Rechner ohne Grafikkarte nicht schneller
   await Promise.all([0, 1].map(async (nr) => {
     const meine = namen.filter((_, i) => i % 2 === nr);
@@ -92,7 +109,7 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -123,7 +140,9 @@ const BILDER = {
           await seite.evaluate(() => { window.__spiel.tempo = 0.02; });
         }
         // Normal schnell, bis der Träger oben ankommt
-        if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await t.blicke('seilzug'); await seite.waitForTimeout(300); await seite.keyboard.press('e', { delay: 60 }); await t.blicke(BILDER[name].hin); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }
+        if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await seite.keyboard.press('e', { delay: 60 }); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }
+        if (BILDER[name].setzt) { await seite.keyboard.press('e', { delay: 60 }); await seite.evaluate(() => { window.__spiel.tempo = 1; }); await halteAn(seite, '.turm-plus'); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
+        if (BILDER[name].faellt) { await seite.evaluate((h) => { const s = window.__spiel; s.tempo = 1; Object.assign(s.stand.figur, { y: h, luft: { vy: 0, ab: h } }); }, BILDER[name].faellt); await halteAn(seite, '.ruf'); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
         await seite.waitForTimeout(abgeben ? 0 : 900);
         if (plus) await seite.evaluate((n) => { window.__spiel.stand.platziert += n; }, plus);
         await t.foto(`szene-${name}`);

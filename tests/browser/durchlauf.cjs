@@ -1,5 +1,5 @@
 // Spielt einen ganzen Kreislauf im Browser: schaut sich mit der Maus um, läuft mit W, drückt oder hält E.
-// Aufruf mit „anfang“ (erster Träger ab null) oder „ende“ (letzter Träger des Pfeilers)
+// Aufruf mit „anfang“ (erster Träger ab null) oder „ende“ (den letzten Träger zu Fuß bis ganz nach oben tragen)
 //
 // Gelenkt wird in der Seite selbst, mit denselben Ereignissen wie von einer echten Tastatur und Maus.
 // Von außen kämen sie auf einem Testrechner ohne Grafikkarte sekundenlang verspätet an.
@@ -9,10 +9,11 @@ const { starte } = require('./hilfe.cjs');
 
 async function spiele(anzahl) {
   const { wegpunkt } = await import('/tests/bot.js');
+  const { imWeg, kletterpunkt } = await import('/tests/kletterer.js');
   const { abstandZu } = await import('/src/regeln/bewegung.js');
   const { FEST } = await import('/src/daten/baustelle.js');
   const s = window.__spiel, unten = new Set(), texte = new Set();
-  const taste = (art, k) => window.dispatchEvent(new KeyboardEvent(art, { code: `Key${k}`, key: k.toLowerCase(), bubbles: true }));
+  const taste = (art, k) => window.dispatchEvent(new KeyboardEvent(art, { code: k === ' ' ? 'Space' : `Key${k}`, key: k.toLowerCase(), bubbles: true }));
   const halte = (...tasten) => {
     for (const k of [...unten]) if (!tasten.includes(k)) { unten.delete(k); taste('keyup', k); }
     for (const k of tasten) if (!unten.has(k)) { unten.add(k); taste('keydown', k); }
@@ -21,17 +22,22 @@ async function spiele(anzahl) {
   let klickPause = 0;
   // Wie ein Mensch: mit der Maus hinschauen, höchstens ein Stück je Bewegung
   const schaue = (p, hoch) => {
-    const f = s.stand.figur, w = s.kamera.drehung - Math.atan2(f.x - p.x, f.z - p.z), n = Math.atan2(0.84 - hoch, Math.hypot(f.x - p.x, f.z - p.z)) - s.kamera.neigung;
+    const f = s.stand.figur, w = s.kamera.drehung - Math.atan2(f.x - p.x, f.z - p.z), n = Math.atan2(0.84 + f.y - hoch, Math.hypot(f.x - p.x, f.z - p.z)) - s.kamera.neigung;
     const dx = Math.atan2(Math.sin(w), Math.cos(w)) / 0.0026, dy = n / 0.0026;
     for (let i = 0; i < 4; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: dx / 4, movementY: dy / 4, pointerType: 'mouse' }));
   };
   return new Promise((fertig) => {
     const uhr = setInterval(() => {
       if (s.stand.platziert >= anzahl) { clearInterval(uhr); halte(); s.tempo = 1; fertig([...texte].sort()); return; }
-      const { ziel, text } = s.naechster(), st = s.stationen().find((x) => x.schluessel === ziel);
-      if (s.hier()?.schluessel !== ziel) {
+      const { ziel, text, am } = s.naechster(), st = s.stationen().find((x) => x.schluessel === ziel), hier = s.hier();
+      if (hier?.schluessel !== ziel || hier.teil === null) {
         s.tempo = 1;
         const f = s.stand.figur;
+        if (am) {
+          // Zum Turm: auf der richtigen Ebene an der Stelle stehen bleiben und sie ansehen, sonst weiter hinauf
+          if (!am.hinauf && Math.hypot(am.x - f.x, am.z - f.z) < 0.9) { halte(); schaue(am.punkt, am.punkt.y - 0.35); } else { const p = kletterpunkt(s.stand, am, imWeg(s.stand)); schaue(p, f.y + 0.7); halte('W'); }
+          return;
+        }
         // Nah genug: stehen bleiben und die Station anschauen. Sonst zum nächsten Wegpunkt laufen
         if (abstandZu(st, f.x, f.z).d < 0.6) { halte(); schaue(st, st.h / 2); }
         else { schaue(wegpunkt(f, st, [...FEST, ...s.stationen().filter((x) => x.baute)]), 0.7); halte('W'); }
@@ -56,7 +62,7 @@ async function spiele(anzahl) {
   try {
     await t.oeffne();
     if (ende) {
-      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 4, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, hand: { art: 'erz', menge: 1 }, ofen: { erz: 0, kohle: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: -5, z: 0.5, blick: 0 } })));
+      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 4, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, walzwerk: { bloecke: 0, traeger: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: 1.9, z: 0.5, blick: 0 } })));
       await t.oeffne();
     }
     await seite.click('#spielen');
@@ -65,8 +71,8 @@ async function spiele(anzahl) {
     const zuLange = new Promise((_, nein) => { setTimeout(() => nein(new Error('Zu langsam')), 75000).unref(); });
     const texte = await Promise.race([seite.evaluate(spiele, anzahl), zuLange]);
     console.log(`   ${ende ? 'letzter' : 'erster'} Träger bei ${Math.round(await seite.evaluate(() => window.__spiel.stand.spielzeit))} s Spielzeit, ${Math.round((Date.now() - start) / 1000)} s echt`);
-    if (!ende) assert.deepEqual(texte, ['Block auf den Tisch legen', 'Block durch die Walze ziehen (halten)', 'Block herausnehmen', 'Eisen herauslassen', 'Erz losschlagen', 'Hochziehen lassen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle losschlagen', 'Rühren und schmelzen', 'Träger nehmen']);
-    const geld = ende ? '901' : '1'; // am Ende mit der Prämie für den letzten Abschnitt
+    if (!ende) assert.deepEqual(texte, ['Block auf den Tisch legen', 'Block durch die Walze ziehen (halten)', 'Block herausnehmen', 'Eisen herauslassen', 'Erz losschlagen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle losschlagen', 'Rühren und schmelzen', 'Träger einsetzen', 'Träger nehmen']);
+    const geld = ende ? '951' : '1'; // am Ende mit der Prämie für den letzten Abschnitt
     await seite.waitForFunction((g) => document.getElementById('geld').textContent === g, geld);
     assert.equal(await seite.textContent('#traeger'), `${ende ? '1.500' : 1} / 1.500`);
     if (ende) assert.match(await seite.textContent('#ziel'), /Der erste Pfeiler steht!/);

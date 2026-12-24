@@ -2,6 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ziehHoch } from '../src/regeln/turmbau.js';
 import { neuesSpiel, schritt, aktionAn, hinweisAn, naechsterSchritt, formen } from '../src/regeln/spiel.js';
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { alsStation } from '../src/regeln/bauen.js';
@@ -167,10 +168,12 @@ test('das Spiel zeigt den Weg zum Park genau einmal und drängt nicht', () => {
   s.walzwerk.traeger = 2;
   schritt(s, DT, S.walzwerk, { klick: true });
   assert.equal(s.ereignisse.filter((e) => e.typ === 'zu-schwer').length, 1);
-  schritt(s, DT, S.seilzug, { klick: true });
+  s.hand = null;
+  ziehHoch(s);
   assert.equal(naechsterSchritt(s).ziel, 'hantel');
   schritt(s, DT, S.walzwerk, { klick: true });
-  schritt(s, DT, S.seilzug, { klick: true });
+  s.hand = null;
+  ziehHoch(s);
   assert.notEqual(naechsterSchritt(s).ziel, 'hantel', 'wer nicht hingeht, wird nicht weiter geschickt');
   s.ereignisse.length = 0;
   s.walzwerk.traeger = 2;
@@ -184,7 +187,8 @@ test('ohne ein einziges Training geht alles weiter, bis zum Automatisieren und d
   assert.deepEqual(s.staerke, { stufe: 1, xp: 0 });
   const abstand = kaeufe.map((k, i) => k.min - (kaeufe[i - 1]?.min ?? 0));
   console.log(`   ohne Training: 400 Träger nach ${(s.spielzeit / 60).toFixed(0)} min, längste Pause ${Math.max(...abstand).toFixed(1)} min`);
-  assert.ok(s.spielzeit < 75 * 60 && Math.max(...abstand) < 6);
+  // Freiwillig, aber es lohnt sich: Ohne Training läuft man für jeden Träger einzeln zum Turm
+  assert.ok(s.spielzeit < 85 * 60 && Math.max(...abstand) < 8.5);
 });
 
 test('alte Spielstände: Wer schon automatisieren darf, behält 5. Im Weg Stehendes geht nicht verloren', () => {

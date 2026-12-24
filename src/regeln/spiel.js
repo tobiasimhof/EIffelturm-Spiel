@@ -1,7 +1,7 @@
 // Die Spielregeln der Herstellung. Kennt weder 3D noch Oberfläche.
 //
 // Der Kreislauf: Erz und Kohle losschlagen, in den Ofen werfen, Schmelze starten, mit der Kelle in die Form gießen,
-// abkühlen lassen, Block herausnehmen, auf den Walztisch legen, walzen, Träger zum Seilzug tragen, Geld.
+// abkühlen lassen, Block herausnehmen, auf den Walztisch legen, walzen, Träger am Turm einsetzen, Geld.
 // Klicken löst genau einen Handgriff aus, am Haufen einen Schlag. Halten muss man nur beim Walzen.
 
 import { BAND, ZEITEN, MENGEN } from '../daten/werte.js';
@@ -12,7 +12,8 @@ import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, wegeVonArm, zumZiel } from './transport.js';
 import { HOECHSTENS, ausgelernt, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
-import { fertig, platziere } from './turmbau.js';
+import { turmstelle, zielAmTurm } from './einsetzen.js';
+import { fertig, setzeEin } from './turmbau.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
@@ -21,7 +22,8 @@ export function neuesSpiel() {
   return {
     version: STAND_VERSION,
     geld: 0,
-    platziert: 0,
+    platziert: 0, // so viele Träger sitzen am Turm
+    gesetzt: [], // davon im aktuellen Bauabschnitt, siehe turmbau.js
     spielzeit: 0,
     gekauft: [], // Kennungen aus angebot.js
     warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin
@@ -42,6 +44,7 @@ export function neuesSpiel() {
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
     figur: { ...START },
+    liegt: 0, // Sekunden, bis man sich nach einem tiefen Sturz aufgerappelt hat
     arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
     uebung: null, // solange man an der Hantel steht: Zeiger und grüner Bereich (training.js)
     ereignisse: [], // für Geräusche und Effekte, wird von außen geleert
@@ -148,12 +151,9 @@ const AKTIONEN = [
     tu: (s) => { const m = nehmbar(s); s.walzwerk.traeger -= m; nimm(s, 'traeger', m); if (s.walzwerk.traeger) merkeZuSchwer(s); },
   },
   {
-    id: 'abgeben', art: 'seilzug', text: 'Hochziehen lassen',
-    geht: (s) => traegt(s, 'traeger') && !fertig(s),
-    tu: (s) => {
-      platziere(s, s.hand.menge);
-      s.hand = null;
-    },
+    id: 'einsetzen', art: 'turm', text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
+    geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
+    tu: (s, st) => { if (setzeEin(s, st.teil)) gib(s); },
   },
   { id: 'stemmen', art: 'hantel', uebung: true, text: 'Hantel stemmen', geht: (s) => !s.hand && !ausgelernt(s) },
   {
@@ -186,12 +186,16 @@ export function aktionAn(s, st) {
 // Schaut man nur ungefähr hin, zählt zuerst, wo man etwas tun kann. Ohne Blick gilt die nächste.
 export function stationHier(s, strahl = null) {
   const gesehen = strahl && imBlick(s.figur, alleStationen(s), strahl);
+  // Mit einem Träger in der Hand geht der Turm vor, außer man schaut genau auf eine Station, an der noch mehr liegen
+  const turm = turmstelle(s, strahl);
+  if (turm?.teil != null && !(gesehen?.[0]?.w === 0 && aktionAn(s, gesehen[0].station))) return turm;
   if (gesehen?.[0]?.w === 0) return gesehen[0].station;
   const nah = gesehen ? gesehen.map((e) => e.station) : stationenInReichweite(s.figur, alleStationen(s));
-  return nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? null;
+  return nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? turm;
 }
 
-const SCHON = { erz: 'Du trägst schon Erz', kohle: 'Du trägst schon Kohle', kelle: 'Erst die Kelle ausgießen', block: 'Der Block muss zum Walzwerk', traeger: 'Der Träger muss zum Seilzug' };
+const SCHON = { erz: 'Du trägst schon Erz', kohle: 'Du trägst schon Kohle', kelle: 'Erst die Kelle ausgießen', block: 'Der Block muss zum Walzwerk', traeger: 'Der Träger gehört an den Turm' };
+const ZU_WEIT = { weit: 'Geh näher heran', hoch: 'Zu hoch: Steig hinauf oder spring', tief: 'Zu tief: Geh eine Ebene hinunter' };
 
 // Man kann nicht noch mehr davon nehmen
 const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraft(s)} ${viele}` : `1 ${einer}`} kannst du nicht tragen${ausgelernt(s) ? '' : '. Training macht dich stärker'}`;
@@ -200,11 +204,13 @@ const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraf
 const HOLT = { erz: 'Erz', kohle: 'Kohle', block: 'Blöcke', traeger: 'Träger' };
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
+  if (st.art === 'turm') return ZU_WEIT[st.grund] ?? null;
   if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest)} s`;
   if (st.art === s.hand?.art && (st.art === 'erz' || st.art === 'kohle')) return `Mehr als ${s.hand.menge} kg kannst du nicht tragen`;
   if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return zuSchwer(s, 'Block', 'Blöcke');
   if (st.art === 'walzwerk' && s.hand?.art === 'traeger' && s.walzwerk.traeger) return zuSchwer(s, 'Träger', 'Träger');
   if (st.art === 'hantel') return s.hand ? 'Zum Trainieren brauchst du freie Hände' : ausgelernt(s) ? `Stärker geht es nicht: Du trägst ${HOECHSTENS} auf einmal` : null;
+  if (st.art === 'seilzug') return fertig(s) ? 'Der erste Pfeiler steht!' : s.hand?.art === 'traeger' ? 'Nur für Förderbänder: Deine Träger setzt du selbst am Turm ein' : 'Zieht Träger hoch, die ein Förderband bringt';
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
     if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s`;
@@ -214,7 +220,6 @@ export function hinweisAn(s, st) {
   }
   if (st.art === 'form') return 'Hier kommt flüssiges Eisen hinein';
   if (st.art === 'walzwerk') return s.walzwerk.bloecke ? 'Der Walzmotor arbeitet' : 'Hier wird ein Block zum Träger';
-  if (st.art === 'seilzug') return fertig(s) ? 'Der erste Pfeiler steht!' : 'Hier gibst du Träger ab';
   if (st.art === 'ruehrmaschine') return 'Startet den Ofen von allein';
   if (st.art === 'walzmotor') return 'Walzt, was auf dem Tisch liegt';
   if (st.art === 'greifarm') {
@@ -269,7 +274,7 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
   const aktion = st && aktionAn(s, st);
   if (!aktion?.dauer) s.arbeit = null;
   if (!aktion?.uebung) s.uebung = null; // Wer weggeht, fängt beim nächsten Mal wieder mit dem breiten Bereich an
-  if (!aktion) return false;
+  if (!aktion || s.liegt) return false;
   if (aktion.uebung) return uebe(s, dt, klick, vor);
   const k = koennen(s);
   if (!aktion.dauer) {
@@ -322,7 +327,11 @@ export function naechsterSchritt(s) {
     case 'block':
       if (menge < tragkraft(s) && voll.length) return { ziel: zuForm(naechste(s, voll)), text: 'Nimm noch einen Block mit' };
       return { ziel: 'walzwerk', text: `Leg ${menge > 1 ? 'die Blöcke' : 'den Block'} auf den Walztisch` };
-    case 'traeger': return { ziel: 'seilzug', text: `Bring ${menge > 1 ? 'die' : 'den'} Träger zum Seilzug` };
+    case 'traeger': {
+      const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
+      if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
+      return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die Treppe hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
+    }
   }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };
   if (zeigtPark(s)) return { ziel: 'hantel', text: 'Mehr auf einmal tragen? Trainier im Trainingspark' };

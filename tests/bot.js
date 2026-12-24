@@ -2,7 +2,9 @@
 // kauft immer das Günstigste und stellt es auf.
 
 import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
-import { abstandZu, bewege } from '../src/regeln/bewegung.js';
+import { abstandZu } from '../src/regeln/bewegung.js';
+import { laufe } from '../src/regeln/klettern.js';
+import { imWeg, kletterpunkt } from './kletterer.js';
 import { darfBand, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
 import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
@@ -121,7 +123,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
     if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
-    const id = will?.bei ?? (willTrainieren() ? 'hantel' : naechsterSchritt(s).ziel);
+    const weiter = naechsterSchritt(s), id = will?.bei ?? (willTrainieren() ? 'hantel' : weiter.ziel);
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
     if (dort && will) {
@@ -132,9 +134,19 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
       will = null;
       continue;
     }
-    if (soll && !dort) {
-      if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, alleHindernisse(s)); neuBei = s.spielzeit + 0.4; }
-      bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt, alleHindernisse(s));
+    const oben = s.figur.y > 0.5 || s.figur.luft, amTurm = id === 'turm';
+    const sitztGleich = amTurm && hier?.schluessel === 'turm' && hier.teil !== null;
+    if (amTurm || oben) {
+      if (sitztGleich) punkt = null;
+      // Auf langen Wegen am Boden reicht es, ab und zu neu zu überlegen
+      else if (oben || !punkt || s.spielzeit >= neuBei || Math.hypot(punkt.x - s.figur.x, punkt.z - s.figur.z) < 1.5) { punkt = kletterpunkt(s, amTurm ? weiter.am : null, imWeg(s)); neuBei = s.spielzeit + 0.4; }
+    }
+    else if (soll && !dort) { if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, imWeg(s)); neuBei = s.spielzeit + 0.4; } } else punkt = null;
+    laufe(s, punkt ? punkt.x - s.figur.x : 0, punkt ? punkt.z - s.figur.z : 0, dt, alleHindernisse(s), !!punkt?.springt);
+    if (sitztGleich) {
+      if (schritt(s, dt, hier, { klick: s.spielzeit >= klickBei })) klickBei = s.spielzeit + KLICK;
+      s.ereignisse.length = 0;
+      continue;
     }
     if (dort && id === 'hantel') { // im richtigen Moment klicken, ab und zu daneben
       const u = s.uebung, will = !u || u.sperre > 0 ? null : treffer < (versuche + 1) * trifft - 1e-9;

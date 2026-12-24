@@ -13,7 +13,9 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - Gespielt wird am Tablet mit Tastatur, alle Tasten sind nutzbar.
 - v0.12.0 und v0.13.0 dürfen in einem Zug kommen.
 
-**Daraus wurde:** Entscheidungen Nr. 111 bis 121, neuer Ausblick in `VERSIONEN.md`.
+- Letzte Runde vor v0.13.0: Die erste Treppe soll erst mit 112 Trägern kommen, bis dahin kommt man springend an die Teile. Der Vorschlag für das Gefühl beim Einsetzen, die Abkürzungen und die Heuhaufen gefallen. Die Treppe darf am fertigen Pfeiler stehen bleiben. Verbinden sich später die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+**Daraus wurde:** Entscheidungen Nr. 111 bis 128, v0.12.0 und v0.13.0, neuer Ausblick in `VERSIONEN.md`.
 
 ## 24.12.2026 – zu v0.10.0 nach gut 20 Minuten, Freigabe für v0.11.0
 

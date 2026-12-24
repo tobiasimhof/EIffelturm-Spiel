@@ -129,23 +129,31 @@ const { starte } = require('./hilfe.cjs');
     await t.oeffne();
     assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [22, ['schlag-2'], 2, 64]);
 
-    // Fünf Träger auf einmal abgeben: Damit wird ein Bauabschnitt fertig (bis 112)
+    // Fünf Träger einsetzen, jeder ein Klick: Damit wird ein Bauabschnitt fertig (bis 112), und die erste Treppe steht
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await lage('plan-ruehren'), null);
-    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; x.platziert = 109; });
+    await s(() => { const x = window.__spiel.stand; x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; x.platziert = 109; });
     await bis(() => document.getElementById('abschnitt-zahl').textContent === '45 / 48');
-    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#praemie-zahl')], ['Eckstiele, Stück 2', '65']);
-    await t.blicke('seilzug');
-    await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
-    await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.geld === 45 + 5 + 65);
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#praemie-zahl')], ['Eckstiele, Stück 2', '115']);
+    const setzEin = async (noch) => {
+      // Dorthin, wo der Pfeil hinzeigt, und auf die Stelle schauen
+      const p = await s(() => { const { am } = window.__spiel.naechster(), f = window.__spiel.stand.figur; Object.assign(f, { x: am.x, z: am.z, y: am.ebene ? 2.83 : 0 }); return am.punkt; });
+      await seite.waitForTimeout(150);
+      await t.blicke([p.x, p.y - 0.35, p.z]);
+      await bis((n) => document.getElementById('tun-text').textContent === (n > 1 ? `Träger einsetzen (noch ${n})` : 'Träger einsetzen'), noch);
+      await seite.keyboard.press('e', { delay: 40 });
+      await bis((n) => (window.__spiel.stand.hand?.menge ?? 0) === n - 1, noch);
+    };
+    for (const noch of [5, 4, 3]) await setzEin(noch);
+    await bis(() => window.__spiel.stand.geld === 45 + 3 + 115);
     assert.equal(await s(() => window.__spiel.stand.automatik), false);
-    assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+65 Prämie.*Eckstiele, Stück 3/);
-    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Eckstiele, Stück 3', '2 / 48']);
+    assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+115 Prämie.*Eckstiele, Stück 3/);
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Eckstiele, Stück 3', '0 / 48']);
     await t.foto('praemie');
+    await bis(() => /Die erste Treppe steht!/.test(document.getElementById('meldung').textContent));
     // Zum ersten Mal 5 fertige Träger auf dem Tisch: Jetzt gibt es Maschinen. Die Meldung wartet, bis die erste zu lesen war
-    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 1.9, z: -0.3 }); x.gekauft = [...x.gekauft, 'walze-2', 'walze-3', 'walze-4', 'walze-5']; Object.assign(x.walzwerk, { bloecke: 1, traeger: 4 }); });
+    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 1.9, z: -0.3, y: 0 }); x.hand = null; x.gekauft = [...x.gekauft, 'walze-2', 'walze-3', 'walze-4', 'walze-5']; Object.assign(x.walzwerk, { bloecke: 1, traeger: 4 }); });
     await t.blicke('walzwerk');
     await bis(() => document.getElementById('tun-text').textContent === 'Block durch die Walze ziehen');
     await seite.keyboard.down('e');
@@ -164,7 +172,7 @@ const { starte } = require('./hilfe.cjs');
     assert.match(await seite.textContent('#handel-was'), /Jedes Stück kostet 1 Geld.*Greifarm \(bei Werkzeuge\)/s);
     await seite.click('#kaufen');
     await bis(() => window.__spiel.stand.gekauft.includes('transport-1'));
-    assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 5 + 65 - 30, 'handel']);
+    assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 3 + 115 - 30, 'handel']);
     await seite.click('#handel-zu');
     await bis(() => /Greifarme gibt es jetzt beim Händler für Werkzeuge/.test(document.getElementById('meldung').textContent));
     assert.ok(await seite.isVisible('#band'));

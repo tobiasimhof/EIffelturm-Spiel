@@ -15,9 +15,10 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | Eingabe | Wirkung |
 |---|---|
 | **W A S D** | laufen |
+| **Leertaste** oder der Knopf unten rechts | springen |
 | **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
-| **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
+| **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
 | **B** | Förderband verlegen: hinschauen, wo es anfängt, drücken, zum Ziel schauen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
@@ -25,7 +26,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **F** | beim Hinstellen einer Form: in einer Linie einrasten oder frei bauen |
 | **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
-Die Hinweise mit E, Q, R und B unten im Bild sind auch Knöpfe, die man antippen kann.
+Die Hinweise mit E, Q, R, F, B und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
 
 **Zielen:** In der Bildmitte ist ein kleiner Punkt. Er wird zum Ring, wenn man dort etwas tun kann. Genau treffen muss man nicht. Der Ring füllt sich beim Losschlagen und Walzen.
 
@@ -33,7 +34,7 @@ Oben steht immer der nächste sinnvolle Arbeitsschritt, und ein Pfeil zeigt, woh
 
 ## Die Herstellungskette
 
-Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → *später polieren* → zum Seilzug bringen → Geld
+Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → *später polieren* → am Turm einsetzen → Geld
 
 - **Menge:** 1 kg Erz + 1 kg Kohle = 1 Träger. Das Verhältnis ist immer gleich.
 - **Losschlagen:** Erz und Kohle liegen auf zwei Haufen, die nie leer werden. Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Ein Balken zeigt, wie viel vom nächsten Kilo schon los ist. Mit dem alten Hammer braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug einen.
@@ -44,8 +45,9 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz.
 - **Das Spiel sagt, was geht:** Unten links steht „1 von 3 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „2 von 3 Trägern nehmen“ oder „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
 - **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 5 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
-- **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.
-- **Geld** gibt es für platzierte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
+- **Einsetzen:** Jeden Träger setzt man selbst am Turm ein, mit einem Klick je Träger (siehe „Der Turm“). In dem Moment gibt es das Geld.
+- **Seilzug:** nimmt nur noch Träger an, die ein Förderband bringt. Mit der Sammelstation verschwindet er.
+- **Geld** gibt es für eingesetzte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
 
 ## Automatisieren
@@ -105,7 +107,7 @@ Fünf Spalten, von oben nach unten. Man entscheidet selbst, wofür man sein Geld
 | Größerer Ofen (2), 20 | Breitere Walze (2), 22 | Feuchter Sand (Abkühlen 4 s), 55 | Bauplan Rührmaschine, 60 | Förderband, 30 |
 | Zweiter Schornstein (3), 28 | Stärkeres Gestell (3), 30 | Kühlwasser (Abkühlen 3 s), 95 | Bauplan Walzmotor, 80 | Flinke Greifarme (1 s), 80 |
 | Großer Blasebalg (4), 36 | Schwungrad (4), 40 | Geölte Walzen (Walzen 3 s), 45 | | |
-| Riesenofen (5), 42 | Große Walzstraße (5), 50 | Lange Kurbel (Walzen 2 s), 80 | | |
+| Riesenofen (5), 42 | Große Walzstraße (5), 65 | Lange Kurbel (Walzen 2 s), 80 | | |
 
 Mit dem Ofen wächst auch die Kelle. Jede Stufe von Ofen und Walze sieht man auf der Baustelle. Tempo, Maschinen und Transport gibt es erst mit dem Automatisieren.
 
@@ -113,7 +115,7 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, wie Kraftmenschen sie um 1890 stemmten. Hier zählt XP statt Geld. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger, kommt aber genauso bis zum Automatisieren und zum fertigen Pfeiler.
+Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, wie Kraftmenschen sie um 1890 stemmten. Hier zählt XP statt Geld. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
 
 - **Hantel stemmen:** Man geht mit freien Händen an die Hantel. Ein Zeiger läuft auf einem Balken hin und her und bleibt nie stehen. Drückt man im grünen Bereich, gibt es XP: „+2 XP“ blitzt kurz auf, und der nächste grüne Bereich ist sofort da. Daneben gibt es nichts, es geht aber auch nichts verloren.
 - **Der grüne Bereich** wird mit jedem Treffer in Folge schmaler und bringt mehr: 2 XP für die ersten drei Treffer, dann 3, 3, 4, 4 und ab dem achten 5. Wie viel er gerade bringt, steht darin. Nach einem Fehler ist er wieder breit und bringt 2. Er springt an eine andere Stelle, aber nie direkt unter den Zeiger. Wer weggeht, fängt wieder mit dem breiten an, die XP bleiben.
@@ -132,7 +134,7 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, 
 
 Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe dauert rund 1,3-mal so lang wie die vorige.
 
-**Der Park ist damit fertig, bis man den Turm betreten kann.** Danach, als Idee von Tobias: ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Sprungkraft lohnt sich erst, wenn man springen kann und Treppe oder Hindernisse da sind.
+**Als Nächstes für den Park (v0.15.0):** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Am Turm gibt es schon Bretter mit rotem Rand, die man erst mit mehr Sprungkraft erreicht.
 
 ## Streik
 
@@ -157,9 +159,29 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
 - **Im Spiel ist der erste von vier Pfeilern** mit 1.500 Trägern, vom Boden bis zur ersten Etage. Er hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und steht an seinem endgültigen Platz. Die drei anderen Fundamente sieht man schon.
-- Der Pfeiler besteht aus **25 Bauabschnitten**. Was vom aktuellen Abschnitt noch fehlt, sieht man blass am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
+- Der Pfeiler besteht aus **25 Bauabschnitten**. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
-- Im Moment zieht ein **Seilzug** alles hoch. Ob Treppe, Förderbänder, Aufzug oder Kran dazukommen, ist **offen**. Zum Seilzug bringen kann die Träger schon ein Förderband.
+
+### Träger einsetzen
+
+- Man schaut mit einem Träger in der Hand irgendwo in die **weiße Struktur** und klickt. Der Träger rastet an der nächsten passenden Stelle ein, genaues Zielen ist nicht nötig. Die Stelle leuchtet vorher orange.
+- Wo man im Abschnitt anfängt, ist frei: erst eine Ecke ganz oder alle vier reihum. Nur an derselben Ecke geht es von unten nach oben.
+- Er gleitet aus den Händen an seinen Platz, dann kommen Hammerschlag, Funken und „+1“. Man muss nicht warten, der nächste geht sofort.
+- Kommt man nicht heran, sagt das Spiel, warum: zu weit, zu hoch oder zu tief. Ein **Pfeil** führt zur nächsten freien Stelle, bei hohen Stellen erst zur Treppe.
+
+### Treppe und Stege
+
+- Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
+- Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
+- Ist der Pfeiler fertig, bleibt die Treppe stehen.
+
+### Springen, Abkürzen, Stürzen
+
+- Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch. Von Ebene zu Ebene sind es gut 2,2.
+- **Landen** kann man auf Treppe, Stegen, Brettern, Steinsockeln, Heuhaufen und auf den Trägern selbst. Ofen, Walzwerk, Formen und Händlerstände bleiben Hindernisse.
+- **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst mit mehr Sprungkraft (kommt mit v0.15.0).
+- **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
+- In den drei **Heuhaufen** landet man ohne Pause, auch von ganz oben.
 
 ## Nach dem ersten Pfeiler
 
@@ -167,12 +189,12 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 
 1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
 2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
-3. In jedem Bereich kommen die Träger an einer **Sammelstation** am Boden an. Am ersten Pfeiler soll sie schon früher kommen und den Seilzug als Ablageort ersetzen: Träger dort ablegen oder direkt an einem der vier Füße einsetzen. Das ist als Nächstes dran, Einzelheiten sind **offen**. Vom Boden aus erreicht man etwa die ersten 64 Träger, für alles darüber braucht es weiter den Seilzug.
+3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler ersetzt sie als Nächstes (v0.14.0) den Seilzug.
 4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
-5. Oben nimmt man sie und **setzt sie selbst ein**. Hinauf geht es über die Treppe.
+5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
 6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal, gibt es schon).
 
-Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Setzt man jedes Teil einzeln oder mehrere mit einem Klick? Was übernehmen später Arbeiter?
+Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Was übernehmen später Arbeiter? Idee von Tobias: Wenn sich die vier Pfeiler verbinden, vielleicht ein **Aufzug in der Mitte**.
 
 ## Balance
 
@@ -180,23 +202,23 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 
 | Bauabschnitte | Träger je Abschnitt | Prämie |
 |---|---|---|
-| Die vier Füße | 16 | 20 |
-| Vordere und hintere Eckstiele | je 24 | 24 und 28 |
-| Eckstiele, Stück 2 bis 4 (fertig bei 112, 160 und 208 Trägern) | je 48 | 65, 70, 70 |
-| Erste Kreuze und erster Kranz | 38 bis 72 | je 75 |
-| Zweites Feld, 7 Abschnitte | 48 bis 72 | 75 bis 80 |
-| Drittes Feld, 4 Abschnitte | 70 bis 100 | 80 bis 85 |
-| Viertes Feld, 4 Abschnitte | 52 bis 96 | 90, 90, 100 und zum Schluss 200 |
+| Die vier Füße | 16 | 28 |
+| Vordere und hintere Eckstiele | je 24 | 34 und 44 |
+| Eckstiele, Stück 2 bis 4 (fertig bei 112, 160 und 208 Trägern) | je 48 | 115, 120, 120 |
+| Erste Kreuze und erster Kranz | 38 bis 72 | je 120 |
+| Zweites Feld, 7 Abschnitte | 48 bis 72 | 120 bis 125 |
+| Drittes Feld, 4 Abschnitte | 70 bis 100 | 125 bis 130 |
+| Viertes Feld, 4 Abschnitte | 52 bis 96 | 130, 130, 150 und zum Schluss 250 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.
-- Alle 2 bis 3 Minuten soll ein Kauf möglich sein, nach dem Automatisieren höchstens alle 5.
+- Alle 2 bis 5 Minuten soll ein Kauf möglich sein.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.11.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 41 Minuten, der ganze Pfeiler nach 1,8 Stunden, höchstens 4,7 Minuten zwischen zwei Käufen. Ganz ohne Training: Automatisieren nach 42 Minuten, längste Pause 4,8 Minuten. Alles zusammen kostet rund 1.920 Geld, der Pfeiler bringt mit allen Prämien 3.417.
-- **Wie viel bringt Stärke?** Sind Formen, Ofen und Walze voll ausgebaut, braucht der Bot mit Stärke 1 rund 6,0 Sekunden je Träger, mit Stärke 5 rund 5,2. Mit kurzen Denkpausen wie bei einem Menschen sind es 9,9 und 7,3. Bis zum Automatisieren gleicht das ungefähr nur die Zeit im Park aus. Tobias findet trotzdem, dass es sich lohnt.
-- **Noch offen:** Nach gut fünf Viertelstunden hat der Bot alles gekauft. Am Ende des Pfeilers hat er rund 1.800 Geld übrig, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
+- **Gemessen in v0.13.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 43 Minuten, höchstens 5,3 Minuten zwischen zwei Käufen. Mit Bändern und Seilzug steht der ganze Pfeiler nach 1,8 Stunden. Ganz ohne Training: Automatisieren nach 47 Minuten, längste Pause 7,9 Minuten. Alles zusammen kostet rund 1.940 Geld, der Pfeiler bringt mit allen Prämien 4.456.
+- **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2.
+- **Noch offen:** Nach gut fünf Viertelstunden hat der Bot alles gekauft. Am Ende des Pfeilers hat er rund 2.500 Geld übrig, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 
 ## Vergleichsspiele
 

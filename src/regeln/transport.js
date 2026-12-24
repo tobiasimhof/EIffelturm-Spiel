@@ -9,7 +9,7 @@ import { TURMTEILE } from '../daten/turm.js';
 import { darfBand, koennen } from './ausbau.js';
 import { GIBT, NUR_KELLE, alleStationen, amOfen, quellenBei, rette, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
-import { platziere } from './turmbau.js';
+import { ziehHoch } from './turmbau.js';
 
 export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], seilzug: ['traeger'] };
 const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
@@ -94,7 +94,7 @@ function legeAuf(band, i, art, her = null) {
 }
 
 function gibAb(s, st, art) {
-  if (st.art === 'seilzug') { if (s.platziert >= TURMTEILE.length) return false; platziere(s, 1); }
+  if (st.art === 'seilzug') { if (!ziehHoch(s)) return false; }
   else if (st.art === 'ofen') s.ofen[art] += 1;
   else s.walzwerk.bloecke += 1;
   s.ereignisse.push({ typ: 'angekommen', art, station: st });

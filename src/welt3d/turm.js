@@ -1,8 +1,8 @@
-// Der Turm: Sockel, eingebaute Träger, Umriss des nächsten Teils und der Seilzug, der alles hochzieht
+// Der Turm: Sockel, eingebaute Träger, die weiße Struktur des aktuellen Abschnitts und der Seilzug für die Förderbänder
 
 import * as THREE from 'three';
 import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
-import { abschnittVon } from '../regeln/turmbau.js';
+import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
 import { STATIONEN, SOCKEL, PFEILER } from '../daten/baustelle.js';
 import { kasten, rolle, modell, zahnrad, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
@@ -73,34 +73,39 @@ export function baueTurm(traegerGeo) {
   const alle = new THREE.InstancedMesh(einfach, stoffTurm, TURMTEILE.length);
   alle.castShadow = alle.receiveShadow = true;
   const m = new THREE.Matrix4();
+  // Zum Messen einmal alle eintragen. Danach bekommt jedes Teil den nächsten freien Platz, sobald es sitzt
   TURMTEILE.forEach((t, i) => alle.setMatrixAt(i, teilLage(t, m)));
   alle.computeBoundingSphere();
+  alle.count = 0;
   gruppe.add(alle);
 
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
   const umriss = new THREE.Mesh(einfach, umrissStoff);
   umriss.matrixAutoUpdate = false;
-  // Der ganze Rest des Bauabschnitts, blass: So sieht man, was noch fehlt
+  // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt
   const groesster = Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
-  const vorschau = new THREE.InstancedMesh(einfach, new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.2, depthWrite: false }), groesster);
+  const vorschauStoff = new THREE.MeshBasicMaterial({ color: '#fff8e8', transparent: true, opacity: 0.2, depthWrite: false });
+  const vorschau = new THREE.InstancedMesh(einfach, vorschauStoff, groesster);
   // Ein fertiger Abschnitt leuchtet kurz golden auf
   const glanzStoff = new THREE.MeshBasicMaterial({ color: '#ffc44d', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
   const glanz = new THREE.InstancedMesh(einfach, glanzStoff, groesster);
   vorschau.frustumCulled = glanz.frustumCulled = false;
   glanz.visible = false;
   gruppe.add(vorschau, glanz);
-  // Von hinten nach vorn eingetragen: Mit jedem Träger fällt einfach der letzte weg
-  const fuelle = (netz, a, mehr) => { for (let i = a.von; i < a.bis; i++) netz.setMatrixAt(a.bis - 1 - i, teilLage(TURMTEILE[i], m, mehr)); netz.count = a.bis - a.von; netz.instanceMatrix.needsUpdate = true; };
+  const fuelle = (netz, teile, mehr) => { teile.forEach((nr, i) => netz.setMatrixAt(i, teilLage(TURMTEILE[nr], m, mehr))); netz.count = teile.length; netz.instanceMatrix.needsUpdate = true; };
   let gefuellt = null, leuchtet = 0;
-  const fliegt = new THREE.Mesh(traegerGeo, stoffEisen);
-  fliegt.castShadow = true;
+  // Bis zu sechs Träger gleiten zugleich aus den Händen an ihren Platz, am Seilzug hängt immer nur einer
+  const neuerTraeger = () => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.castShadow = true; o.visible = false; gruppe.add(o); return o; };
+  const haende = Array.from({ length: 6 }, neuerTraeger), fliegt = neuerTraeger();
   const seil = new THREE.Mesh(rolle(0.018, 1, 5), new THREE.MeshBasicMaterial({ color: '#5a4636' }));
-  gruppe.add(umriss, fliegt, seil);
+  gruppe.add(umriss, seil);
 
-  // Lage des fliegenden Trägers: vom Seilzug im Bogen an seinen Platz
+  // Lage des Trägers am Seilzug: im Bogen an seinen Platz
   const vonP = new THREE.Vector3(STATIONEN.seilzug.x - 0.6, 0.95, STATIONEN.seilzug.z), vonQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), vonS = new THREE.Vector3(1, 1, 1.25);
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), g = new THREE.Vector3(), haken = new THREE.Vector3(), rolleOben = new THREE.Vector3(), weg = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0);
-  let zeit = 0, gezeigt = null, flug = 0;
+  let zeit = 0, stand = null, flug = 0, feier = null;
+  let fluege = []; // aus den Händen: { teil, o, t, p, q, s }
+  let warten = []; // am Seilzug: Nummern der Teile
 
   function lege(von, bis) {
     weg.copy(bis).sub(von);
@@ -109,11 +114,24 @@ export function baueTurm(traegerGeo) {
     seil.quaternion.setFromUnitVectors(hoch, weg.normalize());
     seil.scale.set(1, l, 1);
   }
-
-  function feiere(geschafft) {
-    const a = ABSCHNITTE.find((x) => x.bis === gezeigt);
-    if (!a) return;
-    fuelle(glanz, a, 1.25);
+  const mitte = (nr) => new THREE.Vector3(...TURMTEILE[nr].von).lerp(p.set(...TURMTEILE[nr].bis), 0.5);
+  function sitzt(nr) {
+    alle.setMatrixAt(alle.count, teilLage(TURMTEILE[nr], m));
+    alle.instanceMatrix.addUpdateRange(alle.count * 16, 16);
+    alle.instanceMatrix.needsUpdate = true;
+    alle.count++;
+  }
+  // Geladen oder von außen geändert: alles auf einmal hinstellen
+  function allesNeu(s) {
+    for (const f of fluege) f.o.visible = false;
+    fluege = []; warten = []; flug = 0; feier = null;
+    alle.count = 0;
+    for (let i = 0; i < TURMTEILE.length && alle.count < s.platziert; i++) if (istGesetzt(s, i)) { alle.setMatrixAt(alle.count, teilLage(TURMTEILE[i], m)); alle.count++; }
+    alle.instanceMatrix.clearUpdateRanges();
+    alle.instanceMatrix.needsUpdate = true;
+  }
+  function feiere(a, geschafft) {
+    fuelle(glanz, Array.from({ length: a.bis - a.von }, (_, i) => a.von + i), 1.25);
     leuchtet = LEUCHTET;
     const orte = [];
     for (let i = 0; i < 16; i++) orte.push(new THREE.Vector3(...TURMTEILE[a.von + Math.floor(((i + 0.5) / 16) * (a.bis - a.von))].bis));
@@ -123,47 +141,62 @@ export function baueTurm(traegerGeo) {
   return {
     gruppe,
     get leuchtet() { return leuchtet > 0; },
-    ziel(nr) {
-      const t = TURMTEILE[Math.min(nr, TURMTEILE.length - 1)];
-      return new THREE.Vector3(...t.von).lerp(p.set(...t.bis), 0.5);
+    // Ein Träger ist eingesetzt. kamera: Aus ihren Händen gleitet er los
+    ereignis(e, kamera) {
+      if (e.typ === 'abschnitt') feier = e.abschnitt;
+      if (e.typ !== 'platziert') return;
+      if (e.seilzug || !kamera) { warten.push(e.teil); return; }
+      const o = haende.find((x) => !x.visible);
+      if (!o) { sitzt(e.teil); return; }
+      o.visible = true;
+      fluege.push({ teil: e.teil, o, t: 0, p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) });
     },
-    // gelandet(ort): wird für jeden Träger aufgerufen, der oben ankommt.
-    // geschafft(orte): wenn damit ein Bauabschnitt fertig ist
-    zeige(s, dt, gelandet, geschafft) {
+    // stelle: der Platz, auf den man gerade schaut. am: dorthin führt der Pfeil (beides Nummern oder null).
+    // gelandet(ort, eigen): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
+    zeige(s, dt, { stelle = null, am = null, gelandet, geschafft }) {
       zeit += dt;
-      if (gezeigt === null || s.platziert < gezeigt || s.platziert - gezeigt > 15) { gezeigt = s.platziert; flug = 0; }
-      const rueckstand = s.platziert - gezeigt;
-      fliegt.visible = seil.visible = rueckstand > 0;
-      if (rueckstand > 0) {
-        flug += (dt / 1.5) * Math.min(6, rueckstand);
-        winde.trommel.rotation.x -= dt * 9;
-        if (flug >= 1) { gelandet(this.ziel(gezeigt)); gezeigt++; flug = 0; feiere(geschafft); if (gezeigt === s.platziert) fliegt.visible = seil.visible = false; }
-        if (fliegt.visible) {
-          const w = flug * flug * (3 - 2 * flug), zum = Math.max(0, (w - 0.75) * 4);
-          teilLage(TURMTEILE[gezeigt], m).decompose(p, q, g);
-          rolleOben.copy(p); rolleOben.y += 1.6;
-          fliegt.position.lerpVectors(vonP, p, w);
-          fliegt.position.y = vonP.y + (p.y - vonP.y) * Math.min(1, w * 1.25) + Math.sin(w * Math.PI) * 0.7;
-          fliegt.quaternion.slerpQuaternions(vonQ, q, zum);
-          fliegt.scale.lerpVectors(vonS, g, zum);
-          haken.set(0, 0, 0.5).multiply(fliegt.scale).applyQuaternion(fliegt.quaternion).add(fliegt.position);
-          lege(w < 0.5 ? winde.oben : rolleOben, haken);
-        }
+      if (stand !== s || alle.count + fluege.length + warten.length !== s.platziert) allesNeu(s);
+      stand = s;
+      for (const f of fluege) {
+        f.t += dt / 0.3;
+        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil), true); continue; }
+        const w = f.t * f.t * (3 - 2 * f.t);
+        teilLage(TURMTEILE[f.teil], m).decompose(p, q, g);
+        f.o.position.lerpVectors(f.p, p, w);
+        f.o.quaternion.slerpQuaternions(f.q, q, w);
+        f.o.scale.lerpVectors(f.s, g, w);
       }
-      alle.count = gezeigt;
+      fluege = fluege.filter((f) => f.t < 1);
+      if (warten.length) {
+        flug += (dt / 1.5) * Math.min(6, warten.length);
+        winde.trommel.rotation.x -= dt * 9;
+        if (flug >= 1) { const nr = warten.shift(); sitzt(nr); gelandet(mitte(nr), false); flug = 0; }
+      }
+      fliegt.visible = seil.visible = warten.length > 0;
+      if (warten.length) {
+        const w = flug * flug * (3 - 2 * flug), zum = Math.max(0, (w - 0.75) * 4);
+        teilLage(TURMTEILE[warten[0]], m).decompose(p, q, g);
+        rolleOben.copy(p); rolleOben.y += 1.6;
+        fliegt.position.lerpVectors(vonP, p, w);
+        fliegt.position.y = vonP.y + (p.y - vonP.y) * Math.min(1, w * 1.25) + Math.sin(w * Math.PI) * 0.7;
+        fliegt.quaternion.slerpQuaternions(vonQ, q, zum);
+        fliegt.scale.lerpVectors(vonS, g, zum);
+        haken.set(0, 0, 0.5).multiply(fliegt.scale).applyQuaternion(fliegt.quaternion).add(fliegt.position);
+        lege(w < 0.5 ? winde.oben : rolleOben, haken);
+      }
+      if (feier && !fluege.some((f) => f.teil < feier.bis) && !warten.some((nr) => nr < feier.bis)) { feiere(feier, geschafft); feier = null; }
       leuchtet -= dt;
       glanz.visible = leuchtet > 0;
       glanzStoff.opacity = Math.max(0, leuchtet / LEUCHTET) ** 1.5 * 0.9;
-      const a = abschnittVon(s);
-      vorschau.visible = !!a && a.bis - s.platziert > 1;
-      if (a && gefuellt !== a.nr) { gefuellt = a.nr; fuelle(vorschau, a, 0.9); }
-      if (a) vorschau.count = a.bis - s.platziert - 1;
-      const teil = TURMTEILE[s.platziert];
-      umriss.visible = !!teil;
-      if (!teil) return;
-      const dran = s.hand?.art === 'traeger';
-      umrissStoff.opacity = (dran ? 0.6 : 0.35) + Math.sin(zeit * 4) * (dran ? 0.2 : 0.1);
-      teilLage(teil, umriss.matrix, 1.15);
+      const traegt = s.hand?.art === 'traeger', gezeigt = traegt ? stelle ?? am : null, id = `${s.platziert}|${gezeigt}`;
+      if (gefuellt !== id || stand !== s) { gefuellt = id; fuelle(vorschau, offeneTeile(s).filter((nr) => nr !== gezeigt), 0.9); }
+      vorschau.visible = vorschau.count > 0;
+      vorschauStoff.opacity = traegt ? 0.42 : 0.2;
+      // Orange: Hier kommt der nächste hin. Kräftig, wenn man heranreicht
+      umriss.visible = gezeigt !== null;
+      if (gezeigt === null) return;
+      umrissStoff.opacity = (stelle !== null ? 0.72 : 0.4) + Math.sin(zeit * (stelle !== null ? 7 : 4)) * 0.18;
+      teilLage(TURMTEILE[gezeigt], umriss.matrix, 1.2);
       umriss.matrixWorldNeedsUpdate = true;
     },
   };

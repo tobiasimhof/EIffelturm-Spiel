@@ -1,4 +1,4 @@
-// Laufen und Zusammenstoßen, ohne 3D
+// Zusammenstoßen und Reichweite, ohne 3D. Laufen und Springen stehen in klettern.js
 
 import { FIGUR } from '../daten/werte.js';
 import { GRENZE } from '../daten/baustelle.js';
@@ -23,18 +23,6 @@ export function abstandZu(o, x, z) {
   return wx < wz ? { d: -wx, nx: Math.sign(lx) || 1, nz: 0 } : { d: -wz, nx: 0, nz: Math.sign(lz) || 1 };
 }
 
-// Bewegt die Figur in Richtung (rx, rz). Gibt zurück, ob sie wirklich läuft.
-export function bewege(figur, rx, rz, dt, hindernisse) {
-  const l = Math.hypot(rx, rz);
-  if (l < 1e-3) return false;
-  const weg = FIGUR.tempo * dt * Math.min(1, l);
-  figur.x += (rx / l) * weg;
-  figur.z += (rz / l) * weg;
-  figur.blick = Math.atan2(rx, rz);
-  schiebeHeraus(figur, hindernisse);
-  return true;
-}
-
 // Steckt die Figur in etwas drin, kommt sie auf dem kürzesten Weg heraus
 export function schiebeHeraus(figur, hindernisse) {
   for (let runde = 0; runde < 3; runde++) {
@@ -50,8 +38,9 @@ export function schiebeHeraus(figur, hindernisse) {
   figur.z = klemme(figur.z, GRENZE.z1, GRENZE.z2);
 }
 
-// Alle Stationen in Reichweite, die nächste zuerst
+// Alle Stationen in Reichweite, die nächste zuerst. Vom Turm herunter erreicht man keine
 export function stationenInReichweite(figur, stationen) {
+  if (figur.y > 1) return [];
   return stationen
     .map((station) => ({ station, d: abstandZu(station, figur.x, figur.z).d }))
     .filter((e) => e.d <= FIGUR.reichweite)

@@ -8,8 +8,10 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, umladen
 - `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile am Boden
 - `training.js`: Trainingspark: Zeiger, grüner Bereich, XP und Stärke
-- `turmbau.js`: Träger an den Turm setzen, Geld dafür, Prämie für fertige Bauabschnitte
-- `bewegung.js`: Laufen und Hindernisse
+- `turmbau.js`: welche Teile sitzen, Geld dafür, Prämie für fertige Bauabschnitte
+- `einsetzen.js`: welches Teil man meint, ob man herankommt und wo der Pfeil hinzeigt
+- `klettern.js`: Laufen, Springen, Fallen und Landen, am Boden und oben am Turm
+- `bewegung.js`: Hindernisse und was in Reichweite ist
 - `blick.js`: worauf man schaut, welche Station man damit meint
 - `speichern.js`: Spielstand in Text und zurück
 

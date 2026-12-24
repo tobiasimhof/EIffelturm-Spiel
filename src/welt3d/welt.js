@@ -15,6 +15,7 @@ import { baueBaender } from './baender.js';
 import { baueWegweiser } from './wegweiser.js';
 import { baueWaren, trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
+import { baueGeruest } from './geruest.js';
 import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
@@ -73,7 +74,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const baender = baueBaender(waren), wegweiser = baueWegweiser();
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const park = baueTrainingspark();
-  const turm = baueTurm(traegerGeo);
+  const turm = baueTurm(traegerGeo), geruest = baueGeruest();
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
   const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
@@ -82,7 +83,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
-  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, turm.gruppe, geruest.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -92,6 +93,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   szene.add(pfeil);
 
   const FARBEN = Object.fromEntries([['erz', FARBE_ERZ], ['kohle', FARBE_KOHLE]].map(([k, f]) => [k, f.map((c) => new THREE.Color(c))]));
+  const HEU = ['#e0bd5c', '#ecca70', '#c99f42'].map((f) => new THREE.Color(f));
   let zeit = 0, funkenZeit = 0, mitHaenden = false, richtung = [0, 0]; // richtung: vom Haufen zur Figur
   const punkt = new THREE.Vector3();
   // Wo trifft der Blick den Haufen? Der ist ungefähr eine halbe Kugel. Schaut man vorbei: vorn in die Mitte
@@ -116,12 +118,13 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       zeichner.autoClear = true;
     },
     get feiert() { return turm.leuchtet; },
-    // So hoch steht man hier: Über Bänder kann man laufen
-    hoehe: (s) => baender.hoehe(s, s.figur.x, s.figur.z),
+    // So hoch steht man hier: Am Boden läuft man auch über Bänder
+    hoehe: (s) => s.figur.y + (s.figur.y < 0.05 ? baender.hoehe(s, s.figur.x, s.figur.z) : 0),
     schatten(an) { sonne.castShadow = an; },
     fein: stelleFein,
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
-    ereignis(e, blick) {
+    ereignis(e, blick, kamera) {
+      turm.ereignis(e, kamera);
       if (e.typ === 'geschlagen') {
         // Je besser das Werkzeug, desto mehr und größere Brocken
         const st = e.station, k = e.anteil, dx = e.x - st.x, dz = e.z - st.z, l = Math.hypot(dx, dz) || 1;
@@ -140,6 +143,10 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         if (!e.treffer) effekte.staubBei(punkt.set(STATIONEN.hantel.x, 0.15, STATIONEN.hantel.z - 0.45), 2);
       } else if (e.typ === 'staerker') effekte.schnipselBei(punkt.set(STATIONEN.hantel.x, 1.5, STATIONEN.hantel.z), 60);
       else if (e.typ === 'erledigt') { figur.greif(); haende.greif(); }
+      if (e.typ === 'gelandet' && (e.heu || e.tief > 1.2)) {
+        punkt.set(e.x, e.y + 0.05, e.z);
+        if (e.heu) effekte.brockenBei(punkt, [0, 0], HEU, 26, 0.03); else effekte.staubBei(punkt, 10);
+      }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
@@ -147,8 +154,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     },
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
     // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt. ich: Man sieht durch die Augen der Figur.
-    // station: was man gerade anschaut. gang: wie der Kopf wippt
-    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera }) {
+    // station: was man gerade anschaut. gang: wie der Kopf wippt. am: die nächste freie Stelle am Turm (zielAmTurm)
+    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera }) {
       zeit += dt;
       mitHaenden = ich && !s.bau && !s.bandbau;
       umgebung.zeige(dt);
@@ -161,12 +168,18 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       wegweiser.zeige(s, dt, kamera);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       park.zeige(s);
-      turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); }, (orte) => {
-        for (const p of orte) effekte.schnipselBei(p, 13);
-        // Auch am Seilzug, dort steht man meistens
-        effekte.schnipselBei(new THREE.Vector3(STATIONEN.seilzug.x, 1.5, STATIONEN.seilzug.z - 0.6), 100);
+      geruest.zeige(s, dt);
+      turm.zeige(s, dt, {
+        stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
+        gelandet: (p, eigen) => { effekte.funkenBei(p, eigen ? 18 : 26, eigen ? 0.9 : 1.3); gelandet(p, eigen); },
+        geschafft: (orte) => {
+          for (const p of orte) effekte.schnipselBei(p, 13);
+          // Auch direkt vor einem
+          const [dx, dz] = [-Math.sin(kamera.rotation.y), -Math.cos(kamera.rotation.y)];
+          effekte.schnipselBei(new THREE.Vector3(s.figur.x + dx * 1.6, s.figur.y + 1.2, s.figur.z + dz * 1.6), 100);
+        },
       });
-      figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: baender.hoehe(s, s.figur.x, s.figur.z), haufen: haufen && STATIONEN[haufen] });
+      figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: this.hoehe(s), haufen: haufen && STATIONEN[haufen] });
       if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;
@@ -179,10 +192,15 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       effekte.zeige(dt);
       // Der Pfeil steht über dem Ziel. Kommt man näher, rückt er davor auf Augenhöhe. Schaut man es an, ist er weg
-      pfeil.visible = !!ziel && !(ich && station?.schluessel === ziel.schluessel);
-      if (ziel) {
+      pfeil.visible = am ? !(station?.art === 'turm' && station.teil !== null) : !!ziel && !(ich && station?.schluessel === ziel.schluessel);
+      if (am) {
+        const { x, y, z } = am.punkt;
+        pfeil.position.set(x, y + Math.sin(zeit * 4) * 0.06, z);
+        pfeil.scale.setScalar(THREE.MathUtils.clamp(Math.hypot(x - s.figur.x, y - s.figur.y - 0.8, z - s.figur.z) / 6, 0.5, 1.9));
+        pfeil.rotation.y = zeit * 1.5;
+      } else if (ziel) {
         const hoch = { form: 0.85, seilzug: 1.15, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45, { x, z } = s.figur, a = abstandZu(ziel, x, z);
-        const nah = ich ? THREE.MathUtils.smoothstep(4.2 - a.d, 0, 2.7) : 0, mix = THREE.MathUtils.lerp;
+        const nah = ich && s.figur.y < 1 ? THREE.MathUtils.smoothstep(4.2 - a.d, 0, 2.7) : 0, mix = THREE.MathUtils.lerp;
         pfeil.position.set(
           mix(ziel.art === 'ofen' ? ziel.x + 0.5 : ziel.x, x - a.nx * (a.d - 0.1), nah),
           mix(hoch, Math.min(hoch, 0.92), nah) + Math.sin(zeit * 4) * 0.06,

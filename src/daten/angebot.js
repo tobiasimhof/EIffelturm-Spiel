@@ -69,7 +69,7 @@ export const ANGEBOT = [
     text: 'Hält mehr Druck aus: drei Blöcke gehen auf einmal durch.', tipp: 'Wie viele Träger du auf einmal wegträgst, bestimmt deine Stärke.', neu: 'Walzt 3 Blöcke auf einmal' },
   { id: 'walze-4', bei: 'upgrades', spalte: 'walze', name: 'Schwungrad', preis: 40, braucht: ['walze-3'], wirkt: { walze: 4 }, hilft: ['walzen'],
     text: 'Einmal in Fahrt, zieht es vier Blöcke auf einmal durch, ohne dass du länger kurbelst.', tipp: 'Wie viele Träger du auf einmal wegträgst, bestimmt deine Stärke.', neu: 'Walzt 4 Blöcke auf einmal' },
-  { id: 'walze-5', bei: 'upgrades', spalte: 'walze', name: 'Große Walzstraße', preis: 50, braucht: ['walze-4'], wirkt: { walze: 5 }, hilft: ['walzen'],
+  { id: 'walze-5', bei: 'upgrades', spalte: 'walze', name: 'Große Walzstraße', preis: 65, braucht: ['walze-4'], wirkt: { walze: 5 }, hilft: ['walzen'],
     text: 'Fünf Blöcke auf einmal. Mehr geht von Hand nicht.', tipp: 'Liegen zum ersten Mal 5 fertige Träger auf dem Tisch, darfst du automatisieren.', neu: 'Walzt 5 Blöcke auf einmal' },
   { id: 'kuehl-1', bei: 'upgrades', spalte: 'tempo', name: 'Feuchter Sand', preis: 55, spaeter: true, wirkt: { abkuehlen: 4 }, hilft: ['abkuehlen'],
     text: 'Feuchter Sand zieht die Hitze schneller heraus. Das gilt für alle deine Formen.', neu: 'Abkühlen dauert nur noch 4 Sekunden' },
