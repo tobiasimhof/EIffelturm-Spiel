@@ -109,11 +109,17 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-**Offen:** Ob der Park noch kommt, ist nicht entschieden. Stärke ist vorerst gestrichen, weil die Wege kurz sind.
+**Kommt wieder (geplant für v0.10.0), Einzelheiten offen.** In der Ich-Perspektive spürt man schnelleres Laufen und höheres Springen selbst. Im Spiel ist davon noch nichts.
+
+| Wert | Was er bringen könnte (Vorschlag) |
+|---|---|
+| **Tempo** | schneller laufen, das spürt man auf jedem Weg |
+| **Stärke** | nach dem Automatisieren mehr als 5 Blöcke oder Träger tragen. Vorher begrenzt die Walze, sonst wäre das Ziel „5 Träger auf einmal“ zu leicht. |
+| **Sprungkraft** | braucht erst einen Zweck, zum Beispiel am Turm hinaufklettern oder über Förderbänder und Kisten abkürzen |
 
 Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP statt Geld.
 
-- Jeder Wert hat sein eigenes Level: zum Beispiel **Stärke** (mehr Träger tragen), **Ausdauer** (schneller laufen), **Geschick** (schneller arbeiten und platzieren).
+- Jeder Wert hat sein eigenes Level.
 - Man geht an ein Gerät, zum Beispiel die Hanteln, und trifft einen grünen Bereich, der immer kleiner wird. Dafür gibt es XP.
 - Jedes Level braucht mehr XP als das vorige. Die genaue Aufteilung klären wir beim Spielen.
 
@@ -206,7 +212,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Fehlt noch:** Poliermaschine, Trainingsgeräte, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
-**Die nächste Design-Stufe (Vorschlag, noch nicht geplant).** Das Spiel wirkt noch sehr einfach. Das liegt weniger an fehlenden Modellen als an glatten Flächen ohne Material, flachem Licht, leerem Boden und einer Oberfläche mit Standardschrift.
+**Die nächste Design-Stufe.** Punkt 1 ist als v0.8.0 geplant, siehe Ausblick in `archiv/VERSIONEN.md`. Das Spiel wirkt noch sehr einfach. Das liegt weniger an fehlenden Modellen als an glatten Flächen ohne Material, flachem Licht, leerem Boden und einer Oberfläche mit Standardschrift.
 
 1. **Ohne etwas zu besorgen:** weiche Schatten in Ecken und unter Dingen, wärmeres Licht, Leuchten bei glühendem Eisen, Dunst in der Ferne. Boden mit Spuren, Bohlen und Schutt. Holz, Eisen und Ziegel mit sichtbarem Material. Eigene Modelle mit abgeschrägten Kanten, Nieten und Gebrauchsspuren. Bessere Arbeitsbewegungen, eigene freie Schrift und überarbeitete Symbole. Das bringt am meisten.
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.

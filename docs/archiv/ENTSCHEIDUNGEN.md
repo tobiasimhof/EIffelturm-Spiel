@@ -89,3 +89,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 83 | 24.12.2026 | Der Pfeiler hat 25 Bauabschnitte, jeder fertige bringt eine Prämie. Das Geld je Träger bleibt gleich. Ergänzt Nr. 48. | Ein nahes Ziel und danach sofort besseres Gerät. |
 | 84 | 24.12.2026 | Die Preise steigen passend zu den Prämien. Ändert Nr. 77. | Gemessen: So bleibt es bei etwa 44 Minuten bis zum Automatisieren. |
 | 85 | 24.12.2026 | Am Anfang sind die Abschnitte klein, später größer. Prämien werden nie kleiner. | Der erste große Moment soll nach wenigen Minuten kommen. |
+| 86 | 24.12.2026 | Der Trainingspark kommt wieder in den Plan, mit Tempo, Sprungkraft und vielleicht Stärke. Ändert Nr. 72. | In der Ich-Perspektive spürt man solche Verbesserungen selbst. |
+| 87 | 24.12.2026 | Ofen und Walze sollen etwas mehr kosten. Die Prämien bleiben. Die genauen Preise stehen im Plan für v0.9.0. | Die Prämien passen, mehr Plätze im Ofen sind dafür zu günstig. |
+| 88 | 24.12.2026 | Spielstände laufen über v0.8.0 und v0.9.0 hinweg weiter. | Tobias spielt neben der Entwicklung, um ein Gefühl für die Dauer zu bekommen. |
