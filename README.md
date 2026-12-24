@@ -10,7 +10,7 @@
 |---|---|
 | **Aktuelle Version** | v0.11.0 vom 24.12.2026 |
 | **Letzter Schritt** | v0.11.0: Das Training läuft ohne Stopp, ein schmalerer Bereich bringt mehr XP, die Stufen dauern länger. Höhere Prämien ab 112 Trägern. Der Techbaum passt am Tablet ganz ins Bild. |
-| **Nächster Schritt** | Tobias spielt weiter bis zu den Maschinen (offene Fragen 1, 2, 4 und 5). Danach v0.12.0: Sammelstation am ersten Pfeiler, vorher mit „Grill Me“ klären. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | v0.12.0 (Einrasten, freigegeben) und v0.13.0 (Treppe, Springen, Träger selbst einsetzen) in einem Zug. Zu v0.13.0 stehen noch letzte Fragen aus. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -19,8 +19,8 @@
 
 1. **Anfangsphase:** Kommt man mit den höheren Prämien zügig genug bis zum Automatisieren? Tobias war nach gut 20 Minuten noch nicht dort, der Bot braucht 41.
 2. **Automatisieren:** Versteht man jetzt ohne Erklärung, wie Greifarm und Band zusammengehören?
-3. **Sammelstation (v0.12.0):** Ersetzt sie den Seilzug als Ablageort? Bringt selbst eingesetztes Eisen mehr Geld? Wie kommt der Rest hinauf? Danach die anderen Bereiche, Kran und Treppe. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
-4. **Training ohne Stopp:** Passt das Tempo jetzt, und dauern die Stufen ungefähr 25, 32, 41 und 52 Sekunden? Sonst ist der Park fertig, bis man den Turm betreten kann.
+3. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
+4. **Kran (v0.16.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
 5. **Tablet:** Läuft v0.8.0 flüssig? Wenn nicht: im Menü „Feine Oberflächen“ ausschalten.
 6. **Name** des Spiels
 7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?

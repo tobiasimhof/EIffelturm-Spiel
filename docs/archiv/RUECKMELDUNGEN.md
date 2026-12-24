@@ -2,6 +2,19 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.11.0, danach „Grill Me“ zu Sammelstation und Treppe
+
+- v0.11.0 fühlt sich viel besser an. Mit drei Formen und der besseren Walze kann Tobias drei Träger auf einmal einsetzen lassen.
+- Der Turm soll selbst gebaut werden. Die Sammelstation ist nur ein Zwischenlager für die Förderbänder, nichts für den Anfang.
+- Selbst hinaufsteigen gehört zum Erlebnis: eine Treppe rundherum, Trick-Sprünge zum Abkürzen, Herunterfallen bei schlechter Koordination, dazu ein französischer Ausruf als kleiner Witz.
+- Wunsch: Formen sollen sauber in einer Linie einrasten. Dazu eine Taste für freies Bauen.
+- Kran von Lager zu Lager, ausbaubar. Er soll die Förderbänder aber nicht überflüssig machen. Unter der Aufteilung kann sich Tobias noch nicht alles vorstellen und möchte sie sich ansehen.
+- Idee: ein seltener Arbeiter, der Träger von der Station holt und selbst einsetzt.
+- Gespielt wird am Tablet mit Tastatur, alle Tasten sind nutzbar.
+- v0.12.0 und v0.13.0 dürfen in einem Zug kommen.
+
+**Daraus wurde:** Entscheidungen Nr. 111 bis 121, neuer Ausblick in `VERSIONEN.md`.
+
 ## 24.12.2026 – zu v0.10.0 nach gut 20 Minuten, Freigabe für v0.11.0
 
 - Das Training lohnt sich und gibt dem Spiel mehr Tiefe. Das Treffen gefällt.

@@ -4,13 +4,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.11.0 sind fertig.** Mit Tobias besprochen ist die Reihenfolge, freigegeben ist davon noch nichts.
+**Stand: v0.8.0 bis v0.11.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 121).
 
-1. **v0.12.0 – Sammelstation am ersten Pfeiler:** ersetzt den Seilzug als Ablageort. Eisen dort ablegen oder direkt an einem der vier Füße einsetzen. Vorschlag: Wer selbst einsetzt, bekommt etwas mehr Geld, den Rest zieht der Seilzug von der Sammelstation hoch. Vom Boden erreicht man nur etwa die ersten 64 Träger (die Füße und die untersten Eckstiele). Vorher mit „Grill Me“ klären.
-2. **Danach – der zweite Bereich:** Nach dem ersten Pfeiler öffnet sich der nächste, mit langen Förderbändern vom Anfangsbereich zu seiner Sammelstation. Das füllt die Zeit, in der es bisher nichts mehr zu kaufen gibt.
-3. **Danach – hinauf auf den Turm:** Kran, Treppe und Träger oben selbst einsetzen. Erst dann kommen Laufband (Tempo) und Sprungkraft in den Trainingspark.
-4. **Arbeiter:** der dritte Händler mit wechselndem Angebot, sobald es richtig um Maschinen geht. Danach der Streik mit dem Wasserschlauch.
-5. **Später:** Poliermaschine und Glück, dann die Baustelle beleben (Werkhallen, Wasserturm, Pausenplatz).
+1. **v0.12.0 – Einrasten beim Hinstellen:** freigegeben.
+2. **v0.13.0 – Auf den Turm:** Treppe, Springen, Stürze, Träger selbst einsetzen, angepasste Prämien. Der Seilzug nimmt nur noch Träger vom Förderband an. Kommt in einem Zug mit v0.12.0, letzte Fragen sind noch offen.
+3. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz.
+4. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark.
+5. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
+6. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben.
 
 ## v0.11.0 – Training ohne Stopp, höhere Prämien (24.12.2026)
 
