@@ -4,12 +4,27 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.14.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128), v0.14.0 kam nach Tobias' Rückmeldung dazwischen.
+**Stand: v0.8.0 bis v0.14.1 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 bis 4 in einem Zug.
 
-1. **v0.15.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
-2. **v0.16.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
-3. **v0.17.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
-4. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+1. **v0.15.0 – Ofen ausbauen:** Flüssiges Eisen fließt von allein in die Formen, größeres Lager am Ofen, mehr Nachschub.
+2. **v0.16.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
+3. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
+4. **v0.18.0 – Kran** von Lager zu Lager.
+5. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.14.1 – Kein Rauschen mehr beim Laufen (24.12.2026)
+
+**Was**
+- **Schritte:** Jeder Schritt wird nach 0,12 Sekunden weich ausgeblendet. Auf Treppe, Stegen und Brettern klingt er jetzt nach Holz.
+- **Ofenfeuer:** nur noch tiefes Grollen ohne Zischen, leiser, und es zählt auch, wie hoch man steht.
+
+**Warum**
+- Tobias hörte beim Laufen ein leichtes Rauschen. Die Schritte von Kenney rauschen 0,6 bis 0,8 Sekunden nach, beim Laufen kommt aber alle 0,3 Sekunden ein neuer. So lagen immer zwei bis drei Nachklänge übereinander. Das Ofenfeuer besteht ganz aus Rauschen, war viel lauter als die Schritte und oben auf dem Turm genauso laut wie unten.
+
+**Geprüft**
+- Ton im Browser aufgenommen und mit v0.14.0 verglichen: Weit weg vom Ofen ist es zwischen den Schritten jetzt still (vorher ein durchgehendes Rauschen bei -63 dB), neben dem Ofen ist es rund 10 dB leiser. Anhören kann Claude es nicht, ob es wirklich weg ist, muss Tobias sagen.
+- Auch das Bild verglichen: Der Boden flimmert in v0.14.0 nicht stärker als in v0.13.0.
+- 63 Regel-Tests, 2 Browser-Läufe (Steuerung, Trainingspark).
 
 ## v0.14.0 – Bänder, kleine Maschinen und alles umbauen (24.12.2026)
 

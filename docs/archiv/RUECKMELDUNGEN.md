@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.14.0, Auftrag für die nächsten Schritte
+
+- Alles fühlt sich viel besser an. Die Fabrik ist komplett ausgebaut, es gibt nichts mehr zu verbessern (rund 300 Geld übrig, 627 von 1.500 Trägern).
+- Es war nicht zu finden, wie flüssiges Eisen aus dem Ofen von allein auf ein Förderband oder in die Formen kommt.
+- Der Ofen nimmt nur begrenzt Vorrat an. Das soll man ausbauen können, ebenso den Nachschub: Wer mehr Formen baut, muss auch den Ofen besser füttern können.
+- Seit v0.14.0 ist beim Laufen ein leichtes Rauschen zu hören.
+- Die nächsten Schritte sollen alle nacheinander kommen, danach gibt es einen Bericht.
+
+**Daraus wurde:** v0.14.1 (Rauschen), v0.15.0 (Ofen) und die Schritte danach.
+
 ## 24.12.2026 – zu v0.13.0, Freigabe für v0.14.0
 
 - Am Tablet läuft alles flüssig, auch mit dem Gerüst. Das Spiel sieht sehr gut aus und spielt sich super.
