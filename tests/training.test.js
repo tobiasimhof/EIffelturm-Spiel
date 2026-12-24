@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { neuesSpiel, schritt, aktionAn, hinweisAn, naechsterSchritt, formen } from '../src/regeln/spiel.js';
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { alsStation } from '../src/regeln/bauen.js';
-import { brauchtXp, ausgelernt, HOECHSTENS, imGruenen, tragkraft, uebe, zeigerOrt } from '../src/regeln/training.js';
+import { brauchtXp, ausgelernt, HOECHSTENS, imGruenen, tragkraft, uebe, wertVon, zeigerOrt } from '../src/regeln/training.js';
 import { STATIONEN as S } from '../src/daten/baustelle.js';
 import { TRAINING } from '../src/daten/werte.js';
 import { spieleBis } from './bot.js';
@@ -14,7 +14,7 @@ const DT = 1 / 60, H = S.hantel;
 // Wartet, bis der Zeiger läuft und im grünen Bereich ist (oder weit genug daneben), und klickt dann
 function stemme(s, treffen) {
   for (let i = 0; i < 1200; i++) {
-    const u = s.uebung, bereit = u && u.pause <= 0;
+    const u = s.uebung, bereit = u && u.sperre <= 0;
     if (bereit && (treffen ? imGruenen(u) : Math.abs(zeigerOrt(u) - u.mitte) > u.breit)) return schritt(s, DT, H, { klick: true });
     schritt(s, DT, H);
   }
@@ -28,24 +28,24 @@ test('nur ein Treffer bringt XP, daneben gibt es nichts', () => {
   stemme(s, false);
   assert.deepEqual([s.staerke, s.ereignisse.at(-1).treffer], [{ stufe: 1, xp: 0 }, false]);
   stemme(s, true);
-  assert.deepEqual([s.staerke.xp, s.ereignisse.at(-1).treffer], [TRAINING.treffer, true]);
+  assert.deepEqual([s.staerke.xp, s.ereignisse.at(-1).treffer, s.ereignisse.at(-1).xp], [2, true, 2]);
   stemme(s, false);
-  assert.equal(s.staerke.xp, TRAINING.treffer, 'ein Fehler nimmt auch nichts weg');
+  assert.equal(s.staerke.xp, 2, 'ein Fehler nimmt auch nichts weg');
 });
 
-test('jeder Treffer macht den grünen Bereich schmaler, ein Fehler macht ihn wieder breit', () => {
-  const s = neuesSpiel(), breiten = [];
+test('jeder Treffer macht den grünen Bereich schmaler und bringt mehr, ein Fehler macht ihn wieder breit', () => {
+  const s = neuesSpiel(), breiten = [], xps = [];
   s.staerke.stufe = 4;
   warte(s, 0.1);
-  for (let i = 0; i < 12; i++) { breiten.push(s.uebung.breit); stemme(s, true); warte(s, TRAINING.oben + 0.02); }
+  for (let i = 0; i < 12; i++) { breiten.push(s.uebung.breit); xps.push(wertVon(s.uebung)); stemme(s, true); assert.equal(s.ereignisse.at(-1).xp, xps.at(-1), 'was im grünen Bereich steht, bekommt man auch'); }
+  assert.deepEqual(xps, [2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
   assert.equal(breiten[0], TRAINING.breit);
   assert.ok(breiten.every((b, i) => !i || b < breiten[i - 1] || b === TRAINING.schmal), breiten.join());
   assert.equal(breiten.at(-1), TRAINING.schmal, 'schmaler wird er nicht');
   stemme(s, false);
-  warte(s, TRAINING.daneben + 0.02);
-  assert.equal(s.uebung.breit, TRAINING.breit);
+  assert.deepEqual([s.uebung.breit, wertVon(s.uebung)], [TRAINING.breit, 2]);
   // Weggehen setzt ihn auch zurück, aber nicht die XP
-  stemme(s, true); warte(s, 1);
+  stemme(s, true);
   assert.ok(s.uebung.breit < TRAINING.breit);
   const { xp } = s.staerke;
   warte(s, 0.1, null);
@@ -56,29 +56,43 @@ test('jeder Treffer macht den grünen Bereich schmaler, ein Fehler macht ihn wie
 
 test('der grüne Bereich liegt immer ganz auf der Skala, und man hat Zeit, ihn zu sehen', () => {
   const s = neuesSpiel();
-  let vorlauf = Infinity;
-  for (let runde = 0; runde < 200; runde++) {
+  let bisMitte = Infinity, lang = 0;
+  for (let runde = 0; runde < 400; runde++) {
     s.staerke = { stufe: 1, xp: 0 };
-    stemme(s, runde % 7 !== 0);
-    while (s.uebung.pause > 0) schritt(s, DT, H);
-    const u = s.uebung;
+    const treffer = runde % 7 !== 0 && runde % 11 !== 0;
+    stemme(s, treffer);
+    const u = { ...s.uebung };
     assert.ok(u.mitte - u.breit / 2 >= 0 && u.mitte + u.breit / 2 <= 1, JSON.stringify(u));
-    if (!imGruenen(u)) { const t = { ...u }; let n = 0; while (!imGruenen(t)) { t.phase += TRAINING.tempo * DT; n++; } vorlauf = Math.min(vorlauf, n * DT); } else vorlauf = 0;
+    assert.ok(!imGruenen(u), 'nie gleich unter dem Zeiger');
+    let n = 0;
+    while (Math.abs(zeigerOrt(u) - u.mitte) > 0.01) { u.phase += TRAINING.tempo / 240; n++; }
+    if (!treffer) assert.ok(n / 240 > TRAINING.sperre, `nach einem Fehler ist er schon nach ${n / 240} s in der Mitte, da zählt noch kein Klick`);
+    bisMitte = Math.min(bisMitte, n / 240); lang = Math.max(lang, n / 240);
   }
-  assert.ok(vorlauf + TRAINING.schauen > 0.4, `nur ${vorlauf} s`);
+  assert.ok(bisMitte > 0.35, `nur ${bisMitte} s bis zur Mitte`);
+  assert.ok(lang < 2.2, `${lang} s sind zu lang`);
 });
 
-test('dauernd klicken lohnt sich nicht, und in der Pause zählt kein Klick', () => {
+test('der Zeiger bleibt nie stehen, weder nach einem Treffer noch nach einem Fehler', () => {
+  const s = neuesSpiel();
+  for (const treffen of [true, true, false, true, false, false, true]) {
+    stemme(s, treffen);
+    for (let i = 0; i < 40; i++) { const { phase } = s.uebung; schritt(s, DT, H); assert.ok(Math.abs(s.uebung.phase - phase - TRAINING.tempo * DT) < 1e-9); }
+  }
+});
+
+test('dauernd klicken lohnt sich nicht, und kurz nach einem Fehler zählt kein Klick', () => {
   const s = neuesSpiel();
   stemme(s, true);
+  stemme(s, false);
   const { xp } = s.staerke;
   for (let i = 0; i < 10; i++) assert.equal(schritt(s, DT, H, { klick: true }), true, 'der Klick ist verbraucht und wirkt nicht nach');
   assert.equal(s.staerke.xp, xp);
   const drueckt = neuesSpiel(), zielt = neuesSpiel();
-  for (let i = 0; i < 60 / DT; i++) schritt(drueckt, DT, H, { klick: true });
+  for (let i = 0; i < 60 / DT; i++) schritt(drueckt, DT, H, { klick: i % 9 === 0 });
   while (zielt.spielzeit < 60) stemme(zielt, true);
   const punkte = (x) => TRAINING.staerke.slice(0, x.staerke.stufe - 1).reduce((a, b) => a + b, 0) + x.staerke.xp;
-  assert.ok(punkte(drueckt) < punkte(zielt) * 0.35, `${punkte(drueckt)} gegen ${punkte(zielt)}`);
+  assert.ok(punkte(drueckt) < punkte(zielt) * 0.3, `${punkte(drueckt)} gegen ${punkte(zielt)}`);
 });
 
 test('der Stift meldet den Klick erst beim Abheben: Es zählt der Moment des Aufsetzens', () => {
@@ -92,27 +106,30 @@ test('der Stift meldet den Klick erst beim Abheben: Es zählt der Moment des Auf
   schritt(s, DT, H, { klick: true });
   assert.equal(s.staerke.xp, 0);
   schritt(t, DT, H, { klick: true, vor: 0.12 });
-  assert.equal(t.staerke.xp, TRAINING.treffer);
+  assert.equal(t.staerke.xp, 2);
   const u = structuredClone(neuesSpiel());
   warte(u, TRAINING.anfang + 0.05);
-  uebe(u, DT, true, 99);
-  assert.ok(u.uebung.phase >= -1e-9, 'nie weiter zurück als bis zum Loslaufen');
+  while (imGruenen(u.uebung) === false) schritt(u, DT, H);
+  stemme(u, true);
+  uebe(u, DT, true, 0.9);
+  assert.equal(u.ereignisse.at(-1).treffer, false, 'gezählt wird höchstens, seit es den grünen Bereich gibt: nicht mit dem Zeiger von vorhin');
 });
 
 test('Stärke 1 bis 5: jede Stufe trägt eins mehr, dann ist Schluss', () => {
   const s = neuesSpiel(), dauer = [];
   assert.deepEqual([tragkraft(s), HOECHSTENS], [1, 5]);
   while (!ausgelernt(s)) {
-    const { stufe } = s.staerke, seit = s.spielzeit, noetig = Math.ceil(brauchtXp(s) / TRAINING.treffer);
-    let n = 0;
-    while (s.staerke.stufe === stufe) { stemme(s, true); n++; }
-    assert.ok(n === noetig || n === noetig - 1, 'was übrig ist, zählt für die nächste Stufe');
+    const { stufe } = s.staerke, seit = s.spielzeit, vorher = s.staerke.xp, noetig = brauchtXp(s);
+    let xp = vorher;
+    while (s.staerke.stufe === stufe) { stemme(s, true); xp += s.ereignisse.findLast((e) => e.typ === 'gestemmt').xp; }
+    if (!ausgelernt(s)) assert.equal(s.staerke.xp, xp - noetig, 'was übrig ist, zählt für die nächste Stufe');
     assert.equal(tragkraft(s), stufe + 1);
     assert.ok(s.ereignisse.some((e) => e.typ === 'staerker' && e.stufe === stufe + 1));
     dauer.push(s.spielzeit - seit);
   }
   console.log(`   Sekunden je Stufe, wenn jeder Schlag sitzt: ${dauer.map((d) => d.toFixed(0)).join(', ')}`);
-  assert.ok(dauer.every((d, i) => d > 10 && d < 90 && (!i || d > dauer[i - 1])));
+  assert.ok(dauer.every((d, i) => d > 8 && d < 60));
+  assert.ok(TRAINING.staerke.every((x, i, a) => !i || (x / a[i - 1] > 1.2 && x / a[i - 1] < 1.4)), 'jede Stufe braucht etwa 1,3-mal so viel');
   assert.equal(aktionAn(s, H), null);
   assert.equal(hinweisAn(s, H), 'Stärker geht es nicht: Du trägst 5 auf einmal');
   assert.equal(s.staerke.xp, 0);

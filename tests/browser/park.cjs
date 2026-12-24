@@ -14,7 +14,7 @@ const { starte } = require('./hilfe.cjs');
   const lies = () => s(() => { const k = document.getElementById('skala').getBoundingClientRect(), z = document.getElementById('skala-zeiger').getBoundingClientRect(), g = document.getElementById('skala-gut').getBoundingClientRect(); return { zeiger: z.x + z.width / 2, von: g.left, bis: g.right, links: k.left, breite: k.width }; });
   const warteAuf = (gruen) => bis((w) => {
     const u = window.__spiel.stand.uebung;
-    if (!u || u.pause > 0 || document.getElementById('skala').className) return false;
+    if (!u || u.sperre > 0) return false;
     const z = document.getElementById('skala-zeiger').getBoundingClientRect(), g = document.getElementById('skala-gut').getBoundingClientRect(), x = z.x + z.width / 2;
     return w ? x > g.left + g.width * 0.25 && x < g.right - g.width * 0.25 : x < g.left - 60 || x > g.right + 60;
   }, gruen);
@@ -51,7 +51,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.up('w');
     await bis(() => !document.getElementById('tun-uebung').hidden);
     await s(() => { window.__spiel.tempo = 0.25; });
-    assert.equal(await seite.textContent('#uebung-xp'), '0 von 30 XP bis Stärke 2');
+    assert.equal(await seite.textContent('#uebung-xp'), '0 von 80 XP bis Stärke 2');
 
     // Daneben: nichts. Treffer mit E: 2 XP, und der grüne Bereich wird schmaler
     await warteAuf(false);
@@ -61,9 +61,12 @@ const { starte } = require('./hilfe.cjs');
     await warteAuf(true);
     const breit = await lies();
     await seite.keyboard.press('e', { delay: 20 });
-    await bis(() => document.getElementById('tun-text').textContent === 'Getroffen! +2 XP');
+    await bis(() => document.querySelector('.xp-plus')?.textContent === '+2 XP');
+    // Der Zeiger läuft gleich weiter
+    const eben = await lies(); await seite.waitForTimeout(150);
+    assert.notEqual((await lies()).zeiger, eben.zeiger);
     assert.deepEqual(await staerke(), { stufe: 1, xp: 2 });
-    assert.equal(await seite.textContent('#uebung-xp'), '2 von 30 XP bis Stärke 2');
+    assert.equal(await seite.textContent('#uebung-xp'), '2 von 80 XP bis Stärke 2');
     // Mit dem Stift: Antippen, das Abheben kommt später
     await warteAuf(true);
     const schmal = await lies();
@@ -78,18 +81,18 @@ const { starte } = require('./hilfe.cjs');
     await t.foto('park');
 
     // Neue Stufe: Meldung, gespeichert, zwei Träger auf einmal
-    await s(() => { window.__spiel.stand.staerke.xp = 28; });
+    await s(() => { window.__spiel.stand.staerke.xp = 78; });
     await warteAuf(true);
     await seite.keyboard.press('e', { delay: 20 });
     await bis(() => window.__spiel.stand.staerke.stufe === 2);
     await bis(() => /Stärke 2!.*2 Blöcke oder Träger/.test(document.getElementById('meldung').textContent));
-    assert.equal(await seite.textContent('#uebung-xp'), '0 von 45 XP bis Stärke 3');
+    assert.equal(await seite.textContent('#uebung-xp'), '1 von 105 XP bis Stärke 3');
     await s(() => { window.__spiel.tempo = 1; });
     await seite.keyboard.press('Escape');
     await bis(() => window.__spiel.zustand === 'pause');
-    assert.match(await seite.textContent('#menue'), /Stärke 2 \(0 von 45 XP\)/);
+    assert.match(await seite.textContent('#menue'), /Stärke 2 \(1 von 105 XP\)/);
     await t.oeffne();
-    assert.deepEqual(await staerke(), { stufe: 2, xp: 0 });
+    assert.deepEqual(await staerke(), { stufe: 2, xp: 1 });
     await seite.click('#spielen');
     await s(() => { Object.assign(window.__spiel.stand.figur, { x: 1.9, z: -0.3 }); });
     await t.blicke('walzwerk');

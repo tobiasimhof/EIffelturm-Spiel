@@ -51,7 +51,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 
 Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schritt von Hand.
 
-**Automatisieren öffnet sich, sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen.** Dafür braucht man die Große Walzstraße, aber keine Stärke. Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen. Bis dahin sollen etwa 45 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
+**Automatisieren öffnet sich, sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen.** Dafür braucht man die Große Walzstraße (nur die Spalte „Walze“ im Techbaum), aber keine Stärke. Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen, und dort steht auch, woran es liegt. Bis dahin sollen etwa 40 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
@@ -113,21 +113,24 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, wie Kraftmenschen sie um 1890 stemmten. Hier zählt XP statt Geld. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger, kommt aber genauso bis zum Automatisieren und zum fertigen Pfeiler.
 
-- **Hantel stemmen:** Man geht mit freien Händen an die Hantel. Ein Zeiger läuft auf einem Balken hin und her. Drückt man im grünen Bereich, gibt es 2 XP. Daneben gibt es nichts, es geht aber auch nichts verloren.
-- **Der grüne Bereich** wird mit jedem Treffer schmaler, nach einem Fehler ist er wieder breit. Er springt an eine andere Stelle, aber nie direkt unter den Zeiger. Wer weggeht, fängt wieder mit dem breiten an, die XP bleiben.
+- **Hantel stemmen:** Man geht mit freien Händen an die Hantel. Ein Zeiger läuft auf einem Balken hin und her und bleibt nie stehen. Drückt man im grünen Bereich, gibt es XP: „+2 XP“ blitzt kurz auf, und der nächste grüne Bereich ist sofort da. Daneben gibt es nichts, es geht aber auch nichts verloren.
+- **Der grüne Bereich** wird mit jedem Treffer in Folge schmaler und bringt mehr: 2 XP für die ersten drei Treffer, dann 3, 3, 4, 4 und ab dem achten 5. Wie viel er gerade bringt, steht darin. Nach einem Fehler ist er wieder breit und bringt 2. Er springt an eine andere Stelle, aber nie direkt unter den Zeiger. Wer weggeht, fängt wieder mit dem breiten an, die XP bleiben.
+- **Wildes Drücken lohnt sich nicht:** Nach einem Fehler zählt gut eine halbe Sekunde lang kein Klick.
 - **Mit dem Stift** zählt der Moment, in dem er aufsetzt.
 - **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zum Park. Danach drängt es nicht weiter.
 - **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht von der Stärke ab.
 
-| Stärke | trägt | XP dafür | so lange, wenn jeder Schlag sitzt |
+| Stärke | trägt | XP dafür | so lange dauert es ungefähr |
 |---|---|---|---|
 | 1 | 1 | am Anfang | |
-| 2 | 2 | 30 | etwa 15 bis 20 s |
-| 3 | 3 | 45 | etwa 25 bis 30 s |
-| 4 | 4 | 70 | etwa 40 bis 45 s |
-| 5 | 5 | 90 | etwa 50 bis 60 s |
+| 2 | 2 | 80 | 25 s |
+| 3 | 3 | 105 | 32 s |
+| 4 | 4 | 140 | 41 s |
+| 5 | 5 | 180 | 52 s |
 
-**Später, als Idee von Tobias:** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Sprungkraft lohnt sich erst, wenn man springen kann und Treppe oder Hindernisse da sind.
+Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe dauert rund 1,3-mal so lang wie die vorige.
+
+**Der Park ist damit fertig, bis man den Turm betreten kann.** Danach, als Idee von Tobias: ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Sprungkraft lohnt sich erst, wenn man springen kann und Treppe oder Hindernisse da sind.
 
 ## Streik
 
@@ -162,7 +165,7 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, 
 
 1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
 2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
-3. In jedem Bereich kommen die Träger an einer **Sammelstation** am Boden an.
+3. In jedem Bereich kommen die Träger an einer **Sammelstation** am Boden an. Am ersten Pfeiler soll sie schon früher kommen und den Seilzug als Ablageort ersetzen: Träger dort ablegen oder direkt an einem der vier Füße einsetzen. Das ist als Nächstes dran, Einzelheiten sind **offen**. Vom Boden aus erreicht man etwa die ersten 64 Träger, für alles darüber braucht es weiter den Seilzug.
 4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Hinauf geht es über die Treppe.
 6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal, gibt es schon).
@@ -171,16 +174,16 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 
 ## Balance
 
-- **Prämien geben den Takt vor:** Ein fertiger Bauabschnitt bringt auf einen Schlag so viel, dass man sich sofort etwas Neues leisten kann. Bis zum Automatisieren machen sie gut 40 % des Geldes aus.
+- **Prämien geben den Takt vor:** Ein fertiger Bauabschnitt bringt auf einen Schlag so viel, dass man sich sofort etwas Neues leisten kann. Ab 112 Trägern reicht jede für zwei neue Sachen. So geht es bis zum Automatisieren schneller voran.
 
 | Bauabschnitte | Träger je Abschnitt | Prämie |
 |---|---|---|
 | Die vier Füße | 16 | 20 |
 | Vordere und hintere Eckstiele | je 24 | 24 und 28 |
-| Eckstiele, Stück 2 bis 4 | je 48 | 34, 40, 46 |
-| Erste Kreuze und erster Kranz | 38 bis 72 | je 50 |
-| Zweites Feld, 7 Abschnitte | 48 bis 72 | 50 bis 65 |
-| Drittes Feld, 4 Abschnitte | 70 bis 100 | 75 bis 80 |
+| Eckstiele, Stück 2 bis 4 (fertig bei 112, 160 und 208 Trägern) | je 48 | 65, 70, 70 |
+| Erste Kreuze und erster Kranz | 38 bis 72 | je 75 |
+| Zweites Feld, 7 Abschnitte | 48 bis 72 | 75 bis 80 |
+| Drittes Feld, 4 Abschnitte | 70 bis 100 | 80 bis 85 |
 | Viertes Feld, 4 Abschnitte | 52 bis 96 | 90, 90, 100 und zum Schluss 200 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
@@ -189,9 +192,9 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.10.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 51 Minuten, der ganze Pfeiler nach 1,9 Stunden, höchstens 4,7 Minuten zwischen zwei Käufen. Ganz ohne Training geht es auch: Automatisieren nach etwa 50 Minuten, längste Pause 5,1 Minuten. Alles zusammen kostet rund 1.920 Geld, der Pfeiler bringt mit allen Prämien 3.067.
-- **Wie viel bringt Stärke?** Sind Formen, Ofen und Walze voll ausgebaut, braucht der Bot mit Stärke 1 rund 6,0 Sekunden je Träger, mit Stärke 5 rund 5,2. Mit kurzen Denkpausen wie bei einem Menschen sind es 9,9 und 7,3. Bis zum Automatisieren gleicht das ungefähr nur die Zeit im Park aus. Ob es sich genug lohnt, ist **offen**.
-- **Noch offen:** Nach gut anderthalb Stunden hat der Bot alles gekauft. Bis zum fertigen Pfeiler sammelt er dann rund 1.000 Geld, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
+- **Gemessen in v0.11.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 41 Minuten, der ganze Pfeiler nach 1,8 Stunden, höchstens 4,7 Minuten zwischen zwei Käufen. Ganz ohne Training: Automatisieren nach 42 Minuten, längste Pause 4,8 Minuten. Alles zusammen kostet rund 1.920 Geld, der Pfeiler bringt mit allen Prämien 3.417.
+- **Wie viel bringt Stärke?** Sind Formen, Ofen und Walze voll ausgebaut, braucht der Bot mit Stärke 1 rund 6,0 Sekunden je Träger, mit Stärke 5 rund 5,2. Mit kurzen Denkpausen wie bei einem Menschen sind es 9,9 und 7,3. Bis zum Automatisieren gleicht das ungefähr nur die Zeit im Park aus. Tobias findet trotzdem, dass es sich lohnt.
+- **Noch offen:** Nach gut fünf Viertelstunden hat der Bot alles gekauft. Am Ende des Pfeilers hat er rund 1.800 Geld übrig, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 
 ## Vergleichsspiele
 

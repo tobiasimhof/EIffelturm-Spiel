@@ -2,9 +2,8 @@
 
 import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
-import { TRAINING } from '../daten/werte.js';
 import { darfBand, koennen } from '../regeln/ausbau.js';
-import { brauchtXp, tragkraft, zeigerOrt } from '../regeln/training.js';
+import { brauchtXp, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
@@ -62,6 +61,13 @@ export function baueAnzeige() {
       el('geldkasten').append(o);
       setTimeout(() => o.remove(), art ? 2600 : 1100);
     },
+    // Getroffen: „+3 XP“ steigt kurz über dem Zeiger auf
+    xpPlus(xp) {
+      const o = document.createElement('span');
+      o.className = 'xp-plus'; o.textContent = `+${xp} XP`; o.style.left = el('skala-zeiger').style.left;
+      el('tun-uebung').append(o);
+      setTimeout(() => o.remove(), 800);
+    },
     // Liegt das Ziel außerhalb des Bildes, zeigt ein Pfeil am Rand die Richtung
     richtung(p) {
       const weg = !!p && (p.hinten || Math.abs(p.x) > 1);
@@ -111,17 +117,18 @@ export function baueAnzeige() {
       const u = aktion?.uebung ? s.uebung : null;
       zeige('tun-uebung', !!u);
       if (u) {
-        const lage = u.pause > 0 && u.erfolg !== null && u.neu ? (u.erfolg ? 'treffer' : 'daneben') : '';
+        const lage = u.erfolg && u.her < 0.25 ? 'treffer' : u.erfolg === false && u.sperre > 0 ? 'daneben' : '';
         if (alt.lage !== lage) { alt.lage = lage; el('skala').className = lage; }
         const gut = `${prozent(u.mitte - u.breit / 2)}|${prozent(u.breit)}`;
         if (alt.gut !== gut) { alt.gut = gut; [el('skala-gut').style.left, el('skala-gut').style.width] = gut.split('|'); }
+        setze('skala-wert', `+${wertVon(u)}`);
         const ort = prozent(zeigerOrt(u));
         if (alt.ort !== ort) { alt.ort = ort; el('skala-zeiger').style.left = ort; }
         setze('uebung-stufe', `Stärke ${s.staerke.stufe}`);
         setze('uebung-xp', `${s.staerke.xp} von ${brauchtXp(s)} XP bis Stärke ${s.staerke.stufe + 1}`);
         const xp = prozent(s.staerke.xp / brauchtXp(s));
         if (alt.xp !== xp) { alt.xp = xp; el('uebung-balken').style.width = xp; }
-        aktion = { ...aktion, text: { treffer: `Getroffen! +${TRAINING.treffer} XP`, daneben: 'Daneben' }[lage] ?? 'Drück im grünen Bereich' };
+        aktion = { ...aktion, text: lage === 'daneben' ? 'Daneben' : 'Drück im grünen Bereich' };
       }
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }

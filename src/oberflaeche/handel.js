@@ -10,7 +10,7 @@ const el = (id) => document.getElementById(id);
 const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
 // Die drei Regalbretter beim Händler für Werkzeuge
 const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
-const AB_WANN = `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen`;
+const abWann = (s) => `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? ' So viele passen erst mit der Großen Walzstraße darauf.' : ''}`;
 const mitEinheit = (zahl, einheit) => `${zahl}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
@@ -91,7 +91,7 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
       : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) < w.hoechstens ? 'Mehr gibt es erst, wenn du automatisieren darfst' : 'Mehr geht nicht'}</span>`
-        : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${AB_WANN}</span>`
+        : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }

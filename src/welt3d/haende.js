@@ -186,7 +186,7 @@ export function baueHaende(traegerGeo) {
   const eigene = new Map([[stoff, stoffHand], [stoffEisen, stoffHandEisen]]);
   szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
 
-  let hub = 9, geschafft = false; // seit wann die Hantel hochgeht, und ob ganz
+  let hub = 9, geschafft = false, hoch = 0; // seit wann die Hantel hochgeht, ob ganz, und wie hoch sie gerade ist
   let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;
   const wechsel = (name) => { for (const [n, a] of Object.entries(alle)) a.gruppe.visible = n === name || (name === 'werkzeug' && n === 'behaelter'); zeigt = name; };
 
@@ -246,8 +246,9 @@ export function baueHaende(traegerGeo) {
         if (menge) bloecke.forEach((o, i) => { o.visible = i < menge; o.position.set(i < 3 ? (i - (unten - 1) / 2) * 0.12 : (i - 3 - (menge - 4) / 2) * 0.12, i < 3 ? -0.265 : -0.192, 0.54); });
         if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
       } else if (zeigt === 'hantel') {
-        const u = Math.min(1, hub / (geschafft ? 0.62 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
-        const hoch = geschafft ? weich(Math.min(1, u / 0.3)) * (1 - weich(Math.max(0, (u - 0.55) / 0.45))) * 0.24 : Math.sin(Math.PI * u) * 0.07;
+        const u = Math.min(1, hub / (geschafft ? 0.55 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
+        const soweit = geschafft ? weich(Math.min(1, u / 0.3)) * (1 - weich(Math.max(0, (u - 0.5) / 0.5))) * 0.24 : Math.sin(Math.PI * u) * 0.07;
+        hoch += (soweit - hoch) * (1 - Math.exp(-dt * 24)); // Beim nächsten Treffer kann sie noch oben sein: nie springen
         const kippt = geschafft ? 0 : Math.sin(u * 14) * (1 - u) * 0.12, hy = -0.085 + hoch, hz = 0.5 - hoch * 0.12;
         stange.position.set(0, hy, hz); stange.rotation.z = kippt;
         stange.userData.stufe(tragkraft(s));

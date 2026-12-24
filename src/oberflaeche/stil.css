@@ -88,13 +88,16 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #tun-schlag .balken i { background: #8a5a48; transition: width .07s linear; }
 #tun-schlag .balken::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--felder) - 2px), var(--eisen) calc(100% / var(--felder) - 2px) calc(100% / var(--felder))); opacity: .55; }
 /* Trainingspark: Der Zeiger läuft hin und her, getroffen wird im grünen Bereich */
-#tun-uebung { width: min(380px, 60vw); }
+#tun-uebung { position: relative; width: min(380px, 60vw); }
 #skala { position: relative; height: 34px; margin: 8px 0 7px; border: 2px solid var(--eisen); border-radius: 6px; background: var(--papier2); overflow: hidden; }
 #skala-gut { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #6f9f49 0 7px, #82b45a 7px 14px); box-shadow: 0 0 0 2px #45661f; }
+#skala-wert { position: absolute; inset: 0; display: grid; place-items: center; font: 700 17px/1 var(--kopf); color: #fff; text-shadow: 0 0 3px #33511a, 0 1px 2px #33511a, 0 0 5px #33511a; }
 #skala-zeiger { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--tinte); box-shadow: 0 0 0 2px #fffaf0; }
 #skala.treffer { background: #dcebc2; border-color: #45661f; }
 #skala.daneben { background: #f0c4b6; border-color: #a93522; }
 #skala.daneben #skala-zeiger { background: #a93522; }
+.xp-plus { position: absolute; top: -66px; transform: translateX(-50%); padding: 3px 11px 4px; border-radius: 14px; background: #52702f; color: #fff; font: 700 19px/1.1 var(--kopf); white-space: nowrap; pointer-events: none; animation: xp-steigt .8s ease-out forwards; }
+@keyframes xp-steigt { 0% { opacity: 0; margin-top: 14px; } 15% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }
 #tun-uebung .zeile { display: flex; justify-content: space-between; font-size: 14px; color: var(--tinte2); }
 #tun-uebung .balken { width: 100%; margin-top: 3px; }
 #tun-uebung .balken i { background: var(--gruen); transition: width .15s; }
@@ -201,5 +204,12 @@ button.warnung { background: #a93522; color: #fff; }
 @media (max-width: 760px) { #handel-teile { grid-template-columns: 1fr; overflow: auto; } #erklaerung { min-height: 0; order: -1; } .baum { min-width: 560px; } .spalten { grid-template-columns: 1fr; } #ziel { font-size: 15px; top: 74px; max-width: 80vw; } }
 @media (max-height: 820px) { #erklaerung { min-height: 400px; } .baum h3 { margin-bottom: 7px; } .baum .ware { margin-bottom: 16px; } .ware { padding: 7px 5px 5px; gap: 1px; } .baum .kette::after { bottom: -20px; height: 16px; } .bild { width: 42px; height: 42px; } .ware b { font-size: 15px; min-height: 1.9em; } .regal h3 { margin-bottom: 5px; } }
 @media (max-height: 700px) { #erklaerung { min-height: 380px; } .regal { gap: 9px; } .bild { width: 34px; height: 34px; } #handel .karte { padding: 13px 20px 14px; } #handel-teile { margin-top: 7px; } .baum .ware { margin-bottom: 11px; padding-top: 5px; } .baum .kette::after { bottom: -15px; height: 11px; } }
+@media (max-height: 640px) {
+  /* Flache Fenster, zum Beispiel am Tablet mit Browserleisten: Bild und Preis nebeneinander, dann passen alle vier Reihen */
+  .baum .ware { grid-template: "bild preis" auto "name name" auto / auto auto; justify-content: center; align-items: center; column-gap: 8px; padding: 4px 4px 3px; }
+  .baum .ware b { grid-area: name; font-size: 14.5px; min-height: 2.3em; } .baum .ware .preis { grid-area: preis; } .baum .bild { grid-area: bild; width: 30px; height: 30px; padding: 3px; }
+  .baum h3 { margin-bottom: 4px; }
+  #erklaerung { min-height: 0; padding: 9px 13px 11px; } #erklaerung p { margin-bottom: 8px; font-size: 15px; line-height: 1.35; } #was-kopf { margin-bottom: 7px; } #was-kopf .bild { width: 46px; height: 46px; } #was-aendert, #was-hilft { margin-bottom: 8px; }
+}
 @media (max-height: 620px) { .karte { padding: 16px 22px; } h1 { font-size: 30px; } #unten { bottom: 5vh; } }
-@media (prefers-reduced-motion: reduce) { .plus { animation-duration: .01s; animation-delay: 1s; } #hand.plus1, #meldung.da { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .plus, .xp-plus { animation-duration: .01s; animation-delay: 1s; } #hand.plus1, #meldung.da { animation: none; } }

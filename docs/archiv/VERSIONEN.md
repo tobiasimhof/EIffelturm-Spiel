@@ -4,13 +4,35 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.10.0 sind fertig.** Als Nächstes probiert Tobias sie aus. Die Reihenfolge unten ist ein Vorschlag, freigegeben ist davon noch nichts.
+**Stand: v0.8.0 bis v0.11.0 sind fertig.** Mit Tobias besprochen ist die Reihenfolge, freigegeben ist davon noch nichts.
 
-1. **v0.11.0 – Laufband für das Tempo:** zweites Gerät im selben Park, wieder mit XP. Klein, und man spürt es auf jedem Weg sofort.
-2. **v0.12.0 – Der zweite Bereich:** Nach dem ersten Pfeiler öffnet sich der nächste. Eine Sammelstation am Boden, lange Förderbänder vom Anfangsbereich dorthin. Das füllt die Zeit, in der es bisher nichts mehr zu kaufen gibt. Vorher mit „Grill Me“ klären.
-3. **v0.13.0 – Hinauf auf den Turm:** Kran, Treppe und Träger selbst einsetzen. Dazu Springen und die Sprungkraft mit einer Stelle zum Hinüberspringen.
-4. **v0.14.0 – Arbeiter:** der dritte Händler mit wechselndem Angebot, danach der Streik mit dem Wasserschlauch.
-5. **Danach:** Poliermaschine und Glück, dann die Baustelle beleben (Werkhallen, Wasserturm, Pausenplatz, bisher als v0.11.0 geplant).
+1. **v0.12.0 – Sammelstation am ersten Pfeiler:** ersetzt den Seilzug als Ablageort. Eisen dort ablegen oder direkt an einem der vier Füße einsetzen. Vorschlag: Wer selbst einsetzt, bekommt etwas mehr Geld, den Rest zieht der Seilzug von der Sammelstation hoch. Vom Boden erreicht man nur etwa die ersten 64 Träger (die Füße und die untersten Eckstiele). Vorher mit „Grill Me“ klären.
+2. **Danach – der zweite Bereich:** Nach dem ersten Pfeiler öffnet sich der nächste, mit langen Förderbändern vom Anfangsbereich zu seiner Sammelstation. Das füllt die Zeit, in der es bisher nichts mehr zu kaufen gibt.
+3. **Danach – hinauf auf den Turm:** Kran, Treppe und Träger oben selbst einsetzen. Erst dann kommen Laufband (Tempo) und Sprungkraft in den Trainingspark.
+4. **Arbeiter:** der dritte Händler mit wechselndem Angebot, sobald es richtig um Maschinen geht. Danach der Streik mit dem Wasserschlauch.
+5. **Später:** Poliermaschine und Glück, dann die Baustelle beleben (Werkhallen, Wasserturm, Pausenplatz).
+
+## v0.11.0 – Training ohne Stopp, höhere Prämien (24.12.2026)
+
+**Plan (freigegeben, mit einer Änderung von Tobias):** Der Zeiger im Training läuft weiter, ein schmalerer Bereich bringt mehr XP. Ab 112 Trägern gibt es mehr Prämie. Das Fenster „Upgrades“ passt am Tablet ganz ins Bild und erklärt, was fürs Automatisieren fehlt. Tobias wollte die Stufen stärker steigern: Stärke 2 nach etwa 25, Stärke 3 nach etwa 32 Sekunden.
+
+**Was** ([Bild](entwuerfe/v0.11.0-training-und-techbaum.jpg))
+- **Training ohne Stopp:** Der Zeiger bleibt nie stehen, der nächste grüne Bereich ist sofort da. „+2 XP“ steigt nur kurz am Zeiger auf. Nach einem Fehler läuft er auch weiter, aber 0,6 Sekunden lang zählt kein Klick.
+- **Mehr XP bei schmalerem Bereich:** 2, 2, 2, 3, 3, 4, 4, dann immer 5. Wie viel er bringt, steht im grünen Bereich. Nach einem Fehler wieder breit und 2.
+- **XP je Stufe:** 80, 105, 140, 180 (vorher 30, 45, 70, 90). Wer etwa neun von zehn Mal trifft, braucht 25, 32, 41 und 52 Sekunden, also je Stufe rund 1,3-mal so lang.
+- **Prämien:** ab dem 4. Abschnitt 65, 70, 70, dann 75 (vorher 34, 40, 46, dann 50). Die späteren steigen leicht mit. Zusammen 1.917 statt 1.567 Geld.
+- **Fenster „Upgrades“:** Ist wenig Höhe da, stehen Bild und Preis nebeneinander. So sind alle vier Reihen ohne Rollen zu sehen.
+- **Hinweis bei gesperrten Maschinen:** nennt jetzt die Große Walzstraße. Sie ist das Einzige, was man dafür braucht.
+
+**Warum**
+- Das Anhalten nach jedem Treffer hat gebremst. Und zwischen 20 und 45 Minuten musste man für jeden Kauf lange sammeln.
+
+**Alte Spielstände** laufen weiter, Stärke und XP bleiben. Der Balken wirkt nur kürzer, weil jede Stufe jetzt mehr braucht.
+
+**Geprüft**
+- 46 Regel-Tests (neu: Der Zeiger bleibt nie stehen) und alle 7 Browser-Läufe. Der Techbaum wird jetzt auch bei 1206 × 550, 1280 × 600 und 1280 × 660 geprüft. Bilder angesehen.
+- Dauer der Stufen mit nachgeahmten Spielern gemessen: normal geübt 23, 30, 39, 49 Sekunden, etwas ungenauer 28, 36, 49, 61. Wer immer trifft: 16, 21, 27, 31. Wildes Drücken dauert mehr als viermal so lang wie normales Zielen.
+- Bot: Automatisieren nach 41 Minuten (vorher 51), Pfeiler nach 1,8 Stunden (vorher 1,9), höchstens 4,7 Minuten zwischen zwei Käufen. Nach den Prämien bei 112, 160, 208, 280 und 342 Trägern kauft er jedes Mal gleich zwei oder drei Sachen. Ohne Training: 42 Minuten.
 
 ## v0.10.0 – Trainingspark (24.12.2026)
 
