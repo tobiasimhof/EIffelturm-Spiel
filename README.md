@@ -8,12 +8,12 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.5.1 vom 24.12.2026 (nur Doku, das Spiel ist auf dem Stand von v0.5.0) |
-| **Letzter Schritt** | Die neue Anfangsphase: Erz und Kohle losschlagen, immer besseres Werkzeug, Formen, Ofen und Walze Schritt für Schritt bis 5. Nach etwa 45 bis 60 Minuten öffnet sich das Automatisieren. |
-| **Nächster Schritt** | v0.6.0: Umstellung auf die Ich-Perspektive (First Person). Der Plan wartet auf Tobias' OK. Danach wird die Grafik aus der Nähe verbessert. Plan und Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.6.0 vom 24.12.2026 |
+| **Letzter Schritt** | Umstellung auf die Ich-Perspektive (First Person): Hände, Werkzeug und Getragenes im Bild. Bedient wird, worauf man schaut. |
+| **Nächster Schritt** | v0.7.0: Bauabschnitte mit Prämie (freigegeben). Danach schaut sich Tobias beides an. Dann folgen zusammen v0.8.0 (Grafik aus der Nähe) und v0.9.0 (Automatisieren verständlich machen). Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff und jeden Schlag, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
@@ -21,7 +21,7 @@
 2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels
-5. **Prämien:** Soll ein fertiger Bauabschnitt am Turm eine Prämie bringen, mit der man sich gleich das nächste Werkzeug kaufen kann? Vorschlag im Ausblick (v0.8.0).
+5. **Ich-Perspektive:** Fühlt sich das Zielen leicht an? Wird jemandem beim Laufen schwindelig (dann Sichtfeld und Wippen im Menü ändern)?
 6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
@@ -36,7 +36,7 @@
 | [`index.html`](index.html) | Die Startseite des Spiels mit Startbild, Anzeigen und Menü |
 | [`src/daten/`](src/daten/) | Preise, Zeiten, Mengen, Bauteilliste des Turms |
 | [`src/regeln/`](src/regeln/) | Spielregeln: Herstellung, Kaufen, Hinstellen, Förderbänder, Speichern |
-| [`src/welt3d/`](src/welt3d/) | Alles Sichtbare in 3D: Figur, Baustelle, Turm, Licht |
+| [`src/welt3d/`](src/welt3d/) | Alles Sichtbare in 3D: Hände, Baustelle, Turm, Licht |
 | [`src/oberflaeche/`](src/oberflaeche/) | Anzeigen, Menüs, Fenster zum Kaufen |
 | [`src/steuerung/`](src/steuerung/) | Maus, Tastatur, Kamera |
 | [`assets/`](assets/) | Modelle und Sounds, die wirklich im Spiel sind |

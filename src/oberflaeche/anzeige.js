@@ -43,16 +43,14 @@ export function baueAnzeige() {
     },
     // Liegt das Ziel außerhalb des Bildes, zeigt ein Pfeil am Rand die Richtung
     richtung(p) {
-      const weg = !!p && (p.hinten || Math.abs(p.x) > 1 || Math.abs(p.y) > 1);
+      const weg = !!p && (p.hinten || Math.abs(p.x) > 1);
       zeige('richtung', weg);
       if (!weg) return;
-      const rechts = p.hinten || Math.abs(p.x) > 1 ? Math.sign(p.seite) || 1 : 0;
-      const hoch = rechts ? 0 : Math.sign(p.y);
-      const y = p.hinten ? 0 : Math.max(-0.5, Math.min(0.5, p.y));
+      const rechts = p.seite >= 0, y = p.hinten ? 0 : Math.max(-0.5, Math.min(0.5, p.y));
       const o = el('richtung');
-      o.style.left = rechts ? (rechts > 0 ? 'calc(100% - 44px)' : '44px') : `${(p.x + 1) * 50}%`;
-      o.style.top = rechts ? `${(1 - y) * 50}%` : hoch > 0 ? '104px' : 'calc(100% - 110px)';
-      o.style.setProperty('--dreh', rechts ? (rechts > 0 ? '90deg' : '-90deg') : hoch > 0 ? '0deg' : '180deg');
+      o.style.left = rechts ? 'calc(100% - 44px)' : '44px';
+      o.style.top = `${(1 - y) * 50}%`;
+      o.style.setProperty('--dreh', rechts ? '90deg' : '-90deg');
     },
     // umstellen: { art, was } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
@@ -96,6 +94,11 @@ export function baueAnzeige() {
         if (alt.haelt !== haelt) { alt.haelt = haelt; el('tun').classList.toggle('haelt', haelt); }
       }
       zeige('klick', klick);
+      // Der Punkt in der Mitte: wird zum Ring, wenn man hier etwas tun kann. Der Ring füllt sich beim Schlagen und Walzen
+      const ring = aktion ? 'an' : bau || zug ? (nein ? 'nein' : 'an') : '';
+      if (alt.ring !== ring) { alt.ring = ring; el('punkt').className = ring; }
+      const voll = Math.round((aktion?.dauer ? s.arbeit?.fortschritt ?? 0 : aktion?.schlag ? s.los[aktion.art] : 0) * 100);
+      if (alt.voll !== voll) { alt.voll = voll; el('punkt').style.setProperty('--voll', `${voll}%`); }
     },
   };
 }

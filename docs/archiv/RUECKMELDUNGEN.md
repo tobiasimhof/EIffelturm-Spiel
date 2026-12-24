@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – Freigabe für v0.6.0 und v0.7.0
+
+- Der Plan für die Ich-Perspektive ist freigegeben.
+- Reihenfolge getauscht: Die Prämien für fertige Bauabschnitte kommen direkt danach (jetzt v0.7.0). Beides soll in einem Zug entstehen, dann schaut Tobias es sich an.
+- Grafik aus der Nähe (jetzt v0.8.0) und das verständliche Automatisieren (v0.9.0) gehören zusammen und kommen als nächster Block.
+
+**Daraus wurde:** v0.6.0 und v0.7.0, Entscheidungen ab Nr. 80.
+
 ## 24.12.2026 – zu v0.5.0, nach dem ersten Anspielen
 
 - Der Start wirkt viel besser, die neue Anfangsphase war die richtige Entscheidung. Der Ton gefällt.

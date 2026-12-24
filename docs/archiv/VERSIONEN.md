@@ -4,18 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick (noch nicht freigegeben)
 
-**v0.6.0 – Ich-Perspektive (First Person)**
-- Man sieht mit den Augen der Figur. Die bisherige Ansicht von hinten fällt weg.
-- Hände, Werkzeug und Getragenes sind im Bild: Hacke in der Hand, Korb und Eimer vor sich, Schubkarre zum Schieben, Kelle rechts, Träger auf der Schulter. Man sieht den eigenen Schatten.
-- Ein Punkt in der Bildmitte zeigt, was man gerade bedient. Bisher war es immer die nächste Station.
-- Formen, Maschinen und Bänder stellt man dorthin, wo man hinschaut.
-- Mit dem Stift: ziehen zum Umsehen, eine Station antippen bedient sie.
-- Im Menü: Sichtfeld einstellbar, Wackeln beim Gehen abschaltbar, damit niemandem schlecht wird.
-- Preise, Zeiten und Wege bleiben gleich, damit die Anfangsphase gleich lang bleibt.
+**v0.7.0 – Bauabschnitte mit Prämie** *(freigegeben, wird direkt nach v0.6.0 umgesetzt)*: Der Pfeiler wird in Abschnitte geteilt. Ein fertiger Abschnitt bringt auf einen Schlag so viel Geld, dass man sich gleich das nächste Werkzeug kaufen kann. Preise neu messen, damit die Anfangsphase bei 45 bis 60 Minuten bleibt. Das Geld je Träger bleibt unabhängig von der Höhe (Nr. 48), die Prämie kommt dazu.
 
-**v0.7.0 – Grafik aus der Nähe:** Holz, Eisen und Ziegel mit sichtbarem Material, bessere Modelle der Stationen, wärmeres Licht, leuchtendes Eisen, Boden mit Spuren und Bohlen. Vorschlag unter „Aussehen“ in `SPIEL.md`.
-
-**v0.8.0 – Bauabschnitte mit Prämie:** Der Pfeiler wird in Abschnitte geteilt. Ein fertiger Abschnitt bringt auf einen Schlag so viel Geld, dass man sich gleich das nächste Werkzeug kaufen kann. Preise neu messen, damit die Anfangsphase bei 45 bis 60 Minuten bleibt. Noch zu klären: Das Geld je Träger bleibt unabhängig von der Höhe (Nr. 48), die Prämie käme dazu.
+**v0.8.0 – Grafik aus der Nähe:** Holz, Eisen und Ziegel mit sichtbarem Material, bessere Modelle der Stationen, wärmeres Licht, leuchtendes Eisen, Boden mit Spuren und Bohlen. Vorschlag unter „Aussehen“ in `SPIEL.md`. Wird zusammen mit v0.9.0 angegangen.
 
 **v0.9.0 – Automatisieren verständlich machen**
 - Freischalten bei den Upgrades und Kaufen beim Händler für Werkzeuge bleiben getrennt, auch beim Greifarm. Nach dem Freischalten sagt eine Meldung, wo man die Maschine kauft.
@@ -23,6 +14,34 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
 
 **v0.10.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+
+## v0.6.0 – Ich-Perspektive (24.12.2026)
+
+**Plan (freigegeben):** Man sieht mit den Augen der Figur, die Ansicht von hinten fällt weg. Hände, Werkzeug und Getragenes sind im Bild. Ein Punkt in der Mitte zeigt, was man bedient. Preise, Zeiten und Wege bleiben gleich.
+
+**Was**
+- **Ansicht:** Augenhöhe der Figur, Umsehen in alle Richtungen bis fast senkrecht nach oben und unten. Der Abstand per Mausrad ist weg. Auf dem Startbild sieht man die Baustelle weiter von außen.
+- **Hände:** Handschuhe mit Werkzeug rechts, Brocken, Korb oder Eimer links und sichtbar gefüllt. Die Schubkarre schiebt man vor sich her, die Kelle hält man mit beiden Händen, Blöcke trägt man vor dem Bauch, Träger auf der Schulter. Beim Walzen drehen beide Hände an einer Kurbel. Beim Wechseln gehen die Hände kurz nach unten.
+- **Eigener Schatten** am Boden, mit dem, was man trägt.
+- **Zielen:** Bedient wird, worauf man schaut. Der Punkt wird zum Ring, sobald man etwas tun kann, und der Ring füllt sich beim Schlagen und Walzen. Man muss nicht genau treffen: Schaut man nur ungefähr hin, zählt die Station, an der es etwas zu tun gibt.
+- **Losschlagen:** Brocken und Staub kommen dort heraus, wo man hinschaut, dazu ein kleiner Ruck im Bild.
+- **Hinstellen und Förderbänder:** immer dort, wo man hinschaut. Ein Band zieht man lang, indem man zum Ziel schaut.
+- **Stift:** Eine Station antippen bedient genau diese. Bänder zeichnet man weiter direkt auf den Boden.
+- **Menü:** „Sichtfeld“ (50 bis 90 Grad, am Anfang 65) und „Wippen beim Gehen“. Wer am Gerät weniger Bewegung eingestellt hat, bei dem ist das Wippen von Anfang an aus.
+- **Pfeil:** Kommt man dem Ziel näher, rückt er auf Augenhöhe. Schaut man es an, verschwindet er.
+
+**Anders als im Plan**
+- Die Hände werden über die Welt gezeichnet. So steckt das Werkzeug nie im Haufen oder in einer Wand.
+- Beim Hinstellen und Verlegen sind die Hände ausgeblendet, damit man den Boden sieht.
+
+**Warum**
+- Man ist mehr im Spiel. Ofen, Haufen und vor allem der Turm wirken deutlich größer.
+
+**Geprüft**
+- 30 Regel-Tests, davon 4 neue zum Zielen. Einer geht von allen Seiten an jede Station und prüft, dass Davorstehen und Hinsehen genügt.
+- Alle 6 Browser-Läufe mit Maus, Tastatur und Stift, angepasst an das Zielen. Der erste und der letzte Träger wurden in der neuen Ansicht komplett durchgespielt.
+- Über 30 Bilder angesehen: jedes Werkzeug, jeder Behälter, jeder Arbeitsschritt, Turm, Händler, Hinstellen, Bänder.
+- Die Spielregeln sind unverändert, damit auch die Dauer: Der Bot automatisiert weiter nach 44 bis 46 Minuten.
 
 ## v0.5.1 – Entscheidung für die Ich-Perspektive (24.12.2026, nur Doku)
 

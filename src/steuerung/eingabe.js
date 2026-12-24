@@ -2,7 +2,7 @@
 //
 // Maus: ins Bild klicken fängt den Zeiger, dann einfach umsehen. Linke Taste = E.
 // Stift oder Finger (und Maus, wenn das Fangen nicht geht): ziehen, um sich umzusehen,
-// antippen = E drücken, ruhig liegen lassen = E halten.
+// antippen = E drücken, und zwar für das, was man antippt. Ruhig liegen lassen = E halten.
 // Beim Verlegen eines Förderbands zeichnet der Stift direkt auf den Boden.
 
 const TASTEN = {
@@ -15,8 +15,9 @@ const TIPP_WEG = 9, TIPP_ZEIT = 350, HALTEN_AB = 230; // Pixel und Millisekunden
 
 export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
   const gedrueckt = new Set(), geklickt = new Set();
-  let dx = 0, dy = 0, rad = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
+  let dx = 0, dy = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
   let malt = false, punkt = null, punktWeg = false; // wohin der Stift zeigt, in Pixeln
+  let tipp = null; // was der Stift zuletzt angetippt hat, in Pixeln
   const gefangen = () => document.pointerLockElement === leinwand;
   const runter = (t) => { if (!gedrueckt.has(t)) geklickt.add(t); gedrueckt.add(t); };
   const hoch = (t) => gedrueckt.delete(t);
@@ -29,7 +30,6 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
       return;
     }
     if (!aktiv || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === '+' || e.key === '-') { rad += e.key === '+' ? -1 : 1; return; }
     const t = wofuer(e);
     if (!t) return;
     e.preventDefault();
@@ -56,7 +56,7 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     zieht = { id: e.pointerId, x: e.clientX, y: e.clientY, weg: 0, seit: performance.now(), haelt: false, stumm: kannFangen };
     if (!kannFangen) {
       const meins = zieht;
-      meins.warte = setTimeout(() => { if (zieht === meins && meins.weg < TIPP_WEG) { meins.haelt = true; runter('tun'); } }, HALTEN_AB);
+      meins.warte = setTimeout(() => { if (zieht === meins && meins.weg < TIPP_WEG) { meins.haelt = true; tipp = { x: meins.x, y: meins.y }; runter('tun'); } }, HALTEN_AB);
     }
     try { leinwand.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
   });
@@ -81,14 +81,14 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     if (zieht.malt) { hoch('tun'); zieht = null; punktWeg = e.pointerType !== 'mouse'; return; }
     clearTimeout(zieht.warte);
     if (zieht.haelt) hoch('tun');
-    else if (e.type === 'pointerup' && aktiv && !zieht.stumm && zieht.weg < TIPP_WEG && performance.now() - zieht.seit < TIPP_ZEIT) geklickt.add('tun');
+    else if (e.type === 'pointerup' && aktiv && !zieht.stumm && zieht.weg < TIPP_WEG && performance.now() - zieht.seit < TIPP_ZEIT) { geklickt.add('tun'); tipp = { x: zieht.x, y: zieht.y }; }
     zieht = null;
   };
   leinwand.addEventListener('pointerup', los);
   leinwand.addEventListener('pointercancel', los);
   leinwand.addEventListener('pointerleave', () => { if (!zieht) punkt = null; });
   leinwand.addEventListener('contextmenu', (e) => e.preventDefault());
-  leinwand.addEventListener('wheel', (e) => { if (aktiv) rad += Math.sign(e.deltaY) * Math.min(1.5, Math.abs(e.deltaY) / 80); e.preventDefault(); }, { passive: false });
+  leinwand.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
 
   // Die Hinweise unten im Bild sind auch Knöpfe
   for (const [t, o] of Object.entries(knoepfe)) {
@@ -114,7 +114,7 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
       aktiv = an;
       gedrueckt.clear(); geklickt.clear();
       if (zieht) clearTimeout(zieht.warte);
-      zieht = null; punkt = null; dx = dy = rad = 0;
+      zieht = null; punkt = tipp = null; dx = dy = 0;
       if (!an && gefangen()) document.exitPointerLock();
     },
     // Kann der Browser den Zeiger nicht fangen (manche Tablets), bleibt das Ziehen
@@ -122,10 +122,10 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     ist: (t) => gedrueckt.has(t),
     // Beim Verlegen eines Bandes zeichnen Stift und Finger, statt die Kamera zu drehen
     malen(an) { if (malt !== an) { malt = an; punkt = null; } },
-    // Bewegung und Klicks seit dem letzten Bild
+    // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt
     hole() {
-      const r = { dx, dy, rad, klicks: new Set(geklickt), punkt };
-      dx = dy = rad = 0; geklickt.clear();
+      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp };
+      dx = dy = 0; tipp = null; geklickt.clear();
       if (punktWeg) { punkt = null; punktWeg = false; }
       return r;
     },

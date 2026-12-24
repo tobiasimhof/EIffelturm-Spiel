@@ -35,6 +35,8 @@ export const GELD = { jeTraeger: 1 };
 export const FIGUR = {
   tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß)
   radius: 0.24,
+  auge: 0.84, // Augenhöhe
+  schritt: 0.29, // Sekunden je Schritt, für Ton und Wippen
   reichweite: 0.75, // so nah muss man am Rand einer Station stehen
 };
 

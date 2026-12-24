@@ -1,4 +1,4 @@
-// Maus, Mausrad, Tasten, Esc-Menü, Einstellungen, Von-vorn-Knopf
+// Maus, Zielen, Tasten, Esc-Menü, Einstellungen, Von-vorn-Knopf
 
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
@@ -6,7 +6,8 @@ const { starte } = require('./hilfe.cjs');
 (async () => {
   const t = await starte({ breite: 960, hoehe: 540 });
   const { seite } = t;
-  const hole = () => seite.evaluate(() => { const s = window.__spiel; return { w: s.kamera.drehung, n: s.kamera.neigung, a: s.kamera.abstand, z: s.zustand, zeit: s.stand.spielzeit, f: { ...s.stand.figur }, lock: !!document.pointerLockElement, klick: !document.getElementById('klick').hidden, menue: !document.getElementById('menue').hidden }; });
+  const hole = () => seite.evaluate(() => { const s = window.__spiel; return { w: s.kamera.drehung, n: s.kamera.neigung, z: s.zustand, zeit: s.stand.spielzeit, f: { ...s.stand.figur }, lock: !!document.pointerLockElement, klick: !document.getElementById('klick').hidden, menue: !document.getElementById('menue').hidden }; });
+  const klick = async () => { await seite.mouse.down(); await seite.mouse.up(); };
   const kurz = (ms = 350) => seite.waitForTimeout(ms);
   try {
     await t.oeffne();
@@ -23,13 +24,8 @@ const { starte } = require('./hilfe.cjs');
     await seite.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: 20, movementY: 8, pointerType: 'mouse' })); });
     await kurz();
     let b = await hole();
-    assert.ok(b.w < a.w - 0.05, 'Maus nach rechts dreht nach rechts'); assert.ok(b.n > a.n + 0.02, 'Maus nach unten kippt die Kamera');
-    await seite.mouse.wheel(0, 240); await kurz();
-    let c = await hole();
-    assert.ok(c.a > b.a * 1.2, 'Mausrad: weiter weg');
-    await seite.keyboard.press('+'); await seite.keyboard.press('+'); await seite.keyboard.press('+'); await kurz();
-    assert.ok((await hole()).a < c.a * 0.8, 'Plus: näher heran');
-    b = await hole();
+    assert.ok(b.w < a.w - 0.05, 'Maus nach rechts dreht nach rechts'); assert.ok(b.n > a.n + 0.02, 'Maus nach unten schaut nach unten');
+    assert.ok(Math.abs(Math.atan2(Math.sin(b.f.blick - b.w - Math.PI), Math.cos(b.f.blick - b.w - Math.PI))) < 1e-6, 'die Figur dreht sich mit');
     await seite.keyboard.down('ArrowRight'); await kurz(); await seite.keyboard.up('ArrowRight'); await kurz(150);
     assert.ok((await hole()).w < b.w - 0.2, 'Pfeiltaste dreht die Kamera');
 
@@ -37,7 +33,7 @@ const { starte } = require('./hilfe.cjs');
     // (in Zeitlupe, weil Tasten auf einem ausgelasteten Testrechner verzögert ankommen)
     await seite.evaluate(() => { window.__spiel.tempo = 0.1; });
     for (const [taste, vor, rechts] of [['w', 1, 0], ['s', -1, 0], ['d', 0, 1], ['a', 0, -1]]) {
-      await seite.evaluate(() => { const s = window.__spiel; s.kamera.drehe(s.kamera.drehung - 0.9, 0, 0); Object.assign(s.stand.figur, { x: -1, z: 3 }); });
+      await seite.evaluate(() => { const s = window.__spiel; s.kamera.schaue(0.9); Object.assign(s.stand.figur, { x: -1, z: 3 }); });
       a = await hole();
       await seite.keyboard.down(taste); await kurz(200); await seite.keyboard.up(taste); await kurz(150);
       b = await hole();
@@ -48,9 +44,23 @@ const { starte } = require('./hilfe.cjs');
     }
 
     await seite.evaluate(() => { window.__spiel.tempo = 1; });
+    // Bedient wird, worauf man schaut: hier stehen Ofen und Form nebeneinander
+    const ring = () => seite.evaluate(() => document.getElementById('punkt').className);
+    await seite.evaluate(() => Object.assign(window.__spiel.stand.figur, { x: -1.9, z: -0.7 }));
+    for (const [art, wohin] of [['ofen', 'ofen'], ['form', [-0.9, 0.17, -1.2]]]) {
+      await t.blicke(wohin);
+      await seite.waitForFunction((a) => window.__spiel.hier()?.art === a, art);
+    }
+    await seite.evaluate(() => window.__spiel.kamera.schaue(Math.PI));
+    await seite.waitForFunction(() => !window.__spiel.hier() && document.getElementById('tun').hidden);
+    assert.equal(await ring(), '', 'wegschauen: nichts zu tun');
+
     // Linke Maustaste = E: ein Klick ist genau ein Schlag, beim Walzen hält man sie
+    // Der ferngesteuerte Browser meldet bei jedem Klick auch eine Bewegung. Die Hand soll hier aber ruhig bleiben
+    await seite.evaluate(() => { window.__ruhig = (e) => e.stopImmediatePropagation(); window.addEventListener('pointermove', window.__ruhig, true); });
     await seite.evaluate(() => Object.assign(window.__spiel.stand.figur, { x: -5.3, z: 1.3 }));
-    await seite.waitForFunction(() => window.__spiel.hier()?.schluessel === 'erz');
+    await t.blicke('erz');
+    await seite.waitForFunction(() => window.__spiel.hier()?.schluessel === 'erz' && document.getElementById('punkt').className === 'an');
     assert.ok((await hole()).lock);
     await seite.mouse.down();
     await seite.waitForFunction(() => window.__spiel.stand.los.erz > 0, null, { timeout: 10000 });
@@ -59,16 +69,18 @@ const { starte } = require('./hilfe.cjs');
     assert.equal(await seite.evaluate(() => document.getElementById('schlag-balken').style.width), '10%');
     await seite.mouse.up();
     // Noch neun Klicks, dann hat man ein Kilo in der Hand
-    for (let i = 2; i < 10; i++) { await seite.mouse.click(480, 270); await seite.waitForFunction((n) => Math.round(window.__spiel.stand.los.erz * 10) >= n, i, { timeout: 10000 }); await kurz(270); }
+    for (let i = 2; i < 10; i++) { await klick(); await seite.waitForFunction((n) => Math.round(window.__spiel.stand.los.erz * 10) >= n, i, { timeout: 10000 }); await kurz(270); }
     assert.equal(await seite.evaluate(() => window.__spiel.stand.hand), null);
-    await seite.mouse.click(480, 270);
+    await klick();
     await seite.waitForFunction(() => window.__spiel.stand.hand?.art === 'erz' && document.getElementById('hand-text').textContent === 'Erz, 1 kg', null, { timeout: 10000 });
     await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: 1.9, z: -0.3 }); window.__spiel.stand.hand = null; window.__spiel.stand.walzwerk.bloecke = 1; });
+    await t.blicke('walzwerk');
     await seite.waitForFunction(() => !document.getElementById('tun-halten').hidden);
     await seite.mouse.down();
     await seite.waitForFunction(() => window.__spiel.stand.walzwerk.traeger === 1, null, { timeout: 20000 });
     await seite.mouse.up();
     assert.equal(await seite.evaluate(() => window.__spiel.stand.hand), null);
+    await seite.evaluate(() => window.removeEventListener('pointermove', window.__ruhig, true));
     // Menü mit Esc, das Spiel steht still
     await seite.keyboard.press('Escape'); await kurz(500);
     a = await hole();
@@ -77,8 +89,10 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.down('w'); await kurz(500); await seite.keyboard.up('w');
     b = await hole();
     assert.equal(b.zeit, a.zeit, 'in der Pause läuft keine Zeit'); assert.deepEqual(b.f, a.f);
-    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten');
+    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
     assert.equal(await seite.textContent('#laut-wert'), '25 %');
+    assert.equal(await seite.textContent('#sichtfeld-wert'), '80°');
+    assert.equal(await seite.evaluate(() => window.__spiel.kamera.kamera.fov), 80, 'das Sichtfeld ändert sich sofort');
     await seite.click('#speichern');
     assert.equal(await seite.textContent('#gespeichert'), 'Gespeichert');
     await seite.click('#weiter'); await kurz(500);
@@ -98,7 +112,7 @@ const { starte } = require('./hilfe.cjs');
 
     // Einstellungen überleben das Neuladen
     await t.oeffne();
-    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked]), ['25', '200', false]);
+    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, '80', false]);
     await seite.click('#spielen'); await kurz(500);
     assert.ok((await seite.evaluate(() => window.__spiel.klang.geladen())) > 20, 'Geräusche sind geladen');
     // Von vorn beginnen fragt nach

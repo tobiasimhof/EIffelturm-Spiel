@@ -9,6 +9,7 @@ const { starte } = require('./hilfe.cjs');
 
 async function spiele(anzahl) {
   const { wegpunkt } = await import('/tests/bot.js');
+  const { abstandZu } = await import('/src/regeln/bewegung.js');
   const { FEST } = await import('/src/daten/baustelle.js');
   const s = window.__spiel, unten = new Set(), texte = new Set();
   const taste = (art, k) => window.dispatchEvent(new KeyboardEvent(art, { code: `Key${k}`, key: k.toLowerCase(), bubbles: true }));
@@ -18,17 +19,22 @@ async function spiele(anzahl) {
   };
   const sichtbar = (id) => !document.getElementById(id).hidden;
   let klickPause = 0;
+  // Wie ein Mensch: mit der Maus hinschauen, höchstens ein Stück je Bewegung
+  const schaue = (p, hoch) => {
+    const f = s.stand.figur, w = s.kamera.drehung - Math.atan2(f.x - p.x, f.z - p.z), n = Math.atan2(0.84 - hoch, Math.hypot(f.x - p.x, f.z - p.z)) - s.kamera.neigung;
+    const dx = Math.atan2(Math.sin(w), Math.cos(w)) / 0.0026, dy = n / 0.0026;
+    for (let i = 0; i < 4; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: dx / 4, movementY: dy / 4, pointerType: 'mouse' }));
+  };
   return new Promise((fertig) => {
     const uhr = setInterval(() => {
       if (s.stand.platziert >= anzahl) { clearInterval(uhr); halte(); s.tempo = 1; fertig([...texte].sort()); return; }
       const { ziel, text } = s.naechster(), st = s.stationen().find((x) => x.schluessel === ziel);
       if (s.hier()?.schluessel !== ziel) {
-        // Wie ein Mensch: mit der Maus zum Ziel schauen und W drücken
         s.tempo = 1;
-        const f = s.stand.figur, p = wegpunkt(f, st, [...FEST, ...s.stationen().filter((x) => x.baute)]);
-        const w = s.kamera.drehung - Math.atan2(f.x - p.x, f.z - p.z), dx = Math.atan2(Math.sin(w), Math.cos(w)) / 0.0026;
-        for (let i = 0; i < 4; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: dx / 4, movementY: 0, pointerType: 'mouse' }));
-        halte('W');
+        const f = s.stand.figur;
+        // Nah genug: stehen bleiben und die Station anschauen. Sonst zum nächsten Wegpunkt laufen
+        if (abstandZu(st, f.x, f.z).d < 0.6) { halte(); schaue(st, st.h / 2); }
+        else { schaue(wegpunkt(f, st, [...FEST, ...s.stationen().filter((x) => x.baute)]), 0.7); halte('W'); }
       } else if (!sichtbar('tun')) { halte(); s.tempo = /^Warte/.test(text) ? 3 : 1; }
       else if (sichtbar('tun-halten')) {
         // Beim Halten und Warten vorspulen, die Zeiten prüfen die Regel-Tests

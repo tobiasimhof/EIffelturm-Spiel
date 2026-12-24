@@ -13,7 +13,7 @@ const { starte } = require('./hilfe.cjs');
   // Bei gefangener Maus kommen die Bewegungen hier so an, wie eine echte Maus sie liefert
   const maus = (x, y) => s(([a, b]) => { for (let i = 0; i < 6; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: a / 6, movementY: b / 6, pointerType: 'mouse' })); }, [x, y]);
   const knopf = (art) => s((a) => document.getElementById('bild').dispatchEvent(new PointerEvent(a, { button: 0, pointerType: 'mouse' })), art);
-  const drehe = (w, n) => s(([a, b]) => { const k = window.__spiel.kamera; k.drehe(k.drehung - a, b - k.neigung, 0); }, [w, n]);
+  const drehe = (w, n) => s(([a, b]) => window.__spiel.kamera.schaue(a, b), [w, n]);
   try {
     await t.oeffne();
     await seite.click('#spielen');
@@ -43,8 +43,8 @@ const { starte } = require('./hilfe.cjs');
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
     await maus(260, 0);
+    await bis((w) => w - window.__spiel.kamera.drehung > 0.6, blick); // man zieht das Band, indem man zum Ziel schaut
     await bis(() => /^Dafür brauchst du \d+ Stück, du hast 3$/.test(document.getElementById('tun-text').textContent));
-    assert.equal(await s(() => window.__spiel.kamera.drehung), blick, 'beim Ziehen bleibt die Kamera stehen');
     await knopf('pointerup'); await seite.waitForTimeout(250);
     assert.deepEqual(await s(() => [window.__spiel.stand.baender.length, window.__spiel.stand.bandstuecke, !!window.__spiel.stand.bandbau.von]), [0, 3, true]);
     await seite.keyboard.press('b', { delay: 40 });
@@ -52,11 +52,12 @@ const { starte } = require('./hilfe.cjs');
 
     // Jetzt reicht es: in einem Zug bis zum Seilzug
     await s(() => { window.__spiel.stand.bandstuecke = 20; });
+    await drehe(Math.PI / 2, 0.45);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier am Greifarm anfangen');
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
-    for (let i = 0; i < 30 && !/^Bis zum Seilzug/.test(await text('#tun-text')); i++) { await maus(18, 0); await seite.waitForTimeout(60); }
+    for (let i = 0; i < 30 && !/^Bis zum Seilzug/.test(await text('#tun-text')); i++) { await maus(18, -7); await seite.waitForTimeout(60); }
     assert.match(await text('#tun-text'), /^Bis zum Seilzug: \d+ von 20 Stück$/);
     await t.foto('band-maus');
     await knopf('pointerup');

@@ -83,3 +83,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 77 | 24.12.2026 | Die Preise der Anfangsphase sind 10 bis 20 % niedriger als im Plan. | Gemessen: Mit dem begrenzten Tisch hätte es sonst zu lange gedauert. |
 | 78 | 24.12.2026 | Spielstände von vor v0.5.0 beginnen von vorn. | Fast alle Zahlen und Käufe haben sich geändert. |
 | 79 | 24.12.2026 | Das Spiel wird auf die Ich-Perspektive (First Person) umgestellt. Ändert Nr. 5. | Man ist mehr im Spiel, und die Bauteile lassen sich danach gezielt für die Nähe verbessern. |
+| 80 | 24.12.2026 | Erst Ich-Perspektive und Prämien (v0.6.0 und v0.7.0) in einem Zug, danach Grafik und verständliches Automatisieren (v0.8.0 und v0.9.0) zusammen. | Tobias schaut sich immer einen zusammengehörenden Block an. |
+| 81 | 24.12.2026 | Bedient wird, worauf man schaut, mit viel Spielraum. Bisher war es immer die nächste Station. | In der Ich-Perspektive erwartet man das. Fummeln soll man dabei nicht. |
+| 82 | 24.12.2026 | Der Abstand per Mausrad fällt weg. Dafür gibt es im Menü „Sichtfeld“ und „Wippen beim Gehen“. | Mit den eigenen Augen gibt es keinen Abstand. Manchen wird in der Ich-Perspektive sonst schwindelig. |

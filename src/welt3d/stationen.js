@@ -257,6 +257,7 @@ function walzwerk(zahnradVorlage, traegerGeo) {
       walzen[0].rotation.z = -winkel; walzen[1].rotation.z = winkel;
       raeder[0].rotation.z = -winkel; raeder[1].rotation.z = winkel + 0.35;
       kurbel.rotation.z = winkel;
+      kurbel.visible = !haelt; // dreht man selbst, hat man sie in den Händen (haende.js)
       ringe.visible = k.walze >= 2; gestell.visible = k.walze >= 3; rad1.visible = k.walze >= 4; rad2.visible = k.walze >= 5;
       rad1.rotation.z = rad2.rotation.z = winkel;
       const n = w > 0 ? Math.min(motor ? k.walze : k.walze - s.walzwerk.traeger, s.walzwerk.bloecke) : 0, breit = Math.min(0.2, 0.6 / n);

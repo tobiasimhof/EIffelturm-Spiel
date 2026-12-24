@@ -9,6 +9,8 @@ const { starte } = require('./hilfe.cjs');
   const cdp = await t.kontext.newCDPSession(seite);
   const stift = (type, x, y) => cdp.send('Input.dispatchMouseEvent', { type, x, y, pointerType: 'pen', button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: type === 'mouseMoved' ? 0 : 1 });
   const tippe = async (wahl) => { const b = await seite.locator(wahl).boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2; await stift('mousePressed', x, y); await stift('mouseReleased', x, y); };
+  // Wo steht das im Bild, in Pixeln?
+  const stelle = (x, y, z) => seite.evaluate((p) => { const k = window.__spiel.kamera.kamera, v = k.position.clone().set(...p).project(k); return [((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight]; }, [x, y, z]);
   const hole = () => seite.evaluate(() => { const s = window.__spiel; return { w: s.kamera.drehung, n: s.kamera.neigung, z: s.zustand, f: { ...s.stand.figur }, lock: !!document.pointerLockElement, klick: !document.getElementById('klick').hidden }; });
   try {
     await t.oeffne();
@@ -39,12 +41,14 @@ const { starte } = require('./hilfe.cjs');
     // Antippen = ein Handgriff, liegen lassen = halten, die Hinweise unten sind Knöpfe
     const bis = (f) => seite.waitForFunction(f, null, { timeout: 15000, polling: 30 });
     await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: -5.3, z: 1.3 }); window.__spiel.stand.los.erz = 0.9; });
+    await t.blicke('erz');
     await bis(() => window.__spiel.hier()?.schluessel === 'erz');
     b = await hole();
     await stift('mousePressed', 600, 300); await stift('mouseReleased', 600, 300);
     await bis(() => window.__spiel.stand.hand?.art === 'erz');
     assert.equal((await hole()).w, b.w, 'Antippen dreht nicht');
     await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: 1.9, z: -0.3 }); s.hand = null; s.walzwerk.bloecke = 1; });
+    await t.blicke('walzwerk');
     await bis(() => !document.getElementById('tun-halten').hidden);
     await stift('mousePressed', 600, 300);
     await bis(() => window.__spiel.stand.walzwerk.traeger === 1);
@@ -59,19 +63,33 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => document.getElementById('tun-text').textContent === 'Träger nehmen');
     await tippe('#tun');
     await bis(() => window.__spiel.stand.hand?.art === 'traeger');
+    // Zwei Stationen im Bild: Bedient wird, was man antippt, auch wenn man woanders hinschaut
+    await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: -1.9, z: -0.2 }); s.hand = null; s.bauten[0].zustand = 'fertig'; Object.assign(s.ofen, { erz: 1, kohle: 1 }); });
+    await t.blicke([-2.35, 0.5, -1.4]);
+    await bis(() => document.getElementById('tun-text').textContent === 'Rühren und schmelzen');
+    await seite.waitForTimeout(150);
+    b = await hole();
+    const form = await stelle(-1.55, 0.2, -1.2);
+    assert.ok(form[0] > 800 && form[0] < 1180 && form[1] < 735, `die Form ist im Bild (${form})`);
+    await stift('mousePressed', ...form); await stift('mouseReleased', ...form);
+    await bis(() => window.__spiel.stand.hand?.art === 'block');
+    assert.ok(!(await seite.evaluate(() => window.__spiel.stand.ofen.schmilzt)), 'der Ofen bleibt aus');
+    assert.equal((await hole()).w, b.w);
     // Umstellen nur mit dem Stift
     await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: -0.9, z: -0.4 }); s.hand = null; });
+    await t.blicke([-0.9, 0.17, -1.2]);
     await bis(() => !document.getElementById('umstellen').hidden);
     await tippe('#umstellen');
     await bis(() => window.__spiel.stand.bau && !document.getElementById('drehen').hidden);
     await tippe('#drehen');
     await bis(() => window.__spiel.stand.bau.dreh === 1);
-    await seite.evaluate(() => Object.assign(window.__spiel.stand.figur, { x: 4, z: 5 }));
+    await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: 4, z: 5 }); window.__spiel.kamera.schaue(0, 0.5); });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier hinstellen');
     await stift('mousePressed', 600, 300); await stift('mouseReleased', 600, 300);
     await bis(() => !window.__spiel.stand.bau && window.__spiel.stand.bauten.length === 1);
     // Beim Händler kaufen
     await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: 6.4, z: 0.4 }); s.geld = 15; });
+    await t.blicke('werkzeuge');
     await bis(() => document.getElementById('tun-text').textContent === 'Ansehen, was es gibt');
     await tippe('#tun');
     await bis(() => window.__spiel.zustand === 'handel');
@@ -82,17 +100,17 @@ const { starte } = require('./hilfe.cjs');
     await tippe('#handel-zu');
     await bis(() => window.__spiel.zustand === 'spiel');
     // Förderband direkt auf den Boden zeichnen, die Kamera bleibt dabei stehen
-    await seite.evaluate(() => { const s = window.__spiel; s.stand.bandstuecke = 20; Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.drehe(s.kamera.drehung, 0.6 - s.kamera.neigung, 2); });
+    await seite.evaluate(() => { const s = window.__spiel; s.stand.bandstuecke = 20; Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.schaue(0, 0.45); });
     await seite.waitForTimeout(600);
     await tippe('#band');
     await bis(() => !!window.__spiel.stand.bandbau && document.getElementById('band').hidden);
     b = await hole();
-    await stift('mousePressed', 480, 330);
+    await stift('mousePressed', 480, 320);
     await bis(() => !!window.__spiel.stand.bandbau?.von);
-    for (let i = 1; i <= 6; i++) { await stift('mouseMoved', 480 + i * 35, 330); await seite.waitForTimeout(60); }
+    for (let i = 1; i <= 6; i++) { await stift('mouseMoved', 480 + i * 75, 320); await seite.waitForTimeout(60); }
     await bis(() => window.__spiel.band()?.zellen.length > 3);
     await t.foto('band-stift');
-    await stift('mouseReleased', 690, 330);
+    await stift('mouseReleased', 930, 320);
     await bis(() => window.__spiel.stand.baender.length === 1 && !window.__spiel.stand.bandbau);
     assert.equal((await hole()).w, b.w, 'beim Zeichnen dreht sich nichts');
     await tippe('#menueknopf'); await seite.waitForTimeout(300);

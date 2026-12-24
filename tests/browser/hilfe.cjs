@@ -45,6 +45,11 @@ async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false
       await seite.screenshot({ path: path.join(AUSGABE, `${name}.png`) });
       if (!zeichnen) await an(false);
     },
+    // Schaut eine Station an oder dorthin, wo sie steht (Schlüssel, oder [x, Höhe, z])
+    blicke: (wohin) => seite.evaluate((w) => {
+      const s = window.__spiel, f = s.stand.figur, st = Array.isArray(w) ? { x: w[0], h: w[1] * 2, z: w[2] } : s.stationen().find((x) => x.schluessel === w);
+      s.kamera.schaue(Math.atan2(f.x - st.x, f.z - st.z), Math.atan2(0.84 - st.h / 2, Math.hypot(f.x - st.x, f.z - st.z)));
+    }, wohin),
     async oeffne() {
       await seite.goto(web.adresse);
       await seite.waitForSelector('#spielen:not([hidden])', { timeout: 60000 });
