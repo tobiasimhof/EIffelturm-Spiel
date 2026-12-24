@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.9.0 vom 24.12.2026 |
+| **Aktuelle Version** | v0.9.1 vom 24.12.2026 (nur Doku, das Spiel ist auf dem Stand von v0.9.0) |
 | **Letzter Schritt** | v0.8.0: Grafik aus der Nähe (Material, neue Modelle, Licht, Schrift). v0.9.0: neue Preise für Ofen und Walze, Tragen erklärt, Freischalten und Kaufen getrennt, Bänder bezahlt man beim Ziehen, Pfeile und Schilder zeigen, was wohin gehört. |
-| **Nächster Schritt** | Tobias schaut sich v0.8.0 und v0.9.0 an. Danach v0.10.0 (Trainingspark und was nach dem ersten Pfeiler kommt) mit „Grill Me“ klären. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | Tobias probiert v0.8.0 und v0.9.0 aus. Der nächste Chat beginnt mit der Rückmeldung dazu (offene Fragen 1, 2 und 5). Danach v0.10.0 (Trainingspark und was nach dem ersten Pfeiler kommt) mit „Grill Me“ klären. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
