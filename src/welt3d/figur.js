@@ -83,7 +83,7 @@ export function baueFigur(gltf, dinge) {
       const menge = wo ? 0 : s.hand?.menge ?? 0;
       const bewegung = laeuft ? 'walk' : schlag > 0 ? 'attack-melee-right' : arbeitet || geste > 0 ? 'interact-right' : 'idle';
       mische('koerper', bewegung, dt);
-      mische('arme', menge > 0 ? 'holding-both' : bewegung, dt);
+      mische('arme', menge > 0 || s.uebung ? 'holding-both' : bewegung, dt);
       mixer.update(dt);
       for (const [art, o] of Object.entries(dinge)) {
         o.visible = menge > 0 && s.hand.art === art;

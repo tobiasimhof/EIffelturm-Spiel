@@ -1,7 +1,7 @@
 // Was die Figur trägt. Jedes Ding zeigt auch, wie viel es ist.
 
 import * as THREE from 'three';
-import { kasten, rolle, brocken, modell, verschmelze, stoff, stoffEisen } from './formen.js';
+import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, stoffEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -61,6 +61,27 @@ export function behaelter(kg, farben) {
   const g = new THREE.Group(), stuecke = farben ? LIEGT[kg].map(([x, y, z], i) => { const o = modell([{ g: brocken(kg === 5 ? 0.095 : 0.075), f: farben[i % 4], r: [i, i * 2, 0] }]); o.position.set(x, y, z); return o; }) : [];
   g.add(modell(BEHAELTER[kg]), ...stuecke);
   g.userData.menge = (m) => stuecke.forEach((o, i) => { o.visible = i < m * 2; });
+  return g;
+}
+
+// Kugelhantel, wie Kraftmenschen sie um 1890 stemmten. Die Stange liegt quer (x). Mit jeder Stufe werden die Kugeln dicker
+export function hantel() {
+  const g = new THREE.Group();
+  const kugeln = [-1, 1].map((seite) => {
+    const o = modell([
+      { g: kugel(1), f: EISEN2, s: 0.1 },
+      { g: rolle(0.036, 0.03, 14), f: MESSING, r: [0, 0, Math.PI / 2], p: [seite * -0.1, 0, 0] },
+    ], stoffEisen);
+    o.position.x = seite * 0.36;
+    g.add(o);
+    return o;
+  });
+  g.add(modell([
+    { g: rolle(0.017, 0.62, 12), f: '#8c8a9e', r: [0, 0, Math.PI / 2] },
+    ...[-0.13, 0.13].map((x) => ({ g: rolle(0.0205, 0.13, 12), f: '#7d4f27', r: [0, 0, Math.PI / 2], p: [x, 0, 0] })),
+  ], stoffEisen));
+  g.userData.stufe = (n) => kugeln.forEach((o) => o.scale.setScalar(0.82 + n * 0.13));
+  g.userData.stufe(1);
   return g;
 }
 

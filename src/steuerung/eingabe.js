@@ -17,7 +17,7 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
   const gedrueckt = new Set(), geklickt = new Set();
   let dx = 0, dy = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
   let malt = false, punkt = null, punktWeg = false; // wohin der Stift zeigt, in Pixeln
-  let tipp = null; // was der Stift zuletzt angetippt hat, in Pixeln
+  let tipp = null; // was der Stift zuletzt angetippt hat, in Pixeln, und wann er aufgesetzt hat (seit)
   const gefangen = () => document.pointerLockElement === leinwand;
   const runter = (t) => { if (!gedrueckt.has(t)) geklickt.add(t); gedrueckt.add(t); };
   const hoch = (t) => gedrueckt.delete(t);
@@ -56,7 +56,7 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     zieht = { id: e.pointerId, x: e.clientX, y: e.clientY, weg: 0, seit: performance.now(), haelt: false, stumm: kannFangen };
     if (!kannFangen) {
       const meins = zieht;
-      meins.warte = setTimeout(() => { if (zieht === meins && meins.weg < TIPP_WEG) { meins.haelt = true; tipp = { x: meins.x, y: meins.y }; runter('tun'); } }, HALTEN_AB);
+      meins.warte = setTimeout(() => { if (zieht === meins && meins.weg < TIPP_WEG) { meins.haelt = true; tipp = { x: meins.x, y: meins.y, seit: meins.seit }; runter('tun'); } }, HALTEN_AB);
     }
     try { leinwand.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
   });
@@ -76,12 +76,13 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     dx += mx * 1.4; dy += my * 1.4;
   });
   const los = (e) => {
-    if (e.pointerType === 'mouse' && e.button === 0) hoch('tun');
+    // Ist die Maus gefangen, drückt auch der Stift sofort: dann muss er auch wieder loslassen
+    if (e.button <= 0 && (e.pointerType === 'mouse' || gefangen())) hoch('tun');
     if (zieht?.id !== e.pointerId) return;
     if (zieht.malt) { hoch('tun'); zieht = null; punktWeg = e.pointerType !== 'mouse'; return; }
     clearTimeout(zieht.warte);
     if (zieht.haelt) hoch('tun');
-    else if (e.type === 'pointerup' && aktiv && !zieht.stumm && zieht.weg < TIPP_WEG && performance.now() - zieht.seit < TIPP_ZEIT) { geklickt.add('tun'); tipp = { x: zieht.x, y: zieht.y }; }
+    else if (e.type === 'pointerup' && aktiv && !zieht.stumm && zieht.weg < TIPP_WEG && performance.now() - zieht.seit < TIPP_ZEIT) { geklickt.add('tun'); tipp = { x: zieht.x, y: zieht.y, seit: zieht.seit }; }
     zieht = null;
   };
   leinwand.addEventListener('pointerup', los);

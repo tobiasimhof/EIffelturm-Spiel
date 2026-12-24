@@ -102,3 +102,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 96 | 24.12.2026 | Das Förderband freizuschalten kostet 30, ohne Greifarm und ohne Bandstücke. Der erste Greifarm kostet 28. Setzt Nr. 69 um. | Zusammen fast so viel wie das bisherige Paket für 65, aber man sieht, was man wofür bezahlt. |
 | 97 | 24.12.2026 | Die Pfeile für Eingang und Ausgang sind ein Vorschlag. Bänder und Greifarme arbeiten weiter rund um jede Station. Setzt Nr. 71 um. | So passt alles, was schon steht, und man kann frei bauen. |
 | 98 | 24.12.2026 | Walzmotor und Bauplan Walzmotor kosten je 80. | Gemessen: sonst über 5 Minuten Pause davor. |
+| 99 | 24.12.2026 | Wie viele Blöcke und Träger man trägt, hängt von der Stärke ab: Stufe 1 trägt einen, jede Stufe einen mehr, vorerst bis 5. Setzt Nr. 29 und 91 um, ändert Nr. 72. | Dass man von Anfang an zwei nehmen konnte, war nicht gewollt. |
+| 100 | 24.12.2026 | Im Trainingspark gibt nur ein Treffer XP, daneben gibt es nichts. Setzt Nr. 28 um. | Wunsch von Tobias: Belohnt wird das Treffen. |
+| 101 | 24.12.2026 | Training ist freiwillig. Wer nicht trainiert, trägt weiter nur ein Eisen. | Man kann es nebenbei machen, wenn man Lust hat. |
+| 102 | 24.12.2026 | Das Automatisieren öffnet sich, sobald 5 fertige Träger auf dem Walztisch liegen, statt beim Abgeben von 5 Trägern. Ändert Nr. 67. | Folgt aus Nr. 101: Sonst bräuchte man Stärke 5 und das Training wäre Pflicht. |
+| 103 | 24.12.2026 | Zuerst gibt es nur Stärke. Für Tempo ist ein Laufband gedacht, für Sprungkraft eine Stelle zum Hinüberspringen. Ergänzt Nr. 86. | Erst einmal klein halten. Sprungkraft braucht außerdem Springen und Treppe. |
+| 104 | 24.12.2026 | Druckluftbohrer kostet 26, Riesenofen 42. Ändert für den Riesenofen Nr. 95. | Gemessen: sonst über 5 Minuten Pause davor. |

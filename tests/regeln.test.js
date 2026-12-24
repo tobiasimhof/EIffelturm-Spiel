@@ -26,6 +26,7 @@ function mach(s, station, id) {
   assert.ok(s.ereignisse.some((e) => e.id === id || (e.typ === 'losgebrochen' && id === `${e.art}-schlagen`)), `${id} ist nicht passiert`);
 }
 const warte = (s, sek) => { for (let i = 0; i < sek * 20; i++) schritt(s, 0.05, null); };
+const stark = (s, stufe) => { s.staerke.stufe = stufe; return s; };
 const mitAllem = (...ids) => { const s = neuesSpiel(); s.gekauft = ids; return s; };
 
 test('ein Träger von Hand: vom Erz bis zum Geld', () => {
@@ -119,7 +120,7 @@ test('Walzen: erst ablegen, dann halten. Auf den Tisch passen so viele Träger, 
   s.walzwerk.bloecke = 4;
   mach(s, S.walzwerk, 'walzen');
   assert.deepEqual([s.walzwerk.bloecke, s.walzwerk.traeger], [3, 3], 'einer hatte noch Platz');
-  mach(s, S.walzwerk, 'traeger-nehmen');
+  mach(stark(s, 3), S.walzwerk, 'traeger-nehmen');
   assert.equal(s.hand.menge, 3);
 });
 
@@ -160,21 +161,22 @@ test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[42, 50, 58], 'voll', 8]);
 });
 
-test('Automatisieren gibt es erst, wenn man zum ersten Mal 5 Träger auf einmal abgibt', () => {
+test('Automatisieren gibt es erst, wenn zum ersten Mal 5 fertige Träger auf dem Walztisch liegen', () => {
   const s = neuesSpiel(), spaeter = ANGEBOT.filter((w) => w.spaeter);
   s.geld = 1e5;
   assert.ok(spaeter.length >= 10);
   for (let r = 0; r < 9; r++) for (const w of ANGEBOT) kaufe(s, w.id);
   assert.ok(spaeter.every((w) => lageVon(s, w) === 'gesperrt'));
-  s.hand = { art: 'traeger', menge: 4 };
-  mach(s, S.seilzug, 'abgeben');
-  assert.equal(s.automatik, false);
-  s.hand = { art: 'traeger', menge: 5 };
-  mach(s, S.seilzug, 'abgeben');
-  assert.ok(s.automatik && s.ereignisse.some((e) => e.typ === 'automatik'));
+  assert.equal(koennen(s).walze, 5);
+  s.walzwerk.bloecke = 4;
+  mach(s, S.walzwerk, 'walzen');
+  assert.deepEqual([s.walzwerk.traeger, s.automatik], [4, false]);
+  s.walzwerk.bloecke = 1; // der fünfte darf auch später dazukommen: So geht es auch ohne Training
+  mach(s, S.walzwerk, 'walzen');
+  assert.ok(s.walzwerk.traeger === 5 && s.automatik && s.ereignisse.some((e) => e.typ === 'automatik'));
   assert.ok(kaufe(s, 'transport-1') && kaufe(s, 'greifarm'));
-  s.hand = { art: 'traeger', menge: 5 };
-  mach(s, S.seilzug, 'abgeben');
+  Object.assign(s.walzwerk, { bloecke: 5, traeger: 0 });
+  mach(s, S.walzwerk, 'walzen');
   assert.ok(!s.ereignisse.some((e) => e.typ === 'automatik'), 'die Meldung kommt nur einmal');
 });
 
@@ -199,7 +201,7 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
 });
 
 test('größerer Ofen: schmilzt mehr, und die Kelle füllt gleich viele Formen', () => {
-  const s = mitAllem('ofen-2', 'walze-2');
+  const s = stark(mitAllem('ofen-2', 'walze-2'), 2);
   s.ofen.erz = 3; s.ofen.kohle = 2;
   s.lager.push({ id: 9, art: 'form', zustand: 'leer', rest: 0 });
   stelleAllesAuf(s);
@@ -411,8 +413,10 @@ test('Speichern und Laden: alles bleibt erhalten', () => {
   s.lager.reverse(); beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, 2, -2.3)));
   assert.ok(zieh(s, [2, -3], [2, -4.5])); s.walzwerk.traeger = 9; warte(s, 3.4); s.ereignisse.length = 0;
   beginneBau(s);
+  Object.assign(s, { staerke: { stufe: 3, xp: 12 }, parkBis: 0, uebung: { phase: 1 } });
   const t = entpacke(packe(s));
-  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft', 'baender', 'automatik', 'los']) assert.deepEqual(t[k], s[k], k);
+  assert.equal(t.uebung, null, 'mitten im Stemmen geht es nicht weiter');
+  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft', 'baender', 'automatik', 'los', 'staerke', 'parkBis']) assert.deepEqual(t[k], s[k], k);
   assert.deepEqual(t.bauten.map((b) => [b.art, b.x, b.z, b.zustand]), s.bauten.map((b) => [b.art, b.x, b.z, b.zustand]));
   assert.deepEqual([t.bau, t.lager.length, t.arbeit, t.ereignisse], [null, 1, null, []], 'was man gerade hinstellt, kommt ins Lager');
   assert.equal(anzahl(entpacke(packe(t)), 'form'), 3);
@@ -431,7 +435,7 @@ test('Spielstände bis v0.8.0 laufen weiter: übrige Bandstücke werden zu Geld,
 });
 
 test('Tragen: das Spiel sagt, dass mehr als ein Block geht und wann der Tisch voll ist', () => {
-  const s = neuesSpiel(), f = formen(s)[0];
+  const s = stark(neuesSpiel(), 5), f = formen(s)[0];
   Object.assign(f, { zustand: 'fertig' });
   assert.equal(aktionAn(s, form(s, 0)).text, 'Block herausnehmen');
   s.hand = { art: 'block', menge: 1 };

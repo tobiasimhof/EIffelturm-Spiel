@@ -10,7 +10,7 @@ const el = (id) => document.getElementById(id);
 const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
 // Die drei Regalbretter beim Händler für Werkzeuge
 const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
-const AB_WANN = `Öffnet sich, sobald du zum ersten Mal ${MENGEN.meilenstein} Träger auf einmal abgibst`;
+const AB_WANN = `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen`;
 const mitEinheit = (zahl, einheit) => `${zahl}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, angesehen = () => {} }) {

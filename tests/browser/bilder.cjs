@@ -45,7 +45,7 @@ const BILDER = {
   techbaum: { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 24, gekauft: ['ofen-2', 'walze-2', 'walze-3'], taste: 'e', ware: 'ofen-3' },
   'techbaum-spaeter': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 60, gekauft: HAND, taste: 'e', ware: 'plan-ruehren' },
   meldung: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3'], taste: 'e', ware: 'schlag-4', kauf: true },
-  meilenstein: { hin: [0.7, 0.7, -4.9], figur: { x: 0.4, z: -3.9 }, gekauft: HAND, bauten: reihe(5, 'leer'), hand: { art: 'traeger', menge: 5 }, platziert: 260, taste: 'e' },
+  meilenstein: { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, gekauft: HAND, bauten: reihe(5, 'leer'), walzwerk: { bloecke: 5 }, platziert: 260, walze: true },
   'arm-hinstellen': { hin: [-0.9, 0, -0.5], figur: { x: 0.6, z: 1.6 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
   'arm-ofen': { hin: [-2.9, 0, 0], figur: { x: -2.4, z: 2 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
   // Zwei angesetzte Bänder und ein seitlich mündendes, dem der Greifarm fehlt
@@ -54,6 +54,12 @@ const BILDER = {
   'band-fehlt': { hin: [3, 0, 1.4], figur: { x: 3.2, z: 3.6 }, gekauft: ALLES, baender: [band(3, [4.5, 1.5], [2, 1.5])] },
   'tisch-voll': { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, walzwerk: { bloecke: 1, traeger: 1 } },
   'noch-ein-block': { hin: [-0.9, 0.17, -1.2], figur: { x: -0.9, z: -0.3 }, bauten: [f(1, -0.9, -1.2, 'fertig')], hand: { art: 'block', menge: 1 } },
+  park: { hin: [8.2, 0.7, 5.2], figur: { x: 7.7, z: 2.6 }, staerke: { stufe: 2, xp: 0 } },
+  trainieren: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 18 } },
+  stemmen: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 4, xp: 40 }, stemmt: 'treffer' },
+  daneben: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 1, xp: 4 }, stemmt: 'daneben' },
+  staerker: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 44 }, stemmt: 'treffer' },
+  'zu-schwer': { hin: [2.3, 0.6, -1.3], figur: { x: 1.9, z: -0.3 }, gekauft: ['walze-2', 'walze-3'], walzwerk: { bloecke: 0, traeger: 3 }, taste: 'e' },
   band: { hin: [2, 0.2, -3.6], figur: { x: 3.4, z: -3.6 }, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2, -3], [2, -4.5], [['traeger', 2.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
   'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-4.5, 0.5], [-4, 0.5], [-4, 0]], ware: [{ art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
   'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 20, gekauft: ALLES, zieh: [-330, -110] },
@@ -85,7 +91,7 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -104,6 +110,16 @@ const BILDER = {
           await seite.keyboard.press('b', { delay: 60 }); await seite.waitForTimeout(300);
           await seite.keyboard.down('e'); await seite.waitForTimeout(300);
           await seite.evaluate(([x, y]) => { for (let i = 0; i < 10; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: x / 10, movementY: y / 10, pointerType: 'mouse' })); }, zieh);
+        }
+        if (BILDER[name].walze) { await seite.evaluate(() => { window.__spiel.tempo = 1; }); await seite.keyboard.down('e'); await seite.waitForFunction(() => window.__spiel.stand.automatik); await seite.keyboard.up('e'); }
+        // Den Zeiger genau in den grünen Bereich setzen oder daneben, dann klicken und in Zeitlupe ansehen
+        const { stemmt } = BILDER[name];
+        if (stemmt) {
+          await seite.waitForFunction(() => !!window.__spiel.stand.uebung);
+          await seite.evaluate((w) => { const u = window.__spiel.stand.uebung; u.pause = 0; u.phase = w === 'treffer' ? u.mitte : u.mitte > 0.5 ? 0.1 : 0.9; }, stemmt);
+          await seite.keyboard.press('e', { delay: 60 });
+          await seite.waitForFunction(() => window.__spiel.stand.uebung?.pause > 0);
+          await seite.evaluate(() => { window.__spiel.tempo = 0.02; window.__spiel.stand.uebung.pause = 0.4; });
         }
         // Normal schnell, bis der Träger oben ankommt
         if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await t.blicke('seilzug'); await seite.waitForTimeout(300); await seite.keyboard.press('e', { delay: 60 }); await t.blicke(BILDER[name].hin); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }

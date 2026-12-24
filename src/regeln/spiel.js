@@ -11,6 +11,7 @@ import { GIBT, alleStationen, hatBaute, quellenBei } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, wegeVonArm, zumZiel } from './transport.js';
+import { HOECHSTENS, ausgelernt, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
 import { fertig, platziere } from './turmbau.js';
 
 export { fertig };
@@ -25,6 +26,8 @@ export function neuesSpiel() {
     gekauft: [], // Kennungen aus angebot.js
     warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin
     automatik: false, // darf man schon Maschinen kaufen?
+    staerke: { stufe: 1, xp: 0 }, // so viele Blöcke oder Träger trägt man (training.js)
+    parkBis: null, // bis zu diesem Träger zeigt der Hinweis den Weg zum Trainingspark. null: noch nie gebraucht
     los: { erz: 0, kohle: 0 }, // so viel vom nächsten Kilo ist schon losgeschlagen (0 bis 1)
     pause: 0, // Sekunden bis zum nächsten Schlag
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger', menge }
@@ -39,6 +42,7 @@ export function neuesSpiel() {
     naechsteId: 2,
     figur: { ...START },
     arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
+    uebung: null, // solange man an der Hantel steht: Zeiger und grüner Bereich (training.js)
     ereignisse: [], // für Geräusche und Effekte, wird von außen geleert
   };
 }
@@ -67,7 +71,7 @@ const tischFrei = (s, k) => Math.max(0, k.walze - s.walzwerk.traeger);
 const mehrere = (n, einer, viele) => (n > 1 ? `${n} ${viele}` : einer);
 
 // Jede Aktion: wann sie geht und was sie bewirkt. Mit „dauer“ muss man halten, sonst reicht ein Klick.
-// Mit „schlag“ zählt jeder Klick nur ein Stück weiter. An jeder Station gilt die erste Aktion, die gerade möglich ist.
+// Mit „schlag“ zählt jeder Klick nur ein Stück weiter, mit „uebung“ kommt es auf den richtigen Moment an. An jeder Station gilt die erste Aktion, die gerade möglich ist.
 const AKTIONEN = [
   ...['erz', 'kohle'].map((art) => ({
     id: `${art}-schlagen`, art, schlag: true, text: art === 'erz' ? 'Erz losschlagen' : 'Kohle losschlagen',
@@ -114,8 +118,12 @@ const AKTIONEN = [
   },
   {
     id: 'block-nehmen', art: 'form', text: (s) => (s.hand ? 'Noch einen Block dazunehmen' : 'Block herausnehmen'),
-    geht: (s, st, k) => st.baute.zustand === 'fertig' && platzFuer(s, 'block', MENGEN.tragen),
-    tu: (s, st) => { Object.assign(st.baute, { zustand: 'leer', rest: 0 }); nimm(s, 'block', 1); },
+    geht: (s, st, k) => st.baute.zustand === 'fertig' && platzFuer(s, 'block', tragkraft(s)),
+    tu: (s, st) => {
+      Object.assign(st.baute, { zustand: 'leer', rest: 0 });
+      nimm(s, 'block', 1);
+      if (s.hand.menge >= tragkraft(s) && formen(s).some((f) => f.zustand === 'fertig')) merkeZuSchwer(s);
+    },
   },
   {
     id: 'auflegen', art: 'walzwerk', text: (s) => `${mehrere(s.hand.menge, 'Block', 'Blöcke')} auf den Tisch legen`,
@@ -130,22 +138,23 @@ const AKTIONEN = [
       const menge = walzbar(s, k);
       s.walzwerk.bloecke -= menge;
       s.walzwerk.traeger += menge;
+      if (s.walzwerk.traeger >= MENGEN.meilenstein && !s.automatik) { s.automatik = true; s.ereignisse.push({ typ: 'automatik' }); }
     },
   },
   {
-    id: 'traeger-nehmen', art: 'walzwerk', text: (s, k) => `${mehrere(nehmbar(s), 'Träger', 'Träger')} nehmen${tischVoll(s, k) ? ` (Tisch voll: ${s.walzwerk.traeger} von ${k.walze})` : ''}`,
-    geht: (s) => s.walzwerk.traeger > 0 && platzFuer(s, 'traeger', MENGEN.tragen),
-    tu: (s) => { const m = nehmbar(s); s.walzwerk.traeger -= m; nimm(s, 'traeger', m); },
+    id: 'traeger-nehmen', art: 'walzwerk', text: (s, k) => nimmText(s, k),
+    geht: (s) => s.walzwerk.traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
+    tu: (s) => { const m = nehmbar(s); s.walzwerk.traeger -= m; nimm(s, 'traeger', m); if (s.walzwerk.traeger) merkeZuSchwer(s); },
   },
   {
     id: 'abgeben', art: 'seilzug', text: 'Hochziehen lassen',
     geht: (s) => traegt(s, 'traeger') && !fertig(s),
     tu: (s) => {
       platziere(s, s.hand.menge);
-      if (s.hand.menge >= MENGEN.meilenstein && !s.automatik) { s.automatik = true; s.ereignisse.push({ typ: 'automatik' }); }
       s.hand = null;
     },
   },
+  { id: 'stemmen', art: 'hantel', uebung: true, text: 'Hantel stemmen', geht: (s) => !s.hand && !ausgelernt(s) },
   {
     id: 'sprechen', art: 'haendler', text: 'Ansehen, was es gibt',
     geht: () => true,
@@ -157,7 +166,12 @@ const AKTIONEN = [
 const walzbar = (s, k) => Math.min(tischFrei(s, k), s.walzwerk.bloecke);
 // Es liegen Blöcke bereit, aber die fertigen Träger sind im Weg
 const tischVoll = (s, k) => !motor(s) && s.walzwerk.bloecke > 0 && !tischFrei(s, k);
-const nehmbar = (s) => Math.min(s.walzwerk.traeger, MENGEN.tragen - (s.hand?.menge ?? 0));
+const nehmbar = (s) => Math.min(s.walzwerk.traeger, tragkraft(s) - (s.hand?.menge ?? 0));
+function nimmText(s, k) {
+  const m = nehmbar(s), alle = s.walzwerk.traeger, voll = tischVoll(s, k);
+  if (m < alle) return `${m} von ${alle} Trägern nehmen${voll ? ' (Tisch voll)' : ''}`;
+  return `${mehrere(m, 'Träger', 'Träger')} nehmen${voll ? ` (Tisch voll: ${alle} von ${k.walze})` : ''}`;
+}
 
 // Was kann man an dieser Station gerade tun? (null = nichts)
 export function aktionAn(s, st) {
@@ -178,13 +192,18 @@ export function stationHier(s, strahl = null) {
 
 const SCHON = { erz: 'Du trägst schon Erz', kohle: 'Du trägst schon Kohle', kelle: 'Erst die Kelle ausgießen', block: 'Der Block muss zum Walzwerk', traeger: 'Der Träger muss zum Seilzug' };
 
+// Man kann nicht noch mehr davon nehmen
+const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraft(s)} ${viele}` : `1 ${einer}`} kannst du nicht tragen${ausgelernt(s) ? '' : '. Training macht dich stärker'}`;
+
 // Warum geht an dieser Station gerade nichts?
 const HOLT = { erz: 'Erz', kohle: 'Kohle', block: 'Blöcke', traeger: 'Träger' };
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
   if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest)} s`;
   if (st.art === s.hand?.art && (st.art === 'erz' || st.art === 'kohle')) return `Mehr als ${s.hand.menge} kg kannst du nicht tragen`;
-  if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return `Mehr als ${MENGEN.tragen} Blöcke kannst du nicht tragen`;
+  if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return zuSchwer(s, 'Block', 'Blöcke');
+  if (st.art === 'walzwerk' && s.hand?.art === 'traeger' && s.walzwerk.traeger) return zuSchwer(s, 'Träger', 'Träger');
+  if (st.art === 'hantel') return s.hand ? 'Zum Trainieren brauchst du freie Hände' : ausgelernt(s) ? `Stärker geht es nicht: Du trägst ${HOECHSTENS} auf einmal` : null;
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
     if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s`;
@@ -241,13 +260,16 @@ export function laufenLassen(s, dt) {
   } else s.walzwerk.lauf = 0;
 }
 
-// Ein Zeitschritt. haelt = Taste unten, klick = gerade gedrückt. Gibt zurück, ob der Klick etwas ausgelöst hat.
-export function schritt(s, dt, st, { haelt = false, klick = false } = {}) {
+// Ein Zeitschritt. haelt = Taste unten, klick = gerade gedrückt, vor = so viele Sekunden ist der Klick schon her.
+// Gibt zurück, ob der Klick etwas ausgelöst hat.
+export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {}) {
   laufenLassen(s, dt);
   s.pause = Math.max(0, s.pause - dt);
   const aktion = st && aktionAn(s, st);
   if (!aktion?.dauer) s.arbeit = null;
+  if (!aktion?.uebung) s.uebung = null; // Wer weggeht, fängt beim nächsten Mal wieder mit dem breiten Bereich an
   if (!aktion) return false;
+  if (aktion.uebung) return uebe(s, dt, klick, vor);
   const k = koennen(s);
   if (!aktion.dauer) {
     if (!klick || (aktion.schlag && s.pause > 0)) return false;
@@ -297,16 +319,17 @@ export function naechsterSchritt(s) {
     // Zuerst dorthin, wo ein Greifarm den Block danach herausholt
     case 'kelle': return leer.length ? { ziel: zuForm(naechste(s, leer.filter((f) => allein.formen.has(f))) ?? naechste(s, leer)), text: 'Gieß das flüssige Eisen in die Form' } : { ziel: 'ofen', text: 'Keine Form frei: Gieß das Eisen zurück' };
     case 'block':
-      if (menge < MENGEN.tragen && voll.length) return { ziel: zuForm(naechste(s, voll)), text: 'Nimm noch einen Block mit' };
+      if (menge < tragkraft(s) && voll.length) return { ziel: zuForm(naechste(s, voll)), text: 'Nimm noch einen Block mit' };
       return { ziel: 'walzwerk', text: `Leg ${menge > 1 ? 'die Blöcke' : 'den Block'} auf den Walztisch` };
     case 'traeger': return { ziel: 'seilzug', text: `Bring ${menge > 1 ? 'die' : 'den'} Träger zum Seilzug` };
   }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };
+  if (zeigtPark(s)) return { ziel: 'hantel', text: 'Mehr auf einmal tragen? Trainier im Trainingspark' };
   if (darfBand(s) && !s.baender.length && s.geld >= BAND_REICHT * BAND.preis && s.bauten.some((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length)) return { ziel: null, text: 'Zieh ein Band vom Greifarm zum Ziel: Taste B' };
   const nimmMit = { ziel: 'walzwerk', text: s.walzwerk.traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' };
   // Liegen noch Träger im Weg, passt nur ein Teil der Blöcke durch die Walze: erst Platz machen
   const imWeg = !motor(s) && s.walzwerk.traeger && walzbar(s, k) < Math.min(k.walze, s.walzwerk.bloecke);
-  if ((imWeg || s.walzwerk.traeger >= Math.min(motor(s) ? MENGEN.tragen : k.walze, alleFormen.length || 1)) && !allein.traeger) return nimmMit;
+  if ((imWeg || s.walzwerk.traeger >= Math.min(tragkraft(s), motor(s) ? HOECHSTENS : k.walze, alleFormen.length || 1)) && !allein.traeger) return nimmMit;
   // Was gerade geht, das Nächste zuerst: So läuft man keine unnötigen Wege
   const jetzt = [];
   if (voll.length) { const f = naechste(s, voll); jetzt.push([f, { ziel: zuForm(f), text: 'Nimm den Block aus der Form' }]); }

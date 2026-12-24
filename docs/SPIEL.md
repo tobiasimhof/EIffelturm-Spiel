@@ -17,7 +17,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **W A S D** | laufen |
 | **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
-| **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen |
+| **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
 | **B** | Förderband verlegen: hinschauen, wo es anfängt, drücken, zum Ziel schauen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
@@ -38,11 +38,11 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Losschlagen:** Erz und Kohle liegen auf zwei Haufen, die nie leer werden. Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Ein Balken zeigt, wie viel vom nächsten Kilo schon los ist. Mit dem alten Hammer braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug einen.
 - **Holen:** mit den Händen 1 kg, mit dem Korb 2, mit dem Eimer 3, mit der Schubkarre 5. Man trägt immer nur eine Sorte und darf auch losgehen, wenn noch Platz ist.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen. Ein Klick startet die Schmelze, danach arbeitet er 5 Sekunden allein. In der Zeit kann man schon Nachschub holen.
-- **Handgriffe:** Keine Geschicklichkeitsprüfung. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Walzen (am Anfang 4 Sekunden).
+- **Handgriffe:** Keine Geschicklichkeitsprüfung, außer beim freiwilligen Training. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Walzen (am Anfang 4 Sekunden).
 - **Abkühlen:** läuft in der Form von allein, am Anfang 5 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
-- **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz. Das Geld je Gang steigt also mit der Walze.
-- **Das Spiel sagt, was geht:** Unten links steht „1 von 5 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
-- **Tragen:** Blöcke und Träger trägt man so viele, wie fertig sind, höchstens 5. Stärke gibt es nicht. Träger gibt es nur in einer Sorte.
+- **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz.
+- **Das Spiel sagt, was geht:** Unten links steht „1 von 3 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „2 von 3 Trägern nehmen“ oder „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
+- **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 5 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
 - **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.
 - **Geld** gibt es für platzierte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
@@ -51,7 +51,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 
 Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schritt von Hand.
 
-**Automatisieren öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt.** Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen. Bis dahin sollen etwa 45 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
+**Automatisieren öffnet sich, sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen.** Dafür braucht man die Große Walzstraße, aber keine Stärke. Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen. Bis dahin sollen etwa 45 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
@@ -83,7 +83,7 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 | Fäustel, 5 Schläge für 1 kg | 3 | nichts |
 | Spitzhacke, 3 Schläge | 10 | Fäustel |
 | Stahlhacke, 2 Schläge | 18 | Spitzhacke |
-| Druckluftbohrer, 1 Schlag | 28 | Stahlhacke |
+| Druckluftbohrer, 1 Schlag | 26 | Stahlhacke |
 | Korb, 2 kg | 9 | nichts |
 | Eimer, 3 kg | 20 | Korb |
 | Schubkarre, 5 kg | 32 | Eimer |
@@ -103,7 +103,7 @@ Fünf Spalten, von oben nach unten. Man entscheidet selbst, wofür man sein Geld
 | Größerer Ofen (2), 20 | Breitere Walze (2), 22 | Feuchter Sand (Abkühlen 4 s), 55 | Bauplan Rührmaschine, 60 | Förderband, 30 |
 | Zweiter Schornstein (3), 28 | Stärkeres Gestell (3), 30 | Kühlwasser (Abkühlen 3 s), 95 | Bauplan Walzmotor, 80 | Flinke Greifarme (1 s), 80 |
 | Großer Blasebalg (4), 36 | Schwungrad (4), 40 | Geölte Walzen (Walzen 3 s), 45 | | |
-| Riesenofen (5), 46 | Große Walzstraße (5), 50 | Lange Kurbel (Walzen 2 s), 80 | | |
+| Riesenofen (5), 42 | Große Walzstraße (5), 50 | Lange Kurbel (Walzen 2 s), 80 | | |
 
 Mit dem Ofen wächst auch die Kelle. Jede Stufe von Ofen und Walze sieht man auf der Baustelle. Tempo, Maschinen und Transport gibt es erst mit dem Automatisieren.
 
@@ -111,19 +111,23 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-**Kommt wieder (geplant für v0.10.0), Einzelheiten offen.** Richtig wichtig wird er, sobald man Träger selbst einsetzt, siehe „Nach dem ersten Pfeiler“. In der Ich-Perspektive spürt man schnelleres Laufen und höheres Springen selbst. Im Spiel ist davon noch nichts.
+Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, wie Kraftmenschen sie um 1890 stemmten. Hier zählt XP statt Geld. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger, kommt aber genauso bis zum Automatisieren und zum fertigen Pfeiler.
 
-| Wert | Was er bringen könnte (Vorschlag) |
-|---|---|
-| **Tempo** | schneller laufen, das spürt man auf jedem Weg |
-| **Stärke** | mehr Träger auf einmal tragen |
-| **Sprungkraft** | schneller den Turm hinauf, über Förderbänder und Kisten abkürzen |
+- **Hantel stemmen:** Man geht mit freien Händen an die Hantel. Ein Zeiger läuft auf einem Balken hin und her. Drückt man im grünen Bereich, gibt es 2 XP. Daneben gibt es nichts, es geht aber auch nichts verloren.
+- **Der grüne Bereich** wird mit jedem Treffer schmaler, nach einem Fehler ist er wieder breit. Er springt an eine andere Stelle, aber nie direkt unter den Zeiger. Wer weggeht, fängt wieder mit dem breiten an, die XP bleiben.
+- **Mit dem Stift** zählt der Moment, in dem er aufsetzt.
+- **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zum Park. Danach drängt es nicht weiter.
+- **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht von der Stärke ab.
 
-Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP statt Geld.
+| Stärke | trägt | XP dafür | so lange, wenn jeder Schlag sitzt |
+|---|---|---|---|
+| 1 | 1 | am Anfang | |
+| 2 | 2 | 30 | etwa 15 bis 20 s |
+| 3 | 3 | 45 | etwa 25 bis 30 s |
+| 4 | 4 | 70 | etwa 40 bis 45 s |
+| 5 | 5 | 90 | etwa 50 bis 60 s |
 
-- Jeder Wert hat sein eigenes Level.
-- Man geht an ein Gerät, zum Beispiel die Hanteln, und trifft einen grünen Bereich, der immer kleiner wird. Dafür gibt es XP.
-- Jedes Level braucht mehr XP als das vorige. Die genaue Aufteilung klären wir beim Spielen.
+**Später, als Idee von Tobias:** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Sprungkraft lohnt sich erst, wenn man springen kann und Treppe oder Hindernisse da sind.
 
 ## Streik
 
@@ -161,9 +165,9 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 3. In jedem Bereich kommen die Träger an einer **Sammelstation** am Boden an.
 4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Hinauf geht es über die Treppe.
-6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal).
+6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal, gibt es schon).
 
-Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Setzt man jedes Teil einzeln oder mehrere mit einem Klick? Was übernehmen später Arbeiter? Beginnt das Ziel „5 Träger auf einmal“ dann erst mit genug Stärke?
+Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Setzt man jedes Teil einzeln oder mehrere mit einem Klick? Was übernehmen später Arbeiter?
 
 ## Balance
 
@@ -180,12 +184,13 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 | Viertes Feld, 4 Abschnitte | 52 bis 96 | 90, 90, 100 und zum Schluss 200 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
-- **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5.
+- **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.
 - Alle 2 bis 3 Minuten soll ein Kauf möglich sein, nach dem Automatisieren höchstens alle 5.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.9.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, Automatisieren nach 48 Minuten, der ganze Pfeiler nach 1,9 Stunden. Zwischen zwei Käufen liegen höchstens 5 Minuten. Alles zusammen kostet 1.938 Geld, der Pfeiler bringt mit allen Prämien 3.067.
+- **Gemessen in v0.10.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 51 Minuten, der ganze Pfeiler nach 1,9 Stunden, höchstens 4,7 Minuten zwischen zwei Käufen. Ganz ohne Training geht es auch: Automatisieren nach etwa 50 Minuten, längste Pause 5,1 Minuten. Alles zusammen kostet rund 1.920 Geld, der Pfeiler bringt mit allen Prämien 3.067.
+- **Wie viel bringt Stärke?** Sind Formen, Ofen und Walze voll ausgebaut, braucht der Bot mit Stärke 1 rund 6,0 Sekunden je Träger, mit Stärke 5 rund 5,2. Mit kurzen Denkpausen wie bei einem Menschen sind es 9,9 und 7,3. Bis zum Automatisieren gleicht das ungefähr nur die Zeit im Park aus. Ob es sich genug lohnt, ist **offen**.
 - **Noch offen:** Nach gut anderthalb Stunden hat der Bot alles gekauft. Bis zum fertigen Pfeiler sammelt er dann rund 1.000 Geld, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 
 ## Vergleichsspiele
@@ -223,11 +228,11 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Modelle von Kenney (CC0). Sie dürfen zerlegt und neu zusammengesetzt werden.
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
-- Haufen, Ofen, Formen, Walzwerk, Maschinen, Förderbänder, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Seilzug, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
+- Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Seilzug, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Poliermaschine, Trainingsgeräte, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- **Fehlt noch:** Poliermaschine, Laufband und Sprungstrecke, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**

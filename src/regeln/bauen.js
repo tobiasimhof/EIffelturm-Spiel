@@ -24,6 +24,10 @@ function ueberlappt(a, o, luecke = LUECKE) {
   return dx < (a.b + o.b) / 2 + luecke - 1e-6 && dz < (a.t + o.t) / 2 + luecke - 1e-6;
 }
 
+// Kommt mit einer neuen Version eine Station dazu, steht in alten Spielständen vielleicht schon etwas an ihrem Platz
+export const stehtImWeg = (b) => FEST.some((o) => ueberlappt(alsStation(b), o, -0.02));
+export const liegtImWeg = (band) => band.zellen.some(([x, z]) => FEST.some((o) => ueberlappt({ x, z, b: BAND.zelle, t: BAND.zelle }, o, -0.02)));
+
 // Liegt hier schon ein Förderband?
 const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some(([x, z]) => ueberlappt(a, { x, z, b: BAND.zelle, t: BAND.zelle }, luecke)));
 // Passt an diese Stelle ein Bandstück? Bänder dürfen dicht an allem vorbei, die Figur läuft darüber.

@@ -4,13 +4,37 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 und v0.9.0 sind fertig.** Als Nächstes schaut Tobias sich beide an. Danach die Einzelheiten zu v0.10.0 mit „Grill Me“ klären.
+**Stand: v0.8.0 bis v0.10.0 sind fertig.** Als Nächstes probiert Tobias sie aus. Die Reihenfolge unten ist ein Vorschlag, freigegeben ist davon noch nichts.
 
-### Danach
+1. **v0.11.0 – Laufband für das Tempo:** zweites Gerät im selben Park, wieder mit XP. Klein, und man spürt es auf jedem Weg sofort.
+2. **v0.12.0 – Der zweite Bereich:** Nach dem ersten Pfeiler öffnet sich der nächste. Eine Sammelstation am Boden, lange Förderbänder vom Anfangsbereich dorthin. Das füllt die Zeit, in der es bisher nichts mehr zu kaufen gibt. Vorher mit „Grill Me“ klären.
+3. **v0.13.0 – Hinauf auf den Turm:** Kran, Treppe und Träger selbst einsetzen. Dazu Springen und die Sprungkraft mit einer Stelle zum Hinüberspringen.
+4. **v0.14.0 – Arbeiter:** der dritte Händler mit wechselndem Angebot, danach der Streik mit dem Wasserschlauch.
+5. **Danach:** Poliermaschine und Glück, dann die Baustelle beleben (Werkhallen, Wasserturm, Pausenplatz, bisher als v0.11.0 geplant).
 
-**v0.10.0 – Trainingspark:** kommt wieder in den Plan, weil er zur Ich-Perspektive passt. Mit einem kleinen Minispiel verbessert man Tempo, Sprungkraft und Stärke. Gehört zusammen mit dem, was nach dem ersten Pfeiler kommt (andere Bereiche, Sammelstation, Kran, Treppe, selbst einsetzen), siehe `SPIEL.md`. Vorher mit „Grill Me“ klären.
+## v0.10.0 – Trainingspark (24.12.2026)
 
-**v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
+**Plan (freigegeben, mit Änderungen von Tobias):** Am Anfang trägt man ein Eisen. Im Trainingspark stemmt man Hanteln, jede Stufe Stärke erlaubt eins mehr, bis 5. Nur Treffer geben XP. Das Training ist freiwillig. Tempo und Sprungkraft kommen später.
+
+**Was** ([Bild](entwuerfe/v0.10.0-trainingspark.jpg))
+- **Tragen nach Stärke:** gilt für Blöcke und Träger. Vorher durfte man von Anfang an bis zu 5 tragen, das war seit v0.5.0 so eingestellt.
+- **Hantel stemmen** (`src/regeln/training.js`): Zeiger, grüner Bereich, 2 XP je Treffer, daneben nichts. 30, 45, 70 und 90 XP für die Stufen 2 bis 5.
+- **Trainingspark** (`src/welt3d/park.js`) vorn rechts bei den Händlern. Man sieht die Hantel in den eigenen Händen, bei einem Treffer geht sie hoch, daneben wackelt sie. Mit jeder Stufe werden die Kugeln dicker.
+- **Hinweise:** „1 von 3 Trägern nehmen“, „Mehr als 1 Block kannst du nicht tragen. Training macht dich stärker“. Beim ersten Mal zeigt das Spiel einmal den Weg zum Park. Stärke und XP stehen auch im Menü.
+- **Preise:** Druckluftbohrer 26 (vorher 28), Riesenofen 42 (vorher 46). Sonst wären die Pausen davor mit dem Training länger als 5 Minuten.
+
+**Anders als im Plan**
+- **Das Automatisieren** öffnet sich, wenn zum ersten Mal 5 fertige Träger auf dem Walztisch liegen, nicht mehr beim Abgeben von 5 Trägern. Sonst wäre das Training doch Pflicht gewesen.
+
+**Nebenbei behoben**
+- Startete man mit der Maus und tippte danach mit dem Stift, blieb „E“ gedrückt und das nächste Antippen eines Knopfes ging verloren.
+
+**Alte Spielstände** laufen weiter. Wer schon automatisieren darf, hat gleich Stärke 5, alle anderen fangen mit 1 an. Stand etwas dort, wo jetzt der Park ist, kommen Formen und Maschinen ins Lager, Förderbänder werden zu Geld.
+
+**Geprüft**
+- 45 Regel-Tests, davon 10 neue zum Training. Alle 7 Browser-Läufe, neu ist einer für den Park mit Tastatur und Stift. Neue Szenen als Bild angesehen.
+- Bot mit Training: Automatisieren nach 51 Minuten (vorher 48), Pfeiler nach 1,9 Stunden, höchstens 4,7 Minuten zwischen zwei Käufen. Ohne Training: etwa 50 Minuten, höchstens 5,1 Minuten. Bis zum Automatisieren spart das Training dem Bot also keine Zeit, es gleicht die Zeit im Park nur aus. Mit Denkpausen wie bei einem Menschen war er mit Training gut 2 Minuten schneller (67 statt 70).
+- Wie schwer das Treffen für einen Menschen ist, muss Tobias ausprobieren. Der Bot trifft immer.
 
 ## v0.9.1 – Alles festgehalten für den nächsten Chat (24.12.2026, nur Doku)
 

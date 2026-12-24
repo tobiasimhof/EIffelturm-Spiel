@@ -2,8 +2,9 @@
 
 import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
-import { MENGEN } from '../daten/werte.js';
+import { TRAINING } from '../daten/werte.js';
 import { darfBand, koennen } from '../regeln/ausbau.js';
+import { brauchtXp, tragkraft, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
@@ -11,8 +12,9 @@ const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
 const TRAEGT = {
   erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
-  block: (m) => `${m} von ${MENGEN.tragen} Blöcken`, traeger: (m) => (m > 1 ? `${m} Träger` : 'Träger'),
+  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'),
 };
+const prozent = (w) => `${(w * 100).toFixed(1)}%`;
 const GESAMT = TURMTEILE.length.toLocaleString('de-DE');
 
 export function baueAnzeige() {
@@ -85,7 +87,7 @@ export function baueAnzeige() {
       const k = koennen(s);
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
-      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k));
+      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge)));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
       zeige('band', darfBand(s) && !bau && !zug);
@@ -104,6 +106,22 @@ export function baueAnzeige() {
         if (alt.felder !== k.schlaege) { alt.felder = k.schlaege; el('tun-schlag').style.setProperty('--felder', k.schlaege); }
         const los = Math.round(s.los[aktion.art] * 100);
         if (alt.los !== los) { alt.los = los; el('schlag-balken').style.width = `${los}%`; }
+      }
+      // An der Hantel: Skala, Zeiger und wie viel XP noch fehlen
+      const u = aktion?.uebung ? s.uebung : null;
+      zeige('tun-uebung', !!u);
+      if (u) {
+        const lage = u.pause > 0 && u.erfolg !== null && u.neu ? (u.erfolg ? 'treffer' : 'daneben') : '';
+        if (alt.lage !== lage) { alt.lage = lage; el('skala').className = lage; }
+        const gut = `${prozent(u.mitte - u.breit / 2)}|${prozent(u.breit)}`;
+        if (alt.gut !== gut) { alt.gut = gut; [el('skala-gut').style.left, el('skala-gut').style.width] = gut.split('|'); }
+        const ort = prozent(zeigerOrt(u));
+        if (alt.ort !== ort) { alt.ort = ort; el('skala-zeiger').style.left = ort; }
+        setze('uebung-stufe', `Stärke ${s.staerke.stufe}`);
+        setze('uebung-xp', `${s.staerke.xp} von ${brauchtXp(s)} XP bis Stärke ${s.staerke.stufe + 1}`);
+        const xp = prozent(s.staerke.xp / brauchtXp(s));
+        if (alt.xp !== xp) { alt.xp = xp; el('uebung-balken').style.width = xp; }
+        aktion = { ...aktion, text: { treffer: `Getroffen! +${TRAINING.treffer} XP`, daneben: 'Daneben' }[lage] ?? 'Drück im grünen Bereich' };
       }
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }

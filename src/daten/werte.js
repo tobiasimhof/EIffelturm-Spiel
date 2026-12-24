@@ -8,8 +8,7 @@ export const ZEITEN = {
 export const MENGEN = {
   erzJeTraeger: 1,
   kohleJeTraeger: 1,
-  tragen: 5, // so viele Blöcke oder Träger trägt man höchstens
-  meilenstein: 5, // Wer so viele Träger auf einmal abgibt, darf automatisieren
+  meilenstein: 5, // Liegen so viele fertige Träger auf dem Walztisch, darf man automatisieren
 };
 
 // Was man ohne Käufe kann. Käufe überschreiben einzelne Werte (angebot.js, „wirkt“).
@@ -21,6 +20,20 @@ export const ANFANG = {
   abkuehlen: 5, // Sekunden in der Form
   walzen: 4, // Sekunden je Zug. Das ist der einzige Handgriff, bei dem man die Taste hält.
   arm: 2, // Sekunden, bis ein Greifarm ein Stück umgeladen hat und wieder zurück ist
+};
+
+// Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
+export const TRAINING = {
+  staerke: [30, 45, 70, 90], // XP bis zur nächsten Stufe
+  treffer: 2, // XP, wenn man den grünen Bereich trifft. Daneben gibt es nichts.
+  tempo: 0.85, // so viel der Skala schafft der Zeiger je Sekunde
+  breit: 0.3, // Anteil der Skala, der am Anfang grün ist
+  kleiner: 0.88, // so viel davon bleibt nach jedem Treffer
+  schmal: 0.12, // schmaler wird er nicht
+  oben: 0.42, // Sekunden nach einem Treffer, so lange ist die Hantel oben
+  daneben: 0.75, // Sekunden nach einem Fehler
+  anfang: 0.5, // Sekunden, bis der Zeiger losläuft
+  schauen: 0.28, // so lange vorher sieht man den nächsten grünen Bereich
 };
 
 // Förderbänder

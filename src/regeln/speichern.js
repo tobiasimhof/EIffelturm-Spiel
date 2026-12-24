@@ -1,7 +1,9 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
-import { alleHindernisse, rette } from './bauen.js';
+import { alleHindernisse, liegtImWeg, rette, stehtImWeg } from './bauen.js';
+import { HOECHSTENS, brauchtXp } from './training.js';
+import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { WARE } from '../daten/angebot.js';
@@ -12,7 +14,7 @@ const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
 
 export function packe(s) {
-  const { arbeit, ereignisse, bau, bandbau, umbau, pause, ...stand } = s;
+  const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, ...stand } = s;
   // Was man gerade in der Hand hat, um es hinzustellen, kommt an den alten Platz oder ins Lager
   if (bau?.alt) stand.bauten = [...s.bauten, { ...bau.baute, ...bau.alt }];
   else if (bau) stand.lager = [bau.baute, ...s.lager];
@@ -56,6 +58,11 @@ export function entpacke(text) {
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.warBeimHaendler = roh.warBeimHaendler === true;
   s.automatik = roh.automatik === true;
+  // Bis v0.9.1 trug man ohne Training bis zu 5 Stück. Wer schon automatisieren darf, behält das
+  if (roh.staerke) s.staerke = { stufe: Math.max(1, ganz(roh.staerke.stufe, HOECHSTENS)), xp: 0 };
+  else if (s.automatik) s.staerke.stufe = HOECHSTENS;
+  s.staerke.xp = Math.min(ganz(roh.staerke?.xp), Math.max(0, brauchtXp(s) - 1));
+  s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
   s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0) };
@@ -72,6 +79,10 @@ export function entpacke(text) {
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
+  // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
+  for (const b of s.bauten.filter(stehtImWeg)) { s.bauten.splice(s.bauten.indexOf(b), 1); delete b.x; delete b.z; s.lager.push(b); }
+  for (const b of s.baender.filter(liegtImWeg)) hebeBandAuf(s, b);
+  s.ereignisse.length = 0;
   for (const b of s.lager) if (b.hand) { rette(s, b.hand); b.hand = null; }
   s.figur = {
     x: zahl(roh.figur?.x, GRENZE.x1, GRENZE.x2, s.figur.x),

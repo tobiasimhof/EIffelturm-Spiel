@@ -7,7 +7,7 @@ import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
 import { behaelter, werkzeug } from './dinge.js';
 
-function schild(text) {
+export function schild(text) {
   const b = document.createElement('canvas');
   b.width = 512; b.height = 112;
   const c = b.getContext('2d');
