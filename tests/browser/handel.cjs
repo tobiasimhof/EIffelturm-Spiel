@@ -48,7 +48,7 @@ const { starte } = require('./hilfe.cjs');
     assert.match(await seite.textContent('#kaufen-nicht'), /Vorher nötig: „Fäustel“/);
     assert.ok(!(await seite.isVisible('#kaufen')), 'Gesperrtes kann man nicht kaufen');
     await seite.click('[data-ware="walzmotor"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /sobald du zum ersten Mal 5 Träger auf einmal abgibst/);
+    assert.match(await seite.textContent('#kaufen-nicht'), /sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen/);
     await seite.click('[data-ware="schlag-2"]');
     assert.equal(await seite.textContent('#handel-geld'), '40', 'Antippen kauft nichts');
     assert.match(await seite.textContent('#was-text'), /doppelt so schnell/);
@@ -122,7 +122,7 @@ const { starte } = require('./hilfe.cjs');
     await t.oeffne();
     assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [22, ['schlag-2'], 2, 64]);
 
-    // Zum ersten Mal 5 Träger auf einmal: Jetzt gibt es Maschinen. Damit wird auch ein Bauabschnitt fertig (bis 112)
+    // Fünf Träger auf einmal abgeben: Damit wird ein Bauabschnitt fertig (bis 112)
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await lage('plan-ruehren'), null);
@@ -132,13 +132,20 @@ const { starte } = require('./hilfe.cjs');
     await t.blicke('seilzug');
     await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.automatik && window.__spiel.stand.geld === 45 + 5 + 34);
+    await bis(() => window.__spiel.stand.geld === 45 + 5 + 34);
+    assert.equal(await s(() => window.__spiel.stand.automatik), false);
     assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+34 Prämie.*Eckstiele, Stück 3/);
     assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Eckstiele, Stück 3', '2 / 48']);
     await t.foto('praemie');
-    // Die zweite Meldung wartet, bis die erste zu lesen war
-    await bis(() => /5 Träger auf einmal!/.test(document.getElementById('meldung').textContent));
-    assert.match(await seite.textContent('#meldung'), /5 Träger auf einmal!.*automatisieren/);
+    // Zum ersten Mal 5 fertige Träger auf dem Tisch: Jetzt gibt es Maschinen. Die Meldung wartet, bis die erste zu lesen war
+    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 1.9, z: -0.3 }); x.gekauft = [...x.gekauft, 'walze-2', 'walze-3', 'walze-4', 'walze-5']; Object.assign(x.walzwerk, { bloecke: 1, traeger: 4 }); });
+    await t.blicke('walzwerk');
+    await bis(() => document.getElementById('tun-text').textContent === 'Block durch die Walze ziehen');
+    await seite.keyboard.down('e');
+    await bis(() => window.__spiel.stand.automatik);
+    await seite.keyboard.up('e');
+    await bis(() => /5 Träger auf dem Tisch!/.test(document.getElementById('meldung').textContent));
+    assert.match(await seite.textContent('#meldung'), /5 Träger auf dem Tisch!.*automatisieren/);
     await geheZuHaendler(9.2, 'upgrades');
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
     await seite.keyboard.press('e', { delay: 40 });

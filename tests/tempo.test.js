@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ABSCHNITTE, TURMTEILE } from '../src/daten/turm.js';
 import { fertig, naechsterSchritt, neuesSpiel } from '../src/regeln/spiel.js';
-import { kaufe } from '../src/regeln/ausbau.js';
+import { kaufe, koennen } from '../src/regeln/ausbau.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
 // Sekunden je Träger, wenn man genau das gekauft hat
@@ -12,6 +12,7 @@ function jeTraeger(...ids) {
   const s = neuesSpiel();
   Object.assign(s, { geld: 1e4, warBeimHaendler: true });
   for (const id of ids) assert.ok(kaufe(s, id), id);
+  s.staerke.stufe = koennen(s).walze; // so stark, dass er alles auf einmal wegträgt
   stelleAllesAuf(s);
   spieleBis((x) => x.platziert >= 5, { s, dt: 1 / 20 });
   const seit = s.spielzeit;
@@ -42,7 +43,7 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   const kaeufe = [], proGang = [];
   let mittel = null, vorher = 0;
   const ziel = (n) => (x) => {
-    if (x.platziert > vorher) { if (!mittel) proGang.push(x.platziert - vorher); vorher = x.platziert; }
+    if (x.platziert > vorher) { if (!proGang.includes(5)) proGang.push(x.platziert - vorher); vorher = x.platziert; }
     if (x.automatik && !mittel) mittel = x.spielzeit / 60;
     return x.platziert >= n;
   };
@@ -54,7 +55,7 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   console.log(`   erster Kauf nach ${kaeufe[0].min.toFixed(1)} min, Automatisieren ab ${mittel.toFixed(0)} min, Pfeiler fertig nach ${(s.spielzeit / 3600).toFixed(1)} Stunden, ${kaeufe.length} Käufe, längste Pause ${Math.max(...abstand).toFixed(1)} min, am Ende ${amEnde.toFixed(1)} s je Träger`);
   assert.ok(kaeufe[0].min > 1 && kaeufe[0].min < 2.5, 'der erste Kauf kommt schnell');
   assert.ok(mittel > 40 && mittel < 55, `Automatisieren ab ${mittel} min`);
-  assert.deepEqual([...new Set(proGang)].sort(), [1, 2, 3, 4, 5], 'das Geld je Gang steigt Schritt für Schritt');
+  assert.deepEqual([...new Set(proGang)], [1, 2, 3, 4, 5], 'das Geld je Gang steigt Schritt für Schritt');
   assert.ok(Math.max(...abstand) < 5.05, `keine zu langen Pausen zwischen zwei Käufen: ${Math.max(...abstand)} min`); // höchstens 5,0
   // Jede Prämie der Anfangsphase kann man sofort ausgeben
   for (const a of ABSCHNITTE.filter((x) => x.bis < 250)) assert.ok(kaeufe.some((k) => k.traeger >= a.bis && k.traeger < a.bis + 5), `nach „${a.name}“ gibt es gleich etwas Neues`);

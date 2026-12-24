@@ -9,9 +9,10 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `baender.js`: Förderbänder, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
 - `wegweiser.js`: Pfeile und Schilder: Eingang, Ausgang und was einem Band noch fehlt
 - `haendler.js`: die beiden Stände
+- `park.js`: der Trainingspark mit Hanteln
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
 - `traeger.js`, `turm.js`: der Träger, der Turm und der Seilzug
-- `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger
+- `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger, Hantel
 - `figur.js`: die Spielfigur. Im Spiel wirft sie nur den Schatten, auf dem Startbild sieht man sie
 - `effekte.js`: Funken, Rauch, Brocken und Staub
 - `formen.js`: Werkzeuge, um Modelle aus einfachen Körpern zu bauen

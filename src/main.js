@@ -7,6 +7,7 @@ import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
 import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
 import { bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand } from './regeln/transport.js';
+import { ausgelernt } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
 import { STATIONEN } from './daten/baustelle.js';
 import { FIGUR } from './daten/werte.js';
@@ -211,6 +212,8 @@ function spielzug(dt) {
   }
 
   const haelt = eingabe.ist('tun');
+  // Der Stift meldet das Antippen erst beim Abheben. Beim Training zählt, wann er aufgesetzt hat
+  const vor = e.tipp ? Math.max(0, performance.now() - e.tipp.seit) / 1000 * tempo : 0;
   if (e.tipp) { const [x, y] = imBild(e.tipp); tipp = { x, y, rest: KLICK_GILT }; } else if (tipp && !haelt && (tipp.rest -= dt) <= 0) tipp = null;
   const richtung = kamera.laufrichtung(tasten('vor', 'zurueck'), tasten('rechts', 'links'));
   let laeuft = false, arbeitet = false, station = null;
@@ -222,7 +225,7 @@ function spielzug(dt) {
     arbeitet = haelt && !!station && !!aktionAn(s, station)?.dauer;
     // Beim Arbeiten bleibt man stehen
     if (!arbeitet) laeuft = bewege(s.figur, ...richtung, dt / schritte, hindernisse);
-    if (schritt(s, dt / schritte, station, { haelt, klick: klickRest > 0 })) klickRest = 0;
+    if (schritt(s, dt / schritte, station, { haelt, klick: klickRest > 0, vor })) klickRest = 0;
   }
   if (arbeitet) laeuft = false;
   s.figur.blick = Math.atan2(...kamera.laufrichtung(1, 0));
@@ -253,8 +256,20 @@ function meldeEreignisse() {
     if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
     if (x.typ === 'automatik') {
       klang.spiele('glocke');
-      anzeige.melde('5 Träger auf einmal!', ['Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.']);
+      anzeige.melde('5 Träger auf dem Tisch!', ['Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.']);
     }
+    // Jeder Treffer in Folge klingt etwas höher
+    if (x.typ === 'gestemmt') {
+      if (x.treffer) klang.spiele('blech', { hoehe: 0.8 + Math.min(10, x.serie) * 0.06, leiser: 0.9 });
+      else { klang.spiele('hammer', { hoehe: 0.6, leiser: 0.45 }); kamera.ruck(0.02); }
+    }
+    if (x.typ === 'staerker') {
+      klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
+      klang.spiele('kauf', { leiser: 0.8 });
+      anzeige.melde(`Stärke ${x.stufe}!`, [`Du trägst jetzt ${x.stufe} Blöcke oder Träger auf einmal.${ausgelernt(s) ? ' Mehr geht nicht.' : ''}`], 'gold');
+      speichereStand(s);
+    }
+    if (x.typ === 'zu-schwer') anzeige.melde('Mehr kannst du noch nicht tragen', ['Im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.']);
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }

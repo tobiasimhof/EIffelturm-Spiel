@@ -2,6 +2,18 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – erster Eindruck von v0.9.0, Freigabe für v0.10.0
+
+- Die Grafik gefällt sehr gut, das Spiel kommt der Idee immer näher. v0.9.0 wird noch getestet.
+- Man kann schon zwei Eisen auf einmal nehmen, das soll am Anfang nicht gehen.
+- v0.10.0 soll der Trainingspark sein, in dem man trainiert, um mehr Eisen zu tragen. Der Plan ist freigegeben, der grüne Bereich gefällt.
+- Daneben soll es gar keine XP geben, nur für Treffer. Erst einmal bis Stufe 5 und nur Stärke.
+- Training soll freiwillig sein und nebenbei gehen. Ohne Training trägt man weiter nur ein Eisen.
+- Ideen für später: Laufband für das Tempo, irgendwo hinüberspringen für die Sprungkraft.
+- Wunsch: einen Ausblick auf sinnvolle nächste Schritte.
+
+**Daraus wurde:** v0.10.0, Entscheidungen Nr. 99 bis 104, neuer Ausblick in `VERSIONEN.md`.
+
 ## 24.12.2026 – Freigabe für v0.8.0 und v0.9.0, Ideen für die Zeit nach dem ersten Pfeiler
 
 - Beide Pläne sind freigegeben. Der Stil im Vergleichsbild gefällt sehr gut, die neuen Preise für Ofen und Walze werden erst einmal übernommen, das Gießen bleibt vorerst Handarbeit.

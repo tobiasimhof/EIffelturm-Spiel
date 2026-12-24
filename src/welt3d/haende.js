@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { koennen } from '../regeln/ausbau.js';
 import { ANFANG, FIGUR } from '../daten/werte.js';
 import { ANGEBOT } from '../daten/angebot.js';
-import { behaelter, trageDinge, werkzeug } from './dinge.js';
+import { tragkraft } from '../regeln/training.js';
+import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
 import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -176,10 +177,16 @@ export function baueHaende(traegerGeo) {
   hebel.position.x = -0.2;
   kurbel.add(ul, ur, griff, hebel);
 
+  // Die Kugelhantel aus dem Trainingspark, mit beiden Händen vor der Brust
+  const hanteln = neu('hantel'), hl = arm(1), hr = arm(-1), stange = hantel();
+  stange.scale.setScalar(0.8);
+  hanteln.add(hl, hr, stange);
+
   // Eigene Stoffe: Dieselben in zwei Szenen mit verschiedenem Licht müsste die Grafikkarte jedes Mal umrechnen
   const eigene = new Map([[stoff, stoffHand], [stoffEisen, stoffHandEisen]]);
   szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
 
+  let hub = 9, geschafft = false; // seit wann die Hantel hochgeht, und ob ganz
   let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;
   const wechsel = (name) => { for (const [n, a] of Object.entries(alle)) a.gruppe.visible = n === name || (name === 'werkzeug' && n === 'behaelter'); zeigt = name; };
 
@@ -189,14 +196,16 @@ export function baueHaende(traegerGeo) {
     // Kurze Bewegung nach einem Klick, und ein Schlag mit dem Werkzeug
     greif() { greif = 0; },
     schlag() { schlag = 0; },
+    // Hantel stemmen: ganz hoch oder nur ein Stück, dann sackt sie ab
+    stemme(ganz) { hub = 0; geschafft = ganz; },
     // auge: die Kamera der Welt
     zeige(s, dt, { auge, arbeitet, haufen, gang, wackeln }) {
       const k = koennen(s), stufe = STUFEN.indexOf(k.schlaege), menge = s.hand?.menge ?? 0, art = s.hand?.art;
-      zeit += dt; schlag += dt; greif += dt;
+      zeit += dt; schlag += dt; greif += dt; hub += dt;
       // Kurz woanders hinschauen heißt noch nicht, dass man mit dem Losschlagen aufhört
       haufenRest = haufen ? 0.4 : haufenRest - dt;
       const schlaegt = haufenRest > 0, last = art === 'erz' || art === 'kohle';
-      const soll = arbeitet ? 'kurbel' : art && !last ? art : last && k.hol === 5 && !schlaegt ? 'karre' : 'werkzeug';
+      const soll = arbeitet ? 'kurbel' : s.uebung ? 'hantel' : art && !last ? art : last && k.hol === 5 && !schlaegt ? 'karre' : 'werkzeug';
       // Wechseln: Hände kurz nach unten aus dem Bild, dann mit dem Neuen wieder hoch
       if (zeigt === null) wechsel(soll);
       tief = zeigt === soll ? Math.max(0, tief - dt * 6.5) : Math.min(1, tief + dt * 9);
@@ -236,6 +245,13 @@ export function baueHaende(traegerGeo) {
         const unten = Math.min(3, menge), breit = unten * 0.06 + 0.035;
         if (menge) bloecke.forEach((o, i) => { o.visible = i < menge; o.position.set(i < 3 ? (i - (unten - 1) / 2) * 0.12 : (i - 3 - (menge - 4) / 2) * 0.12, i < 3 ? -0.265 : -0.192, 0.54); });
         if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
+      } else if (zeigt === 'hantel') {
+        const u = Math.min(1, hub / (geschafft ? 0.62 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
+        const hoch = geschafft ? weich(Math.min(1, u / 0.3)) * (1 - weich(Math.max(0, (u - 0.55) / 0.45))) * 0.24 : Math.sin(Math.PI * u) * 0.07;
+        const kippt = geschafft ? 0 : Math.sin(u * 14) * (1 - u) * 0.12, hy = -0.085 + hoch, hz = 0.5 - hoch * 0.12;
+        stange.position.set(0, hy, hz); stange.rotation.z = kippt;
+        stange.userData.stufe(tragkraft(s));
+        for (const [o, seite, ellbogen] of [[hl, 1, LINKS], [hr, -1, RECHTS]]) setze(o, y.set(seite * 0.104, hy + seite * kippt * 0.104, hz).clone(), z.copy(ellbogen).add(x.set(0, hoch * 0.6, 0)).clone(), QUER);
       } else if (zeigt === 'traeger') { if (menge) lang.forEach((o, i) => { o.visible = i < menge; }); }
       else {
         dreh += dt * 4;

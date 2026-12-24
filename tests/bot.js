@@ -3,7 +3,8 @@
 
 import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
 import { abstandZu, bewege } from '../src/regeln/bewegung.js';
-import { darfBand, kaufbarBei, kaufe, preisVon } from '../src/regeln/ausbau.js';
+import { darfBand, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
+import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
 import { bandZelle, beginneBand, legeBand } from '../src/regeln/transport.js';
 import { STATIONEN } from '../src/daten/baustelle.js';
@@ -32,7 +33,9 @@ function versperrt(a, b, o, luft) {
 export function wegpunkt(von, ziel, hindernisse) {
   const andere = hindernisse.filter((o) => o.schluessel !== ziel.schluessel);
   // Steht man schon dicht an etwas, darf der erste Schritt genau so knapp sein, aber nicht knapper
-  const knapp = new Map(andere.map((o) => [o, Math.min(LUFT - 0.06, abstandZu(o, von.x, von.z).d - 0.02)]));
+  // (bei Kästen eckig gemessen wie in versperrt, sonst hält er sich an einer Ecke für eingesperrt)
+  const nah = (o) => (o.r ? abstandZu(o, von.x, von.z).d : Math.max(Math.abs(von.x - o.x) - o.b / 2, Math.abs(von.z - o.z) - o.t / 2));
+  const knapp = new Map(andere.map((o) => [o, Math.min(LUFT - 0.06, nah(o) - 0.02)]));
   const frei = (a, b) => !andere.some((o) => versperrt(a, b, o, a === von ? knapp.get(o) : LUFT - 0.06));
   if (frei(von, ziel)) return ziel;
   const punkte = andere.flatMap((o) => {
@@ -105,8 +108,11 @@ function willKaufen(s) {
 }
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.
-// waehle: was er als Nächstes kauft (sonst das Günstigste)
-export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen } = {}) {
+// waehle: was er als Nächstes kauft (sonst das Günstigste). trainiert: Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt.
+// trifft: So oft trifft er dabei den grünen Bereich (1 = immer)
+export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen, trainiert = true, trifft = 1 } = {}) {
+  const willTrainieren = () => trainiert && !s.hand && !will && !ausgelernt(s) && koennen(s).walze > tragkraft(s);
+  let versuche = 0, treffer = 0;
   // Fehlte ihm beim Ziehen Geld, versucht er es erst mit mehr Geld wieder
   const willZiehen = () => !!offenerPlan(s)[0]?.von && darfBand(s) && s.geld > (s.geldBeimZiehen ?? 2);
   let punkt = null, neuBei = 0, klickBei = 0, will = null, zuletzt = s.spielzeit, stand = s.platziert;
@@ -115,7 +121,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
     if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
-    const id = will?.bei ?? naechsterSchritt(s).ziel;
+    const id = will?.bei ?? (willTrainieren() ? 'hantel' : naechsterSchritt(s).ziel);
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
     if (dort && will) {
@@ -129,6 +135,15 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (soll && !dort) {
       if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, alleHindernisse(s)); neuBei = s.spielzeit + 0.4; }
       bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt, alleHindernisse(s));
+    }
+    if (dort && id === 'hantel') { // im richtigen Moment klicken, ab und zu daneben
+      const u = s.uebung, will = !u || u.pause > 0 ? null : treffer < (versuche + 1) * trifft - 1e-9;
+      const klick = will === null ? false : will ? imGruenen({ ...u, breit: u.breit * 0.5 }) : !imGruenen(u);
+      if (klick) { versuche++; if (will) treffer++; }
+      schritt(s, dt, hier, { klick });
+      zuletzt = s.spielzeit;
+      s.ereignisse.length = 0;
+      continue;
     }
     if (schritt(s, dt, hier, { haelt: dort, klick: dort && s.spielzeit >= klickBei })) klickBei = s.spielzeit + KLICK;
     s.ereignisse.length = 0;

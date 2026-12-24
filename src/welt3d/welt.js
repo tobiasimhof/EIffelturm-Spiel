@@ -10,6 +10,7 @@ import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
+import { baueTrainingspark } from './park.js';
 import { baueBaender } from './baender.js';
 import { baueWegweiser } from './wegweiser.js';
 import { baueWaren, trageDinge } from './dinge.js';
@@ -71,6 +72,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const bauten = baueBauten(waren);
   const baender = baueBaender(waren), wegweiser = baueWegweiser();
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
+  const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
@@ -80,7 +82,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
-  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -132,7 +134,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       } else if (e.typ === 'losgebrochen') {
         // Das Kilo selbst: zwei dicke Brocken
         effekte.brockenBei(punkt, richtung, FARBEN[e.art], 2, 0.085);
-      } else if (e.typ === 'erledigt') { figur.greif(); haende.greif(); }
+      } else if (e.typ === 'gestemmt') {
+        haende.stemme(e.treffer);
+        // Daneben: Die Hantel setzt hart auf
+        if (!e.treffer) effekte.staubBei(punkt.set(STATIONEN.hantel.x, 0.15, STATIONEN.hantel.z - 0.45), 2);
+      } else if (e.typ === 'staerker') effekte.schnipselBei(punkt.set(STATIONEN.hantel.x, 1.5, STATIONEN.hantel.z), 60);
+      else if (e.typ === 'erledigt') { figur.greif(); haende.greif(); }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
@@ -153,6 +160,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       baender.zeige(s, dt, zug);
       wegweiser.zeige(s, dt, kamera);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
+      park.zeige(s);
       turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); }, (orte) => {
         for (const p of orte) effekte.schnipselBei(p, 13);
         // Auch am Seilzug, dort steht man meistens

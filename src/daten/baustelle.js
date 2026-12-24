@@ -12,6 +12,7 @@ export const STATIONEN = {
   seilzug: { art: 'seilzug', name: 'Seilzug', x: 0.7, z: -4.9, b: 1.3, t: 0.9, h: 0.8 },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  hantel: { art: 'hantel', name: 'Trainingspark', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
 };
 for (const [id, st] of Object.entries(STATIONEN)) st.schluessel = id; // so heißt sie in den Regeln
 
