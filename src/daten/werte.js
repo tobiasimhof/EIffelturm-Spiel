@@ -46,7 +46,7 @@ export const BAND = {
 export const GELD = {
   jeTraeger: 1, // immer gleich, egal wie hoch
   // Prämie für jeden fertigen Bauabschnitt (turm.js, ABSCHNITTE), auf einen Schlag
-  praemien: [20, 24, 28, 65, 70, 70, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 80, 80, 80, 85, 85, 90, 90, 100, 200],
+  praemien: [28, 34, 44, 115, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 125, 125, 125, 130, 130, 130, 130, 150, 250],
 };
 
 export const FIGUR = {
@@ -55,6 +55,23 @@ export const FIGUR = {
   auge: 0.84, // Augenhöhe
   schritt: 0.29, // Sekunden je Schritt, für Ton und Wippen
   reichweite: 0.75, // so nah muss man am Rand einer Station stehen
+  sprung: 0.65, // so hoch springt man
+  schwere: 11, // so schnell fällt man (Einheiten je Sekunde, jede Sekunde mehr)
+  fallHoechstens: 16,
+  stufe: 0.22, // so hohe Stufen steigt man einfach hinauf
+};
+
+// Träger am Turm einsetzen: so weit reicht man
+export const REICHT = {
+  hoch: 2.95, // vom Fuß bis zum oberen Ende des Trägers. Eine Ebene ist 2,2 hoch
+  tief: 0.9, // so weit unter dem Fuß darf es höchstens liegen
+  weit: 2.7, // zur Seite
+};
+
+export const STURZ = {
+  frei: 2.9, // so tief fällt man, ohne dass etwas passiert: eine Ebene
+  kurz: 1, lang: 3, // Sekunden zum Aufrappeln, je tiefer, desto länger
+  ganz: 14, // ab hier dauert es am längsten
 };
 
 // So viele Teile hat der echte Eiffelturm, und so viele soll unser fertiger Turm haben

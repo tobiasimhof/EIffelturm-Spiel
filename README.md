@@ -8,20 +8,20 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.12.0 vom 24.12.2026 |
-| **Letzter Schritt** | v0.12.0: Formen rasten beim Hinstellen in einer Linie ein, F schaltet auf freies Bauen um. |
-| **Nächster Schritt** | v0.13.0: Treppe, Springen und Träger selbst einsetzen. Plan freigegeben, kommt direkt danach. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.13.0 vom 24.12.2026 |
+| **Letzter Schritt** | v0.13.0: Auf den Turm. Jeden Träger setzt man selbst ein, Treppe und Stege wachsen mit, man kann springen und herunterfallen. |
+| **Nächster Schritt** | v0.14.0: Sammelstation für die Förderbänder, der Seilzug verschwindet. Eckpunkte stehen (Entscheidungen Nr. 117 und 121), der genaue Plan braucht noch ein OK. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, F einrasten oder frei bauen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, F einrasten oder frei bauen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Anfangsphase:** Kommt man mit den höheren Prämien zügig genug bis zum Automatisieren? Tobias war nach gut 20 Minuten noch nicht dort, der Bot braucht 41.
+1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Automatisieren:** Versteht man jetzt ohne Erklärung, wie Greifarm und Band zusammengehören?
-3. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
+3. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
 4. **Kran (v0.16.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
-5. **Tablet:** Läuft v0.8.0 flüssig? Wenn nicht: im Menü „Feine Oberflächen“ ausschalten.
+5. **Tablet:** Läuft es mit dem hohen Gerüst flüssig? Wenn nicht: im Menü „Feine Oberflächen“ ausschalten.
 6. **Name** des Spiels
 7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 

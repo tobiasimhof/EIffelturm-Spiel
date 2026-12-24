@@ -1,0 +1,130 @@
+// Das Holzgerüst am Pfeiler in 3D: Stege, Treppen, Seile, Bretter zum Hochspringen und die Heuhaufen. Maße: daten/geruest.js
+
+import * as THREE from 'three';
+import { DICK, GERUEST, HEUHAUFEN } from '../daten/geruest.js';
+import { schnitt } from '../daten/turm.js';
+import { stehtEbene } from '../regeln/klettern.js';
+import { brocken, kasten, modell, rolle, zufallsquelle } from './formen.js';
+import { standschatten } from './stoffe.js';
+import { HOLZ, HOLZ2 } from './stationen.js';
+
+const BOHLEN = ['#b98d5e', '#a97e52', '#c39a6b', '#b08558'], SEILFARBE = '#d8c08e', GRIFF = '#e9dcc0', SCHWER = '#b5452c';
+const HOCH = 0.42; // so hoch hängt das obere Seil
+
+const hoch = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
+// Ein Balken oder Seil von a nach b
+function strecke(a, b, g, f, m) {
+  v.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  const l = v.length();
+  e.setFromQuaternion(q.setFromUnitVectors(hoch, v.normalize()));
+  return { g: g(l), f, m, p: a.map((w, i) => (w + b[i]) / 2), r: [e.x, e.y, e.z] };
+}
+const balken = (a, b, dick = 0.08, f = HOLZ2) => strecke(a, b, (l) => kasten(dick, l, dick), f, 'holz');
+const seil = (a, b, dick = 0.014) => strecke(a, b, (l) => rolle(dick, l, 5), SEILFARBE, 'seil');
+
+// Bohlen längs, darunter alle paar Schritte ein Querholz
+function belag(f, z, teile) {
+  const quer = f.x2 - f.x1 < f.z2 - f.z1, lang = quer ? f.z2 - f.z1 : f.x2 - f.x1, breit = quer ? f.x2 - f.x1 : f.z2 - f.z1;
+  const n = Math.max(1, Math.round(breit / 0.26)), b = breit / n, stueck = Math.max(1, Math.round(lang / 2.6));
+  const lege = (l, w, laenge, breite, y, dicke, farbe) => teile.push({ g: quer ? kasten(breite, dicke, laenge) : kasten(laenge, dicke, breite), f: farbe, m: 'holz', p: quer ? [f.x1 + w, y, f.z1 + l] : [f.x1 + l, y, f.z1 + w] });
+  for (let i = 0; i < n; i++) for (let k = 0; k < stueck; k++) lege((k + 0.5) * (lang / stueck), (i + 0.5) * b, lang / stueck - 0.02, b - 0.018, f.y - DICK / 2 - z() * 0.008, DICK - 0.01, BOHLEN[Math.floor(z() * 4)]);
+  for (let l = 0.12; l < lang; l += 1.3) lege(l, breit / 2, 0.09, breit - 0.02, f.y - DICK - 0.05, 0.09, HOLZ2);
+}
+
+function treppe(t, teile) {
+  const [dx, dz] = t.richtung, lang = Math.hypot(dx * (t.x2 - t.x1), dz * (t.z2 - t.z1)), breit = dx ? t.z2 - t.z1 : t.x2 - t.x1;
+  const mx = dx ? 0 : (t.x1 + t.x2) / 2, mz = dz ? 0 : (t.z1 + t.z2) / 2, n = Math.round((t.y2 - t.y1) / 0.17);
+  const ort = (l, quer, y) => [dx ? t.start[0] + dx * l : mx + quer, y, dz ? t.start[1] + dz * l : mz + quer];
+  for (let i = 0; i < n; i++) {
+    const w = (i + 0.6) / n;
+    teile.push({ g: dx ? kasten(lang / n + 0.05, 0.045, breit - 0.06) : kasten(breit - 0.06, 0.045, lang / n + 0.05), f: BOHLEN[i % 4], m: 'holz', p: ort(w * lang, 0, t.y1 + (t.y2 - t.y1) * w - 0.02) });
+  }
+  for (const s of [-1, 1]) {
+    const quer = s * (breit / 2 - 0.03);
+    teile.push(balken(ort(0, quer, t.y1 + 0.02), ort(lang, quer, t.y2 - 0.09), 0.1, HOLZ));
+    if (!t.y1) teile.push(balken(ort(lang * 0.98, quer, 0), ort(lang * 0.98, quer, t.y2 - 0.1), 0.09), balken(ort(lang * 0.5, quer, 0), ort(lang * 0.5, quer, t.y2 / 2 - 0.08), 0.08));
+  }
+}
+
+function seile(e_, teile) {
+  for (const s of e_.seile) {
+    const [ax, az] = s.von, [bx, bz] = s.bis, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.5)), ya = s.y - s.schraeg / 2, yb = s.y + s.schraeg / 2;
+    const bei = (w, h) => [ax + (bx - ax) * w, ya + (yb - ya) * w + h, az + (bz - az) * w];
+    for (let i = 0; i <= n; i++) teile.push(balken(bei(i / n, -0.12), bei(i / n, HOCH + 0.05), 0.05, HOLZ));
+    // Das obere Seil hängt zwischen zwei Pfosten etwas durch
+    for (let i = 0; i < n; i++) {
+      const durch = l / n > 0.8 ? 0.035 : 0;
+      teile.push(seil(bei(i / n, HOCH), bei((i + 0.5) / n, HOCH - durch)), seil(bei((i + 0.5) / n, HOCH - durch), bei((i + 1) / n, HOCH)), seil(bei(i / n, HOCH / 2), bei((i + 1) / n, HOCH / 2), 0.01));
+    }
+  }
+}
+
+// Ein Längsbalken an der Innenkante, von den vier Eckstielen schräg abgestützt
+function stuetzen(e_, teile) {
+  const { innen: a, aussen: b, y } = e_, tief = 0.95, s = schnitt(y - tief), rand = s.halb + s.stiel * 0.5;
+  for (const [von, bis] of [[[a.x1, a.z2 + 0.06], [a.x2, a.z2 + 0.06]], [[a.x1, a.z1 - 0.06], [a.x2, a.z1 - 0.06]], [[a.x1 - 0.06, a.z1], [a.x1 - 0.06, a.z2]], [[a.x2 + 0.06, a.z1], [a.x2 + 0.06, a.z2]]]) teile.push(balken([von[0], y - 0.2, von[1]], [bis[0], y - 0.2, bis[1]], 0.12, HOLZ));
+  for (const e1 of [-1, 1]) for (const e2 of [-0.42, 0.42]) {
+    const x = s.x + e1 * s.halb + e2 * s.stiel, z = s.z + e1 * s.halb + e2 * s.stiel;
+    teile.push(balken([x, y - tief, s.z + rand], [x, y - 0.14, b.z2 - 0.15]), balken([x, y - tief, s.z - rand], [x, y - 0.14, b.z1 + 0.15]));
+    teile.push(balken([s.x - rand, y - tief, z], [b.x1 + 0.15, y - 0.14, z]), balken([s.x + rand, y - tief, z], [b.x2 - 0.15, y - 0.14, z]));
+  }
+}
+
+// Ein Brett zum Hochspringen hängt an zwei Latten vom Steg darüber
+function brett(f, oben, teile) {
+  const mx = (f.x1 + f.x2) / 2, mz = (f.z1 + f.z2) / 2, b = f.x2 - f.x1, t = f.z2 - f.z1;
+  teile.push({ g: kasten(b, 0.06, t), f: BOHLEN[2], m: 'holz', p: [mx, f.y - 0.03, mz] });
+  // Heller Rand: Hier darf man hin. Rot: nur mit mehr Sprungkraft
+  if (f.schwer) teile.push({ g: kasten(0.05, 0.066, t + 0.01), f: SCHWER, p: [f.x1 + 0.03, f.y - 0.03, mz] });
+  else teile.push({ g: kasten(b + 0.01, 0.066, 0.05), f: GRIFF, p: [mx, f.y - 0.03, f.z2 - 0.03] });
+  for (const s of [-1, 1]) {
+    // innen: dicht am Turm, aussen: vorn am Brett
+    const quer = s * ((f.schwer ? t : b) / 2 - 0.05);
+    const ort = (tiefe, y) => (f.schwer ? [f.x2 - 0.02 - tiefe, y, mz + quer] : [mx + quer, y, f.z1 + 0.02 + tiefe]);
+    teile.push(balken(ort(0, f.y - 0.34), ort(0, oben - 0.03), 0.055, HOLZ), balken(ort(0.01, f.y - 0.3), ort((f.schwer ? b : t) - 0.08, f.y - 0.06), 0.045));
+  }
+}
+
+function heuhaufen() {
+  const z = zufallsquelle(61), teile = [], farben = ['#e0bd5c', '#d2ab49', '#ecca70', '#c99f42'];
+  for (const h of HEUHAUFEN) {
+    teile.push({ g: brocken(1), f: '#d9b354', m: 'glatt', p: [h.x, 0, h.z], s: [h.r * 0.97, h.h, h.r * 0.97] });
+    for (let i = 0; i < 190; i++) {
+      const w = z() * 7, a = Math.sqrt(z()), r = a * h.r * 1.04, y = h.h * (1 - a * a);
+      teile.push({ g: kasten(0.018, 0.018, 0.22 + z() * 0.3), f: farben[i % 4], m: 'glatt', p: [h.x + Math.cos(w) * r, Math.max(0.02, y + 0.01), h.z + Math.sin(w) * r], r: [(z() - 0.5) * 1.1, z() * 6, 0] });
+    }
+  }
+  return modell(teile);
+}
+
+export function baueGeruest() {
+  const gruppe = new THREE.Group(), z = zufallsquelle(44);
+  gruppe.add(heuhaufen(), standschatten(HEUHAUFEN.map((h) => [h.x, h.z, h.r * 2, h.r * 2])));
+  const ebenen = GERUEST.map((e_) => {
+    if (!e_.nr) return null;
+    const teile = [];
+    for (const f of e_.flaechen) belag(f, z, teile);
+    treppe(e_.treppe, teile);
+    seile(e_, teile);
+    stuetzen(e_, teile);
+    for (const f of e_.bretter) brett(f, e_.y, teile);
+    const o = modell(teile);
+    o.visible = false;
+    gruppe.add(o);
+    return { o, da: 0 };
+  });
+  let stand = null;
+  return {
+    gruppe,
+    zeige(s, dt) {
+      const neu = stand !== s; // gerade geladen: ohne Bewegung hinstellen
+      stand = s;
+      ebenen.forEach((x, nr) => {
+        if (!x) return;
+        x.o.visible = stehtEbene(s, nr);
+        x.da = !x.o.visible ? 0 : neu ? 1 : Math.min(1, x.da + dt / 0.7);
+        x.o.position.y = x.da < 1 ? (1 - x.da) ** 2 * 0.9 : 0;
+      });
+    },
+  };
+}

@@ -69,6 +69,20 @@ export function baueAnzeige() {
       el('tun-uebung').append(o);
       setTimeout(() => o.remove(), 800);
     },
+    // „+1“ steigt dort auf, wo der Träger jetzt sitzt. x und y: Anteil des Bildes
+    turmPlus(x, y) {
+      const o = document.createElement('span');
+      o.className = 'turm-plus'; o.textContent = '+1'; o.style.left = `${x * 100}%`; o.style.top = `${y * 100}%`;
+      el('hud').append(o);
+      setTimeout(() => o.remove(), 900);
+    },
+    // Nach einem tiefen Sturz: ein Ausruf, bis man wieder steht
+    ruf(text, sekunden) {
+      const o = document.createElement('div');
+      o.className = 'ruf'; o.textContent = text; o.style.animationDuration = `${sekunden + 0.6}s`;
+      el('hud').append(o);
+      setTimeout(() => o.remove(), (sekunden + 0.6) * 1000);
+    },
     // Liegt das Ziel außerhalb des Bildes, zeigt ein Pfeil am Rand die Richtung
     richtung(p) {
       const weg = !!p && (p.hinten || Math.abs(p.x) > 1);
@@ -97,7 +111,7 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge)));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', darfBand(s) && !bau && !zug);
+      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug);
       zeige('drehen', !!bau && s.bau.baute.art !== 'greifarm');
       zeige('frei', kannEinrasten(s));
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { FIGUR } from '../src/daten/werte.js';
 import { alleHindernisse, alleStationen } from '../src/regeln/bauen.js';
 import { bodenpunkt, daneben, imBlick, trifft } from '../src/regeln/blick.js';
-import { bewege } from '../src/regeln/bewegung.js';
+import { laufe } from '../src/regeln/klettern.js';
 import { aktionAn, neuesSpiel, stationHier } from '../src/regeln/spiel.js';
 
 // Blick von der Figur zu einem Punkt in der Welt
@@ -48,7 +48,7 @@ test('an jeder Station genügt es, davorzustehen und sie anzusehen', () => {
     const f = { x: st.x + Math.cos((w * Math.PI) / 8) * 1.9, z: st.z + Math.sin((w * Math.PI) / 8) * 1.9 };
     if (alleHindernisse(s).some((o) => Math.hypot(o.x - f.x, o.z - f.z) < 1.6 && o !== st && o.schluessel !== st.schluessel)) continue;
     s.figur = f;
-    for (let i = 0; i < 60; i++) bewege(f, st.x - f.x, st.z - f.z, 0.03, alleHindernisse(s));
+    for (let i = 0; i < 60; i++) laufe(s, st.x - f.x, st.z - f.z, 0.03, alleHindernisse(s));
     // Leicht nach unten, so wie man einfach geradeaus läuft
     const l = Math.hypot(st.x - f.x, st.z - f.z), geradeaus = zu(f, f.x + (st.x - f.x) / l, FIGUR.auge - 0.14, f.z + (st.z - f.z) / l);
     assert.equal(stationHier(s, geradeaus)?.schluessel, st.schluessel, `${st.name} aus Richtung ${w}`);

@@ -1,0 +1,122 @@
+// Laufen, Springen, Fallen und Landen, auch oben am Turm. Ohne 3D.
+//
+// figur.y ist, wie hoch man steht. figur.luft gibt es nur in der Luft: { vy: Tempo nach oben, ab: dort sprang man ab }
+
+import { GERUEST, HEUHAUFEN } from '../daten/geruest.js';
+import { SOCKEL } from '../daten/baustelle.js';
+import { TURMTEILE } from '../daten/turm.js';
+import { FIGUR, STURZ } from '../daten/werte.js';
+import { schiebeHeraus } from './bewegung.js';
+import { istGesetzt } from './turmbau.js';
+
+const KOPF = 1; // so viel Platz braucht man über den Füßen
+const RAND = 0.1; // so weit darf man über einer Kante stehen
+const SEIL = 0.42; // so hoch hängen die Seile. Darüber kann man springen
+const BREIT = 0.17, DICK = 0.07; // Träger, auf denen man balanciert
+
+// Der Steinsockel hat drei Stufen
+const STUFEN = SOCKEL.flatMap((s) => [[1.7, 0.3], [1.45, 0.48], [1.2, 0.6]].map(([b, y]) => ({ x1: s.x - b / 2, x2: s.x + b / 2, z1: s.z - b / 2, z2: s.z + b / 2, y })));
+const SEILE = GERUEST.map((e) => e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y })));
+
+// Alle Träger, die flach genug liegen, nach Kacheln von 1 × 1 sortiert
+const KACHELN = new Map(), kachel = (x, z) => Math.floor(x) * 1000 + Math.floor(z);
+TURMTEILE.forEach(({ von: a, bis: b }, nr) => {
+  const l = Math.hypot(b[0] - a[0], b[2] - a[2]);
+  if (l < 0.25 || Math.abs(b[1] - a[1]) > l) return;
+  for (let x = Math.floor(Math.min(a[0], b[0]) - BREIT); x <= Math.max(a[0], b[0]) + BREIT; x++) for (let z = Math.floor(Math.min(a[2], b[2]) - BREIT); z <= Math.max(a[2], b[2]) + BREIT; z++) {
+    const k = kachel(x, z);
+    if (!KACHELN.has(k)) KACHELN.set(k, []);
+    KACHELN.get(k).push(nr);
+  }
+});
+
+export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && s.platziert >= GERUEST[nr].ab;
+const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
+function aufTreppe(t, x, z) {
+  if (!darin(t, x, z, 0)) return null;
+  const l = Math.max(t.richtung[0] ? t.x2 - t.x1 : t.z2 - t.z1, 1e-6);
+  return t.y1 + (t.y2 - t.y1) * Math.min(1, Math.max(0, ((x - t.start[0]) * t.richtung[0] + (z - t.start[1]) * t.richtung[1]) / l));
+}
+
+// Alle Höhen, auf denen man an dieser Stelle stehen könnte. ruft(höhe, heu)
+function jedeHoehe(s, x, z, ruf) {
+  ruf(0);
+  for (const f of STUFEN) if (darin(f, x, z)) ruf(f.y);
+  for (const h of HEUHAUFEN) { const d = Math.hypot(x - h.x, z - h.z) / h.r; if (d < 1) ruf(h.h * (1 - d * d), true); }
+  for (const e of GERUEST) {
+    if (!stehtEbene(s, e.nr)) continue;
+    for (const f of e.flaechen) if (darin(f, x, z)) ruf(f.y);
+    for (const f of e.bretter) if (darin(f, x, z)) ruf(f.y);
+    const t = aufTreppe(e.treppe, x, z);
+    if (t !== null) ruf(t);
+  }
+  for (const nr of KACHELN.get(kachel(x, z)) ?? []) {
+    const { von: a, bis: b } = TURMTEILE[nr], dx = b[0] - a[0], dz = b[2] - a[2];
+    const t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[2]) * dz) / (dx * dx + dz * dz)));
+    if (Math.hypot(a[0] + dx * t - x, a[2] + dz * t - z) < BREIT && istGesetzt(s, nr)) ruf(a[1] + (b[1] - a[1]) * t + DICK);
+  }
+}
+// Worauf steht man hier? Das Höchste, das nicht höher als „bis“ liegt
+export function grund(s, x, z, bis) {
+  let y = 0, heu = false;
+  jedeHoehe(s, x, z, (h, weich = false) => { if (h <= bis + 1e-6 && h >= y) { y = h; heu = weich; } });
+  return { y, heu };
+}
+// Ein Brett, ein Steg oder eine Treppe auf Höhe von Bauch oder Kopf
+function stoesstAn(s, x, z, y) {
+  const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
+  return GERUEST.some((e) => stehtEbene(s, e.nr) && (e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || zu(aufTreppe(e.treppe, x, z) ?? NaN)));
+}
+// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile
+function imWeg(s, y, hindernisse) {
+  const aus = y < 1.8 ? hindernisse.filter((o) => o.art !== 'stein' || y < 0.08) : [];
+  for (const e of GERUEST) if (stehtEbene(s, e.nr)) for (const o of SEILE[e.nr]) if (y > o.y - 0.3 && y < o.y + SEIL) aus.push(o);
+  return aus;
+}
+
+// Ein Zeitschritt in Richtung (rx, rz). Gibt zurück, ob die Figur wirklich läuft
+export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
+  const f = s.figur, l = Math.hypot(rx, rz);
+  f.y ??= 0;
+  s.liegt = Math.max(0, (s.liegt ?? 0) - dt);
+  const laeuft = l > 1e-3 && !s.liegt;
+  if (laeuft) {
+    const weg = FIGUR.tempo * dt * Math.min(1, l) / l;
+    let x = f.x + rx * weg, z = f.z + rz * weg;
+    if (stoesstAn(s, x, z, f.y) && !stoesstAn(s, f.x, f.z, f.y)) {
+      if (!stoesstAn(s, x, f.z, f.y)) z = f.z; else { x = f.x; if (stoesstAn(s, x, z, f.y)) z = f.z; }
+    }
+    Object.assign(f, { x, z, blick: Math.atan2(rx, rz) });
+  }
+  schiebeHeraus(f, imWeg(s, f.y, hindernisse));
+  if (!f.luft) {
+    if (springt && !s.liegt) { f.luft = { vy: Math.sqrt(2 * FIGUR.schwere * FIGUR.sprung), ab: f.y }; s.ereignisse.push({ typ: 'gesprungen' }); } else {
+      const { y } = grund(s, f.x, f.z, f.y + FIGUR.stufe);
+      if (y >= f.y - 0.3) f.y = y; else f.luft = { vy: 0, ab: f.y };
+      return laeuft;
+    }
+  }
+  const neu = f.y + f.luft.vy * dt - (FIGUR.schwere * dt * dt) / 2;
+  f.luft.vy = Math.max(-FIGUR.fallHoechstens, f.luft.vy - FIGUR.schwere * dt);
+  if (neu < f.y) {
+    const u = grund(s, f.x, f.z, f.y + FIGUR.stufe);
+    if (u.y >= neu) { f.y = u.y; lande(s, u.heu); return laeuft; }
+  }
+  f.y = neu;
+  return laeuft;
+}
+function lande(s, heu) {
+  const f = s.figur, tief = f.luft.ab - f.y;
+  delete f.luft;
+  if (tief > STURZ.frei && !heu) s.liegt = STURZ.kurz + (STURZ.lang - STURZ.kurz) * Math.min(1, (tief - STURZ.frei) / (STURZ.ganz - STURZ.frei));
+  s.ereignisse.push({ typ: 'gelandet', tief, heu, liegt: s.liegt, x: f.x, y: f.y, z: f.z });
+}
+
+// Auf welcher Ebene ist man? 0 ist der Boden. treppe: Man steht gerade auf der Treppe zur nächsten
+export function ebeneVon(s) {
+  const { x, z, y = 0 } = s.figur;
+  let nr = 0;
+  while (stehtEbene(s, nr + 1) && GERUEST[nr + 1].y <= y + 0.05) nr++;
+  const h = stehtEbene(s, nr + 1) ? aufTreppe(GERUEST[nr + 1].treppe, x, z) : null;
+  return { nr, treppe: h !== null && Math.abs(h - y) < 0.4 };
+}

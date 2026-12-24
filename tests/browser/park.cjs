@@ -36,9 +36,9 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { Object.assign(window.__spiel.stand.figur, { x: 8.2, z: 4.3 }); });
     await t.blicke('hantel');
     await bis(() => document.getElementById('info').textContent === 'Zum Trainieren brauchst du freie Hände');
-    await s(() => { Object.assign(window.__spiel.stand.figur, { x: 0.7, z: -3.8 }); });
-    await t.blicke('seilzug');
-    await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
+    await s(() => { Object.assign(window.__spiel.stand.figur, { x: -1, z: -5.5 }); });
+    await t.blicke([-1, 0.6, -7.05]);
+    await bis(() => document.getElementById('tun-text').textContent === 'Träger einsetzen');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => !window.__spiel.stand.hand && /Trainingspark/.test(document.getElementById('ziel').textContent));
 

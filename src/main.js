@@ -1,7 +1,8 @@
 // Verbindet Regeln, 3D-Welt, Steuerung und Oberfläche
 
 import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
-import { abstandZu, bewege } from './regeln/bewegung.js';
+import { abstandZu } from './regeln/bewegung.js';
+import { laufe } from './regeln/klettern.js';
 import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
@@ -33,12 +34,18 @@ const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
-  // Ein Träger ist oben angekommen: je weiter weg, desto leiser
-  gelandet: (p) => klang.spiele('hammer', { leiser: 1 / (1 + Math.hypot(p.x - s.figur.x, p.y, p.z - s.figur.z) / 8) }),
+  // Ein Träger sitzt: je weiter weg, desto leiser. eigen: selbst eingesetzt, dann steigt dort „+1“ auf
+  gelandet(p, eigen) {
+    klang.spiele('hammer', { leiser: 1 / (1 + Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z) / 8) });
+    if (!eigen) return;
+    kamera.ruck(0.012);
+    p.project(kamera.kamera);
+    anzeige.turmPlus((p.x + 1) / 2, (1 - p.y) / 2);
+  },
 });
 const eingabe = baueEingabe(leinwand, {
   aufMenue: () => ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band') },
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), springen: el('springen') },
 });
 const handel = baueHandel({
   zu: weiter, angesehen: () => klang.spiele('klick'),
@@ -125,7 +132,8 @@ const TON = {
   giessen: 'werfen', 'block-nehmen': 'blech', auflegen: 'blech', walzen: 'blech', 'traeger-nehmen': 'blech',
 };
 const KLICK_GILT = 0.25; // Sekunden: Ein Klick kurz vor der Station zählt noch
-let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0;
+const RUFE = ['Sacrebleu!', 'Zut alors!', 'Oh là là!', 'Mon Dieu!'];
+let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0, ruf = 0;
 
 // Bedient wird, worauf man schaut. Mit dem Stift gilt kurz auch das, was man angetippt hat
 let tipp = null; // { x, y, rest }: Stelle im Bild von -1 bis 1
@@ -139,6 +147,7 @@ function gemeint(haelt) {
 // Was macht die Taste Q gerade?
 function umstellbar() {
   if (s.bau || s.bandbau) return { art: 'abbrechen' };
+  if (s.figur.y > 1) return null; // oben am Turm gibt es nichts umzustellen
   if (s.lager.length) return { art: 'aufstellen', was: s.lager[0].art };
   const strahl = kamera.strahl(), gesehen = imBlick(s.figur, alleStationen(s).filter((x) => x.baute), strahl)[0];
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht
@@ -165,6 +174,7 @@ function bauOrt() {
   let weit = 0.6;
   while (weit < max && frei(weit + 0.1)) weit += 0.1;
   const ort = zielOrt(s, s.figur.x + x * weit, s.figur.z + z * weit);
+  if (s.figur.y > 1) return { ...ort, passt: false, text: 'Das geht nur unten am Boden' };
   return { ...ort, text: bauText(s, ort) };
 }
 
@@ -201,6 +211,7 @@ function spielzug(dt) {
   kamera.drehe(e.dx * k + mit + tasten('blickRechts', 'blickLinks') * dt * 2.2, e.dy * k + tasten('blickRunter', 'blickHoch') * dt * 1.3);
 
   if (e.klicks.has('umstellen')) stelleUm();
+  if (s.figur.y > 1) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
   if (e.klicks.has('band')) { if (s.bandbau) s.bandbau = null; else beginneBand(s); klang.spiele('klick'); }
   eingabe.malen(!!s.bandbau);
   ziehBand(e, eingabe.ist('tun'));
@@ -209,9 +220,11 @@ function spielzug(dt) {
   klickRest = e.klicks.has('tun') && !s.bandbau ? KLICK_GILT : klickRest - dt;
   if (s.bau && klickRest > 0) {
     klickRest = 0;
-    if (!stelleHin(s, bauOrt())) klang.spiele('nein');
+    if (s.figur.y > 1 || !stelleHin(s, bauOrt())) klang.spiele('nein');
   }
 
+  // Kurz vor der Landung gedrückt zählt noch
+  sprungRest = e.klicks.has('springen') ? 0.15 : sprungRest - dt;
   const haelt = eingabe.ist('tun');
   // Der Stift meldet das Antippen erst beim Abheben. Beim Training zählt, wann er aufgesetzt hat
   const vor = e.tipp ? Math.max(0, performance.now() - e.tipp.seit) / 1000 * tempo : 0;
@@ -225,7 +238,8 @@ function spielzug(dt) {
     station = gemeint(haelt);
     arbeitet = haelt && !!station && !!aktionAn(s, station)?.dauer;
     // Beim Arbeiten bleibt man stehen
-    if (!arbeitet) laeuft = bewege(s.figur, ...richtung, dt / schritte, hindernisse);
+    laeuft = laufe(s, ...(arbeitet ? [0, 0] : richtung), dt / schritte, hindernisse, sprungRest > 0 && !arbeitet);
+    if (s.figur.luft) sprungRest = Math.min(sprungRest, s.figur.luft.vy > 0 ? 0 : sprungRest);
     if (schritt(s, dt / schritte, station, { haelt, klick: klickRest > 0, vor })) klickRest = 0;
   }
   if (arbeitet) laeuft = false;
@@ -233,7 +247,7 @@ function spielzug(dt) {
   meldeEreignisse();
 
   schrittTon -= dt;
-  if (laeuft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele('schritt'); }
+  if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele('schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
   const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
@@ -251,7 +265,7 @@ function meldeEreignisse() {
   sammleKaeufe();
   const alle = s.ereignisse.splice(0);
   for (const x of alle) {
-    welt.ereignis(x, kamera.strahl());
+    welt.ereignis(x, kamera.strahl(), kamera.kamera);
     if (x.typ === 'erledigt' && TON[x.id]) klang.spiele(TON[x.id]);
     if (x.typ === 'geschlagen') { schlagTon(x); kamera.ruck(0.012 + x.anteil * 0.02); }
     if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
@@ -288,7 +302,19 @@ function meldeEreignisse() {
     if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
-    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: alle.some((y) => y.id === 'abgeben') ? 1 : 0.35 }); anzeige.geldPlus(x.geld); speichereStand(s); }
+    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: x.seilzug ? 0.35 : 0.8 }); if (x.seilzug) anzeige.geldPlus(x.geld); speichereStand(s); }
+    if (x.typ === 'gesprungen') klang.spiele('schritt', { hoehe: 1.25 });
+    if (x.typ === 'gelandet') {
+      const wucht = Math.min(1, x.tief / 4);
+      if (x.tief > 0.15 || x.heu) kamera.federe(x.heu ? 0.4 : 0.12 + wucht * 0.28);
+      klang.spiele(x.heu || x.tief > 1.2 ? 'werfen' : 'schritt', { hoehe: x.heu ? 1.4 : 1 - wucht * 0.3, leiser: x.heu ? 0.7 : 0.6 + wucht * 0.4 });
+      if (x.liegt) { anzeige.ruf(RUFE[ruf++ % RUFE.length], x.liegt); }
+    }
+    if (x.typ === 'ebene') {
+      klang.spiele('hinstellen');
+      if (x.nr === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.']);
+      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.nr}.`]);
+    }
     if (x.typ === 'haendler') sprich(x.haendler);
   }
 }
@@ -310,8 +336,8 @@ function bild(jetzt) {
   const naechster = naechsterSchritt(s), ort = bauOrt();
   if (zustand !== 'pause') {
     if (zustand === 'start') kamera.ueberblick(dt);
-    else kamera.folge(s.figur, dt, { laeuft: zug.laeuft, hoehe: welt.hoehe(s), wackeln: einst.wackeln });
-    welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel) });
+    else kamera.folge(s.figur, dt, { laeuft: zug.laeuft, hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln });
+    welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel), am: naechster.am ?? null });
     if (zeichnen) welt.zeichne(kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);
   }

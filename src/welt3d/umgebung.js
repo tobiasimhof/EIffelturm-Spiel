@@ -306,13 +306,13 @@ export function baueUmgebung(szene, modelle) {
     (i % 4 ? gras : busch).push({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   }
   gruppe.add(...vieleVon(modelle.grass_large, gras, false), ...vieleVon(modelle.plant_bushLarge, busch, false));
-  gruppe.add(...vieleVon(modelle.log_stack, [{ x: 14.2, z: 3.4, w: 0.3, s: 2 }, { x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
+  gruppe.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }, { x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
 
   // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
   const kram = [];
-  for (const [x, zz, w] of [[11.75, 3.5, 0.1], [11.72, 2.7, 0], [-10.4, -12, 0.1]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
-  for (const [x, zz] of [[11.72, -6.3], [11.7, -5.7], [-10.4, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
-  gruppe.add(modell(kram), standschatten([[11.75, 3.5, 0.6, 0.6], [11.72, 2.7, 0.6, 0.6], [-10.4, -12, 0.6, 0.6], [11.72, -6.3, 0.5, 0.5], [11.7, -5.7, 0.5, 0.5], [-10.4, 5.3, 0.5, 0.5]]));
+  for (const [x, zz, w] of [[15.55, 3.5, 0.1], [15.52, 2.7, 0], [-10.4, -12, 0.1]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
+  for (const [x, zz] of [[15.5, -6.3], [15.52, -5.7], [-10.4, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
+  gruppe.add(modell(kram), standschatten([[15.55, 3.5, 0.6, 0.6], [15.52, 2.7, 0.6, 0.6], [-10.4, -12, 0.6, 0.6], [15.5, -6.3, 0.5, 0.5], [15.52, -5.7, 0.5, 0.5], [-10.4, 5.3, 0.5, 0.5]]));
   szene.add(gruppe);
   return { zeige(dt) { wolkenGruppe.rotation.y += dt * 0.003; } };
 }

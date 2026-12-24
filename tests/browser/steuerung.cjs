@@ -54,6 +54,15 @@ async function echteMaus() {
       assert.ok(v * vor + r * rechts > 0.98, `Richtung von ${taste}: ${JSON.stringify([a, b])}`);
     }
 
+    // Leertaste springt, nach einem tiefen Sturz liegt man kurz da und ruft etwas
+    await seite.evaluate(() => { const s = window.__spiel; s.tempo = 0.3; Object.assign(s.stand.figur, { x: 2, z: 4 }); });
+    await seite.keyboard.press(' ', { delay: 30 });
+    await seite.waitForFunction(() => window.__spiel.stand.figur.y > 0.2, null, { timeout: 10000, polling: 20 });
+    await seite.waitForFunction(() => window.__spiel.stand.figur.y === 0, null, { timeout: 10000, polling: 20 });
+    assert.equal(await seite.evaluate(() => document.querySelectorAll('.ruf').length), 0);
+    await seite.evaluate(() => { const s = window.__spiel; s.tempo = 1; Object.assign(s.stand.figur, { y: 9, luft: { vy: 0, ab: 9 } }); });
+    await seite.waitForFunction(() => window.__spiel.stand.liegt > 0 && document.querySelector('.ruf')?.textContent === 'Sacrebleu!', null, { timeout: 10000, polling: 20 });
+    await seite.waitForFunction(() => window.__spiel.stand.liegt === 0 && !document.querySelector('.ruf'), null, { timeout: 15000, polling: 50 });
     await seite.evaluate(() => { window.__spiel.tempo = 1; });
     // Bedient wird, worauf man schaut: hier stehen Ofen und Form nebeneinander
     const ring = () => seite.evaluate(() => document.getElementById('punkt').className);

@@ -1,6 +1,7 @@
 // Formen und Maschinen hinstellen, umstellen und wieder ins Lager legen
 
 import { BAUARTEN, FEST, GRENZE, STATIONEN } from '../daten/baustelle.js';
+import { FREIHALTEN } from '../daten/geruest.js';
 import { FIGUR, BAND } from '../daten/werte.js';
 import { abstandZu } from './bewegung.js';
 import { aufRaster, hilfslinien, stellenInLinie } from './einrasten.js';
@@ -26,8 +27,9 @@ function ueberlappt(a, o, luecke = LUECKE) {
 }
 
 // Kommt mit einer neuen Version eine Station dazu, steht in alten Spielständen vielleicht schon etwas an ihrem Platz
-export const stehtImWeg = (b) => FEST.some((o) => ueberlappt(alsStation(b), o, -0.02));
-export const liegtImWeg = (band) => band.zellen.some(([x, z]) => FEST.some((o) => ueberlappt({ x, z, b: BAND.zelle, t: BAND.zelle }, o, -0.02)));
+const BELEGT = [...FEST, ...FREIHALTEN];
+export const stehtImWeg = (b) => BELEGT.some((o) => ueberlappt(alsStation(b), o, -0.02));
+export const liegtImWeg = (band) => band.zellen.some(([x, z]) => BELEGT.some((o) => ueberlappt({ x, z, b: BAND.zelle, t: BAND.zelle }, o, -0.02)));
 
 // Liegt hier schon ein Förderband?
 const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some(([x, z]) => ueberlappt(a, { x, z, b: BAND.zelle, t: BAND.zelle }, luecke)));
@@ -35,7 +37,7 @@ const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some(([x, z]) =
 export function zelleFrei(s, x, z) {
   const a = { x, z, b: BAND.zelle, t: BAND.zelle }, r = BAND.zelle / 2;
   if (x - r < GRENZE.x1 || x + r > GRENZE.x2 || z - r < GRENZE.z1 || z + r > GRENZE.z2) return false;
-  return !alleHindernisse(s).some((o) => ueberlappt(a, o, -0.02)) && !aufBand(s, a, -0.02);
+  return ![...alleHindernisse(s), ...FREIHALTEN].some((o) => ueberlappt(a, o, -0.02)) && !aufBand(s, a, -0.02);
 }
 
 // Alles, wovon ein Greifarm an dieser Stelle nehmen könnte, das Nächste zuerst
@@ -45,7 +47,7 @@ export const quellenBei = (s, x, z) => alleStationen(s).filter((st) => GIBT[st.a
 export function passt(s, baute, x, z, dreh) {
   const a = alsStation({ ...baute, x, z, dreh });
   if (x - a.b / 2 < GRENZE.x1 || x + a.b / 2 > GRENZE.x2 || z - a.t / 2 < GRENZE.z1 || z + a.t / 2 > GRENZE.z2) return false;
-  if (alleHindernisse(s).some((o) => ueberlappt(a, o))) return false;
+  if (alleHindernisse(s).some((o) => ueberlappt(a, o)) || FREIHALTEN.some((o) => ueberlappt(a, o, 0))) return false;
   if (aufBand(s, a, 0)) return false;
   if (baute.art === 'greifarm' && !quellenBei(s, x, z).length) return false;
   if (ueberlappt(a, { x: s.figur.x, z: s.figur.z, r: FIGUR.radius - LUECKE })) return false;

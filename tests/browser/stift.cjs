@@ -93,6 +93,17 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => document.getElementById('tun-text').textContent === 'Hier hinstellen');
     await stift('mousePressed', 600, 300); await stift('mouseReleased', 600, 300);
     await bis(() => !window.__spiel.stand.bau && window.__spiel.stand.bauten.length === 1);
+    // Springen mit dem Knopf im Bild
+    await seite.evaluate(() => { window.__hoch = 0; const uhr = setInterval(() => { window.__hoch = Math.max(window.__hoch, window.__spiel.stand.figur.y); }, 5); setTimeout(() => clearInterval(uhr), 9000); });
+    await tippe('#springen');
+    await bis(() => window.__hoch > 0.3 && window.__spiel.stand.figur.y === 0);
+    // Einen Träger dort einsetzen, wo man hintippt
+    await seite.evaluate(() => { const s = window.__spiel.stand; s.hand = { art: 'traeger', menge: 1 }; Object.assign(s.figur, { x: -1, z: -5.5 }); });
+    await t.blicke([-1, 0.9, -7.05]);
+    await bis(() => document.getElementById('tun-text').textContent === 'Träger einsetzen');
+    const fuss = await stelle(-1, 0.6, -7.05);
+    await stift('mousePressed', ...fuss); await stift('mouseReleased', ...fuss);
+    await bis(() => window.__spiel.stand.platziert === 1 && !window.__spiel.stand.hand);
     // Beim Händler kaufen
     await seite.evaluate(() => { const s = window.__spiel.stand; Object.assign(s.figur, { x: 6.4, z: 0.4 }); s.geld = 15; });
     await t.blicke('werkzeuge');
