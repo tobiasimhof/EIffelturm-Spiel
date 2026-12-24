@@ -5,7 +5,7 @@ import { abstandZu, bewege } from './regeln/bewegung.js';
 import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
-import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
+import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, hebeAuf, kannEinrasten, stelleHin, zielOrt } from './regeln/bauen.js';
 import { bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand } from './regeln/transport.js';
 import { ausgelernt } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
@@ -38,7 +38,7 @@ const welt = await baueWelt(leinwand, {
 });
 const eingabe = baueEingabe(leinwand, {
   aufMenue: () => ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), umstellen: el('umstellen'), band: el('band') },
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band') },
 });
 const handel = baueHandel({
   zu: weiter, angesehen: () => klang.spiele('klick'),
@@ -204,6 +204,7 @@ function spielzug(dt) {
   if (e.klicks.has('band')) { if (s.bandbau) s.bandbau = null; else beginneBand(s); klang.spiele('klick'); }
   eingabe.malen(!!s.bandbau);
   ziehBand(e, eingabe.ist('tun'));
+  if (e.klicks.has('frei') && kannEinrasten(s)) { s.freiBauen = !s.freiBauen; klang.spiele('klick'); }
   if (e.klicks.has('drehen') && s.bau) { s.bau.dreh = s.bau.dreh ? 0 : 1; klang.spiele('klick'); }
   klickRest = e.klicks.has('tun') && !s.bandbau ? KLICK_GILT : klickRest - dt;
   if (s.bau && klickRest > 0) {

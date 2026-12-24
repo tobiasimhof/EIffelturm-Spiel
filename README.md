@@ -8,12 +8,12 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.11.0 vom 24.12.2026 |
-| **Letzter Schritt** | v0.11.0: Das Training läuft ohne Stopp, ein schmalerer Bereich bringt mehr XP, die Stufen dauern länger. Höhere Prämien ab 112 Trägern. Der Techbaum passt am Tablet ganz ins Bild. |
-| **Nächster Schritt** | v0.12.0 (Einrasten, freigegeben) und v0.13.0 (Treppe, Springen, Träger selbst einsetzen) in einem Zug. Zu v0.13.0 stehen noch letzte Fragen aus. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.12.0 vom 24.12.2026 |
+| **Letzter Schritt** | v0.12.0: Formen rasten beim Hinstellen in einer Linie ein, F schaltet auf freies Bauen um. |
+| **Nächster Schritt** | v0.13.0: Treppe, Springen und Träger selbst einsetzen. Plan freigegeben, kommt direkt danach. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, F einrasten oder frei bauen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 

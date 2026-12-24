@@ -3,6 +3,7 @@
 import { BAUARTEN, FEST, GRENZE, STATIONEN } from '../daten/baustelle.js';
 import { FIGUR, BAND } from '../daten/werte.js';
 import { abstandZu } from './bewegung.js';
+import { aufRaster, hilfslinien, stellenInLinie } from './einrasten.js';
 
 const LUECKE = 0.1;
 
@@ -75,16 +76,21 @@ function stellenFuerArm(s, x, z) {
   });
 }
 
-// Wo landet die Baute, wenn man auf (x, z) zielt? Formen im Raster, Maschinen neben ihrer Station.
+// Wo landet die Baute, wenn man auf (x, z) zielt? Formen in einer Linie mit anderen Formen (außer man baut frei), Maschinen neben ihrer Station.
+// linien: woran sie sich gerade ausrichtet
 export function zielOrt(s, x, z) {
   const { baute, dreh } = s.bau;
-  let ort = { x: Math.round(x * 5) / 5, z: Math.round(z * 5) / 5 };
+  let ort = { x: aufRaster(x), z: aufRaster(z) };
   if (BAUARTEN[baute.art].neben || baute.art === 'greifarm') {
     const nah = (baute.art === 'greifarm' ? stellenFuerArm(s, x, z) : stellenNeben(baute, x, z, dreh)).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).sort((a, b) => a.d - b.d);
     const gut = nah.find((p) => passt(s, baute, p.x, p.z, dreh)) ?? nah[0];
     if (gut.d < (baute.art === 'greifarm' ? 1.3 : 2.2)) ort = { x: gut.x, z: gut.z };
+  } else if (!s.freiBauen) {
+    const andere = s.bauten.filter((b) => b.art === baute.art).map(alsStation), a = alsStation({ ...baute, x, z, dreh });
+    const gut = stellenInLinie(andere, a, x, z).find((p) => passt(s, baute, p.x, p.z, dreh));
+    if (gut) return { x: gut.x, z: gut.z, dreh, passt: true, linien: hilfslinien(andere, a, gut.x, gut.z) };
   }
-  return { ...ort, dreh, passt: passt(s, baute, ort.x, ort.z, dreh) };
+  return { ...ort, dreh, passt: passt(s, baute, ort.x, ort.z, dreh), linien: [] };
 }
 
 // Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
@@ -141,4 +147,6 @@ export function brichBauAb(s) {
   s.umbau++;
 }
 
+// Formen rasten ein, Maschinen und Greifarme haben ohnehin feste Plätze
+export const kannEinrasten = (s) => s.bau?.baute.art === 'form';
 export const hatBaute = (s, art) => s.bauten.some((b) => b.art === art);

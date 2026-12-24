@@ -4,14 +4,30 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.11.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 121).
+**Stand: v0.8.0 bis v0.12.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 121).
 
-1. **v0.12.0 – Einrasten beim Hinstellen:** freigegeben.
-2. **v0.13.0 – Auf den Turm:** Treppe, Springen, Stürze, Träger selbst einsetzen, angepasste Prämien. Der Seilzug nimmt nur noch Träger vom Förderband an. Kommt in einem Zug mit v0.12.0, letzte Fragen sind noch offen.
-3. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz.
-4. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark.
-5. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
-6. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben.
+1. **v0.13.0 – Auf den Turm:** Treppe, Springen, Stürze, Träger selbst einsetzen, angepasste Prämien. Der Seilzug nimmt nur noch Träger vom Förderband an. Freigegeben.
+2. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz.
+3. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark.
+4. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
+5. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.12.0 – Formen rasten in einer Linie ein (24.12.2026)
+
+**Plan (freigegeben):** Formen richten sich beim Hinstellen an anderen Formen aus, mit gleichem Abstand und einer Hilfslinie am Boden. F schaltet auf freies Bauen um.
+
+**Was** ([Bild](entwuerfe/v0.12.0-einrasten.jpg))
+- **Einrasten** (`src/regeln/einrasten.js`): Vorrang hat eine Stelle, die in Reihe und Spalte passt. Dann kommt der Abstand, den es in der Reihe schon gibt, dann ein üblicher.
+- **Hilfslinien:** Weiße Linien am Boden laufen durch alles, woran sich die Form ausrichtet.
+- **F oder der Knopf im Bild:** schaltet um. Die Wahl steht im Spielstand.
+
+**Warum**
+- Das unsichtbare Raster war zu grob. Die allererste Form lag genau zwischen zwei Punkten, deshalb ließ sich seitlich nie etwas exakt an ihr ausrichten. Das Raster ist jetzt halb so grob, und sie liegt darauf.
+
+**Alte Spielstände** laufen weiter, alles bleibt stehen. Mit Q aufnehmen und neu hinstellen, dann rastet es ein.
+
+**Geprüft**
+- 47 Regel-Tests (neu: Einrasten). Browser-Läufe zum Hinstellen mit Maus, Tastatur und Stift. Bild angesehen.
 
 ## v0.11.0 – Training ohne Stopp, höhere Prämien (24.12.2026)
 

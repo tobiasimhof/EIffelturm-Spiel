@@ -35,6 +35,7 @@ export function neuesSpiel() {
     walzwerk: { bloecke: 0, traeger: 0, lauf: 0 }, // lauf: Fortschritt des Walzmotors in Sekunden
     bauten: [{ id: 1, ...ERSTE_FORM, zustand: 'leer', rest: 0 }], // Formen (leer, kuehlt, fertig) und Maschinen
     lager: [], // gekauft, aber noch nicht hingestellt
+    freiBauen: false, // Formen rasten beim Hinstellen in einer Linie ein. true: ausgeschaltet
     bau: null, // was man gerade hinstellt: { baute, dreh, alt }
     baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }] }
     bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null }

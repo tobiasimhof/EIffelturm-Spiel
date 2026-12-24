@@ -58,6 +58,7 @@ export function entpacke(text) {
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.warBeimHaendler = roh.warBeimHaendler === true;
   s.automatik = roh.automatik === true;
+  s.freiBauen = roh.freiBauen === true;
   // Bis v0.9.1 trug man ohne Training bis zu 5 Stück. Wer schon automatisieren darf, behält das
   if (roh.staerke) s.staerke = { stufe: Math.max(1, ganz(roh.staerke.stufe, HOECHSTENS)), xp: 0 };
   else if (s.automatik) s.staerke.stufe = HOECHSTENS;

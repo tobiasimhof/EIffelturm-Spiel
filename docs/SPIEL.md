@@ -22,6 +22,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **B** | Förderband verlegen: hinschauen, wo es anfängt, drücken, zum Ziel schauen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
 | **R** | beim Hinstellen drehen |
+| **F** | beim Hinstellen einer Form: in einer Linie einrasten oder frei bauen |
 | **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
 Die Hinweise mit E, Q, R und B unten im Bild sind auch Knöpfe, die man antippen kann.
@@ -55,6 +56,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
+- **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und zieht sie danach mit B vom Anfang bis zum Ziel lang. Jedes Bandstück kostet 1 Geld, bezahlt wird beim Ziehen, und der Preis steht dabei. Aufheben gibt das ganze Geld zurück. Den Weg um Hindernisse herum findet das Band selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band: Setzt man eines am Ende eines anderen an, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. Man kann darüber laufen.
 - **Greifarme** schlagen Erz und Kohle selbst los und heben sie auf ein Band, ebenso Blöcke und Träger. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.
