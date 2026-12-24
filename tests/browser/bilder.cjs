@@ -33,14 +33,18 @@ const BILDER = {
   ofen3: { hin: [-3.4, 1.1, -1.4], figur: { x: -2.6, z: 0.6 }, gekauft: [...bis('ofen', 3), ...bis('walze', 3)], ofen: { schmilzt: 3, rest: 3 } },
   seilzug: { hin: [1.2, 2.2, -8], figur: { x: 0.4, z: -3.9 }, platziert: 380, plus: 1 },
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
+  // Ein Bauabschnitt wird fertig, vorher und in dem Moment
+  abschnitt: { hin: [0.4, 0.9, -8], figur: { x: -2.2, z: -4.6 }, platziert: 12, hand: { art: 'traeger', menge: 1 } },
+  abschnitt2: { hin: [2.4, 1.6, -9], figur: { x: 2.6, z: -4.4 }, platziert: 70 },
+  praemie: { hin: [0.8, 1.7, -7], figur: { x: 0.6, z: -3.9 }, platziert: 63, hand: { art: 'traeger', menge: 1 }, abgeben: true },
   hinstellen: { hin: [0.2, 0, -0.4], figur: { x: -0.3, z: 1.6 }, lager: [f(9, 0, 0)], bau: true },
   'passt-nicht': { hin: [-1.2, 0, -1], figur: { x: -1.6, z: 0.6 }, lager: [f(9, 0, 0)], bau: true },
   einrasten: { hin: [-4.9, 0.2, -1.4], figur: { x: -4.6, z: 1.2 }, lager: [{ id: 9, art: 'ruehrmaschine' }], bau: true },
   haendler: { hin: [7.8, 0.9, -0.6], figur: { x: 7.6, z: 2.2 }, geld: 30 },
-  werkzeuge: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 9, gekauft: ['schlag-2', 'schlag-3', 'trag-2'], taste: 'e', ware: 'schlag-4' },
-  techbaum: { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 16, gekauft: ['ofen-2', 'walze-2', 'walze-3'], taste: 'e', ware: 'ofen-3' },
+  werkzeuge: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3', 'trag-2'], taste: 'e', ware: 'schlag-4' },
+  techbaum: { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 24, gekauft: ['ofen-2', 'walze-2', 'walze-3'], taste: 'e', ware: 'ofen-3' },
   'techbaum-spaeter': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 60, gekauft: HAND, taste: 'e', ware: 'plan-ruehren' },
-  meldung: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 9, gekauft: ['schlag-2', 'schlag-3'], taste: 'e', ware: 'schlag-4', kauf: true },
+  meldung: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3'], taste: 'e', ware: 'schlag-4', kauf: true },
   meilenstein: { hin: [0.7, 0.7, -4.9], figur: { x: 0.4, z: -3.9 }, gekauft: HAND, bauten: reihe(5, 'leer'), hand: { art: 'traeger', menge: 5 }, platziert: 260, taste: 'e' },
   'arm-hinstellen': { hin: [-0.9, 0, -0.5], figur: { x: -0.6, z: 0.8 }, lager: [{ id: 9, art: 'greifarm' }], bau: true },
   band: { hin: [2, 0.2, -3.6], figur: { x: 3.4, z: -3.6 }, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2, -3], [2, -4.5], [['traeger', 2.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
@@ -74,14 +78,14 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
           s.stand.umbau = 99; // Bänder neu zeichnen
         }, BILDER[name]);
         if (BILDER[name].hin) await t.blicke(BILDER[name].hin);
-        const { taste, bau, plus, ware, zieh, klopfe, kauf } = BILDER[name];
+        const { taste, bau, plus, ware, zieh, klopfe, kauf, abgeben } = BILDER[name];
         await seite.waitForTimeout(300);
         if (bau) await seite.keyboard.press('q');
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }
@@ -94,7 +98,9 @@ const BILDER = {
           await seite.keyboard.down('e'); await seite.waitForTimeout(300);
           await seite.evaluate(([x, y]) => { for (let i = 0; i < 10; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: x / 10, movementY: y / 10, pointerType: 'mouse' })); }, zieh);
         }
-        await seite.waitForTimeout(900);
+        // Normal schnell, bis der Träger oben ankommt
+        if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await t.blicke('seilzug'); await seite.waitForTimeout(300); await seite.keyboard.press('e', { delay: 60 }); await t.blicke(BILDER[name].hin); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }
+        await seite.waitForTimeout(abgeben ? 0 : 900);
         if (plus) await seite.evaluate((n) => { window.__spiel.stand.platziert += n; }, plus);
         await t.foto(`szene-${name}`);
         if (BILDER[name].zahlen) console.log(`${name}:`, await seite.evaluate(() => { const z = window.__spiel.zahlen; return `${z.calls} Zeichenaufrufe, ${z.triangles} Dreiecke`; }));

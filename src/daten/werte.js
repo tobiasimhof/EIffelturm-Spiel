@@ -30,7 +30,11 @@ export const BAND = {
   abstand: 0.95, // Bandstücke zwischen zwei Waren
 };
 
-export const GELD = { jeTraeger: 1 };
+export const GELD = {
+  jeTraeger: 1, // immer gleich, egal wie hoch
+  // Prämie für jeden fertigen Bauabschnitt (turm.js, ABSCHNITTE), auf einen Schlag
+  praemien: [20, 24, 28, 34, 40, 46, 50, 50, 50, 50, 50, 50, 55, 55, 55, 55, 65, 75, 75, 80, 80, 90, 90, 100, 200],
+};
 
 export const FIGUR = {
   tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß)

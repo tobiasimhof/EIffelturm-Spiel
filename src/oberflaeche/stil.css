@@ -30,22 +30,36 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 .muenze { width: 27px; height: 27px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ffe49a, #e2a52e 62%, #b87a18); border: 2px solid #7d5312; }
 .plus { position: absolute; left: 44px; top: 100%; color: var(--gruen); font-size: 22px; text-shadow: 0 0 3px var(--papier), 0 0 6px var(--papier); animation: steigt 1.1s ease-out forwards; }
 @keyframes steigt { from { transform: translateY(4px); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
-#turmkasten { padding: 7px 14px 8px; min-width: 168px; }
-#turmkasten div:first-child { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; }
-#traeger { font-weight: 700; font-variant-numeric: tabular-nums; }
+#turmkasten { padding: 6px 13px 7px; width: clamp(264px, 22vw, 276px); }
+#turmkasten .zeile { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#turmkasten .unten { margin-top: 5px; font-size: 13px; color: var(--tinte2); }
+#praemie { display: flex; align-items: center; gap: 4px; color: var(--tinte); }
+#praemie .muenze { width: 14px; height: 14px; border-width: 1px; margin-left: 2px; }
+#kasse.praemie .zettel { animation: gewonnen .5s ease-out 2; }
+@keyframes gewonnen { 40% { transform: scale(1.07); background: #ffe9a8; } }
+.plus.gross { font-size: 40px; left: 20px; color: #b36b00; animation-duration: 2.6s; }
 .balken { height: 7px; margin-top: 6px; border-radius: 4px; background: var(--papier2); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(67, 53, 46, .35); }
 .balken i { display: block; height: 100%; width: 0; background: var(--glut); }
 
+/* Schmales Fenster: Geld und Bauabschnitt untereinander, damit in der Mitte Platz bleibt */
+@media (max-width: 1200px) {
+  #kasse { flex-direction: column; align-items: flex-start; }
+  #kasse ~ #ziel { max-width: min(36vw, calc(100vw - 520px)); }
+}
+
 /* Oben Mitte: der nächste Schritt */
-#ziel { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); max-width: 36vw; padding: 9px 18px 10px; font: 600 18px/1.25 var(--kopf); text-align: center; }
+#ziel { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); max-width: min(36vw, calc(100vw - 900px)); padding: 9px 18px 10px; font: 600 18px/1.25 var(--kopf); text-align: center; }
 #richtung { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; transform: rotate(var(--dreh)); }
 #richtung svg { width: 100%; animation: stupst .8s ease-in-out infinite alternate; }
 #richtung path { fill: #ff8a1f; stroke: var(--eisen); stroke-width: 3; stroke-linejoin: round; }
 @keyframes stupst { to { transform: translateY(-7px); } }
 /* Was neu ist: nach einem Kauf oder wenn sich etwas öffnet */
-#meldung { position: absolute; top: 78px; left: 50%; transform: translateX(-50%); min-width: 300px; max-width: 460px; padding: 10px 22px 12px; text-align: center; border-color: #52702f; box-shadow: 0 2px 0 #52702f, 0 5px 14px rgba(40, 25, 15, .28); background: #f1f4dd; }
+#meldung { position: absolute; top: 90px; left: 50%; transform: translateX(-50%); min-width: 300px; max-width: 460px; padding: 10px 22px 12px; text-align: center; border-color: #52702f; box-shadow: 0 2px 0 #52702f, 0 5px 14px rgba(40, 25, 15, .28); background: #f1f4dd; }
 #meldung.da { animation: klappt .28s ease-out; }
 @keyframes klappt { from { transform: translateX(-50%) translateY(-14px) scale(.94); opacity: 0; } }
+#meldung.gold { border-color: #9a6a12; box-shadow: 0 2px 0 #9a6a12, 0 5px 14px rgba(40, 25, 15, .28); background: #ffefc2; }
+#meldung.gold b { color: #8a4b00; }
+#meldung.gold strong { font-size: 26px; color: #b36b00; margin: 2px 0; }
 #meldung b { font: 700 19px/1.2 var(--kopf); color: #45661f; }
 #meldung p { margin: 4px 0 0; }
 #meldung strong { display: block; font: 700 17px/1.2 var(--kopf); }

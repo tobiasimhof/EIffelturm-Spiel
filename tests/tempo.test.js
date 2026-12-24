@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TURMTEILE } from '../src/daten/turm.js';
+import { ABSCHNITTE, TURMTEILE } from '../src/daten/turm.js';
 import { fertig, naechsterSchritt, neuesSpiel } from '../src/regeln/spiel.js';
 import { kaufe } from '../src/regeln/ausbau.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
@@ -56,6 +56,8 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   assert.ok(mittel > 40 && mittel < 55, `Automatisieren ab ${mittel} min`);
   assert.deepEqual([...new Set(proGang)].sort(), [1, 2, 3, 4, 5], 'das Geld je Gang steigt Schritt für Schritt');
   assert.ok(Math.max(...abstand) < 5, 'keine zu langen Pausen zwischen zwei Käufen');
+  // Jede Prämie der Anfangsphase kann man sofort ausgeben
+  for (const a of ABSCHNITTE.filter((x) => x.bis < 250)) assert.ok(kaeufe.some((k) => k.traeger >= a.bis && k.traeger < a.bis + 5), `nach „${a.name}“ gibt es gleich etwas Neues`);
   assert.ok(amEnde < 3.5, `am Ende ${amEnde} s je Träger`);
   assert.equal(s.platziert, TURMTEILE.length);
   assert.equal(naechsterSchritt(s).ziel, null);

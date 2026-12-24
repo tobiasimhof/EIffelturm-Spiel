@@ -86,3 +86,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 80 | 24.12.2026 | Erst Ich-Perspektive und Prämien (v0.6.0 und v0.7.0) in einem Zug, danach Grafik und verständliches Automatisieren (v0.8.0 und v0.9.0) zusammen. | Tobias schaut sich immer einen zusammengehörenden Block an. |
 | 81 | 24.12.2026 | Bedient wird, worauf man schaut, mit viel Spielraum. Bisher war es immer die nächste Station. | In der Ich-Perspektive erwartet man das. Fummeln soll man dabei nicht. |
 | 82 | 24.12.2026 | Der Abstand per Mausrad fällt weg. Dafür gibt es im Menü „Sichtfeld“ und „Wippen beim Gehen“. | Mit den eigenen Augen gibt es keinen Abstand. Manchen wird in der Ich-Perspektive sonst schwindelig. |
+| 83 | 24.12.2026 | Der Pfeiler hat 25 Bauabschnitte, jeder fertige bringt eine Prämie. Das Geld je Träger bleibt gleich. Ergänzt Nr. 48. | Ein nahes Ziel und danach sofort besseres Gerät. |
+| 84 | 24.12.2026 | Die Preise steigen passend zu den Prämien. Ändert Nr. 77. | Gemessen: So bleibt es bei etwa 44 Minuten bis zum Automatisieren. |
+| 85 | 24.12.2026 | Am Anfang sind die Abschnitte klein, später größer. Prämien werden nie kleiner. | Der erste große Moment soll nach wenigen Minuten kommen. |

@@ -8,16 +8,16 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.6.0 vom 24.12.2026 |
-| **Letzter Schritt** | Umstellung auf die Ich-Perspektive (First Person): Hände, Werkzeug und Getragenes im Bild. Bedient wird, worauf man schaut. |
-| **Nächster Schritt** | v0.7.0: Bauabschnitte mit Prämie (freigegeben). Danach schaut sich Tobias beides an. Dann folgen zusammen v0.8.0 (Grafik aus der Nähe) und v0.9.0 (Automatisieren verständlich machen). Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.7.0 vom 24.12.2026 |
+| **Letzter Schritt** | v0.6.0: Ich-Perspektive (First Person), bedient wird, worauf man schaut. v0.7.0: Der Pfeiler hat 25 Bauabschnitte, jeder fertige bringt eine Prämie. |
+| **Nächster Schritt** | Tobias schaut sich v0.6.0 und v0.7.0 an. Danach folgen zusammen, nach einem eigenen Plan, v0.8.0 (Grafik aus der Nähe) und v0.9.0 (Automatisieren verständlich machen). Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Anfangsphase:** Der Start wirkt laut Tobias viel besser. Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf?
+1. **Anfangsphase:** Der Start wirkt laut Tobias viel besser. Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf? Fühlen sich die Prämien groß genug an, und kommen sie oft genug?
 2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels

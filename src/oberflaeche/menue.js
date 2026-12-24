@@ -1,5 +1,6 @@
 // Startbild und Menü (Esc): Pause, Ton, Bild, Steuerung, Spielstand
 
+import { ABSCHNITTE } from '../daten/turm.js';
 import { VERSION } from '../version.js';
 
 const el = (id) => document.getElementById(id);
@@ -45,7 +46,7 @@ export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
       sicher = false;
       el('neu').textContent = 'Von vorn beginnen'; el('neu').classList.remove('warnung');
       el('gespeichert').textContent = 'Speichert auch von allein';
-      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${s.geld} Geld`;
+      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${ABSCHNITTE.filter((a) => a.bis <= s.platziert).length} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld`;
       el('menue').hidden = false;
       el('weiter').focus({ preventScroll: true });
     },

@@ -43,7 +43,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz. Das Geld je Gang steigt also mit der Walze.
 - **Tragen:** Blöcke und Träger trägt man so viele, wie fertig sind, höchstens 5. Stärke gibt es nicht. Träger gibt es nur in einer Sorte.
 - **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.
-- **Geld** gibt es nur für platzierte Träger. Eisen kann man nicht extra verkaufen.
+- **Geld** gibt es für platzierte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
 
 ## Automatisieren
@@ -78,17 +78,17 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 | Ware | Preis | Vorher nötig |
 |---|---|---|
 | Fäustel, 5 Schläge für 1 kg | 3 | nichts |
-| Spitzhacke, 3 Schläge | 6 | Fäustel |
-| Stahlhacke, 2 Schläge | 9 | Spitzhacke |
-| Druckluftbohrer, 1 Schlag | 15 | Stahlhacke |
-| Korb, 2 kg | 6 | nichts |
-| Eimer, 3 kg | 12 | Korb |
-| Schubkarre, 5 kg | 18 | Eimer |
-| Weitere Form | 9, 12, 16, 22, dann 26, 30, 34 | nichts, ab der sechsten Form das Automatisieren |
-| Rührmaschine | 40 | Bauplan |
-| Walzmotor | 50 | Bauplan |
+| Spitzhacke, 3 Schläge | 10 | Fäustel |
+| Stahlhacke, 2 Schläge | 18 | Spitzhacke |
+| Druckluftbohrer, 1 Schlag | 28 | Stahlhacke |
+| Korb, 2 kg | 9 | nichts |
+| Eimer, 3 kg | 20 | Korb |
+| Schubkarre, 5 kg | 32 | Eimer |
+| Weitere Form | 15, 22, 28, 36, dann 42, 50, 58 | nichts, ab der sechsten Form das Automatisieren |
+| Rührmaschine | 65 | Bauplan |
+| Walzmotor | 90 | Bauplan |
 | 10 Bandstücke | 10 | „Förderband“ |
-| Greifarm | 18, jeder weitere 3 mehr, höchstens 12 | „Förderband“ |
+| Greifarm | 32, jeder weitere 4 mehr, höchstens 12 | „Förderband“ |
 
 Rührmaschine, Walzmotor, Bandstücke und Greifarme gibt es erst mit dem Automatisieren.
 
@@ -98,10 +98,10 @@ Fünf Spalten, von oben nach unten. Man entscheidet selbst, wofür man sein Geld
 
 | Ofen (Blöcke je Schmelze) | Walze (Blöcke auf einmal) | Tempo | Maschinen | Transport |
 |---|---|---|---|---|
-| Größerer Ofen (2), 9 | Breitere Walze (2), 10 | Feuchter Sand (Abkühlen 4 s), 30 | Bauplan Rührmaschine, 40 | Förderband (10 Stücke und ein Greifarm sind dabei), 40 |
-| Zweiter Schornstein (3), 12 | Stärkeres Gestell (3), 15 | Kühlwasser (Abkühlen 3 s), 55 | Bauplan Walzmotor, 50 | Flinke Greifarme (1 s), 45 |
-| Großer Blasebalg (4), 16 | Schwungrad (4), 20 | Geölte Walzen (Walzen 3 s), 25 | | |
-| Riesenofen (5), 22 | Große Walzstraße (5), 25 | Lange Kurbel (Walzen 2 s), 45 | | |
+| Größerer Ofen (2), 15 | Breitere Walze (2), 18 | Feuchter Sand (Abkühlen 4 s), 55 | Bauplan Rührmaschine, 60 | Förderband (10 Stücke und ein Greifarm sind dabei), 65 |
+| Zweiter Schornstein (3), 22 | Stärkeres Gestell (3), 26 | Kühlwasser (Abkühlen 3 s), 95 | Bauplan Walzmotor, 85 | Flinke Greifarme (1 s), 80 |
+| Großer Blasebalg (4), 28 | Schwungrad (4), 34 | Geölte Walzen (Walzen 3 s), 45 | | |
+| Riesenofen (5), 36 | Große Walzstraße (5), 42 | Lange Kurbel (Walzen 2 s), 80 | | |
 
 Mit dem Ofen wächst auch die Kelle. Jede Stufe von Ofen und Walze sieht man auf der Baustelle. Tempo, Maschinen und Transport gibt es erst mit dem Automatisieren.
 
@@ -140,17 +140,32 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
 - **Im Spiel ist der erste von vier Pfeilern** mit 1.500 Trägern, vom Boden bis zur ersten Etage. Er hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und steht an seinem endgültigen Platz. Die drei anderen Fundamente sieht man schon.
+- Der Pfeiler besteht aus **25 Bauabschnitten**. Was vom aktuellen Abschnitt noch fehlt, sieht man blass am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
+- Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 - Im Moment zieht ein **Seilzug** alles hoch. Ob Treppe, Förderbänder, Aufzug oder Kran dazukommen, ist **offen**. Zum Seilzug bringen kann die Träger schon ein Förderband.
 
 ## Balance
+
+- **Prämien geben den Takt vor:** Ein fertiger Bauabschnitt bringt auf einen Schlag so viel, dass man sich sofort etwas Neues leisten kann. Bis zum Automatisieren machen sie gut 40 % des Geldes aus.
+
+| Bauabschnitte | Träger je Abschnitt | Prämie |
+|---|---|---|
+| Die vier Füße | 16 | 20 |
+| Vordere und hintere Eckstiele | je 24 | 24 und 28 |
+| Eckstiele, Stück 2 bis 4 | je 48 | 34, 40, 46 |
+| Erste Kreuze und erster Kranz | 38 bis 72 | je 50 |
+| Zweites Feld, 7 Abschnitte | 48 bis 72 | 50 bis 65 |
+| Drittes Feld, 4 Abschnitte | 70 bis 100 | 75 bis 80 |
+| Viertes Feld, 4 Abschnitte | 52 bis 96 | 90, 90, 100 und zum Schluss 200 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5.
 - Alle 2 bis 3 Minuten soll ein Kauf möglich sein, nach dem Automatisieren höchstens alle 5.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
-- **Geld hängt nicht von der Höhe ab.** Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.5.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, Automatisieren nach 44 Minuten mit 19 Käufen, Pfeiler fertig nach 2,1 Stunden, längste Pause zwischen zwei Käufen 4,6 Minuten. Ein Träger dauert am Anfang 26 Sekunden, vor dem Automatisieren 6, am Ende 2. Ein Mensch braucht länger.
+- **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
+- **Gemessen in v0.7.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, erste Prämie nach knapp 6, Automatisieren nach 44 Minuten mit 19 Käufen, Pfeiler fertig nach 2 Stunden, längste Pause zwischen zwei Käufen 4,9 Minuten. Ein Träger dauert am Anfang 26 Sekunden, am Ende 2. Ein Mensch braucht länger.
+- **Noch offen:** Nach gut anderthalb Stunden hat der Bot alles gekauft. Bis zum fertigen Pfeiler sammelt er dann fast 1.500 Geld, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 
 ## Vergleichsspiele
 

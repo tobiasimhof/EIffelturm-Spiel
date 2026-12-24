@@ -110,6 +110,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       zeichner.render(haende.szene, haende.kamera);
       zeichner.autoClear = true;
     },
+    get feiert() { return turm.leuchtet; },
     // So hoch steht man hier: Über Bänder kann man laufen
     hoehe: (s) => baender.hoehe(s, s.figur.x, s.figur.z),
     schatten(an) { sonne.castShadow = an; },
@@ -147,7 +148,11 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       });
       baender.zeige(s, dt, zug);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
-      turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); });
+      turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); }, (orte) => {
+        for (const p of orte) effekte.schnipselBei(p, 13);
+        // Auch am Seilzug, dort steht man meistens
+        effekte.schnipselBei(new THREE.Vector3(STATIONEN.seilzug.x, 1.5, STATIONEN.seilzug.z - 0.6), 100);
+      });
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: baender.hoehe(s, s.figur.x, s.figur.z), haufen: haufen && STATIONEN[haufen] });
       if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
