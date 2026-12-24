@@ -1,7 +1,6 @@
 // Die beiden Stände auf der Baustelle mit ihren Händlern
 
 import * as THREE from 'three';
-import { STATIONEN } from '../daten/baustelle.js';
 import { kasten, rolle, modell } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
@@ -22,9 +21,8 @@ export function schild(text) {
   return new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.376), new THREE.MeshBasicMaterial({ map: t }));
 }
 
-function stand(st, text, farbe, gltf) {
+function stand(text, farbe, gltf) {
   const g = new THREE.Group();
-  g.position.set(st.x, 0, st.z);
   const teile = [
     { g: kasten(2, 0.08, 1.1), f: HOLZ2, p: [0, 0.04, 0] },
     { g: kasten(1.9, 0.42, 0.1), f: HOLZ, p: [0, 0.29, 0.38] },
@@ -67,8 +65,8 @@ function stand(st, text, farbe, gltf) {
 export function baueHaendler(figuren) {
   const gruppe = new THREE.Group();
   const staende = {
-    werkzeuge: stand(STATIONEN.werkzeuge, 'Werkzeuge', '#b5532f', figuren.werkzeuge),
-    upgrades: stand(STATIONEN.upgrades, 'Upgrades', '#4f7690', figuren.upgrades),
+    werkzeuge: stand('Werkzeuge', '#b5532f', figuren.werkzeuge),
+    upgrades: stand('Upgrades', '#4f7690', figuren.upgrades),
   };
   // Ausgestellt: Spitzhacke und Eimer auf der Theke, die Schubkarre daneben
   const s1 = werkzeug(3), s2 = behaelter(3), karre = behaelter(5);
@@ -89,19 +87,20 @@ export function baueHaendler(figuren) {
   ]));
   gruppe.add(...Object.values(staende).map((s) => s.gruppe));
   let zeit = 0;
+  const wo = new THREE.Vector3(), q = new THREE.Quaternion();
   return {
-    gruppe,
+    gruppe, staende: Object.fromEntries(Object.entries(staende).map(([id, s]) => [id, s.gruppe])),
     zeige(dt, figur, lohnt, kamera) {
       zeit += dt;
       for (const [id, s] of Object.entries(staende)) {
         s.mixer.update(dt);
         // Die Händler schauen einen an, wenn man in der Nähe ist
-        const dx = figur.x - STATIONEN[id].x, dz = figur.z - STATIONEN[id].z;
+        const { x: dx, z: dz } = s.gruppe.worldToLocal(wo.set(figur.x, 0, figur.z));
         const soll = Math.hypot(dx, dz) < 5 && dz > -0.2 ? Math.atan2(dx, dz + 0.3) * 0.7 : 0;
         s.person.rotation.y += (soll - s.person.rotation.y) * Math.min(1, dt * 5);
         s.blase.visible = lohnt.includes(id);
         s.blase.position.y = 2.45 + Math.sin(zeit * 3) * 0.06;
-        s.blase.quaternion.copy(kamera.quaternion);
+        s.blase.quaternion.copy(q.copy(s.gruppe.quaternion).invert()).multiply(kamera.quaternion);
       }
     },
   };

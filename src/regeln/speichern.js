@@ -1,7 +1,8 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
-import { alleHindernisse, liegtImWeg, rette, stehtImWeg } from './bauen.js';
+import { alleHindernisse, liegtImWeg, rette, rueckeMaschinen, stehtImWeg } from './bauen.js';
+import { insLager, liesAnlagen, zieheUm } from './umzug.js';
 import { HOECHSTENS, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
@@ -18,6 +19,7 @@ const FORM = ['leer', 'kuehlt', 'fertig'];
 export function packe(s) {
   const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, liegt, ...stand } = s;
   // Was man gerade in der Hand hat, um es hinzustellen, kommt an den alten Platz oder ins Lager
+  if (bau?.baute.anlage) return JSON.stringify(stand); // die steht dort noch
   if (bau?.alt) stand.bauten = [...s.bauten, { ...bau.baute, ...bau.alt }];
   else if (bau) stand.lager = [bau.baute, ...s.lager];
   return JSON.stringify(stand);
@@ -31,7 +33,7 @@ const WAREN = ['erz', 'kohle', 'block', 'traeger'];
 // Ein Band ist nur gültig, wenn jedes Stück im Raster liegt und an das vorige anschließt
 function lesBand(b, id) {
   const zellen = liste(b?.zellen).slice(0, 200);
-  const gut = zellen.length > 1 && zellen.every((c, i) => Array.isArray(c) && c.length === 2 && c.every((w) => Number.isFinite(w) && Number.isInteger(w / BAND.zelle))
+  const gut = zellen.length > 0 && zellen.every((c, i) => Array.isArray(c) && c.length === 2 && c.every((w) => Number.isFinite(w) && Number.isInteger(w / BAND.zelle))
     && c[0] > GRENZE.x1 && c[0] < GRENZE.x2 && c[1] > GRENZE.z1 && c[1] < GRENZE.z2
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
@@ -40,7 +42,8 @@ function lesBand(b, id) {
 
 function lesBaute(b, id) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
-  const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh ? 1 : 0 };
+  const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh % 4 || 0 };
+  if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else aus.dreh %= 2;
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
   if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, rest: 0 });
   return aus;
@@ -84,9 +87,13 @@ export function entpacke(text) {
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
+  s.anlagen = liesAnlagen(roh.anlagen);
+  rueckeMaschinen(s);
+  // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage
+  if (!roh.anlagen) zieheUm(s);
   // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
-  for (const b of s.bauten.filter(stehtImWeg)) { s.bauten.splice(s.bauten.indexOf(b), 1); delete b.x; delete b.z; s.lager.push(b); }
-  for (const b of s.baender.filter(liegtImWeg)) hebeBandAuf(s, b);
+  for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
+  for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
   s.ereignisse.length = 0;
   for (const b of s.lager) if (b.hand) { rette(s, b.hand); b.hand = null; }
   s.figur = {

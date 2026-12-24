@@ -1,0 +1,99 @@
+// Beim Laden: Plätze der Anlagen prüfen und Spielstände bis v0.13.0 umziehen.
+// Damals waren die Maschinen groß und standen neben ihrer Anlage, und ein Band ging überall hinein, wo es nah genug endete.
+
+import { BAUARTEN, GRENZE, STATIONEN } from '../daten/baustelle.js';
+import { BAND } from '../daten/werte.js';
+import { anlage, anlagen } from './anlagen.js';
+import { ARM_NAH, GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
+import { abstandZu } from './bewegung.js';
+import { ARM_WEIT, NIMMT, bandWeg, wegeVonArm } from './transport.js';
+
+const ALTES_WALZWERK = { x: 2.3, z: -1.3, b: 1.7, t: 1.2 };
+
+// Nur Plätze übernehmen, die es geben kann. Sonst steht die Anlage wieder am Anfangsplatz
+export function liesAnlagen(roh) {
+  const aus = {};
+  for (const id of Object.keys(STATIONEN)) {
+    const o = roh?.[id];
+    if (!Number.isFinite(o?.x) || !Number.isFinite(o?.z) || ![0, 1, 2, 3].includes(o.dreh)) continue;
+    if (o.x > GRENZE.x1 && o.x < GRENZE.x2 && o.z > GRENZE.z1 && o.z < GRENZE.z2) aus[id] = { x: o.x, z: o.z, dreh: o.dreh };
+  }
+  const alle = Object.values(anlagen({ anlagen: aus }));
+  const zuNah = (a, b) => Math.abs(a.x - b.x) < (a.r ?? a.b / 2) + (b.r ?? b.b / 2) - 0.3 && Math.abs(a.z - b.z) < (a.r ?? a.t / 2) + (b.r ?? b.t / 2) - 0.3;
+  return alle.some((a, i) => alle.slice(i + 1).some((b) => zuNah(a, b))) ? {} : aus;
+}
+
+export function insLager(s, b) {
+  s.bauten.splice(s.bauten.indexOf(b), 1);
+  delete b.x; delete b.z; delete b.nr;
+  s.lager.push(b);
+  s.umbau++;
+}
+
+export function zieheUm(s) {
+  const figur = s.figur;
+  let geld = s.geld;
+  Object.assign(s, { figur: { ...figur, x: 99 }, geld: Infinity }); // Die Figur steht nicht im Weg, und bezahlt ist schon alles
+  const alt = new Map(s.bauten.filter((b) => b.art === 'greifarm').map((b) => [b, [b.x, b.z]]));
+  // Erst alles aus dem Weg, was selbst einen neuen Platz braucht
+  const baender = s.baender.map((band) => ({ band, ziel: zielVon(s, band) }));
+  s.baender = [];
+  for (const b of s.bauten.filter((x) => x.art === 'form' && stehtImWeg(s, x))) insLager(s, b);
+  for (const b of s.bauten.filter((x) => BAUARTEN[x.art].an && !BAUARTEN[x.art].drin && stehtImWeg(s, x))) {
+    const ort = plaetzeAn(s, b.art).find((p) => !stehtImWeg(s, { ...b, ...p }));
+    if (ort) Object.assign(b, ort); else insLager(s, b);
+  }
+  // Greifarme am Walzwerk nehmen jetzt am Ausgang
+  for (const b of alt.keys()) {
+    const [x, z] = [b.x, b.z], quellen = quellenBei(s, x, z);
+    const zumSeilzug = abstandZu(ALTES_WALZWERK, x, z).d <= ARM_NAH && baender.some(({ band, ziel }) => ziel?.art === 'seilzug' && reicht(b, band));
+    if ((zumSeilzug ? quellen.some((q) => q.art === 'walzwerk') : quellen.length) && !stehtImWeg(s, b)) continue;
+    s.bauten.splice(s.bauten.indexOf(b), 1);
+    const ort = stellenFuerArm(s, x, z).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).filter((p) => p.d < 4 && passt(s, b, p.x, p.z, 0) && (!zumSeilzug || quellenBei(s, p.x, p.z).some((q) => q.art === 'walzwerk'))).sort((p, q) => p.d - q.d)[0];
+    s.bauten.push(b);
+    if (ort) Object.assign(b, { x: ort.x, z: ort.z, dreh: 0 }); else insLager(s, b);
+  }
+  // Bänder: Was noch passt, bleibt liegen und wird bis zum Eingang länger. Sonst kommt ein neuer Weg vom Greifarm zum Ziel
+  for (const { band, ziel } of baender) {
+    const arm = [...alt].find(([b, [x, z]]) => reicht({ x, z }, band) && s.bauten.includes(b) && (!ziel || quellenBei(s, b.x, b.z).some((q) => NIMMT[ziel.art].includes(GIBT[q.art]))))?.[0];
+    const erreicht = !arm || reicht(arm, band);
+    const heil = !liegtImWeg(s, band) && band.zellen.every((c) => zelleFrei(s, ...c));
+    const arme = (z) => s.bauten.filter((b) => b.art === 'greifarm' && reicht(b, { zellen: z })).length;
+    let zellen = null;
+    if (!ziel) zellen = heil && erreicht ? band.zellen : null;
+    else {
+      if (heil && erreicht) { s.baender.push(band); zellen = verlaengert(s, band, ziel); s.baender.pop(); }
+      const neu = neuerWeg(s, arm ? naheZellen(s, arm) : [band.zellen[0]], ziel);
+      if (!zellen || (neu && zellen.length > neu.length + 2 && arme(neu) >= arme(zellen))) zellen = neu; // kein Umweg, nur um altes Band zu behalten
+    }
+    if (!zellen) { geld += band.zellen.length * BAND.preis; for (const w of band.ware) rette(s, w.art); continue; }
+    s.baender.push({ ...band, zellen, ware: band.ware.filter((w) => w.ort <= zellen.length - 1) });
+    s.umbau++;
+  }
+  // Wer Blöcke ohne Band direkt aufs Walzwerk legte, bekommt eins bis zum Eingang
+  for (const [b, ort] of alt) {
+    if (!s.bauten.includes(b) || abstandZu(ALTES_WALZWERK, ...ort).d > ARM_WEIT || wegeVonArm(s, b).length || !quellenBei(s, b.x, b.z).some((q) => q.art === 'form')) continue;
+    const zellen = neuerWeg(s, naheZellen(s, b), anlage(s, 'walzwerk'));
+    if (zellen?.length < 10) { s.baender.push({ id: s.naechsteId++, zellen, ware: [] }); s.umbau++; }
+  }
+  Object.assign(s, { figur, geld });
+  s.umbau++;
+}
+
+const reicht = (arm, band) => band.zellen.some((c) => Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ARM_WEIT);
+// Wohin führte dieses Band? Die Station, neben der es aufhörte
+const zielVon = (s, band) => alleStationen(s).filter((st) => NIMMT[st.art]).map((st) => ({ st, d: abstandZu(st, ...band.zellen.at(-1)).d })).filter((e) => e.d < 1.4).sort((a, b) => a.d - b.d)[0]?.st ?? null;
+const kuerzester = (wege) => wege.filter((w) => w.geht).map((w) => w.zellen).sort((a, b) => a.length - b.length)[0] ?? null;
+const eingaenge = (s, ziel) => ziel.rein.map((e) => e.zelle).filter((c) => zelleFrei(s, ...c));
+function verlaengert(s, band, ziel) {
+  const ende = band.zellen.at(-1);
+  if (ziel.rein.some((e) => Math.hypot(e.zelle[0] - ende[0], e.zelle[1] - ende[1]) < 1e-6)) return band.zellen;
+  const mehr = kuerzester(eingaenge(s, ziel).map((c) => bandWeg(s, ende, c, band)));
+  return mehr && mehr.length < 10 ? [...band.zellen, ...mehr.slice(1)] : null;
+}
+const neuerWeg = (s, von, ziel) => kuerzester(von.flatMap((a) => eingaenge(s, ziel).map((c) => bandWeg(s, a, c))));
+function naheZellen(s, arm) {
+  const aus = [], m = [Math.round(arm.x * 2) / 2, Math.round(arm.z * 2) / 2];
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = [m[0] + i / 2, m[1] + j / 2]; if (Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ARM_WEIT && zelleFrei(s, ...c)) aus.push(c); }
+  return aus;
+}

@@ -6,11 +6,12 @@ import { laufe } from './regeln/klettern.js';
 import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
-import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, hebeAuf, kannEinrasten, stelleHin, zielOrt } from './regeln/bauen.js';
-import { bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand } from './regeln/transport.js';
+import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, stelleHin, zielOrt } from './regeln/bauen.js';
+import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, nimmZurueck, setzeAnfang } from './regeln/transport.js';
+import { anlage } from './regeln/anlagen.js';
 import { ausgelernt } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
-import { STATIONEN } from './daten/baustelle.js';
+import { BAUARTEN } from './daten/baustelle.js';
 import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
@@ -144,23 +145,28 @@ function gemeint(haelt) {
   return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
 }
 
-// Was macht die Taste Q gerade?
+// Was macht die Taste Q gerade? Umstellen kann man alles, was man genau anschaut, auch die großen Anlagen
 function umstellbar() {
-  if (s.bau || s.bandbau) return { art: 'abbrechen' };
+  if (s.bandbau) return { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' };
+  if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
   if (s.figur.y > 1) return null; // oben am Turm gibt es nichts umzustellen
-  if (s.lager.length) return { art: 'aufstellen', was: s.lager[0].art };
-  const strahl = kamera.strahl(), gesehen = imBlick(s.figur, alleStationen(s).filter((x) => x.baute), strahl)[0];
-  // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht
-  const b = gesehen?.w === 0 ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
-  if (b) return { art: 'band', band: b.band };
-  return gesehen ? { art: 'umstellen', was: gesehen.station.baute.art, baute: gesehen.station.baute } : null;
+  if (s.lager.length) return { art: 'aufstellen', text: `${BAUARTEN[s.lager[0].art].name} aufstellen` };
+  const strahl = kamera.strahl(), alle = imBlick(s.figur, alleStationen(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
+  // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
+  const b = genau ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `Band ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : 'Förderband aufheben' };
+  // Nicht mit vollen Händen und nicht mitten in der Arbeit
+  if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
+  return baute ? { art: 'umstellen', baute, text: `${BAUARTEN[baute.art].name} umstellen` } : null;
 }
 function stelleUm() {
   const u = umstellbar();
   if (!u) return;
-  if (u.art === 'abbrechen') { brichBauAb(s); s.bandbau = null; }
-  else if (u.art === 'band') hebeBandAuf(s, u.band);
+  if (u.art === 'abbrechen') { if (s.bandbau) nimmZurueck(s); else brichBauAb(s); }
+  else if (u.art === 'band') hebeBandAuf(s, u.band, u.nr);
   else if (u.art === 'aufstellen') beginneBau(s);
+  else if (u.art === 'anlage') hebeAnlageAuf(s, u.id);
   else hebeAuf(s, u.baute);
   klang.spiele('klick');
 }
@@ -168,7 +174,7 @@ function stelleUm() {
 // Hinter Hohem wie dem Ofen oder einem Stand verschwindet er nicht, sondern bleibt davor
 function bauOrt() {
   if (!s.bau) return null;
-  const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
+  const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, s.bau.baute.anlage ? 4.6 : 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
   const hohe = alleHindernisse(s).filter((o) => o.h >= 1);
   const frei = (w) => !hohe.some((o) => Math.abs(s.figur.x + x * w - o.x) < o.b / 2 && Math.abs(s.figur.z + z * w - o.z) < o.t / 2);
   let weit = 0.6;
@@ -178,23 +184,22 @@ function bauOrt() {
   return { ...ort, text: bauText(s, ort) };
 }
 
-// Förderband ziehen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen.
-// Wer nur kurz klickt, setzt den Anfang und klickt danach auf das Ziel.
+// Förderband legen: Jeder Klick legt es bis dorthin, wohin man zeigt, und am Ende geht es gleich weiter.
+// Wer die Taste hält, sieht den Weg und legt beim Loslassen. Am Eingang einer Station ist es von selbst fertig
 const BAND_WEIT = 9; // so weit reicht man von der Figur aus
 let hielt = false, bandZug = null;
 function ziehBand(e, haelt) {
   if (!s.bandbau) { bandZug = null; hielt = haelt; return; }
   const b = s.bandbau, klick = e.klicks.has('tun');
   // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden
-  const p = kamera.boden(...(e.punkt ? imBild(e.punkt) : [0, 0]), BAND_WEIT, alleHindernisse(s));
-  const zelle = bandZelle(s, ...p, !!b.von);
-  if (klick && !b.von) { if (zelle) { b.von = zelle; klang.spiele('klick'); } else klang.spiele('nein'); }
+  const p = kamera.boden(...(e.punkt ? imBild(e.punkt) : [0, 0]), BAND_WEIT, alleHindernisse(s)), darauf = bandHier(s, p, 0)?.band ?? null;
+  if (!b.von && klick) { const anfang = bandAnfang(s, ...p); if (anfang) setzeAnfang(s, anfang); klang.spiele(anfang ? 'klick' : 'nein'); }
+  const zelle = b.von ? (b.band && darauf === b.band ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
   const id = `${b.von}|${zelle}|${s.umbau}|${s.geld}`;
-  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
-  bandZug.text = bandText(s, b.von, zelle, bandZug);
-  // Losgelassen: verlegen, wenn es geht. Sonst bleibt der Anfang stehen, und man zieht einfach weiter
+  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle, b.band) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
+  bandZug.text = bandText(s, zelle, bandZug);
   if (b.von && !haelt && (hielt || klick)) {
-    if (bandZug.geht) { legeBand(s, b.von, zelle); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
+    if (bandZug.geht) { legeBand(s, b.von, zelle, !!darauf); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
   }
   hielt = haelt;
 }
@@ -216,7 +221,7 @@ function spielzug(dt) {
   eingabe.malen(!!s.bandbau);
   ziehBand(e, eingabe.ist('tun'));
   if (e.klicks.has('frei') && kannEinrasten(s)) { s.freiBauen = !s.freiBauen; klang.spiele('klick'); }
-  if (e.klicks.has('drehen') && s.bau) { s.bau.dreh = s.bau.dreh ? 0 : 1; klang.spiele('klick'); }
+  if (e.klicks.has('drehen') && kannDrehen(s)) { dreheBau(s); klang.spiele('klick'); }
   klickRest = e.klicks.has('tun') && !s.bandbau ? KLICK_GILT : klickRest - dt;
   if (s.bau && klickRest > 0) {
     klickRest = 0;
@@ -329,7 +334,8 @@ function bild(jetzt) {
   const zug = spielt ? spielzug(dt * tempo) : { laeuft: false, arbeitet: false, station: null, haelt: false };
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
   if (zustand === 'handel') { laufenLassen(s, dt * tempo); meldeEreignisse(); handel.zeige(); }
-  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - STATIONEN.ofen.x, s.figur.z - STATIONEN.ofen.z) / 7) : 0);
+  const feuer = anlage(s, 'ofen');
+  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - feuer.x, s.figur.z - feuer.z) / 7) : 0);
   gesichert += dt;
   if (gesichert > 10 && zustand !== 'start') { gesichert = 0; speichereStand(s); }
 

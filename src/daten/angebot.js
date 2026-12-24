@@ -48,9 +48,9 @@ export const ANGEBOT = [
   { id: 'form', bei: 'werkzeuge', name: 'Weitere Form', preis: [15, 22, 28, 36, 42, 50, 58], anfangs: 5, hoechstens: 8, bringt: 'form', hilft: ['giessen', 'abkuehlen'],
     text: 'In jeder Form kühlt ein Block ab. Mit mehr Formen kühlen mehr Blöcke gleichzeitig, und du wartest weniger.', tipp: 'Du stellst sie selbst hin und kannst sie jederzeit umstellen.' },
   { id: 'ruehrmaschine', bei: 'werkzeuge', name: 'Rührmaschine', preis: 65, hoechstens: 1, spaeter: true, braucht: ['plan-ruehren'], bringt: 'ruehrmaschine', hilft: ['schmelzen'],
-    text: 'Startet den Ofen von allein, sobald Erz und Kohle darin liegen.', tipp: 'Sie gehört direkt neben den Ofen.' },
+    text: 'Startet den Ofen von allein, sobald Erz und Kohle darin liegen.', tipp: 'Sie rastet vorn am Ofen ein und zieht mit ihm um.' },
   { id: 'walzmotor', bei: 'werkzeuge', name: 'Walzmotor', preis: 80, hoechstens: 1, spaeter: true, braucht: ['plan-walzen'], bringt: 'walzmotor', hilft: ['walzen'],
-    text: 'Walzt alles, was auf dem Tisch liegt. Du legst die Blöcke nur noch hin und musst nicht mehr halten.', tipp: 'Er gehört direkt neben das Walzwerk.' },
+    text: 'Walzt alles, was auf dem Tisch liegt. Du legst die Blöcke nur noch hin und musst nicht mehr halten.', tipp: 'Er rastet hinten auf dem Walzwerk ein und zieht mit ihm um.' },
   { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
     text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form oder das Walzwerk. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
 
@@ -84,7 +84,7 @@ export const ANGEBOT = [
   { id: 'plan-walzen', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Walzmotor', preis: 80, spaeter: true, braucht: ['plan-ruehren'], hilft: ['walzen'],
     text: 'Der Bauplan für eine Maschine, die ohne dich walzt. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-1', bei: 'upgrades', spalte: 'transport', name: 'Förderband', preis: 30, spaeter: true, hilft: ['holen', 'tragen'],
-    text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du ziehst das Band mit Taste B, wohin du willst. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme gibt es jetzt beim Händler für Werkzeuge' },
+    text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du legst es mit Taste B, Stück für Stück oder in einem Zug. Am Ofen und am Walzwerk dockt es von selbst an. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-2', bei: 'upgrades', spalte: 'transport', name: 'Flinke Greifarme', preis: 80, spaeter: true, braucht: ['transport-1'], wirkt: { arm: 1 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Greifarme arbeiten doppelt so schnell.', neu: 'Alle Greifarme sind doppelt so schnell' },
 ];

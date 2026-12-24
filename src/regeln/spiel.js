@@ -6,6 +6,7 @@
 
 import { BAND, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
+import { anlage, anlagen } from './anlagen.js';
 import { darfBand, koennen, kaufbarBei } from './ausbau.js';
 import { GIBT, alleStationen, hatBaute, quellenBei } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
@@ -35,12 +36,13 @@ export function neuesSpiel() {
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger', menge }
     ofen: { erz: 0, kohle: 0, fluessig: 0, schmilzt: 0, rest: 0 },
     walzwerk: { bloecke: 0, traeger: 0, lauf: 0 }, // lauf: Fortschritt des Walzmotors in Sekunden
+    anlagen: {}, // welche Anlagen nicht mehr an ihrem Anfangsplatz stehen (anlagen.js)
     bauten: [{ id: 1, ...ERSTE_FORM, zustand: 'leer', rest: 0 }], // Formen (leer, kuehlt, fertig) und Maschinen
     lager: [], // gekauft, aber noch nicht hingestellt
     freiBauen: false, // Formen rasten beim Hinstellen in einer Linie ein. true: ausgeschaltet
     bau: null, // was man gerade hinstellt: { baute, dreh, alt }
     baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }] }
-    bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null }
+    bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null, band: das Band, das dort endet }
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
     figur: { ...START },
@@ -221,7 +223,6 @@ export function hinweisAn(s, st) {
   if (st.art === 'form') return 'Hier kommt flüssiges Eisen hinein';
   if (st.art === 'walzwerk') return s.walzwerk.bloecke ? 'Der Walzmotor arbeitet' : 'Hier wird ein Block zum Träger';
   if (st.art === 'ruehrmaschine') return 'Startet den Ofen von allein';
-  if (st.art === 'walzmotor') return 'Walzt, was auf dem Tisch liegt';
   if (st.art === 'greifarm') {
     const wege = wegeVonArm(s, st.baute);
     return wege.length ? `Greifarm: lädt ${wege.map((w) => HOLT[w.art]).filter((w, i, a) => a.indexOf(w) === i).join(' und ')} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
@@ -299,20 +300,20 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
 }
 
 const PLATZ = {
-  form: 'Such einen Platz für die Form', ruehrmaschine: 'Stell sie direkt neben den Ofen', walzmotor: 'Stell ihn direkt neben das Walzwerk',
-  greifarm: 'Stell ihn neben einen Haufen, eine Form oder das Walzwerk',
+  form: 'Such einen Platz für die Form', ruehrmaschine: 'Stell sie vorn an den Ofen', walzmotor: 'Stell ihn hinten auf das Walzwerk',
+  greifarm: 'Stell ihn neben einen Haufen, eine Form oder den Ausgang der Walze',
 };
 const BAND_REICHT = 6; // so viele Stücke braucht ein kurzes Band höchstens. Vorher rät der Hinweis nicht dazu
 const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
 const zuForm = (f) => `baute-${f.id}`;
-const amHaufen = (s, art) => stationenInReichweite(s.figur, [STATIONEN[art]]).length > 0;
+const amHaufen = (s, art) => stationenInReichweite(s.figur, [anlage(s, art)]).length > 0;
 
 // Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
-  if (s.bau) return { ziel: null, text: PLATZ[s.bau.baute.art] };
-  if (s.bandbau) return { ziel: null, text: s.bandbau.von ? 'Zieh das Band bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
+  if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
+  if (s.bandbau) return { ziel: null, text: s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
   if (fertig(s)) return { ziel: null, text: 'Der erste Pfeiler steht! Bald geht es weiter.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
@@ -345,10 +346,10 @@ export function naechsterSchritt(s) {
   if (voll.length) { const f = naechste(s, voll); jetzt.push([f, { ziel: zuForm(f), text: 'Nimm den Block aus der Form' }]); }
   // Kommen gleich noch Blöcke dazu, lohnt es sich, sie zusammen zu walzen
   const gleichMehr = voll.length || alleFormen.some((f) => f.zustand === 'kuehlt' && f.rest < 2.5);
-  if (walzbar(s, k) && !motor(s) && (s.walzwerk.bloecke >= k.walze || !gleichMehr)) jetzt.push([STATIONEN.walzwerk, { ziel: 'walzwerk', text: `Zieh ${walzbar(s, k) > 1 ? 'die Blöcke' : 'den Block'} durch die Walze: E halten` }]);
-  if (s.ofen.fluessig && leer.length) jetzt.push([STATIONEN.ofen, { ziel: 'ofen', text: 'Lass das Eisen aus dem Ofen' }]);
+  if (walzbar(s, k) && !motor(s) && (s.walzwerk.bloecke >= k.walze || !gleichMehr)) jetzt.push([anlage(s, 'walzwerk'), { ziel: 'walzwerk', text: `Zieh ${walzbar(s, k) > 1 ? 'die Blöcke' : 'den Block'} durch die Walze: E halten` }]);
+  if (s.ofen.fluessig && leer.length) jetzt.push([anlage(s, 'ofen'), { ziel: 'ofen', text: 'Lass das Eisen aus dem Ofen' }]);
   // Der Ofen braucht für einen Block so lange wie für fünf: lieber gleich voll machen
-  else if (schmelzbar(s, k) >= Math.min(k.ofen, alleFormen.length || 1) && !hatBaute(s, 'ruehrmaschine')) jetzt.push([STATIONEN.ofen, { ziel: 'ofen', text: 'Starte die Schmelze' }]);
+  else if (schmelzbar(s, k) >= Math.min(k.ofen, alleFormen.length || 1) && !hatBaute(s, 'ruehrmaschine')) jetzt.push([anlage(s, 'ofen'), { ziel: 'ofen', text: 'Starte die Schmelze' }]);
   if (jetzt.length) { const nah = naechste(s, jetzt.map((e) => e[0])); return jetzt.find((e) => e[0] === nah)[1]; }
   // Genug für die nächste Schmelze vorholen, während Ofen und Formen arbeiten
   if (s.ofen.erz < k.ofen && !allein.erz) return { ziel: 'erz', text: amHaufen(s, 'erz') ? 'Schlag Erz los: immer wieder klicken' : 'Hol Erz' };
@@ -364,4 +365,4 @@ export function naechsterSchritt(s) {
 }
 
 // Zeigt über dem Händler an, dass man sich etwas leisten kann
-export const lohntBesuch = (s) => Object.values(STATIONEN).filter((st) => st.art === 'haendler' && kaufbarBei(s, st.haendler).length).map((st) => st.schluessel);
+export const lohntBesuch = (s) => Object.values(anlagen(s)).filter((st) => st.art === 'haendler' && kaufbarBei(s, st.haendler).length).map((st) => st.schluessel);

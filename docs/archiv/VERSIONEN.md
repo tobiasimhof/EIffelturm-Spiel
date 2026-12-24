@@ -4,12 +4,35 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.13.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128).
+**Stand: v0.8.0 bis v0.14.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128), v0.14.0 kam nach Tobias' Rückmeldung dazwischen.
 
-1. **v0.14.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
-2. **v0.15.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
-3. **v0.16.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
+1. **v0.15.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
+2. **v0.16.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
+3. **v0.17.0 – Kran** und Förderbänder auf den Ebenen. Vorher ein Bild zum Ansehen.
 4. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.14.0 – Bänder, kleine Maschinen und alles umbauen (24.12.2026)
+
+**Plan (freigegeben, mit einem Wunsch von Tobias dazu):** Bänder docken gerade an festen Eingängen an und lassen sich Stück für Stück legen und teilweise abbauen. Rührmaschine und Walzmotor werden klein. Dazu kam: Alles auf der Baustelle soll sich umstellen lassen, mit sichtbarem Eingang und Ausgang.
+
+**Was** ([Bild](entwuerfe/v0.14.0-baender-und-umbauen.jpg))
+- **Feste Eingänge und Ausgänge** (`rein` und `raus` in `src/daten/baustelle.js`): Ofen mit zwei Öffnungen, Walzwerk links hinein und rechts heraus. Das letzte Bandstück ist eine Rampe hinauf zum Tisch. Holztafeln mit Pfeil liegen dauerhaft davor.
+- **Stück für Stück:** Nach jedem Klick geht es am Ende des Bandes weiter, am Ziel ist es fertig, B beendet es vorher, Q nimmt das letzte Stück zurück. Ein langer Zug geht weiterhin.
+- **Teilweise abbauen:** Q nimmt ein Band ab der Stelle weg, die man anschaut.
+- **Kleine Maschinen** (`src/welt3d/maschinen.js`): der Walzmotor als stehender Kessel mit Riemen auf dem Walzwerk, die Rührmaschine mit langer Stange vorn am Ofen.
+- **Alles umbauen** (`src/regeln/anlagen.js`, `src/welt3d/anlagen.js`): Ofen, Walzwerk, beide Haufen, Seilzug, beide Stände und der Trainingspark lassen sich mit Q aufnehmen, mit R in vier Richtungen drehen und neu hinstellen. Inhalt, Maschinen, Bodenflecken und Bohlenwege ziehen mit.
+- Ofen und Walzwerk stehen am Anfang ein kleines Stück anders als bisher, damit ihre Eingänge genau im Raster der Bänder liegen.
+
+**Warum**
+- Bänder waren schwer zu platzieren und liefen schräg neben dem Walzwerk aus. Die Maschinen waren größer als das, was sie antreiben. Und wer seine Fabrik selbst ausrichten will, muss auch die großen Anlagen versetzen können.
+
+**Alte Spielstände** ziehen beim Laden einmal um (`src/regeln/umzug.js`): Maschinen rücken an ihren neuen Platz, Greifarme am Walzwerk an den Ausgang, Bänder werden bis zum Eingang länger oder neu gelegt. Das kostet nichts. Passt etwas gar nicht mehr, liegt es im Lager, und ein Band gibt es als Geld zurück.
+
+**Geprüft**
+- 63 Regel-Tests. Neu: Andocken, Stück für Stück, teilweise abbauen, jede Anlage versetzen und drehen, eine ganz andere Aufstellung, Tafeln, Umzug alter Stände, kaputte Plätze im Spielstand. Der Test mit zufälligem Herumprobieren stellt jetzt auch Anlagen um.
+- 8 Browser-Läufe, neu `umbau.cjs`. Der Stift-Lauf legt Stück für Stück und stellt den Ofen um. Bilder angesehen, dabei einen Absturz gefunden und behoben (Greifarm an einem Haufen). Der neue Lauf prüft das jetzt mit einer ganzen Fabrik.
+- 40 zufällige alte Fabriken umgezogen: Erz und Träger laufen in allen weiter, Kohle in 38 von 39, Blöcke in 31 von 33. Verloren geht nichts.
+- Bot: Automatisieren weiter nach 43 Minuten, höchstens 5,4 Minuten zwischen zwei Käufen (vorher 5,3), der Pfeiler steht nach 1,6 statt 1,8 Stunden. Stufe 4 und 5 der Walze kauft er jetzt im selben Gang. Der Tempo-Test verlangt deshalb nicht mehr, dass er auch einmal genau vier Träger trägt.
 
 ## v0.13.0 – Auf den Turm (24.12.2026)
 

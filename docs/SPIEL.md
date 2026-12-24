@@ -20,9 +20,9 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
 | **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
-| **B** | Förderband verlegen: hinschauen, wo es anfängt, drücken, zum Ziel schauen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
-| **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
-| **R** | beim Hinstellen drehen |
+| **B** | Förderband legen: Anfang anklicken, dann legt jeder Klick das Band bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Am Ziel ist es von selbst fertig, vorher beendet man es mit B. Der Stift zeichnet direkt auf den Boden. |
+| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Seilzug, Stände, Trainingspark, Formen und Greifarme. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen |
+| **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
 | **F** | beim Hinstellen einer Form: in einer Linie einrasten oder frei bauen |
 | **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
@@ -57,14 +57,17 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 **Automatisieren öffnet sich, sobald zum ersten Mal 5 fertige Träger auf dem Walztisch liegen.** Dafür braucht man die Große Walzstraße (nur die Spalte „Walze“ im Techbaum), aber keine Stärke. Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen, und dort steht auch, woran es liegt. Bis dahin sollen etwa 40 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
-- **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
+- **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet vorn am Ofen ein (links oder rechts), der Walzmotor hinten auf dem Walzwerk. Beide sind klein und ziehen mit ihrer Anlage um. Greifarme rasten überall ein, wo es etwas zu holen gibt, am Walzwerk am Ausgang. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
+- **Alles umbauen:** Von Anfang an lässt sich jede Anlage mit Q aufnehmen, mit R drehen und woanders hinstellen, mit Inhalt und Maschinen. Das geht nur mit freien Händen, kostet nichts, und „Doch nicht“ stellt sie zurück. Beim Hinstellen sieht man das echte Modell, dazu Pfeile für Eingang und Ausgang. Anlagen stehen im selben Raster wie die Bänder, damit immer alles aneinanderpasst. Kein Platz ist unter dem Turm, auf einem Band und auf etwas anderem.
+- **Eingang und Ausgang:** Der Ofen hat zwei Öffnungen für Erz und Kohle (links und hinten), das Walzwerk einen Eingang links und den Ausgang rechts. In den Seilzug geht es von allen vier Seiten. Sobald es Förderbänder gibt, liegen dort Holztafeln mit Pfeil: grün hinein, orange heraus.
 - **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
-- **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und zieht sie danach mit B vom Anfang bis zum Ziel lang. Jedes Bandstück kostet 1 Geld, bezahlt wird beim Ziehen, und der Preis steht dabei. Aufheben gibt das ganze Geld zurück. Den Weg um Hindernisse herum findet das Band selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band: Setzt man eines am Ende eines anderen an, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. Man kann darüber laufen.
+- **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
+- **Aufheben:** Q nimmt ein Band ab der Stelle weg, die man anschaut, der Rest bleibt liegen. Das Geld für die Stücke kommt ganz zurück, und was darauf lag, geht nicht verloren.
 - **Greifarme** schlagen Erz und Kohle selbst los und heben sie auf ein Band, ebenso Blöcke und Träger. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.
 - **Freischalten und Kaufen sind getrennt.** Beim Freischalten ist nichts dabei, eine Meldung sagt, wo man die Maschine oder den Greifarm kauft.
-- **Wegweiser:** Zieht man ein Band oder stellt etwas hin, zeigen Pfeile am Boden, wo etwas hineingeht (grün) und wo es herauskommt (orange). Sie sind ein Vorschlag, es geht rund um jede Station. Beim Greifarm steht dabei, was er dort nimmt. Fehlt einem Band der Greifarm oder das Ziel, steht dort ein kleines Schild. Flüssiges Eisen kommt nur mit der Kelle in die Form.
-- **Alles zusammen:** Mit beiden
+- **Wegweiser:** Zieht man ein Band oder stellt etwas hin, zeigen Pfeile am Boden, wo etwas hineingeht (grün) und wo es herauskommt (orange). Beim Greifarm steht dabei, was er dort nimmt. Fehlt einem Band der Greifarm oder das Ziel, steht dort ein kleines Schild. Flüssiges Eisen kommt nur mit der Kelle in die Form.
+- **Alles zusammen:** Mit beiden Maschinen, Bändern und genug Greifarmen bleibt nur noch das Gießen als Handarbeit.
 - **Förderbänder nach oben zum Turm** *(später)*
 - **Mehr davon:** Am Anfang sind höchstens 5 Formen möglich, mit dem Automatisieren 8. Weitere Öfen und Walzwerke folgen.
 
@@ -134,7 +137,7 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, 
 
 Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe dauert rund 1,3-mal so lang wie die vorige.
 
-**Als Nächstes für den Park (v0.15.0):** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Am Turm gibt es schon Bretter mit rotem Rand, die man erst mit mehr Sprungkraft erreicht.
+**Als Nächstes für den Park (v0.16.0):** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Am Turm gibt es schon Bretter mit rotem Rand, die man erst mit mehr Sprungkraft erreicht.
 
 ## Streik
 
@@ -179,7 +182,7 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 
 - Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch. Von Ebene zu Ebene sind es gut 2,2.
 - **Landen** kann man auf Treppe, Stegen, Brettern, Steinsockeln, Heuhaufen und auf den Trägern selbst. Ofen, Walzwerk, Formen und Händlerstände bleiben Hindernisse.
-- **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst mit mehr Sprungkraft (kommt mit v0.15.0).
+- **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst mit mehr Sprungkraft (kommt mit v0.16.0).
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
 - In den drei **Heuhaufen** landet man ohne Pause, auch von ganz oben.
 
@@ -189,7 +192,7 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 
 1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
 2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
-3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler ersetzt sie als Nächstes (v0.14.0) den Seilzug.
+3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler ersetzt sie als Nächstes (v0.15.0) den Seilzug.
 4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
 6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal, gibt es schon).
@@ -216,7 +219,7 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.13.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 43 Minuten, höchstens 5,3 Minuten zwischen zwei Käufen. Mit Bändern und Seilzug steht der ganze Pfeiler nach 1,8 Stunden. Ganz ohne Training: Automatisieren nach 47 Minuten, längste Pause 7,9 Minuten. Alles zusammen kostet rund 1.940 Geld, der Pfeiler bringt mit allen Prämien 4.456.
+- **Gemessen in v0.14.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,5 Minuten, Automatisieren nach 43 Minuten, höchstens 5,4 Minuten zwischen zwei Käufen. Mit Bändern und Seilzug steht der ganze Pfeiler nach 1,6 Stunden. Ganz ohne Training: Automatisieren nach 48 Minuten, längste Pause 8,0 Minuten. Alles zusammen kostet rund 1.950 Geld, der Pfeiler bringt mit allen Prämien 4.456.
 - **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2.
 - **Noch offen:** Nach gut fünf Viertelstunden hat der Bot alles gekauft. Am Ende des Pfeilers hat er rund 2.500 Geld übrig, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 

@@ -1,8 +1,7 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
 import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
-import { BAUARTEN } from '../daten/baustelle.js';
-import { kannEinrasten } from '../regeln/bauen.js';
+import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { darfBand, koennen } from '../regeln/ausbau.js';
 import { brauchtXp, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
@@ -94,7 +93,7 @@ export function baueAnzeige() {
       o.style.top = `${(1 - y) * 50}%`;
       o.style.setProperty('--dreh', rechts ? '90deg' : '-90deg');
     },
-    // umstellen: { art, was } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
+    // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
@@ -111,12 +110,13 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge)));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug);
-      zeige('drehen', !!bau && s.bau.baute.art !== 'greifarm');
+      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau);
+      setze('band-text', zug ? 'Band fertig' : 'Förderband ziehen');
+      zeige('drehen', kannDrehen(s));
       zeige('frei', kannEinrasten(s));
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
       zeige('umstellen', !!umstellen);
-      if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : umstellen.art === 'band' ? 'Förderband aufheben' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
+      if (umstellen) setze('umstellen-text', umstellen.text);
       if (bau) {
         setze('tun-text', bau.text);
         zeige('tun-halten', false);

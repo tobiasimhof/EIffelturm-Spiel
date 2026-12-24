@@ -1,4 +1,4 @@
-// Förderband mit Maus und Tastatur: ziehen, zu lang, abbrechen, aufheben, und es fährt wirklich etwas darauf
+// Förderband mit Maus und Tastatur: ziehen, zu lang, Stück für Stück, andocken, teilweise aufheben, und es fährt wirklich etwas darauf
 
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
@@ -9,7 +9,8 @@ const { starte } = require('./hilfe.cjs');
   const bis = (f, wert) => seite.waitForFunction(f, wert, { timeout: 15000, polling: 30 });
   const s = (f, wert) => seite.evaluate(f, wert);
   const text = (wahl) => seite.textContent(wahl);
-  const geheZu = (x, z) => s(([a, b]) => Object.assign(window.__spiel.stand.figur, { x: a, z: b, blick: Math.PI }), [x, z]);
+  // Danach kurz warten: Die Kamera kommt erst im nächsten Bild nach, und so lange stimmt der Text unten noch nicht
+  const geheZu = async (x, z) => { await s(([a, b]) => Object.assign(window.__spiel.stand.figur, { x: a, z: b, blick: Math.PI }), [x, z]); await seite.waitForTimeout(150); };
   // Bei gefangener Maus kommen die Bewegungen hier so an, wie eine echte Maus sie liefert
   const maus = (x, y) => s(([a, b]) => { for (let i = 0; i < 6; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: a / 6, movementY: b / 6, pointerType: 'mouse' })); }, [x, y]);
   const knopf = (art) => s((a) => document.getElementById('bild').dispatchEvent(new PointerEvent(a, { button: 0, pointerType: 'mouse' })), art);
@@ -26,25 +27,27 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { window.__spiel.stand.gekauft.push('transport-1'); });
     await seite.waitForSelector('#band', { state: 'visible' });
 
-    // Greifarm neben das Walzwerk stellen: Er rastet ein und braucht noch ein Band
-    await geheZu(2, -4.2); await drehe(Math.PI, 0.8); // Blick zum Walzwerk
+    // Greifarm an den Ausgang vom Walzwerk stellen: Er rastet ein und braucht noch ein Band
+    await geheZu(5.4, -2.9); await t.blicke([4, 0, -1.6]);
     await seite.keyboard.press('q', { delay: 40 });
     await bis(() => window.__spiel.stand.bau?.baute.art === 'greifarm');
     await bis(() => document.getElementById('tun-text').textContent === 'Hier hinstellen (nimmt Träger)');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.stand.bauten.length === 2);
     const arm = await s(() => { const b = window.__spiel.stand.bauten[1]; return [b.x, b.z]; });
-    assert.ok(arm[1] < -2 && arm[1] > -2.6, `steht hinter dem Walzwerk (${arm})`);
+    assert.ok(arm[0] > 3.6 && arm[0] < 4.3 && Math.abs(arm[1] + 1.5) < 0.4, `steht rechts vom Walzwerk (${arm})`);
 
     // Zu wenig Geld: Das Spiel sagt, wie viel fehlt, und der Anfang bleibt stehen
-    await geheZu(4.6, -3.2); await drehe(Math.PI / 2, 0.45); // Blick nach links, zum Arm
+    await geheZu(5.6, -4.4); await t.blicke([4, 0, -2.2]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier am Greifarm anfangen');
+    assert.equal(await text('#band-text'), 'Band fertig');
     const blick = await s(() => window.__spiel.kamera.drehung);
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
-    await maus(260, 0);
-    await bis((w) => w - window.__spiel.kamera.drehung > 0.6, blick); // man zieht das Band, indem man zum Ziel schaut
+    await maus(-420, 0);
+    await bis((w) => Math.abs(window.__spiel.kamera.drehung - w) > 0.6, blick); // man zieht das Band, indem man zum Ziel schaut
+    await t.blicke([1.6, 0, -5]);
     await bis(() => /^Kostet \d+\. Dir fehlen noch \d+$/.test(document.getElementById('tun-text').textContent));
     await knopf('pointerup'); await seite.waitForTimeout(250);
     assert.deepEqual(await s(() => [window.__spiel.stand.baender.length, window.__spiel.stand.geld, !!window.__spiel.stand.bandbau.von]), [0, 3, true]);
@@ -53,13 +56,13 @@ const { starte } = require('./hilfe.cjs');
 
     // Jetzt reicht es: in einem Zug bis zum Seilzug
     await s(() => { window.__spiel.stand.geld = 20; });
-    await drehe(Math.PI / 2, 0.45);
+    await t.blicke([4, 0, -2.2]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier am Greifarm anfangen');
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
-    for (let i = 0; i < 30 && !/^Bis zum Seilzug/.test(await text('#tun-text')); i++) { await maus(18, -7); await seite.waitForTimeout(60); }
-    assert.match(await text('#tun-text'), /^Bis zum Seilzug: kostet \d+$/);
+    await t.blicke([1.2, 0.2, -4.9]);
+    await bis(() => /^Bis zum Seilzug: kostet \d+$/.test(document.getElementById('tun-text').textContent));
     await t.foto('band-maus');
     await knopf('pointerup');
     await bis(() => window.__spiel.stand.baender.length === 1 && !window.__spiel.stand.bandbau);
@@ -71,27 +74,52 @@ const { starte } = require('./hilfe.cjs');
     await bis((n) => window.__spiel.stand.platziert === 6 && window.__spiel.stand.geld === n + 6, uebrig);
     await s(() => { window.__spiel.tempo = 1; });
 
-    // Mit E und zwei kurzen Klicks geht es auch: Anfang setzen, umsehen, Ende setzen
-    await geheZu(5, 4.5); await drehe(0, 0.6);
+    // Stück für Stück mit E: Anfang setzen, umsehen, klicken, weiter klicken. B hört auf
+    await geheZu(5, 4.5); await t.blicke([5, 0, 2.5]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier anfangen (noch ohne Greifarm)');
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => !!window.__spiel.stand.bandbau?.von && document.getElementById('tun-text').textContent === 'Bis zum Ziel ziehen');
-    await seite.waitForTimeout(150); // Taste ist losgelassen, erst dann umsehen
-    await drehe(0.7, 0.4);
-    await bis(() => /^Bis hier: kostet \d+$/.test(document.getElementById('tun-text').textContent));
+    await bis(() => !!window.__spiel.stand.bandbau?.von);
+    const laenge = () => s(() => window.__spiel.stand.baender[1]?.zellen.length ?? 0);
+    for (const [ziel, n] of [[[4.5, 0, 2.5], 2], [[4, 0, 2.5], 3], [[4, 0, 1], 6]]) {
+      await seite.waitForTimeout(120); // Taste ist losgelassen, erst dann umsehen
+      await t.blicke(ziel);
+      await bis(() => /^Bis hier: kostet \d+$/.test(document.getElementById('tun-text').textContent));
+      await seite.keyboard.press('e', { delay: 40 });
+      await bis((k) => window.__spiel.stand.baender[1]?.zellen.length === k, n);
+      assert.ok(await s(() => !!window.__spiel.stand.bandbau?.band), 'es geht gleich weiter');
+    }
+    assert.equal(await s(() => window.__spiel.stand.geld), uebrig);
+    await t.foto('band-stueck');
+    // Q nimmt das letzte Stück zurück
+    assert.equal(await text('#umstellen-text'), 'Letztes Stück zurück');
+    await seite.keyboard.press('q', { delay: 40 });
+    await bis(() => window.__spiel.stand.baender[1].zellen.length === 5);
+    // Zum Walzwerk hin dockt es von selbst an und ist fertig
+    await s(() => { window.__spiel.stand.geld = 40; });
+    await geheZu(1, 1.6); await t.blicke('walzwerk');
+    await bis(() => /^Bis zum Walzwerk: kostet \d+$/.test(document.getElementById('tun-text').textContent));
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.baender.length === 2);
+    await bis(() => !window.__spiel.stand.bandbau);
+    assert.deepEqual(await s(() => window.__spiel.stand.baender[1].zellen.slice(-2)), [[1, -1.5], [1.5, -1.5]], 'gerade vor den Tisch');
+    await t.blicke([1.6, 0.2, -1.5]);
+    await t.foto('band-andocken');
 
-    // Mit Q kommt das ganze Geld zurück, und alles ist gespeichert
+    // Q nimmt das Band ab der Stelle weg, die man anschaut. Am Anfang ist es das ganze Band
+    const [geld, n] = [await s(() => window.__spiel.stand.geld), await laenge()];
+    const stueck = await s(() => window.__spiel.stand.baender[1].zellen[4]);
+    await geheZu(stueck[0] + 1, stueck[1] + 1.1); await t.blicke([stueck[0], 0, stueck[1]]); await seite.waitForTimeout(150);
+    await bis((k) => document.getElementById('umstellen-text').textContent === `Band ab hier aufheben (${k - 4} von ${k})`, n);
+    await seite.keyboard.press('q', { delay: 40 });
+    await bis(([k, g]) => window.__spiel.stand.baender[1].zellen.length === 4 && window.__spiel.stand.geld === g + k - 4, [n, geld]);
     const zelle = await s(() => window.__spiel.stand.baender[1].zellen[0]);
-    await geheZu(...zelle);
+    await geheZu(zelle[0] + 0.9, zelle[1] + 1.2); await t.blicke([zelle[0] + 0.1, 0, zelle[1]]); await seite.waitForTimeout(150);
     await bis(() => document.getElementById('umstellen-text').textContent === 'Förderband aufheben');
     await seite.keyboard.press('q', { delay: 40 });
-    await bis((n) => window.__spiel.stand.baender.length === 1 && window.__spiel.stand.geld === n + 6, uebrig);
+    await bis((g) => window.__spiel.stand.baender.length === 1 && window.__spiel.stand.geld === g, geld + n);
     await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert]; }), [1, uebrig + 6, 2, 6]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert]; }), [1, geld + n, 2, 6]);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Förderband ziehen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Förderband', e, await seite.evaluate(() => JSON.stringify([window.__spiel?.band(), document.getElementById('tun-text').textContent, window.__spiel?.stand])).catch(() => '')); await t.foto('band-fehler'); }

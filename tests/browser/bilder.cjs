@@ -8,7 +8,7 @@ const f = (id, x, z, zustand = 'leer', rest = 0, dreh = 0) => ({ id, art: 'form'
 const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.5); return { id, zellen: Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]), ware: ware.map(([art, ort]) => ({ art, ort })) }; };
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
-  { id: 5, art: 'ruehrmaschine', x: -4.95, z: -1.6, dreh: 0 }, { id: 6, art: 'walzmotor', x: 3.9, z: -1.3, dreh: 0 }];
+  { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
 const bis = (name, n) => Array.from({ length: n - 1 }, (_, i) => `${name}-${i + 2}`);
 const HAND = [...bis('schlag', 5), ...bis('trag', 4), ...bis('ofen', 5), ...bis('walze', 5)]; // alles aus der Anfangsphase
 const ALLES = [...HAND, 'tempo-1', 'tempo-2', 'kuehl-1', 'plan-ruehren', 'plan-walzen', 'transport-1'];
@@ -25,12 +25,12 @@ const BILDER = {
   korb: { ...amErz(3, 2, 2), klopfe: false, figur: { x: -4.4, z: 1.4 }, hin: 'ofen' },
   eimer: { ...amErz(4, 3, 3), klopfe: false, figur: { x: -4.4, z: 1.4 }, hin: 'ofen' },
   karre: { ...amErz(5, 4, 5), klopfe: false, figur: { x: -4.4, z: 1.4 }, hin: 'ofen' },
-  auflegen: { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, hand: { art: 'block', menge: 5 }, walzwerk: { bloecke: 2 }, gekauft: HAND, bauten: reihe(5, 'leer') },
-  walzen: { hin: [2, 0.7, -1.3], figur: { x: 1.9, z: -0.3 }, gekauft: bis('walze', 3), walzwerk: { bloecke: 5 }, taste: 'e' },
-  walzen5: { hin: [2, 0.7, -1.3], figur: { x: 1.9, z: -0.3 }, gekauft: HAND, walzwerk: { bloecke: 5 }, taste: 'e' },
+  auflegen: { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, hand: { art: 'block', menge: 5 }, walzwerk: { bloecke: 2 }, gekauft: HAND, bauten: reihe(5, 'leer') },
+  walzen: { hin: [2.5, 0.7, -1.5], figur: { x: 2.4, z: -0.5 }, gekauft: bis('walze', 3), walzwerk: { bloecke: 5 }, taste: 'e' },
+  walzen5: { hin: [2.5, 0.7, -1.5], figur: { x: 2.4, z: -0.5 }, gekauft: HAND, walzwerk: { bloecke: 5 }, taste: 'e' },
   'traeger-tragen': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: HAND, bauten: reihe(5, 'kuehlt'), hand: { art: 'traeger', menge: 5 } },
-  ofen5: { hin: [-3.4, 1.1, -1.4], figur: { x: -2.6, z: 0.6 }, gekauft: HAND, bauten: reihe(5), ofen: { schmilzt: 5, rest: 3 } },
-  ofen3: { hin: [-3.4, 1.1, -1.4], figur: { x: -2.6, z: 0.6 }, gekauft: [...bis('ofen', 3), ...bis('walze', 3)], ofen: { schmilzt: 3, rest: 3 } },
+  ofen5: { hin: [-3.25, 1.1, -1.25], figur: { x: -2.45, z: 0.75 }, gekauft: HAND, bauten: reihe(5), ofen: { schmilzt: 5, rest: 3 } },
+  ofen3: { hin: [-3.25, 1.1, -1.25], figur: { x: -2.45, z: 0.75 }, gekauft: [...bis('ofen', 3), ...bis('walze', 3)], ofen: { schmilzt: 3, rest: 3 } },
   seilzug: { hin: [1.2, 2.2, -8], figur: { x: 0.4, z: -3.9 }, platziert: 380, plus: 1 },
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
   // Am Turm: Träger selbst einsetzen, Treppe, Stege, Abkürzungen
@@ -55,29 +55,40 @@ const BILDER = {
   hinstellen: { hin: [0.2, 0, -0.4], figur: { x: -0.3, z: 1.6 }, lager: [f(9, 0, 0)], bau: true },
   'passt-nicht': { hin: [-1.2, 0, -1], figur: { x: -1.6, z: 0.6 }, lager: [f(9, 0, 0)], bau: true },
   'formen-linie': { hin: [1.1, 0, 0.75], figur: { x: 0.4, z: 3 }, bauten: [f(1, -0.9, -1.2), f(2, -0.9, -0.1), f(3, -0.9, 1), f(4, 1.1, -0.1)], lager: [f(9, 0, 0)], bau: true },
-  einrasten: { hin: [-4.9, 0.2, -1.4], figur: { x: -4.6, z: 1.2 }, lager: [{ id: 9, art: 'ruehrmaschine' }], bau: true },
+  einrasten: { hin: [-4.3, 0.2, -0.6], figur: { x: -4.2, z: 1.6 }, lager: [{ id: 9, art: 'ruehrmaschine' }], bau: true },
   haendler: { hin: [7.8, 0.9, -0.6], figur: { x: 7.6, z: 2.2 }, geld: 30 },
   werkzeuge: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3', 'trag-2'], taste: 'e', ware: 'schlag-4' },
   techbaum: { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 24, gekauft: ['ofen-2', 'walze-2', 'walze-3'], taste: 'e', ware: 'ofen-3' },
   'techbaum-spaeter': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 60, gekauft: HAND, taste: 'e', ware: 'plan-ruehren' },
   meldung: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3'], taste: 'e', ware: 'schlag-4', kauf: true },
-  meilenstein: { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, gekauft: HAND, bauten: reihe(5, 'leer'), walzwerk: { bloecke: 5 }, platziert: 260, walze: true },
+  meilenstein: { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, gekauft: HAND, bauten: reihe(5, 'leer'), walzwerk: { bloecke: 5 }, platziert: 260, walze: true },
   'arm-hinstellen': { hin: [-0.9, 0, -0.5], figur: { x: 0.6, z: 1.6 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
   'arm-ofen': { hin: [-2.9, 0, 0], figur: { x: -2.4, z: 2 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
   // Zwei angesetzte Bänder und ein seitlich mündendes, dem der Greifarm fehlt
-  'band-ansetzen': { hin: [2, 0, -3.7], figur: { x: 4.6, z: -2.6 }, gekauft: ALLES, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2.5, -2.5], [2.5, -4], [['traeger', 1.2]]), band(4, [2, -4], [1.5, -4], [['traeger', 0.4]]), band(5, [4.5, -3.5], [3, -3.5])], walzwerk: { traeger: 4 } },
-  'band-anfang': { hin: [1.8, 0, -3.6], figur: { x: 4.6, z: -3.2 }, gekauft: ALLES, geld: 20, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], walzwerk: { traeger: 4 }, taste: 'b' },
+  'band-ansetzen': { hin: [3.2, 0, -4], figur: { x: 5.4, z: -2.2 }, gekauft: ALLES, bauten: [f(1, -0.9, -1.2), arm(2, 3.96, -1.5)], baender: [band(3, [4, -2], [4, -4], [['traeger', 1.2]]), { id: 4, zellen: [[3.5, -4], [3, -4], [2.5, -4], [2, -4], [2, -4.5], [2, -5], [1.5, -5]], ware: [{ art: 'traeger', ort: 0.4 }] }, band(5, [6, -3.5], [4.5, -3.5])], walzwerk: { traeger: 4 } },
+  'band-anfang': { hin: [4, 0, -2.2], figur: { x: 5.6, z: -3.6 }, gekauft: ALLES, geld: 20, bauten: [f(1, -0.9, -1.2), arm(2, 3.96, -1.5)], walzwerk: { traeger: 4 }, taste: 'b' },
+  // Eingänge: Rampe am Walzwerk, Klappen am Ofen, die kleinen Maschinen
+  einlauf: { hin: [2, 0.4, -1.5], figur: { x: 0.9, z: 0.6 }, gekauft: ALLES, bauten: [f(1, -0.9, -1.2), arm(2, 0.21, -1.8), arm(4, 3.96, -1.5), { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }], baender: [{ id: 3, zellen: [[1, -3], [1, -2.5], [1, -2], [1, -1.5], [1.5, -1.5]], ware: [{ art: 'block', ort: 4.35 }, { art: 'block', ort: 2.6 }, { art: 'block', ort: 1 }] }], walzwerk: { bloecke: 2, traeger: 1 } },
+  klappen: { hin: [-3.6, 0.5, -1.6], figur: { x: -5.4, z: -3.6 }, gekauft: ALLES, bauten: [f(1, -0.9, -1.2)], baender: [{ id: 3, zellen: [[-5, 0.5], [-5, 0], [-5, -0.5], [-5, -1], [-5, -1.5], [-4.5, -1.5]], ware: [{ art: 'erz', ort: 5.3 }, { art: 'erz', ort: 3 }] }, { id: 4, zellen: [[-4, -3], [-3.5, -3], [-3, -3], [-3, -2.5]], ware: [{ art: 'kohle', ort: 3.2 }, { art: 'kohle', ort: 1 }] }], ofen: { schmilzt: 3, rest: 3 } },
+  ruehrt: { hin: [-3.6, 0.5, -0.6], figur: { x: -3.7, z: 1.3 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 } },
+  walzmotor: { hin: [3, 0.7, -1.7], figur: { x: 4.6, z: -3.1 }, bauten: VIELE, gekauft: ALLES, walzwerk: { bloecke: 3, traeger: 1 } },
+  walzmotor2: { hin: [2.9, 0.7, -1.6], figur: { x: 3.1, z: 0.6 }, bauten: VIELE, gekauft: ALLES, walzwerk: { bloecke: 3, traeger: 1 } },
+  tafeln: { hin: [0.2, 0.2, -1.4], figur: { x: 0.2, z: 3.4 }, gekauft: ALLES },
+  // Anlagen umstellen und eine ganz anders aufgestellte Fabrik
+  'ofen-umstellen': { hin: 'ofen', figur: { x: -3, z: 0.1 }, bauten: VIELE, gekauft: ALLES, bau: true, dann: [-1.4, 0, 1.6], dreht: 1 },
+  'ofen-passt-nicht': { hin: 'ofen', figur: { x: -3, z: 0.1 }, bauten: VIELE, gekauft: ALLES, bau: true, dann: [-1.2, 0, -1.4] },
+  umgebaut: { hin: [1, 0.3, -0.5], figur: { x: 1.2, z: 5 }, gekauft: ALLES, anlagen: { ofen: { x: -3.25, z: 2.75, dreh: 1 }, walzwerk: { x: 4, z: 1.75, dreh: 3 }, upgrades: { x: -4, z: -4.4, dreh: 0 }, erz: { x: -7, z: 4.6, dreh: 1 } }, bauten: [f(1, 0.2, 0.4)] },
   'band-fehlt': { hin: [3, 0, 1.4], figur: { x: 3.2, z: 3.6 }, gekauft: ALLES, baender: [band(3, [4.5, 1.5], [2, 1.5])] },
-  'tisch-voll': { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, walzwerk: { bloecke: 1, traeger: 1 } },
+  'tisch-voll': { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, walzwerk: { bloecke: 1, traeger: 1 } },
   'noch-ein-block': { hin: [-0.9, 0.17, -1.2], figur: { x: -0.9, z: -0.3 }, bauten: [f(1, -0.9, -1.2, 'fertig')], hand: { art: 'block', menge: 1 } },
   park: { hin: [8.2, 0.7, 5.2], figur: { x: 7.7, z: 2.6 }, staerke: { stufe: 2, xp: 0 } },
   trainieren: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 18 } },
   stemmen: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 4, xp: 40 }, stemmt: 'treffer' },
   daneben: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 1, xp: 4 }, stemmt: 'daneben' },
   staerker: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 104 }, stemmt: 'treffer' },
-  'zu-schwer': { hin: [2.3, 0.6, -1.3], figur: { x: 1.9, z: -0.3 }, gekauft: ['walze-2', 'walze-3'], walzwerk: { bloecke: 0, traeger: 3 }, taste: 'e' },
-  band: { hin: [2, 0.2, -3.6], figur: { x: 3.4, z: -3.6 }, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2, -3], [2, -4.5], [['traeger', 2.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
-  'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-4.5, 0.5], [-4, 0.5], [-4, 0]], ware: [{ art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
+  'zu-schwer': { hin: [2.75, 0.6, -1.5], figur: { x: 2.4, z: -0.5 }, gekauft: ['walze-2', 'walze-3'], walzwerk: { bloecke: 0, traeger: 3 }, taste: 'e' },
+  band: { hin: [3.4, 0.2, -3.2], figur: { x: 5.6, z: -3.4 }, bauten: [f(1, -0.9, -1.2), arm(2, 3.96, -1.5)], baender: [band(3, [4, -2], [4, -4.5], [['traeger', 4.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
+  'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-5, 0], [-5, -0.5], [-5, -1], [-5, -1.5], [-4.5, -1.5]], ware: [{ art: 'erz', ort: 5.2 }, { art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
   'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 20, gekauft: ALLES, zieh: [-330, -110] },
   'band-zu-lang': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 5, gekauft: ALLES, zieh: [-330, -110] },
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
@@ -109,7 +120,7 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, dann, dreht, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -119,6 +130,7 @@ const BILDER = {
         const { taste, bau, plus, ware, zieh, klopfe, kauf, abgeben } = BILDER[name];
         await seite.waitForTimeout(300);
         if (bau) await seite.keyboard.press('q');
+        if (BILDER[name].dann) { await seite.waitForFunction(() => !!window.__spiel.stand.bau); await t.blicke(BILDER[name].dann); for (let i = 0; i < (BILDER[name].dreht ?? 0); i++) await seite.keyboard.press('r', { delay: 60 }); }
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }
         if (ware) await seite.click(`[data-ware="${ware}"]`);
         if (kauf) { await seite.keyboard.up(taste); await seite.click('#kaufen'); await seite.click('#handel-zu'); }

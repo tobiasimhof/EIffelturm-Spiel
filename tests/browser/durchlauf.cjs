@@ -11,7 +11,7 @@ async function spiele(anzahl) {
   const { wegpunkt } = await import('/tests/bot.js');
   const { imWeg, kletterpunkt } = await import('/tests/kletterer.js');
   const { abstandZu } = await import('/src/regeln/bewegung.js');
-  const { FEST } = await import('/src/daten/baustelle.js');
+  const { SOCKEL } = await import('/src/daten/baustelle.js');
   const s = window.__spiel, unten = new Set(), texte = new Set();
   const taste = (art, k) => window.dispatchEvent(new KeyboardEvent(art, { code: k === ' ' ? 'Space' : `Key${k}`, key: k.toLowerCase(), bubbles: true }));
   const halte = (...tasten) => {
@@ -40,7 +40,7 @@ async function spiele(anzahl) {
         }
         // Nah genug: stehen bleiben und die Station anschauen. Sonst zum nächsten Wegpunkt laufen
         if (abstandZu(st, f.x, f.z).d < 0.6) { halte(); schaue(st, st.h / 2); }
-        else { schaue(wegpunkt(f, st, [...FEST, ...s.stationen().filter((x) => x.baute)]), 0.7); halte('W'); }
+        else { schaue(wegpunkt(f, st, [...SOCKEL, ...s.stationen()]), 0.7); halte('W'); }
       } else if (!sichtbar('tun')) { halte(); s.tempo = /^Warte/.test(text) ? 3 : 1; }
       else if (sichtbar('tun-halten')) {
         // Beim Halten und Warten vorspulen, die Zeiten prüfen die Regel-Tests

@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.13.0, Freigabe für v0.14.0
+
+- Am Tablet läuft alles flüssig, auch mit dem Gerüst. Das Spiel sieht sehr gut aus und spielt sich super.
+- Förderbänder sind schwer zu platzieren, vor allem einzelne Stücke. Das Band läuft schräg neben das Walzwerk statt direkt hinein.
+- Walzmotor und Rührmaschine sind zu groß und sehen dadurch komisch aus.
+- Wunsch: alles umbauen können, zum Beispiel den Ofen weiter nach hinten und das Walzwerk woandershin, und dabei sehen, wo Eingang und Ausgang sind.
+
+**Daraus wurde:** Entscheidungen Nr. 129 bis 136, v0.14.0.
+
 ## 24.12.2026 – zu v0.11.0, danach „Grill Me“ zu Sammelstation und Treppe
 
 - v0.11.0 fühlt sich viel besser an. Mit drei Formen und der besseren Walze kann Tobias drei Träger auf einmal einsetzen lassen.

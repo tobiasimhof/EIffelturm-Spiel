@@ -22,9 +22,9 @@ const mitGriff = (x, y, z, r) => [
 ];
 
 export function baueTrainingspark() {
-  const st = STATIONEN.hantel, gruppe = new THREE.Group();
-  gruppe.position.set(st.x, 0, st.z);
+  const st = STATIONEN.hantel, park = new THREE.Group(), gruppe = new THREE.Group();
   gruppe.rotation.y = Math.PI; // ab hier: vorn ist +z
+  park.add(gruppe);
   const holz = [
     // Podest aus Bohlen
     ...Array.from({ length: 6 }, (_, i) => ({ g: kasten(2.2, 0.05, 0.19), f: i % 2 ? HOLZ : '#b0835a', p: [0, 0.085, -0.5 + i * 0.2] })),
@@ -57,7 +57,7 @@ export function baueTrainingspark() {
   gross.position.set(0, 0.55, 0.24);
   gruppe.add(modell(holz), modell(eisen, stoffEisen), modell(wimpel), brett, gross, standschatten([[0, 0, st.b, st.t]]));
   return {
-    gruppe,
+    gruppe: park,
     zeige(s) {
       gross.userData.stufe(tragkraft(s));
       gross.visible = !s.uebung; // dann hat man sie in den Händen (haende.js)

@@ -13,6 +13,9 @@ export const EISEN = '#565467', EISEN2 = '#444254', HOLZ = '#a9764c', HOLZ2 = '#
 export const FARBE_ERZ = ['#b5603c', '#9c4f34', '#c97a4d', '#8a4a38'];
 export const FARBE_KOHLE = ['#2c2b33', '#3a3944', '#23222a', '#474654'];
 
+// Eine Stelle an einem Modell, von der Welt aus gesehen
+const inWelt = (g, x, y, z) => g.localToWorld(new THREE.Vector3(x, y, z));
+
 function haufen(st, farben, saat) {
   const z = zufallsquelle(saat);
   const teile = [];
@@ -30,11 +33,11 @@ function haufen(st, farben, saat) {
   // Einfassung aus Balken hinten, von Pfosten gehalten
   for (const [y, f] of [[0.11, HOLZ], [0.325, HOLZ2]]) teile.push({ g: kasten(2.2, 0.21, 0.1), f, p: [0, y, -st.r - 0.03] });
   for (const x of [-0.95, 0, 0.95]) teile.push({ g: kasten(0.09, 0.56, 0.08), f: HOLZ2, p: [x, 0.28, -st.r - 0.12] });
-  const o = modell(teile);
-  o.position.set(st.x, 0, st.z);
+  const o = modell(teile), g = new THREE.Group();
+  g.add(o);
   let wucht = 0, zeit = 0;
   return {
-    gruppe: o,
+    gruppe: g,
     // Ein Schlag: Der Haufen gibt kurz nach
     stoss(kraft) { wucht = kraft; zeit = 0; },
     zeige(s, dt) {
@@ -48,9 +51,7 @@ function haufen(st, farben, saat) {
 }
 
 function ofen() {
-  const st = STATIONEN.ofen;
   const g = new THREE.Group();
-  g.position.set(st.x, 0, st.z);
   const teile = [
     { g: kasten(1.9, 0.18, 1.6), f: STEIN2, p: [0, 0.09, 0] },
     { g: kasten(1.7, 1.0, 1.05), f: ZIEGEL, p: [0, 0.68, -0.2] },
@@ -87,6 +88,21 @@ function ofen() {
     teile.push({ g: kasten(mitte ? 0.16 : 0.147, mitte ? 0.24 : 0.17, 0.1), f: mitte ? STEIN : i % 2 ? '#c97a5b' : ZIEGEL2, m: 'stein', p: [Math.cos(w) * 0.6, 0.42 + Math.sin(w) * 0.6 + (mitte ? 0.02 : 0), 0.585], r: [0, 0, w - Math.PI / 2] });
   }
   for (const x of [-1, 1]) for (let i = 0; i < 3; i++) teile.push({ g: kasten(i % 2 ? 0.17 : 0.24, 0.145, 0.09), f: i % 2 ? STEIN2 : STEIN, p: [x * (0.42 + (i % 2 ? 0.085 : 0.12)), 0.255 + i * 0.15, 0.585] });
+  // Zwei Klappen für die Förderbänder, links und hinten: Rahmen aus Eisen, darin glüht es
+  const klappe = (x, z, dreh) => {
+    const o = new THREE.Group(), loch = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.34), feuerStoff());
+    loch.position.set(0, 0.72, 0.012);
+    o.add(modell([
+      { g: kasten(0.56, 0.07, 0.1), f: EISEN2, p: [0, 0.925, 0.02] }, { g: kasten(0.6, 0.06, 0.16), f: EISEN2, p: [0, 0.525, 0.05] },
+      { g: kasten(0.07, 0.36, 0.1), f: EISEN2, p: [-0.245, 0.72, 0.02] }, { g: kasten(0.07, 0.36, 0.1), f: EISEN2, p: [0.245, 0.72, 0.02] },
+      { g: kasten(0.46, 0.02, 0.3), f: EISEN, p: [0, 1.06, 0.12], r: [0.75, 0, 0] }, { g: rolle(0.022, 0.5, 8), f: MESSING, r: [0, 0, Math.PI / 2], p: [0, 0.965, 0.03] },
+    ], stoffEisen), loch);
+    o.position.set(x, 0, z);
+    o.rotation.y = dreh;
+    g.add(o);
+    return loch.material.uniforms;
+  };
+  const klappen = [klappe(-0.86, -0.25, -Math.PI / 2), klappe(0.25, -0.735, Math.PI)];
   g.add(modell(teile), standschatten([[0, 0, 1.9, 1.6]]));
 
   // Feuerraum, Glutbett und flüssiges Eisen
@@ -102,12 +118,14 @@ function ofen() {
   dunst.position.set(0, 0.62, 0.72);
   g.add(feuer, bad, bett, licht, boden, dunst);
 
-  // Rührstange: liegt an, bewegt sich beim Rühren
+  // Rührstange: lehnt am Ofen, bis man sie selbst in die Hand nimmt (haende.js)
   const stange = modell([
     { g: rolle(0.022, 1.3, 10), f: EISEN, r: [Math.PI / 2, 0, 0], p: [0, 0, 0.45] },
     { g: kasten(0.16, 0.05, 0.05), f: EISEN2, p: [0, 0, -0.2] },
     { g: rolle(0.034, 0.3, 10), f: HOLZ, r: [Math.PI / 2, 0, 0], p: [0, 0, 1.0] },
   ], stoffEisen);
+  stange.position.set(0.98, 0.62, 0.3);
+  stange.rotation.set(Math.PI / 2 - 0.12, 0, 0);
   g.add(stange);
 
   // Zweiter Schornstein, sobald man ihn gekauft hat
@@ -149,12 +167,12 @@ function ofen() {
   let zeit = 0;
   return {
     gruppe: g,
-    schornstein: new THREE.Vector3(st.x - 0.35, 3.45, st.z - 0.28),
-    maul: new THREE.Vector3(st.x, 0.5, st.z + 0.6),
+    // Stellen in der Welt, die mit dem Ofen mitwandern
+    get schornstein() { return inWelt(g, -0.35, 3.45, -0.28); },
+    get maul() { return inWelt(g, 0, 0.5, 0.6); },
     zeige(s, dt) {
       zeit += dt;
       const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen : 0;
-      const ruehrt = s.ofen.schmilzt && hatBaute(s, 'ruehrmaschine');
       const voll = s.ofen.fluessig || s.ofen.schmilzt;
       const stufe = koennen(s).ofen;
       anbau.visible = stufe >= 2; zweiter.visible = stufe === 3 || stufe === 4; balg.visible = stufe >= 4; dritter.visible = stufe >= 5;
@@ -163,31 +181,20 @@ function ofen() {
       const flackern = 0.85 + Math.sin(zeit * 11) * 0.08 + Math.sin(zeit * 23.7) * 0.07;
       const hitze = s.ofen.fluessig ? 1 : 0.35 + schmilzt * 0.65;
       feuer.material.uniforms.zeit.value = zeit; feuer.material.uniforms.hitze.value = hitze;
+      for (const u of klappen) { u.zeit.value = zeit; u.hitze.value = hitze * 0.6; }
       licht.intensity = (0.7 + hitze * 1.3) * flackern;
       boden.material.opacity = (0.08 + hitze * 0.27) * flackern;
       dunst.material.opacity = (0.1 + hitze * 0.26) * flackern;
       bettStoff.userData.heiss((0.42 + hitze * 0.4) * flackern);
       bad.visible = !!voll;
       badStoff.userData.heiss(0.35 + hitze * 0.6);
-      if (ruehrt) {
-        // Kürzer gezeichnet: Der Rest steckt im Eisen
-        stange.scale.z = 0.55;
-        stange.position.set(Math.sin(zeit * 5) * 0.2, 0.41, 0.58 + Math.cos(zeit * 5) * 0.08);
-        stange.rotation.set(-0.06, Math.sin(zeit * 5) * -0.25, 0);
-      } else {
-        stange.scale.z = 1;
-        stange.position.set(0.98, 0.62, 0.3);
-        stange.rotation.set(Math.PI / 2 - 0.12, 0, 0);
-      }
       vorrat.forEach((o, i) => { o.visible = i % 6 < (i < 6 ? s.ofen.erz : s.ofen.kohle); });
     },
   };
 }
 
 function walzwerk(traegerGeo) {
-  const st = STATIONEN.walzwerk;
   const g = new THREE.Group();
-  g.position.set(st.x, 0, st.z);
   const teile = [
     { g: kasten(1.7, 0.14, 1.1), f: HOLZ2, p: [0, 0.07, 0] },
     { g: kasten(1.7, 0.1, 0.16), f: EISEN2, p: [0, 0.19, 0.4] },
@@ -276,7 +283,7 @@ function walzwerk(traegerGeo) {
   let winkel = 0;
   return {
     gruppe: g,
-    spalt: new THREE.Vector3(st.x, 0.65, st.z),
+    get spalt() { return inWelt(g, 0, 0.65, 0); },
     zeige(s, dt, haelt) {
       const motor = s.walzwerk.bloecke > 0 && hatBaute(s, 'walzmotor'), k = koennen(s);
       const w = motor ? Math.max(0.01, s.walzwerk.lauf / k.walzen) : s.arbeit?.id === 'walzen' ? s.arbeit.fortschritt : 0;

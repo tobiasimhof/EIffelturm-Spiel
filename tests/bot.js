@@ -8,8 +8,9 @@ import { imWeg, kletterpunkt } from './kletterer.js';
 import { darfBand, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
 import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
-import { bandZelle, beginneBand, legeBand } from '../src/regeln/transport.js';
-import { STATIONEN } from '../src/daten/baustelle.js';
+import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
+import { anlage } from '../src/regeln/anlagen.js';
+import { BAUARTEN } from '../src/daten/baustelle.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
 const KLICK = 0.35; // Sekunden zwischen zwei Klicks, wie bei einem Menschen, der zügig klickt
@@ -65,15 +66,15 @@ export function wegpunkt(von, ziel, hindernisse) {
 
 
 // Gute Plätze für weitere Formen, in dieser Reihenfolge
-export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [0.9, 0.7], [2.7, 0.7], [-3.4, -3.4], [-0.9, 1.9], [-2.8, 1.2]];
+export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [-0.9, 1.9], [2.7, 0.7], [-2.8, 1.2], [2.7, 1.9], [-2.8, 2.4]];
 
 // So baut der Bot seine Bänder, der Reihe nach: erst der Greifarm, dann das Band vom Arm bis zum Ziel
 export const BANDPLAN = [
-  { arm: [2, -2.3] }, { von: [2, -3], bis: [2, -4.5] }, // Träger zum Seilzug
-  { arm: [0.6, -0.2] }, { arm: [2.2, -0.2] }, // Blöcke direkt aus den Formen aufs Walzwerk
-  { arm: [0.3, -1.6] }, { von: [1, -3.5], bis: [1, -1.5] }, { arm: [0.3, -3.1] }, // und die hinteren über ein Band
-  { arm: [-5.6, 0.6] }, { von: [-5, 0.3], bis: [-4, 0] }, // Erz zum Ofen
-  { arm: [-5.4, -3.3] }, { von: [-4.8, -3], bis: [-4, -2.5] }, // Kohle zum Ofen
+  { arm: [4, -1.5] }, { von: [4, -2], bis: [1.4, -4.8] }, // Träger vom Ausgang der Walze zum Seilzug
+  { arm: [0.2, -1.8] }, { von: [1, -3.5], bis: [1.7, -1.5] }, { arm: [0.2, -3.2] }, // Blöcke auf ein Band, das ins Walzwerk führt
+  { arm: [0.2, 0.5] }, { von: [1, 0.5], bis: [1, -1] }, // und die vorderen Formen darauf
+  { arm: [-5.6, 0.6] }, { von: [-5, 0], bis: [-4.3, -1.3] }, // Erz zum Ofen
+  { arm: [-5.4, -3.3] }, { von: [-4.8, -3], bis: [-3, -2.2] }, // Kohle zum Ofen
 ];
 const offenerPlan = (s) => BANDPLAN.slice(s.planNr ?? 0);
 
@@ -82,9 +83,9 @@ export function stelleAllesAuf(s) {
   for (let n = s.lager.length; n > 0; n--) {
     if (s.lager[0].art === 'greifarm') { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
-    const { baute } = s.bau, st = { ruehrmaschine: STATIONEN.ofen, walzmotor: STATIONEN.walzwerk }[baute.art];
-    const orte = st ? [zielOrt(s, st.x - 3, st.z), zielOrt(s, st.x + 2, st.z), zielOrt(s, st.x, st.z - 2)] : PLAETZE.map(([x, z]) => ({ x, z }));
-    const ort = orte.find((o) => passt(s, baute, o.x, o.z, 0));
+    const { baute } = s.bau, { an } = BAUARTEN[baute.art];
+    const orte = an ? [zielOrt(s, anlage(s, an).x, anlage(s, an).z)] : PLAETZE.map(([x, z]) => ({ x, z }));
+    const ort = orte.find((o) => passt(s, baute, o.x, o.z, o.dreh ?? 0));
     if (!ort) throw new Error(`Kein Platz für ${baute.art}`);
     stelleHin(s, ort);
   }
@@ -97,7 +98,10 @@ export function stelleAllesAuf(s) {
     } else {
       if (!beginneBand(s)) return;
       s.geldBeimZiehen = s.geld;
-      if (!legeBand(s, bandZelle(s, ...p.von), bandZelle(s, ...p.bis, true))) { s.bandbau = null; return; }
+      setzeAnfang(s, bandAnfang(s, ...p.von));
+      const liegt = legeBand(s, s.bandbau.von, bandZelle(s, ...p.bis, true));
+      s.bandbau = null;
+      if (!liegt) return;
     }
     s.geldBeimZiehen = null;
     s.planNr = (s.planNr ?? 0) + 1;

@@ -1,9 +1,10 @@
 // Pfeile am Boden mit kleinen Schildern: wo etwas hineingeht (grün) und wo es herauskommt (orange).
-// Dazu Schilder an Bändern, denen noch etwas fehlt.
+// Dazu Schilder an Bändern, denen noch etwas fehlt, und Holztafeln vor den Eingängen, die immer da liegen.
 
 import * as THREE from 'three';
-import { anschluesse } from '../regeln/anschluss.js';
+import { anschluesse, tafeln } from '../regeln/anschluss.js';
 import { bandHinweise } from '../regeln/transport.js';
+import { kasten, modell } from './formen.js';
 
 const FARBE = { rein: '#5cb338', raus: '#f08a24', fehlt: '#d5452c' };
 
@@ -48,15 +49,36 @@ export function baueWegweiser() {
     gruppe.add(g);
     return { g, dreht, p, schild };
   }
+  // Tafeln: ein Brett mit aufgemaltem Pfeil, grün hinein und orange heraus
+  const brett = modell([{ g: kasten(0.44, 0.025, 0.46), f: '#a9764c', p: [0, 0.03, 0] }, ...[-0.2, 0.2].map((z) => ({ g: kasten(0.4, 0.02, 0.05), f: '#8a5d3b', p: [0, 0.012, z] }))]);
+  const gemalt = Object.fromEntries(['rein', 'raus'].map((art) => [art, new THREE.MeshLambertMaterial({ color: FARBE[art], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })]));
+  const bretter = [];
+  function legeTafeln(liste) {
+    while (bretter.length < liste.length) {
+      const g = new THREE.Group(), p = new THREE.Mesh(form, gemalt.rein);
+      p.scale.setScalar(0.68); p.position.y = 0.044; p.receiveShadow = true;
+      g.add(brett.clone(), p); g.userData.p = p;
+      bretter.push(g); gruppe.add(g);
+    }
+    bretter.forEach((g, i) => {
+      const t = liste[i];
+      g.visible = !!t;
+      if (!t) return;
+      g.position.set(t.x, 0, t.z); g.rotation.y = Math.atan2(-t.dx, -t.dz);
+      g.userData.p.material = gemalt[t.rein ? 'rein' : 'raus'];
+    });
+  }
   let id = '', zeit = 0, zeigt = [], stand = null;
   return {
     gruppe,
-    zeige(s, dt, kamera) {
+    // ort: wohin man gerade etwas stellt
+    zeige(s, dt, kamera, ort) {
       zeit += dt;
-      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bauten.length}|${s.gekauft.length}`;
+      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau?.baute.anlage && ort ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}`;
       if (jetzt !== id || stand !== s) {
         id = jetzt; stand = s;
-        zeigt = [...anschluesse(s), ...bandHinweise(s).map((h) => ({ ...h, fehlt: true }))];
+        zeigt = [...anschluesse(s, ort), ...bandHinweise(s).map((h) => ({ ...h, fehlt: true }))];
+        legeTafeln(tafeln(s));
         while (liste.length < zeigt.length) liste.push(neu());
         liste.forEach((o, i) => {
           const a = zeigt[i];
