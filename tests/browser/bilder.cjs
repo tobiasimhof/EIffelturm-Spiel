@@ -39,6 +39,7 @@ const BILDER = {
   praemie: { hin: [0.8, 1.7, -7], figur: { x: 0.6, z: -3.9 }, platziert: 63, hand: { art: 'traeger', menge: 1 }, abgeben: true },
   hinstellen: { hin: [0.2, 0, -0.4], figur: { x: -0.3, z: 1.6 }, lager: [f(9, 0, 0)], bau: true },
   'passt-nicht': { hin: [-1.2, 0, -1], figur: { x: -1.6, z: 0.6 }, lager: [f(9, 0, 0)], bau: true },
+  'formen-linie': { hin: [1.1, 0, 0.75], figur: { x: 0.4, z: 3 }, bauten: [f(1, -0.9, -1.2), f(2, -0.9, -0.1), f(3, -0.9, 1), f(4, 1.1, -0.1)], lager: [f(9, 0, 0)], bau: true },
   einrasten: { hin: [-4.9, 0.2, -1.4], figur: { x: -4.6, z: 1.2 }, lager: [{ id: 9, art: 'ruehrmaschine' }], bau: true },
   haendler: { hin: [7.8, 0.9, -0.6], figur: { x: 7.6, z: 2.2 }, geld: 30 },
   werkzeuge: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3', 'trag-2'], taste: 'e', ware: 'schlag-4' },

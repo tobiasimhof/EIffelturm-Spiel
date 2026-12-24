@@ -138,6 +138,8 @@ export function baueBauten(waren) {
     return [art, huelle];
   }));
   const rauchOrt = new THREE.Vector3();
+  // Hilfslinien am Boden: woran sich eine Form beim Hinstellen ausrichtet
+  const linien = [0, 1].map(() => { const l = new THREE.Mesh(new THREE.BoxGeometry(1, 0.012, 1), new THREE.MeshBasicMaterial({ color: '#fffdf5' })); l.visible = false; gruppe.add(l); return l; });
 
   return {
     gruppe,
@@ -160,6 +162,14 @@ export function baueBauten(waren) {
         m.balken.gruppe.position.set(b.x, 0.62, b.z);
         m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? ANFANG.abkuehlen) + 0.001 : 0, kamera);
       }
+      linien.forEach((l, i) => {
+        const linie = ort?.linien?.[i];
+        l.visible = !!linie;
+        if (!linie) return;
+        const [[x1, z1], [x2, z2]] = linie;
+        l.position.set((x1 + x2) / 2, 0.035, (z1 + z2) / 2);
+        l.scale.set(Math.max(0.06, x2 - x1), 1, Math.max(0.06, z2 - z1));
+      });
       for (const [art, o] of Object.entries(umrisse)) {
         o.visible = !!ort && s.bau?.baute.art === art;
         if (!o.visible) continue;

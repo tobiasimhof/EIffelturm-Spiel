@@ -6,10 +6,10 @@
 // Beim Verlegen eines Förderbands zeichnet der Stift direkt auf den Boden.
 
 const TASTEN = {
-  KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun', KeyQ: 'umstellen', KeyR: 'drehen', KeyB: 'band',
+  KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun', KeyQ: 'umstellen', KeyR: 'drehen', KeyF: 'frei', KeyB: 'band',
   ArrowUp: 'blickHoch', ArrowDown: 'blickRunter', ArrowLeft: 'blickLinks', ArrowRight: 'blickRechts',
 };
-const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun', q: 'umstellen', r: 'drehen', b: 'band' };
+const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun', q: 'umstellen', r: 'drehen', f: 'frei', b: 'band' };
 const wofuer = (e) => TASTEN[e.code] ?? BUCHSTABEN[e.key?.toLowerCase()];
 const TIPP_WEG = 9, TIPP_ZEIT = 350, HALTEN_AB = 230; // Pixel und Millisekunden
 

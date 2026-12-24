@@ -83,6 +83,12 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.stand.bau && !document.getElementById('drehen').hidden);
     await tippe('#drehen');
     await bis(() => window.__spiel.stand.bau.dreh === 1);
+    // Einrasten aus und wieder an
+    assert.equal(await seite.textContent('#frei-text'), 'Frei bauen');
+    await tippe('#frei');
+    await bis(() => window.__spiel.stand.freiBauen && document.getElementById('frei-text').textContent === 'Einrasten');
+    await tippe('#frei');
+    await bis(() => !window.__spiel.stand.freiBauen);
     await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: 4, z: 5 }); window.__spiel.kamera.schaue(0, 0.5); });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier hinstellen');
     await stift('mousePressed', 600, 300); await stift('mouseReleased', 600, 300);

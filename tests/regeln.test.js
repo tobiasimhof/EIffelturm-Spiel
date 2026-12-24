@@ -4,7 +4,7 @@ import { neuesSpiel, schritt, aktionAn, naechsterSchritt, hinweisAn, fertig, for
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { bewege, stationenInReichweite } from '../src/regeln/bewegung.js';
 import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.js';
-import { alsStation, alleHindernisse, alleStationen, bauText, beginneBau, brichBauAb, hebeAuf, passt, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
+import { alsStation, alleHindernisse, alleStationen, bauText, beginneBau, brichBauAb, hebeAuf, kannEinrasten, passt, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
 import { anschluesse } from '../src/regeln/anschluss.js';
 import { anschlussVon, armBei, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, unterwegs } from '../src/regeln/transport.js';
 import { STATIONEN as S, GRENZE, START, SOCKEL } from '../src/daten/baustelle.js';
@@ -334,6 +334,36 @@ test('Maschinen: Ofen startet und Walze läuft von allein', () => {
   s.lager.push(s.bau.baute); s.bau = null;
   mach(s, S.walzwerk, 'walzen');
   assert.deepEqual([s.walzwerk.bloecke, s.walzwerk.traeger], [0, 1]);
+});
+
+test('Einrasten: Formen stehen genau in einer Linie und im gleichen Abstand, F schaltet es aus', () => {
+  const s = neuesSpiel(), stelle = (x, z, dreh = 0) => { s.lager.push({ id: s.naechsteId++, art: 'form', zustand: 'leer', rest: 0 }); beginneBau(s); s.bau.dreh = dreh; const ort = zielOrt(s, x, z); assert.ok(stelleHin(s, ort), `${x} ${z}`); return ort; };
+  const f = formen(s)[0];
+  // Darunter: dieselbe Spalte wie die erste Form, die von Anfang an dasteht
+  const a = stelle(f.x + 0.2, f.z + 1.24);
+  assert.deepEqual([a.x, a.linien.length], [f.x, 1]);
+  const d = a.z - f.z;
+  // Die dritte übernimmt den Abstand der ersten beiden, auch wenn man etwas ungenau zielt
+  const b = stelle(f.x - 0.17, a.z + d + 0.24);
+  assert.ok(Math.abs(b.x - f.x) < 1e-9 && Math.abs(b.z - a.z - d) < 1e-6, JSON.stringify(b));
+  // Daneben: dieselbe Reihe, und die nächste in dieser Spalte passt in Reihe und Spalte
+  const c = stelle(f.x + 1.95, a.z - 0.2);
+  assert.ok(Math.abs(c.z - a.z) < 1e-6 && c.x > f.x + 1.5);
+  // Das geht vor, auch wenn der übliche Abstand näher läge
+  const e = stelle(c.x + 0.3, b.z - 0.17);
+  assert.ok(Math.abs(e.x - c.x) < 1e-6 && Math.abs(e.z - b.z) < 1e-6);
+  assert.equal(e.linien.length, 2, 'eine Linie längs, eine quer');
+  // Weit daneben gezielt: steht frei
+  s.lager.push({ id: s.naechsteId++, art: 'form', zustand: 'leer', rest: 0 }); beginneBau(s);
+  assert.deepEqual(zielOrt(s, 4.52, 2.5).linien, []);
+  // Zielt man auf eine andere Form, steht sie nie darin
+  assert.equal(zielOrt(s, f.x + 0.05, f.z + 0.05).passt, false);
+  assert.equal(kannEinrasten(s), true);
+  s.freiBauen = true;
+  const frei = zielOrt(s, f.x + 0.21, f.z - 1.22);
+  assert.deepEqual([frei.x, frei.z, frei.linien], [-0.7, -2.4, []]);
+  assert.equal(entpacke(packe(s)).freiBauen, true, 'die Wahl bleibt gespeichert');
+  assert.equal(entpacke(packe(neuesSpiel())).freiBauen, false);
 });
 
 test('Hinstellen: nur auf freien Platz, Umstellen behält den Inhalt', () => {

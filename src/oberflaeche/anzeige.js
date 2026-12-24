@@ -2,6 +2,7 @@
 
 import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
+import { kannEinrasten } from '../regeln/bauen.js';
 import { darfBand, koennen } from '../regeln/ausbau.js';
 import { brauchtXp, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
@@ -98,6 +99,8 @@ export function baueAnzeige() {
       zeige('tun', !!aktion || !!bau || !!zug);
       zeige('band', darfBand(s) && !bau && !zug);
       zeige('drehen', !!bau && s.bau.baute.art !== 'greifarm');
+      zeige('frei', kannEinrasten(s));
+      setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : umstellen.art === 'band' ? 'Förderband aufheben' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
       if (bau) {
