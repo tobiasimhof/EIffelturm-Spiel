@@ -75,3 +75,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 69 | 23.12.2026 | Freischalten und Kaufen bleiben getrennt, auch beim Greifarm. Beim Freischalten ist nichts mehr dabei. | Ein Upgrade ist etwas anderes als eine Maschine, und man soll sich keine Zeit sparen. |
 | 70 | 23.12.2026 | Bandstücke bezahlt man beim Ziehen. Ergänzt Nr. 66. | Weniger Klicks, und man sieht sofort den Preis. |
 | 71 | 23.12.2026 | Greifarme und Maschinen zeigen Eingang und Ausgang. | Man soll sehen, wo ein Band hingehört. |
+| 72 | 24.12.2026 | Stärke kommt vorerst nicht ins Spiel. Ändert Nr. 68. | Die Wege sind kurz, und der Seilzug setzt die Träger an den Turm. Im Pyramidenspiel ist das anders. |

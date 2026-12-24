@@ -4,25 +4,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Geplant: v0.5.0 – Die Anfangsphase neu (wartet auf OK)
 
-**Ziel:** Erst wird das Werkzeug besser, dann kommen mehr Formen, dann Walze und Stärke, und erst danach wird automatisiert. Aus 1 Geld je Gang werden Schritt für Schritt 5.
+**Ziel:** Der Anfang ist zäh, und jedes neue Werkzeug macht ihn spürbar leichter. Danach kommen Formen, Ofen und Walze, erst dann wird automatisiert. Aus 1 Geld je Gang werden Schritt für Schritt 5.
 
-| Abschnitt | Was besser wird | Stufen und Preise |
+**Der Hebel: Erz und Kohle muss man losschlagen.** Ein Klick ist ein Schlag. Am Anfang braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug nur noch einen.
+
+| Was besser wird | Stufen | Preise |
 |---|---|---|
-| 1. Werkzeug | kg Erz oder Kohle je Gang | Hand 1, Handschaufel 2 (4 Geld), Schaufel 3 (6), Eimer 5 (8), Schubkarre 10 (16) |
-| 2. Formen und Ofen | Blöcke gleichzeitig | Formen 2 bis 5 (10, 13, 20, 25), Ofen 2 bis 5 (10, 12, 22, 25). Die Kelle wächst mit dem Ofen. |
-| 3. Walze und Stärke | Blöcke je Zug, Stück beim Tragen | Walze 2 bis 5 (10, 18, 24, 28). Stärke 2 bis 5 über XP (20, 70, 160, 300). |
-| 4. Automatisieren | | öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt |
+| Schläge für 1 kg | alter Hammer 10, Fäustel 5, Spitzhacke 3, Stahlspitzhacke 2, Druckluftbohrer 1 | 3, 6, 10, 18 |
+| kg je Gang | Hände 1, Korb 2, Eimer 3, Schubkarre 5 | 7, 14, 22 |
+| Formen | 1 bis 5 | 10, 14, 20, 26 |
+| Ofen, die Kelle wächst mit | 1 bis 5 Blöcke | 10, 14, 20, 26 |
+| Walze | 1 bis 5 Blöcke auf einmal | 12, 18, 24, 30 |
+| Automatisieren | öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt | |
 
-Die Reihenfolge ist nicht vorgeschrieben, sie ergibt sich aus Preis und Nutzen.
-
-**Damit das Werkzeug am Anfang zählt**
-- Ein Block braucht 2 kg Erz und 2 kg Kohle statt je 1 kg.
-- Die Haufen stehen weiter vom Ofen weg.
-- Abkühlen dauert 5 statt 10 Sekunden.
-
-**Außerdem**
+- **Keine Stärke:** Blöcke und Träger trägt man immer so viele, wie fertig sind, höchstens 5.
+- **Ein Block bleibt bei 1 kg Erz und 1 kg Kohle,** die Haufen bleiben, wo sie sind. Abkühlen dauert 5 statt 10 Sekunden.
+- Bei jedem Schlag fliegen Brocken, und ein Balken zeigt, wie viel schon los ist. Besseres Werkzeug klingt kräftiger und bricht größere Stücke.
 - Kurz E legt Blöcke auf den Walztisch, E halten walzt so viele davon, wie die Walze schafft.
-- Die Anzeige zeigt, was noch geht („1 von 2 Blöcken“), und nach einem Kauf steht kurz da, was neu ist.
+- Die Anzeige zeigt, was noch geht („2 von 3 kg“), und nach einem Kauf steht kurz da, was neu ist.
 - Schnelleres Abkühlen und schnelleres Walzen rücken in die Zeit nach dem ersten Automatisieren.
 - Alte Spielstände beginnen von vorn, weil sich fast alle Zahlen ändern.
 
@@ -35,10 +34,21 @@ Die Reihenfolge ist nicht vorgeschrieben, sie ergibt sich aus Preis und Nutzen.
 
 **Gemessen für den Plan** (Bot in einer Kopie, Sekunden je Träger)
 - Mit den Zahlen von v0.4.0 bringt besseres Werkzeug allein nichts: 17,0 mit der Hand, 17,2 mit 5 kg. Man wartet nur auf die Form.
-- Mit den neuen Zahlen und nur einer Form, Werkzeug mit 1 bis 5 kg: 25,8 → 19,0 → 17,4 → 13,8 → 13,5.
-- Ist alles auf Stufe 5, sind es 5,1. Ohne die Schubkarre blieben es 9,0, die letzten Käufe hätten also kaum etwas gebracht.
-- Mit den Preisen oben: erster Kauf nach 1,9 Minuten, längste Pause 3,6 Minuten, zum ersten Mal 5 auf einmal nach 29 Minuten, alles gekauft nach 41 Minuten. Ein Mensch braucht länger.
+- Mit dem Losschlagen: am Anfang etwa 33, nach vier Werkzeugkäufen etwa 16, am Ende 6.
+- Mit den Preisen oben: erster Kauf nach 1,5 Minuten, längste Pause 3,2 Minuten, zum ersten Mal 5 auf einmal nach 34 Minuten, alles gekauft nach 50 Minuten. Ein Mensch braucht länger.
+- Verworfen: weitere Wege und 2 kg je Block. Das macht den Anfang auch zäh, aber nur durch mehr Laufen.
 - Noch nicht gemessen: wie es mit dem Automatisieren danach weitergeht.
+
+## v0.4.3 – Der Hebel für den Anfang (24.12.2026, nur Doku)
+
+**Was**
+- Plan für v0.5.0 überarbeitet: Losschlagen statt weiter Wege, keine Stärke.
+
+**Warum**
+- Der Anfang soll zäh sein und durch Werkzeug spürbar leichter werden. Stärke lohnt sich bei den kurzen Wegen nicht.
+
+**Geprüft**
+- Beides mit dem Bot in einer Kopie durchgespielt. Am Spiel selbst wurde nichts geändert.
 
 ## v0.4.2 – Rückmeldung, Vergleich mit „Moon Sweepers“ und neuer Plan (23.12.2026, nur Doku)
 
