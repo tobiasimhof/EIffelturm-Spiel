@@ -75,7 +75,8 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
       // Eine kleinere Ausgabe nachträglich zeigen: Es zählt, was man wirklich kann
       zeile(name, mitEinheit(jetzt[k], einheit), mitEinheit(hat ? jetzt[k] : neu, einheit));
     }
-    if (w.bringt === 'form' || w.bringt === 'greifarm') { const n = anzahl(stand, w.bringt); zeile(w.bringt === 'form' ? 'Deine Formen' : 'Deine Greifarme', n, hat ? n : n + 1); }
+    const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen' }[w.bringt];
+    if (deine) { const n = anzahl(stand, w.bringt); zeile(deine, n, hat ? n : n + 1); }
     return zeilen.join('');
   }
 

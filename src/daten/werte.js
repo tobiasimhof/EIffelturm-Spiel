@@ -8,6 +8,7 @@ export const MENGEN = {
   erzJeTraeger: 1,
   kohleJeTraeger: 1,
   kelle: 5, // So viele Formen füllt eine Kelle höchstens, auch wenn der Ofen mehr schmilzt
+  tisch: 20, // So viele fertige Träger liegen höchstens auf dem Walztisch. Dann wartet der Walzmotor
   meilenstein: 5, // Liegen so viele fertige Träger auf dem Walztisch, darf man automatisieren
 };
 
@@ -23,6 +24,7 @@ export const ANFANG = {
   walzen: 4, // Sekunden je Zug. Das ist der einzige Handgriff, bei dem man die Taste hält.
   arm: 2, // Sekunden, bis ein Greifarm ein Stück umgeladen hat und wieder zurück ist
   greift: 1, // so viele Stücke nimmt ein Greifarm auf einmal
+  platz: 10, // so viele Träger fasst eine Sammelstation
   band: 2.4, // Bandstücke je Sekunde, so schnell fahren die Förderbänder
 };
 

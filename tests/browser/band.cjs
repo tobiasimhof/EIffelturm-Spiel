@@ -19,7 +19,7 @@ const { starte } = require('./hilfe.cjs');
     await t.oeffne();
     await seite.click('#spielen');
     await bis(() => !!document.pointerLockElement);
-    await s(() => { const x = window.__spiel.stand; x.walzwerk.traeger = 6; x.warBeimHaendler = true; x.geld = 3; x.lager.push({ id: 50, art: 'greifarm' }); x.naechsteId = 60; });
+    await s(() => { const x = window.__spiel.stand; x.walzwerk.traeger = 6; x.warBeimHaendler = true; x.geld = 3; x.lager.push({ id: 50, art: 'greifarm' }); x.bauten.push({ id: 51, art: 'sammel', x: 0.5, z: -4.75, dreh: 0, traeger: 0 }); x.umbau++; x.naechsteId = 60; });
     assert.ok(!(await seite.isVisible('#band')), 'vor dem Freischalten kein Knopf');
     await seite.keyboard.press('b', { delay: 40 }); await seite.waitForTimeout(200);
     assert.ok(!(await s(() => window.__spiel.stand.bandbau)));
@@ -33,8 +33,8 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.stand.bau?.baute.art === 'greifarm');
     await bis(() => document.getElementById('tun-text').textContent === 'Hier hinstellen (nimmt Träger)');
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.bauten.length === 2);
-    const arm = await s(() => { const b = window.__spiel.stand.bauten[1]; return [b.x, b.z]; });
+    await bis(() => window.__spiel.stand.bauten.length === 3);
+    const arm = await s(() => { const b = window.__spiel.stand.bauten[2]; return [b.x, b.z]; });
     assert.ok(arm[0] > 3.6 && arm[0] < 4.3 && Math.abs(arm[1] + 1.5) < 0.4, `steht rechts vom Walzwerk (${arm})`);
 
     // Zu wenig Geld: Das Spiel sagt, wie viel fehlt, und der Anfang bleibt stehen
@@ -54,7 +54,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => !window.__spiel.stand.bandbau);
 
-    // Jetzt reicht es: in einem Zug bis zum Seilzug
+    // Jetzt reicht es: in einem Zug bis zur Sammelstation
     await s(() => { window.__spiel.stand.geld = 20; });
     await t.blicke([4, 0, -2.2]);
     await seite.keyboard.press('b', { delay: 40 });
@@ -62,17 +62,34 @@ const { starte } = require('./hilfe.cjs');
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
     await t.blicke([1.2, 0.2, -4.9]);
-    await bis(() => /^Bis zum Seilzug: kostet \d+$/.test(document.getElementById('tun-text').textContent));
+    await bis(() => /^Bis zur Sammelstation: kostet \d+$/.test(document.getElementById('tun-text').textContent));
     await t.foto('band-maus');
     await knopf('pointerup');
     await bis(() => window.__spiel.stand.baender.length === 1 && !window.__spiel.stand.bandbau);
     const uebrig = await s(() => window.__spiel.stand.geld);
     assert.equal(uebrig, 20 - await s(() => window.__spiel.stand.baender[0].zellen.length));
 
-    // Ab jetzt fahren die Träger von allein zum Turm
+    // Ab jetzt fahren die Träger von allein bis vor den Turm
     await s(() => { window.__spiel.tempo = 4; });
-    await bis((n) => window.__spiel.stand.platziert === 6 && window.__spiel.stand.geld === n + 6, uebrig);
-    await s(() => { window.__spiel.tempo = 1; });
+    await bis(() => window.__spiel.stand.bauten[1].traeger === 6);
+    await s(() => { window.__spiel.tempo = 1; window.__spiel.stand.staerke.stufe = 4; });
+    // Dort nimmt man sie und setzt sie selbst ein. Mit vollen Händen geht der Turm vor
+    await geheZu(0.5, -3.7); await t.blicke([0.5, 0.3, -4.75]);
+    await bis(() => document.getElementById('tun-text').textContent === '4 von 6 Trägern nehmen');
+    await t.foto('sammel-nehmen');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => window.__spiel.stand.hand?.menge === 4 && window.__spiel.stand.bauten[1].traeger === 2);
+    await bis(() => document.getElementById('tun-text').textContent === '4 Träger ablegen');
+    const amTurm = await s(() => window.__spiel.naechster().am);
+    await geheZu(amTurm.x, amTurm.z); await t.blicke([amTurm.punkt.x, amTurm.punkt.y, amTurm.punkt.z]);
+    await bis(() => document.getElementById('tun-text').textContent.startsWith('Träger einsetzen'));
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis((n) => window.__spiel.stand.platziert === 1 && window.__spiel.stand.geld === n + 1, uebrig);
+    await s(() => { window.__spiel.stand.staerke.stufe = 3; });
+    await geheZu(0.5, -3.7); await t.blicke([0.5, 0.3, -4.75]);
+    await bis(() => document.getElementById('tun-text').textContent === '3 Träger ablegen');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => !window.__spiel.stand.hand && window.__spiel.stand.bauten[1].traeger === 5);
 
     // Stück für Stück mit E: Anfang setzen, umsehen, klicken, weiter klicken. B hört auf
     await geheZu(5, 4.5); await t.blicke([5, 0, 2.5]);
@@ -89,7 +106,7 @@ const { starte } = require('./hilfe.cjs');
       await bis((k) => window.__spiel.stand.baender[1]?.zellen.length === k, n);
       assert.ok(await s(() => !!window.__spiel.stand.bandbau?.band), 'es geht gleich weiter');
     }
-    assert.equal(await s(() => window.__spiel.stand.geld), uebrig);
+    assert.equal(await s(() => window.__spiel.stand.geld), uebrig + 1 - 6);
     await t.foto('band-stueck');
     // Q nimmt das letzte Stück zurück
     assert.equal(await text('#umstellen-text'), 'Letztes Stück zurück');
@@ -119,7 +136,7 @@ const { starte } = require('./hilfe.cjs');
     await bis((g) => window.__spiel.stand.baender.length === 1 && window.__spiel.stand.geld === g, geld + n);
     await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert]; }), [1, geld + n, 2, 6]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert, x.bauten[1].traeger]; }), [1, geld + n, 3, 1, 5]);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Förderband ziehen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Förderband', e, await seite.evaluate(() => JSON.stringify([window.__spiel?.band(), document.getElementById('tun-text').textContent, window.__spiel?.stand])).catch(() => '')); await t.foto('band-fehler'); }

@@ -10,7 +10,7 @@ import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
 import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
 import { anlage } from '../src/regeln/anlagen.js';
-import { BAUARTEN } from '../src/daten/baustelle.js';
+import { BAUARTEN, GRENZE } from '../src/daten/baustelle.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
 const KLICK = 0.35; // Sekunden zwischen zwei Klicks, wie bei einem Menschen, der zügig klickt
@@ -45,7 +45,7 @@ export function wegpunkt(von, ziel, hindernisse) {
     if (o.r) return Array.from({ length: 8 }, (_, i) => ({ x: o.x + Math.cos(i * Math.PI / 4) * (o.r + LUFT) * 1.09, z: o.z + Math.sin(i * Math.PI / 4) * (o.r + LUFT) * 1.09 }));
     const hb = o.b / 2 + LUFT, ht = o.t / 2 + LUFT;
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: o.x + i * hb, z: o.z + j * ht }));
-  });
+  }).filter((p) => p.x >= GRENZE.x1 && p.x <= GRENZE.x2 && p.z >= GRENZE.z1 && p.z <= GRENZE.z2); // nicht außen am Zaun entlang
   const knoten = [von, ...punkte, ziel];
   const kosten = knoten.map(() => Infinity), vor = [], offen = new Set(knoten.keys());
   kosten[0] = 0;
@@ -68,9 +68,9 @@ export function wegpunkt(von, ziel, hindernisse) {
 // Gute Plätze für weitere Formen, in dieser Reihenfolge
 export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [-0.9, 1.9], [2.7, 0.7], [-3.05, 1.2], [2.7, 1.9], [-3.05, 2.4], [2.7, 3.1], [1, 3.4], [-0.9, 3.2], [-4.6, 3.2]];
 
-// So baut der Bot seine Bänder, der Reihe nach: erst der Greifarm, dann das Band vom Arm bis zum Ziel
+// So baut der Bot seine Bänder, der Reihe nach: erst Sammelstation und Greifarm, dann das Band vom Arm bis zum Ziel
 export const BANDPLAN = [
-  { arm: [4, -1.5] }, { von: [4, -2], bis: [1.4, -4.8] }, // Träger vom Ausgang der Walze zum Seilzug
+  { sammel: [0.5, -4.75] }, { arm: [4, -1.5] }, { von: [4, -2], bis: [1.4, -4.8] }, // Träger vom Ausgang der Walze in eine Sammelstation am Turm
   { arm: [0.2, -1.8] }, { von: [1, -3.5], bis: [1.7, -1.5] }, { arm: [0.2, -3.2] }, // Blöcke auf ein Band, das ins Walzwerk führt
   { arm: [0.2, 0.5] }, { von: [1, 0.5], bis: [1, -1] }, // und die vorderen Formen darauf
   { arm: [-5.6, 0.6] }, { von: [-5, 0], bis: [-4.3, -1.3] }, // Erz zum Ofen
@@ -79,11 +79,12 @@ export const BANDPLAN = [
 // Zwei Gießrinnen vom Ofen: hinten an den Formen vorbei und vorn
 export const RINNEN = [{ von: [-3, 0], bis: [-2, -4] }, { von: [-3.5, 0], bis: [-2, 2] }];
 const offenerPlan = (s) => BANDPLAN.slice(s.planNr ?? 0);
+const nachPlan = (p) => (p.arm ? 'greifarm' : p.sammel ? 'sammel' : null);
 
 // Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
 export function stelleAllesAuf(s) {
   for (let n = s.lager.length; n > 0; n--) {
-    if (s.lager[0].art === 'greifarm') { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
+    if (['greifarm', 'sammel'].includes(s.lager[0].art)) { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
     const { baute } = s.bau, { an } = BAUARTEN[baute.art];
     const orte = an ? [zielOrt(s, anlage(s, an).x - 0.5, anlage(s, an).z)] : PLAETZE.map(([x, z]) => ({ x, z }));
@@ -98,10 +99,12 @@ export function stelleAllesAuf(s) {
     s.bandbau = null;
   }
   for (const p of offenerPlan(s)) {
-    if (p.arm) {
-      if (!s.lager.length) return;
+    if (nachPlan(p)) {
+      const i = s.lager.findIndex((b) => b.art === nachPlan(p));
+      if (i < 0) return;
+      s.lager.unshift(...s.lager.splice(i, 1));
       beginneBau(s);
-      const ort = zielOrt(s, ...p.arm);
+      const ort = zielOrt(s, ...(p.arm ?? p.sammel));
       if (!stelleHin(s, ort)) { brichBauAb(s); return; } // steht gerade selbst im Weg: beim nächsten Mal
     } else {
       if (!beginneBand(s)) return;
@@ -115,9 +118,9 @@ export function stelleAllesAuf(s) {
     s.planNr = (s.planNr ?? 0) + 1;
   }
 }
-// Bänder und Greifarme kauft er nur, solange sein Plan noch welche braucht
+// Greifarme und Sammelstationen kauft er nur, solange sein Plan noch welche braucht
 function willKaufen(s) {
-  const braucht = { greifarm: offenerPlan(s).some((p) => p.arm) && !s.lager.length };
+  const fehlt = (art) => offenerPlan(s).some((p) => nachPlan(p) === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel') };
   return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 

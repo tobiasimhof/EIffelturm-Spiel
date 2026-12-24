@@ -16,6 +16,7 @@ export const HAENDLER = {
 export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', tempo: 'Walze', maschinen: 'Maschinen', transport: 'Transport' } },
+  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation' } },
 };
 
 // Der Weg vom Erz zum Turm. Die Erklärung zeigt, wo ein Kauf hilft.
@@ -33,6 +34,7 @@ export const WERTE = {
   walzen: ['Einmal durch die Walze', 's'],
   arm: ['Einmal umladen', 's'],
   greift: ['Stücke auf einmal', ''],
+  platz: ['Träger je Sammelstation', ''],
   band: ['Bandstücke je Sekunde', ''],
 };
 
@@ -59,7 +61,9 @@ export const ANGEBOT = [
   { id: 'walzmotor', bei: 'werkzeuge', name: 'Walzmotor', preis: 80, hoechstens: 1, spaeter: true, braucht: ['plan-walzen'], bringt: 'walzmotor', hilft: ['walzen'],
     text: 'Walzt alles, was auf dem Tisch liegt. Du legst die Blöcke nur noch hin und musst nicht mehr halten.', tipp: 'Er rastet hinten auf dem Walzwerk ein und zieht mit ihm um.' },
   { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
-    text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form oder das Walzwerk. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
+    text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form, das Walzwerk oder eine Sammelstation. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
+  { id: 'sammel', bei: 'werkzeuge', name: 'Sammelstation', preis: 25, teurer: 5, hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'sammel', hilft: ['tragen'],
+    text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Dann sind deine Wege kurz.' },
 
   // Händler für Upgrades: der Techbaum
   { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2 }, hilft: ['schmelzen', 'giessen'],
@@ -103,13 +107,19 @@ export const ANGEBOT = [
   { id: 'plan-walzen', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Walzmotor', preis: 80, spaeter: true, braucht: ['plan-ruehren'], hilft: ['walzen'],
     text: 'Der Bauplan für eine Maschine, die ohne dich walzt. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-1', bei: 'upgrades', spalte: 'transport', name: 'Förderband', preis: 30, spaeter: true, hilft: ['holen', 'tragen'],
-    text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du legst es mit Taste B, Stück für Stück oder in einem Zug. Am Ofen und am Walzwerk dockt es von selbst an. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme gibt es jetzt beim Händler für Werkzeuge' },
+    text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du legst es mit Taste B, Stück für Stück oder in einem Zug. Am Ofen und am Walzwerk dockt es von selbst an. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme und Sammelstationen gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-2', bei: 'upgrades', spalte: 'transport', name: 'Flinke Greifarme', preis: 80, spaeter: true, braucht: ['transport-1'], wirkt: { arm: 1 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Greifarme arbeiten doppelt so schnell.', neu: 'Alle Greifarme sind doppelt so schnell' },
   { id: 'transport-3', bei: 'upgrades', spalte: 'transport', name: 'Doppelte Greifer', preis: 140, spaeter: true, braucht: ['transport-2'], wirkt: { greift: 2 }, hilft: ['holen', 'tragen'],
     text: 'Jeder Greifarm nimmt zwei Stücke auf einmal. So kommt mehr Erz und Kohle in den Ofen, und die Träger sind schneller weg.', neu: 'Greifarme nehmen 2 Stücke auf einmal' },
   { id: 'band-1', bei: 'upgrades', spalte: 'transport', name: 'Flotte Bänder', preis: 100, spaeter: true, braucht: ['transport-1'], wirkt: { band: 4 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Förderbänder fahren fast doppelt so schnell. So passt auch mehr darüber.', neu: 'Alle Förderbänder fahren schneller' },
+  { id: 'platz-1', bei: 'upgrades', spalte: 'sammeln', name: 'Höhere Rungen', preis: 60, spaeter: true, braucht: ['transport-1'], wirkt: { platz: 25 }, hilft: ['tragen'],
+    text: 'Die Holme an der Seite sind höher, also passt mehr dazwischen. Das gilt für alle deine Sammelstationen.', neu: 'Jede Sammelstation fasst 25 Träger' },
+  { id: 'platz-2', bei: 'upgrades', spalte: 'sammeln', name: 'Eisenrungen', preis: 100, spaeter: true, braucht: ['platz-1'], wirkt: { platz: 50 }, hilft: ['tragen'],
+    text: 'Holme aus Eisen halten auch einen großen Stapel. Während du oben baust, arbeitet unten die Fabrik weiter.', neu: 'Jede Sammelstation fasst 50 Träger' },
+  { id: 'platz-3', bei: 'upgrades', spalte: 'sammeln', name: 'Trägerlager', preis: 150, spaeter: true, braucht: ['platz-2'], wirkt: { platz: 100 }, hilft: ['tragen'],
+    text: 'Ein Stapel, der höher ist als du. 100 Träger reichen für einen ganzen Bauabschnitt.', neu: 'Jede Sammelstation fasst 100 Träger' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));

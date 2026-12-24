@@ -1,6 +1,6 @@
 // Formen, Maschinen und ganze Anlagen hinstellen, umstellen und wieder ins Lager legen
 
-import { BAUARTEN, GRENZE, SOCKEL, aufgestellt, gedreht } from '../daten/baustelle.js';
+import { BAUARTEN, GRENZE, SOCKEL, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
 import { FREIHALTEN } from '../daten/geruest.js';
 import { FIGUR, BAND } from '../daten/werte.js';
 import { darfRinne } from './ausbau.js';
@@ -11,7 +11,7 @@ import { aufRaster, hilfslinien, stellenInLinie } from './einrasten.js';
 const LUECKE = 0.1;
 
 // Von hier kann ein Greifarm etwas nehmen, und zwar das
-export const GIBT = { erz: 'erz', kohle: 'kohle', form: 'block', walzwerk: 'traeger' };
+export const GIBT = { erz: 'erz', kohle: 'kohle', form: 'block', walzwerk: 'traeger', sammel: 'traeger' };
 export const ARM_NAH = 0.7; // so nah muss er dafür stehen
 const AUSGANG_NAH = 1; // so weit reicht er zu einem festen Ausgang, von der Stelle gemessen, wo die Ware liegt
 
@@ -19,6 +19,7 @@ const AUSGANG_NAH = 1; // so weit reicht er zu einem festen Ausgang, von der Ste
 export function alsStation(b) {
   if (b.anlage) return aufgestellt(b.anlage, b);
   const m = BAUARTEN[b.art], quer = b.dreh % 2 === 1;
+  if (m.rein) return { ...mitSeiten(m, b), schluessel: `baute-${b.id}`, art: b.art, baute: b };
   return { schluessel: `baute-${b.id}`, art: b.art, name: m.name, x: b.x, z: b.z, b: quer ? m.t : m.b, t: quer ? m.b : m.t, h: m.h, baute: b };
 }
 // Was man gerade umstellt, steht solange nirgends. Eine Maschine wandert mit ihrer Anlage mit
@@ -110,8 +111,9 @@ export function stellenFuerArm(s, x, z) {
 export function zielOrt(s, x, z) {
   const { baute, dreh } = s.bau, an = BAUARTEN[baute.art]?.an;
   const fertig = (p, linien = []) => { const d = p.dreh ?? dreh, warum = warumNicht(s, baute, p.x, p.z, d); return { x: p.x, z: p.z, dreh: d, nr: p.nr, passt: !warum, warum, linien }; };
-  if (baute.anlage) {
-    const orte = rasterPlaetze(baute.anlage, x, z, dreh);
+  // Was Eingänge hat, steht im Raster der Bänder
+  if (baute.anlage || BAUARTEN[baute.art].rein) {
+    const orte = rasterPlaetze(alsStation({ ...baute, x: 0, z: 0, dreh }), x, z);
     return fertig(orte.find((p) => Math.hypot(p.x - x, p.z - z) < 0.75 && passt(s, baute, p.x, p.z, dreh)) ?? orte[0]);
   }
   if (an || baute.art === 'greifarm') {
@@ -127,7 +129,7 @@ export function zielOrt(s, x, z) {
 }
 
 // Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
-const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger' };
+const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger', sammel: 'Träger' };
 // Flüssiges Eisen kommt weder auf ein Band noch an einen Greifarm. Dann sagen, was stattdessen geht
 export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen: Taste B, vorn am Ofen anfangen' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
 export const anOfen = (s, x, z, weit) => abstandZu(anlage(s, 'ofen'), x, z).d < weit;
@@ -135,9 +137,10 @@ export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
   return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${[...new Set(quellenBei(s, ort.x, ort.z).map((st) => NIMMT_ARM[st.art]))].join(' und ')})` : 'Hier hinstellen';
 }
-// Formen kann man quer stellen, Anlagen in alle vier Richtungen drehen. Der Rest hat feste Plätze
-export const kannDrehen = (s) => !!s.bau && (!!s.bau.baute.anlage || s.bau.baute.art === 'form');
-export function dreheBau(s) { if (kannDrehen(s)) s.bau.dreh = (s.bau.dreh + 1) % (s.bau.baute.anlage ? 4 : 2); }
+// Formen kann man quer stellen, Anlagen und Sammelstationen in alle vier Richtungen drehen. Der Rest hat feste Plätze
+const inVier = ({ baute }) => !!baute.anlage || !!BAUARTEN[baute.art].rein;
+export const kannDrehen = (s) => !!s.bau && (inVier(s.bau) || s.bau.baute.art === 'form');
+export function dreheBau(s) { if (kannDrehen(s)) s.bau.dreh = (s.bau.dreh + 1) % (inVier(s.bau) ? 4 : 2); }
 
 export function beginneBau(s) {
   if (s.bau || s.bandbau || !s.lager.length) return false;

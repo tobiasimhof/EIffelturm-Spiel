@@ -19,6 +19,8 @@ const hacke = (kopf, glanz) => l('M13 43 29 15', H, 5) + o('M5 21C12 8 30 3 45 1
 const plan = (was) => o('M4 6h40v36H4z', '#3f6f93') + o('M4 6h40v4H4zM4 38h40v4H4z', '#2f5674') + l('M10 15h28M10 24h28M10 33h28M17 12v24M31 12v24', '#6d9abb', 1) + `<g transform="translate(9.5 9.5) scale(.6)">${was}</g>`;
 const schwungrad = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#b5532f" stroke-width="4"/>` + l(`M${x - 9} ${y}h18M${x} ${y - 9}v18`, '#b5532f', 2.4) + k(x, y, 3, M);
 
+// Sammelstation: Holzrost, Rungen und so viele Lagen Träger
+const lager = (lagen) => o('M3 41h42v4H3z', H2) + Array.from({ length: lagen }, (_, i) => o(`M9 ${35 - i * 8}h30v2H9zM9 ${39 - i * 8}h30v2H9z`, R) + o(`M9 ${37 - i * 8}h30v2H9z`, '#6f4638')).join('') + l(`M7 41V${33 - lagen * 7}M41 41V${33 - lagen * 7}`, lagen > 2 ? E : H, 4);
 const kasten = (f, glut) => o('M8 12h32l-3 24H11z', f) + o('M7 9h34v5H7z', H2) + o('M12 7l5-4 5 4zM20 8l6-5 6 5z', '#b5603c') + o('M27 8l5-4 6 4z', '#2c2b33') + o(`M9.500 ${glut}h29l-.4 3h-28.200z`, E);
 const wind = l('M4 16h22c6 0 6-9 0-9-3 0-5 2-5 4M4 24h34c7 0 7 10 0 10-4 0-5-2-5-4M4 32h17c5 0 5 9 0 9-3 0-4-2-4-4', G, 3.4);
 
@@ -45,6 +47,7 @@ const SYMBOLE = {
   rinne: o('M3 6h17v18H3z', Z) + o('M6 24v-9a5.500 5.500 0 0 1 11 0v9z', E2) + o('M8 24c0-7 7-7 7 0z', G) + o('M9 22h34v13H9z', '#8d7b69') + o('M9 25h34v5H9z', G) + o('M9 26h34v2H9z', G2) + o('M31 34h13v11H31z', H2) + o('M33 36h9v7h-9z', G),
   'ofen-6': o('M12 44 17 12h14l5 32z', Z) + o('M15 8h18v5H15z', '#c9bda6') + o('M14.500 27h19l.5 3h-20z', E) + o('M18 44v-7a6 6 0 0 1 12 0v7z', E2) + o('M20 44c0-9 8-9 8 0z', G) + o('M18 8c0-4 3-4 4-8 3 3 6 4 6 8z', G) + zahl(8),
   'transport-3': kran + o('M35 32h11v7H35z', '#2c2b33') + zahl(2),
+  sammel: lager(2), 'platz-1': lager(2) + zahl(25), 'platz-2': lager(3) + zahl(50), 'platz-3': lager(3) + o('M28 29h20v18H28z', '#fff6e0') + `<text x="38" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${E2}">100</text>`,
   'band-1': bandstueck + l('M5 8h7M3 14h9M5 20h7M17 14h15m0 0-5-5m5 5-5 5', G, 3),
   'plan-ruehren': plan(kessel('#e0a583')), 'plan-walzen': plan(kessel('#9cc2a8')),
 };

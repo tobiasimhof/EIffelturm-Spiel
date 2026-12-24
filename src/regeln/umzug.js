@@ -1,9 +1,10 @@
 // Beim Laden: Plätze der Anlagen prüfen und Spielstände bis v0.13.0 umziehen.
 // Damals waren die Maschinen groß und standen neben ihrer Anlage, und ein Band ging überall hinein, wo es nah genug endete.
 
-import { BAUARTEN, GRENZE, STATIONEN } from '../daten/baustelle.js';
+import { BAUARTEN, GRENZE, STATIONEN, VOR_DEM_TURM } from '../daten/baustelle.js';
 import { BAND } from '../daten/werte.js';
 import { anlage, anlagen } from './anlagen.js';
+import { darfBand } from './ausbau.js';
 import { ARM_NAH, GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
 import { ARM_WEIT, NIMMT, bandWeg, wegeVonArm } from './transport.js';
@@ -30,6 +31,15 @@ export function insLager(s, b) {
   s.umbau++;
 }
 
+// Bis v0.15.0 stand vor dem Turm ein Seilzug für die Förderbänder. Wer Bänder hat, bekommt genau dort kostenlos eine
+// Sammelstation mit denselben vier Eingängen, damit jedes Band weiter ankommt
+export function seilzugWeg(s, ort) {
+  if (!darfBand(s)) return;
+  const da = Number.isFinite(ort?.x) && Number.isFinite(ort?.z) && [0, 1, 2, 3].includes(ort.dreh) ? ort : VOR_DEM_TURM;
+  s.bauten.push({ id: s.naechsteId++, art: 'sammel', x: da.x, z: da.z, dreh: da.dreh, traeger: 0 });
+  s.umbau++;
+}
+
 export function zieheUm(s) {
   const figur = s.figur;
   let geld = s.geld;
@@ -46,10 +56,10 @@ export function zieheUm(s) {
   // Greifarme am Walzwerk nehmen jetzt am Ausgang
   for (const b of alt.keys()) {
     const [x, z] = [b.x, b.z], quellen = quellenBei(s, x, z);
-    const zumSeilzug = abstandZu(ALTES_WALZWERK, x, z).d <= ARM_NAH && baender.some(({ band, ziel }) => ziel?.art === 'seilzug' && reicht(b, band));
-    if ((zumSeilzug ? quellen.some((q) => q.art === 'walzwerk') : quellen.length) && !stehtImWeg(s, b)) continue;
+    const zumTurm = abstandZu(ALTES_WALZWERK, x, z).d <= ARM_NAH && baender.some(({ band, ziel }) => ziel?.art === 'sammel' && reicht(b, band));
+    if ((zumTurm ? quellen.some((q) => q.art === 'walzwerk') : quellen.length) && !stehtImWeg(s, b)) continue;
     s.bauten.splice(s.bauten.indexOf(b), 1);
-    const ort = stellenFuerArm(s, x, z).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).filter((p) => p.d < 4 && passt(s, b, p.x, p.z, 0) && (!zumSeilzug || quellenBei(s, p.x, p.z).some((q) => q.art === 'walzwerk'))).sort((p, q) => p.d - q.d)[0];
+    const ort = stellenFuerArm(s, x, z).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).filter((p) => p.d < 4 && passt(s, b, p.x, p.z, 0) && (!zumTurm || quellenBei(s, p.x, p.z).some((q) => q.art === 'walzwerk'))).sort((p, q) => p.d - q.d)[0];
     s.bauten.push(b);
     if (ort) Object.assign(b, { x: ort.x, z: ort.z, dreh: 0 }); else insLager(s, b);
   }

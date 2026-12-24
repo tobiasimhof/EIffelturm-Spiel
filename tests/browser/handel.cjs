@@ -79,7 +79,7 @@ const { starte } = require('./hilfe.cjs');
     const gross = seite.viewportSize();
     for (const [width, height] of [[1206, 550], [1280, 600], [1280, 660]]) {
       await seite.setViewportSize({ width, height });
-      for (const seiteVomBaum of ['fabrik', 'hand']) {
+      for (const seiteVomBaum of ['fabrik', 'turm', 'hand']) {
         await seite.click(`[data-seite="${seiteVomBaum}"]`);
         assert.deepEqual([await seite.isVisible('[data-ware="ofen-2"]'), await seite.isVisible('[data-ware="rinne"]')], [seiteVomBaum === 'hand', seiteVomBaum === 'fabrik']);
         assert.ok(await passt(), `der Techbaum (${seiteVomBaum}) passt ganz ins Bild bei ${width} × ${height}`);
@@ -180,7 +180,7 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.stand.gekauft.includes('transport-1'));
     assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 3 + 115 - 30, 'handel']);
     await seite.click('#handel-zu');
-    await bis(() => /Greifarme gibt es jetzt beim Händler für Werkzeuge/.test(document.getElementById('meldung').textContent));
+    await bis(() => /Greifarme und Sammelstationen gibt es jetzt beim Händler für Werkzeuge/.test(document.getElementById('meldung').textContent));
     assert.ok(await seite.isVisible('#band'));
     await geheZuHaendler(6.4, 'werkzeuge');
     await bis(() => window.__spiel.hier()?.schluessel === 'werkzeuge');

@@ -74,7 +74,7 @@ export function baueWegweiser() {
     // ort: wohin man gerade etwas stellt
     zeige(s, dt, kamera, ort) {
       zeit += dt;
-      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau?.baute.anlage && ort ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}`;
+      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}`;
       if (jetzt !== id || stand !== s) {
         id = jetzt; stand = s;
         zeigt = [...anschluesse(s, ort), ...bandHinweise(s).map((h) => ({ ...h, fehlt: true }))];
@@ -100,7 +100,7 @@ export function baueWegweiser() {
         if (!a.fehlt) o.dreht.position.set(a.dx * schub, 0.135, a.dz * schub);
         o.schild.position.set(0, (a.fehlt ? 0.42 : 0.34) + h / 2, 0);
         o.schild.scale.set(h * o.schild.userData.seite, h, 1);
-        o.schild.visible = weit < (a.fehlt ? 7 : 12);
+        o.schild.visible = !!a.text && weit < (a.fehlt ? 7 : 12);
       });
     },
   };

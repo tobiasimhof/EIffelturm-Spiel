@@ -36,14 +36,14 @@ function lage(s) {
 export const offeneTeile = (s) => lage(s).offen;
 export const naechsteTeile = (s) => lage(s).dran; // Strang → Nummer des Teils
 
-// Ein Teil sitzt. seilzug: Es kam über ein Förderband
-export function setzeEin(s, teil, seilzug = false) {
+// Ein Teil sitzt
+export function setzeEin(s, teil) {
   if (fertig(s) || istGesetzt(s, teil)) return false;
   const a = abschnittVon(s);
   s.gesetzt = [...gesetzte(s), teil];
   s.platziert += 1;
   s.geld += GELD.jeTraeger;
-  s.ereignisse.push({ typ: 'platziert', menge: 1, geld: GELD.jeTraeger, teil, seilzug });
+  s.ereignisse.push({ typ: 'platziert', menge: 1, geld: GELD.jeTraeger, teil });
   if (s.platziert >= a.bis) {
     s.gesetzt = [];
     s.geld += a.praemie;
@@ -53,9 +53,4 @@ export function setzeEin(s, teil, seilzug = false) {
   if (ebene) s.ereignisse.push({ typ: 'ebene', nr: ebene.nr });
   if (fertig(s)) s.ereignisse.push({ typ: 'pfeiler-fertig' });
   return true;
-}
-// Der Seilzug nimmt immer das nächste freie Teil
-export function ziehHoch(s) {
-  const teil = offeneTeile(s)[0];
-  return teil !== undefined && setzeEin(s, teil, true);
 }

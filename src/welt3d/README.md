@@ -13,7 +13,8 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `haendler.js`: die beiden Stände
 - `park.js`: der Trainingspark mit Hanteln
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
-- `traeger.js`, `turm.js`: der Träger, der Turm, die weiße Struktur und der Seilzug
+- `traeger.js`, `turm.js`: der Träger, der Turm, die weiße Struktur
+- `lager.js`: die Sammelstation mit Stapel und Zahlentafel
 - `geruest.js`: Stege, Treppen, Seile, Bretter und Heuhaufen am Pfeiler
 - `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger, Hantel
 - `figur.js`: die Spielfigur. Im Spiel wirft sie nur den Schatten, auf dem Startbild sieht man sie

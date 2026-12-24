@@ -2,7 +2,7 @@
 // Was zum Platz gehört, wandert mit: Ruß und Erde am Boden, lose Steine und die Bohlenwege.
 
 import * as THREE from 'three';
-import { GRENZE, STATIONEN, gedreht } from '../daten/baustelle.js';
+import { GRENZE, STATIONEN, VOR_DEM_TURM, gedreht } from '../daten/baustelle.js';
 import { anlagen, unterTurm } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
 import { alsStation } from '../regeln/bauen.js';
@@ -15,7 +15,6 @@ const BODEN = {
   kohle: { r: 2.3, farbe: '34,30,34', wie: 0.72, sprenkel: ['rgba(30,28,34,.5)', 'rgba(56,52,60,.4)'], n: 700, steine: [1.15, 2.3, 70, FARBE_KOHLE, 0.055] },
   ofen: { r: 2.5, farbe: '58,44,36', wie: 0.66, sprenkel: ['rgba(48,40,38,.4)', 'rgba(120,104,92,.35)', 'rgba(196,184,170,.3)'], n: 700, steine: [1.05, 2.0, 50, ['#8a7f76', '#6d625b', '#b8664b', ...FARBE_KOHLE], 0.04] },
   walzwerk: { r: 1.9, farbe: '84,58,38', wie: 0.36, sprenkel: ['rgba(70,48,40,.4)', 'rgba(120,64,40,.35)'], n: 260 },
-  seilzug: { r: 1.4, farbe: '104,76,46', wie: 0.3, sprenkel: ['rgba(120,90,56,.3)'], n: 60 },
 };
 
 function bodenFleck({ r, farbe, wie, sprenkel, n }, saat) {
@@ -45,7 +44,7 @@ function loseSteine([innen, aussen, n, farben, gross], saat) {
   }));
 }
 
-// Bohlenwege: vor dem Ofen entlang zum Walzwerk, von dort zum Seilzug, dazu ein Stück vor jedem Stand.
+// Bohlenwege: vor dem Ofen entlang zum Walzwerk, von dort zum Turm, dazu ein Stück vor jedem Stand.
 // Nur zum Ansehen: Man läuft und baut darauf wie auf Sand
 const BOHLEN = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
 function bohlen(alle) {
@@ -60,7 +59,7 @@ function bohlen(alle) {
       teile.push({ g: kasten(0.235, 0.03, breit * (0.94 + zufall[1] * 0.1)), f: BOHLEN[Math.floor(zufall[2] * 4)], m: 'holz', p: [x, 0.006 + zufall[3] * 0.006, zz + (zufall[4] - 0.5) * 0.06], r: [(zufall[5] - 0.5) * 0.012, w + (zufall[1] - 0.5) * 0.07, (zufall[2] - 0.5) * 0.02] });
     }
   };
-  const [ox, oz] = vor(alle.ofen, 0.77), [wx, wz] = vor(alle.walzwerk, 0.77), [sx, sz] = vor(alle.seilzug, 0.1), nach = Math.sign(wx - ox) || 1;
+  const [ox, oz] = vor(alle.ofen, 0.77), [wx, wz] = vor(alle.walzwerk, 0.77), [sx, sz] = [VOR_DEM_TURM.x, VOR_DEM_TURM.z - 0.6], nach = Math.sign(wx - ox) || 1;
   reihe(ox - nach * 1.15, oz, wx + nach * 0.5, oz, 0.86);
   if (Math.abs(wz - oz) > 0.8) reihe(wx, oz + Math.sign(wz - oz) * 0.5, wx, wz, 0.8);
   const ab = Math.min(Math.max(sx, Math.min(ox, wx)), Math.max(ox, wx));

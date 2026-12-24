@@ -75,7 +75,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest();
-  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), seilzug: turm.seilzug, ...haendler.staende, hantel: park.gruppe };
+  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, hantel: park.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
@@ -173,7 +173,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       geruest.zeige(s, dt);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
-        gelandet: (p, eigen) => { effekte.funkenBei(p, eigen ? 18 : 26, eigen ? 0.9 : 1.3); gelandet(p, eigen); },
+        gelandet: (p) => { effekte.funkenBei(p, 18, 0.9); gelandet(p); },
         geschafft: (orte) => {
           for (const p of orte) effekte.schnipselBei(p, 13);
           // Auch direkt vor einem
@@ -202,7 +202,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         pfeil.scale.setScalar(THREE.MathUtils.clamp(Math.hypot(x - s.figur.x, y - s.figur.y - 0.8, z - s.figur.z) / 6, 0.5, 1.9));
         pfeil.rotation.y = zeit * 1.5;
       } else if (ziel) {
-        const hoch = { form: 0.85, seilzug: 1.15, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45, { x, z } = s.figur, a = abstandZu(ziel, x, z);
+        const hoch = { form: 0.85, sammel: 1.75, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45, { x, z } = s.figur, a = abstandZu(ziel, x, z);
         const [vx, vz] = gedreht(ziel.art === 'ofen' ? 0.5 : 0, ziel.art === 'haendler' ? 0.2 : 0, ziel.dreh ?? 0);
         const nah = ich && s.figur.y < 1 ? THREE.MathUtils.smoothstep(4.2 - a.d, 0, 2.7) : 0, mix = THREE.MathUtils.lerp;
         pfeil.position.set(
