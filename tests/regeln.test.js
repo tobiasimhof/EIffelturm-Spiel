@@ -7,9 +7,10 @@ import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.
 import { alsStation, alleHindernisse, alleStationen, beginneBau, brichBauAb, hebeAuf, passt, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
 import { bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, unterwegs } from '../src/regeln/transport.js';
 import { STATIONEN as S, GRENZE, START, SOCKEL } from '../src/daten/baustelle.js';
-import { TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
+import { abschnittVon, platziere } from '../src/regeln/turmbau.js';
+import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SPALTEN } from '../src/daten/angebot.js';
-import { FIGUR, ANFANG, BAND, ZEITEN } from '../src/daten/werte.js';
+import { FIGUR, ANFANG, BAND, GELD, ZEITEN } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
 const form = (s, i = 0) => alsStation(formen(s)[i]);
@@ -152,10 +153,10 @@ test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   // Formen: am Anfang bis zu fünf, jede wird teurer. Später noch drei mehr
   const preise = [], kaufeFormen = () => { while (lageVon(s, WARE.form) === 'kaufbar') { preise.push(preisVon(s, WARE.form)); kaufe(s, 'form'); } };
   kaufeFormen();
-  assert.deepEqual([preise, lageVon(s, WARE.form), anzahl(s, 'form')], [[9, 12, 16, 22], 'voll', 5]);
+  assert.deepEqual([preise, lageVon(s, WARE.form), anzahl(s, 'form')], [[15, 22, 28, 36], 'voll', 5]);
   s.automatik = true;
   kaufeFormen();
-  assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[26, 30, 34], 'voll', 8]);
+  assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[42, 50, 58], 'voll', 8]);
 });
 
 test('Automatisieren gibt es erst, wenn man zum ersten Mal 5 Träger auf einmal abgibt', () => {
@@ -191,9 +192,9 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   stelleAllesAuf(s);
   assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 10, '8 Formen und 2 Maschinen haben Platz');
   assert.equal(s.baender.length, 4, 'und alle Bänder des Bots auch');
-  const summe = 1e6 - s.geld;
-  console.log(`   alles zusammen kostet ${summe} Geld, der Pfeiler bringt ${TURMTEILE.length}`);
-  assert.ok(summe < TURMTEILE.length * 0.85, 'mit einem Pfeiler kann man sich alles leisten');
+  const summe = 1e6 - s.geld, bringt = TURMTEILE.length * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
+  console.log(`   alles zusammen kostet ${summe} Geld, der Pfeiler bringt mit allen Prämien ${bringt}`);
+  assert.ok(summe < bringt * 0.85, 'mit einem Pfeiler kann man sich alles leisten');
 });
 
 test('größerer Ofen: schmilzt mehr, und die Kelle füllt gleich viele Formen', () => {
@@ -423,6 +424,42 @@ test('kaputte Spielstände bringen das Spiel nicht zum Absturz', () => {
   const b = entpacke('{"version":4,"baender":[{"zellen":[[0,3],[0.5,3]],"ware":[{"art":"gold","ort":1},{"art":"erz","ort":"x"},{"art":"erz","ort":99}]},{"zellen":[[0,3],[2,3]]},{"zellen":[[0.3,3],[0.8,3]]},{"zellen":"nein"},null],"bandstuecke":-4}');
   assert.deepEqual([b.baender.length, b.baender[0].ware, b.bandstuecke], [1, [{ art: 'erz', ort: 1 }], 0]);
   assert.equal(entpacke('{"version":4}').bauten.length, 1);
+});
+
+test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien werden nie kleiner', () => {
+  assert.equal(ABSCHNITTE.length, GELD.praemien.length, 'jeder Abschnitt hat eine Prämie');
+  assert.equal(new Set(ABSCHNITTE.map((a) => a.name)).size, ABSCHNITTE.length, 'jeder hat einen eigenen Namen');
+  ABSCHNITTE.forEach((a, i) => {
+    assert.equal(a.von, i ? ABSCHNITTE[i - 1].bis : 0);
+    assert.ok(a.bis - a.von >= 16, a.name);
+    if (i) assert.ok(a.praemie >= ABSCHNITTE[i - 1].praemie, a.name);
+  });
+  assert.equal(ABSCHNITTE.at(-1).bis, TURMTEILE.length);
+  // Die erste Prämie reicht für das nächste Werkzeug und noch etwas dazu
+  assert.ok(ABSCHNITTE[0].praemie >= WARE['schlag-3'].preis + WARE['trag-2'].preis);
+});
+
+test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man darüber hinaus abgibt', () => {
+  const s = neuesSpiel(), [a, b] = ABSCHNITTE;
+  s.platziert = a.bis - 2;
+  assert.equal(abschnittVon(s), a);
+  platziere(s, 1);
+  assert.equal(s.geld, 1, 'vorher gibt es nur das Geld für den Träger');
+  platziere(s, 5);
+  assert.equal(s.geld, 6 + a.praemie);
+  assert.equal(abschnittVon(s), b);
+  assert.deepEqual(s.ereignisse.filter((x) => x.typ === 'abschnitt').map((x) => x.abschnitt.nr), [1]);
+  // Speichern und Laden zahlt nichts noch einmal aus
+  const neu = entpacke(packe(s));
+  platziere(neu, 1);
+  assert.equal(neu.geld, 7 + a.praemie);
+  // Der ganze Pfeiler auf einmal: alle Prämien, danach keine mehr
+  const alles = neuesSpiel();
+  platziere(alles, 1e6);
+  assert.equal(alles.geld, TURMTEILE.length + GELD.praemien.reduce((x, y) => x + y));
+  assert.equal(abschnittVon(alles), null);
+  platziere(alles, 5);
+  assert.equal(alles.platziert, TURMTEILE.length);
 });
 
 test('Bauplan: 1.500 Teile, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {

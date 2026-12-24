@@ -4,6 +4,7 @@ import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchrit
 import { abstandZu, bewege } from './regeln/bewegung.js';
 import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
+import { abschnittVon } from './regeln/turmbau.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
 import { armBei, bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, stationAmEnde } from './regeln/transport.js';
 import { WARE } from './daten/angebot.js';
@@ -259,6 +260,13 @@ function meldeEreignisse() {
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
+    if (x.typ === 'abschnitt') {
+      const a = x.abschnitt, weiterMit = abschnittVon(s);
+      klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
+      klang.spiele('kauf', { leiser: 0.8 });
+      anzeige.praemie(x.praemie);
+      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes am Turm: ${weiterMit.name}` : 'Der erste Pfeiler steht!']], 'gold');
+    }
     if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
@@ -307,7 +315,7 @@ requestAnimationFrame(bild);
 window.__spiel = {
   get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
-  kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
+  feiert: () => welt.feiert, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };
 
 // Alles bereit

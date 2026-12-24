@@ -142,8 +142,8 @@ const AKTIONEN = [
     id: 'abgeben', art: 'seilzug', text: 'Hochziehen lassen',
     geht: (s) => traegt(s, 'traeger') && !fertig(s),
     tu: (s) => {
-      if (s.hand.menge >= MENGEN.meilenstein && !s.automatik) { s.automatik = true; s.ereignisse.push({ typ: 'automatik' }); }
       platziere(s, s.hand.menge);
+      if (s.hand.menge >= MENGEN.meilenstein && !s.automatik) { s.automatik = true; s.ereignisse.push({ typ: 'automatik' }); }
       s.hand = null;
     },
   },

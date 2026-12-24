@@ -1,8 +1,9 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { TURMTEILE } from '../daten/turm.js';
+import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 import { koennen } from '../regeln/ausbau.js';
+import { abschnittVon } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -18,28 +19,45 @@ export function baueAnzeige() {
   // Nur ändern, was sich wirklich geändert hat
   const setze = (id, text) => { if (alt[id] !== text) { alt[id] = text; el(id).textContent = text; } };
   const zeige = (id, an) => { if (alt[`${id}?`] !== an) { alt[`${id}?`] = an; el(id).hidden = !an; } };
-  let meldungWeg = 0;
+  // Meldungen kommen nacheinander, jede bleibt mindestens ein paar Sekunden stehen
+  const wartet = [];
+  let uhr = 0, seit = -1e9;
+  function naechsteMeldung() {
+    clearTimeout(uhr);
+    if (!wartet.length) { el('meldung').hidden = true; return; }
+    const rest = el('meldung').hidden ? 0 : seit + 2600 - performance.now();
+    if (rest > 0) { uhr = setTimeout(naechsteMeldung, rest); return; }
+    const { titel, zeilen, art } = wartet.shift();
+    schreibe(titel, zeilen, art);
+    seit = performance.now();
+    uhr = setTimeout(naechsteMeldung, wartet.length ? 2600 : 4500 + zeilen.length * 1500);
+  }
+  function schreibe(titel, zeilen, art) {
+    const m = el('meldung');
+    m.className = `zettel ${art}`;
+    m.replaceChildren(...[titel, ...zeilen].map((z, i) => {
+      const o = document.createElement(i ? 'p' : 'b');
+      if (Array.isArray(z)) { const n = document.createElement('strong'); n.textContent = z[0]; o.append(n, z[1]); } else o.textContent = z;
+      return o;
+    }));
+    m.hidden = false;
+    m.classList.remove('da'); void m.offsetWidth; m.classList.add('da');
+  }
   return {
-    // Kurz sagen, was neu ist: [[Name, was es bringt], …]
-    melde(titel, zeilen) {
-      const m = el('meldung');
-      m.replaceChildren(...[titel, ...zeilen].map((z, i) => {
-        const o = document.createElement(i ? 'p' : 'b');
-        if (Array.isArray(z)) { const n = document.createElement('strong'); n.textContent = z[0]; o.append(n, z[1]); } else o.textContent = z;
-        return o;
-      }));
-      m.hidden = false;
-      m.classList.remove('da'); void m.offsetWidth; m.classList.add('da');
-      clearTimeout(meldungWeg);
-      meldungWeg = setTimeout(() => { m.hidden = true; }, 4500 + zeilen.length * 1500);
+    // Kurz sagen, was neu ist: [[Name, was es bringt], …]. art: 'gold' für eine Prämie
+    melde(titel, zeilen, art = '') { wartet.push({ titel, zeilen, art }); naechsteMeldung(); },
+    praemie(betrag) {
+      this.geldPlus(betrag, 'gross');
+      const k = el('kasse');
+      k.classList.remove('praemie'); void k.offsetWidth; k.classList.add('praemie');
     },
     // Ein Kilo ist losgebrochen: Die Anzeige unten links hüpft kurz
     kiloPlus() { const h = el('hand'); h.classList.remove('plus1'); void h.offsetWidth; h.classList.add('plus1'); },
-    geldPlus(betrag) {
+    geldPlus(betrag, art = '') {
       const o = document.createElement('span');
-      o.className = 'plus'; o.textContent = `+${betrag}`;
+      o.className = `plus ${art}`; o.textContent = `+${betrag}`;
       el('geldkasten').append(o);
-      setTimeout(() => o.remove(), 1100);
+      setTimeout(() => o.remove(), art ? 2600 : 1100);
     },
     // Liegt das Ziel außerhalb des Bildes, zeigt ein Pfeil am Rand die Richtung
     richtung(p) {
@@ -56,7 +74,12 @@ export function baueAnzeige() {
     zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
-      const b = `${(s.platziert / TURMTEILE.length) * 100}%`;
+      const a = abschnittVon(s);
+      setze('abschnitt', a ? a.name : 'Erster Pfeiler');
+      setze('abschnitt-zahl', a ? `${s.platziert - a.von} / ${a.bis - a.von}` : 'fertig');
+      setze('praemie-zahl', a ? String(a.praemie) : '');
+      zeige('praemie', !!a);
+      const b = `${a ? ((s.platziert - a.von) / (a.bis - a.von)) * 100 : 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);
       setze('ziel', schritt.text);

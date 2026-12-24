@@ -77,7 +77,7 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(await passt(), 'der Techbaum passt ganz ins Bild');
     await s(() => { window.__spiel.stand.geld = 5; });
     await seite.click('[data-ware="ofen-2"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 9\. Dir fehlen noch 4/);
+    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 15\. Dir fehlen noch 10/);
     await t.foto('techbaum');
     await s(() => { window.__spiel.stand.geld = 37; });
     await seite.click('#handel-zu');
@@ -120,17 +120,24 @@ const { starte } = require('./hilfe.cjs');
 
     // Alles ist gespeichert
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [28, ['schlag-2'], 2, 64]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [22, ['schlag-2'], 2, 64]);
 
-    // Zum ersten Mal 5 Träger auf einmal: Jetzt gibt es Maschinen
+    // Zum ersten Mal 5 Träger auf einmal: Jetzt gibt es Maschinen. Damit wird auch ein Bauabschnitt fertig (bis 112)
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await lage('plan-ruehren'), null);
-    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; });
+    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; x.platziert = 109; });
+    await bis(() => document.getElementById('abschnitt-zahl').textContent === '45 / 48');
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#praemie-zahl')], ['Eckstiele, Stück 2', '34']);
     await t.blicke('seilzug');
     await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
     await seite.keyboard.press('e', { delay: 40 });
-    await bis(() => window.__spiel.stand.automatik && window.__spiel.stand.geld === 50);
+    await bis(() => window.__spiel.stand.automatik && window.__spiel.stand.geld === 45 + 5 + 34);
+    assert.match(await seite.textContent('#meldung'), /Eckstiele, Stück 2: fertig!.*\+34 Prämie.*Eckstiele, Stück 3/);
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Eckstiele, Stück 3', '2 / 48']);
+    await t.foto('praemie');
+    // Die zweite Meldung wartet, bis die erste zu lesen war
+    await bis(() => /5 Träger auf einmal!/.test(document.getElementById('meldung').textContent));
     assert.match(await seite.textContent('#meldung'), /5 Träger auf einmal!.*automatisieren/);
     await geheZuHaendler(9.2, 'upgrades');
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');

@@ -4,8 +4,6 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick (noch nicht freigegeben)
 
-**v0.7.0 – Bauabschnitte mit Prämie** *(freigegeben, wird direkt nach v0.6.0 umgesetzt)*: Der Pfeiler wird in Abschnitte geteilt. Ein fertiger Abschnitt bringt auf einen Schlag so viel Geld, dass man sich gleich das nächste Werkzeug kaufen kann. Preise neu messen, damit die Anfangsphase bei 45 bis 60 Minuten bleibt. Das Geld je Träger bleibt unabhängig von der Höhe (Nr. 48), die Prämie kommt dazu.
-
 **v0.8.0 – Grafik aus der Nähe:** Holz, Eisen und Ziegel mit sichtbarem Material, bessere Modelle der Stationen, wärmeres Licht, leuchtendes Eisen, Boden mit Spuren und Bohlen. Vorschlag unter „Aussehen“ in `SPIEL.md`. Wird zusammen mit v0.9.0 angegangen.
 
 **v0.9.0 – Automatisieren verständlich machen**
@@ -14,6 +12,31 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
 
 **v0.10.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+
+## v0.7.0 – Bauabschnitte mit Prämie (24.12.2026)
+
+**Plan (freigegeben):** Der Pfeiler wird in Abschnitte geteilt. Ein fertiger Abschnitt bringt auf einen Schlag so viel Geld, dass man sich gleich das nächste Werkzeug kaufen kann. Preise neu messen, die Anfangsphase bleibt bei 45 bis 60 Minuten. Das Geld je Träger ändert sich nicht.
+
+**Was**
+- **25 Bauabschnitte** aus sichtbaren Bauteilen: Füße, Eckstiele, Kreuze, Kränze. Die ersten sind klein (16 und 24 Träger), später sind es bis zu 100.
+- **Prämien** von 20 bis 200 Geld, zusammen 1.567. Mit den 1.500 für die Träger bringt der Pfeiler jetzt 3.067 Geld.
+- **Am Turm** sieht man blass, was vom Abschnitt noch fehlt. Ist er fertig, leuchtet er golden auf, es läutet, und Schnipsel in Blau, Weiß und Rot fliegen, auch direkt am Seilzug.
+- **Oben links** stehen Name und Fortschritt des Abschnitts, die Prämie und klein der ganze Pfeiler. In schmalen Fenstern rutscht der Kasten unter das Geld.
+- **Meldungen** kommen nacheinander. Wird mit den ersten 5 Trägern zugleich ein Abschnitt fertig, sieht man beide.
+- **Preise** angehoben, weil mehr Geld hereinkommt. Nur der Fäustel kostet weiter 3, ein Paket Bandstücke weiter 10. In der Anfangsphase kosten alle Käufe zusammen 442 statt 257.
+- Das Menü zählt die fertigen Abschnitte mit.
+
+**Anders als im Plan**
+- Erst waren es 21 Abschnitte. In der Mitte lagen damit beim Bot bis zu 7 Minuten zwischen zwei Käufen. Deshalb sind die Abschnitte dort kleiner und ihre Prämien auch.
+
+**Warum**
+- Bisher kam das Geld ganz gleichmäßig. Jetzt gibt es ein nahes Ziel, einen großen Moment und danach sofort besseres Gerät.
+
+**Geprüft**
+- 32 Regel-Tests, davon 2 neue: Die Abschnitte sind lückenlos, jede Prämie kommt genau einmal, auch nach dem Laden und wenn man über die Grenze hinaus abgibt. Der Test für das Tempo prüft zusätzlich, dass man sich nach jeder Prämie der Anfangsphase sofort etwas leisten kann.
+- Bot mit zwei Kaufweisen: Automatisieren in beiden Fällen nach 44 Minuten, längste Pause 4,6 und 4,9 Minuten, Pfeiler fertig nach 2 Stunden (vorher 2,1).
+- Alle 6 Browser-Läufe. Bilder vom Moment der Prämie, der Vorschau am Turm, den Händlern und dem fertigen Pfeiler angesehen. Die Anzeige bei vier Fensterbreiten auf zu lange Namen und Überlappung geprüft.
+- Spielstände aus v0.5.0 und v0.6.0 laufen weiter. Prämien für schon fertige Abschnitte gibt es nicht nachträglich.
 
 ## v0.6.0 – Ich-Perspektive (24.12.2026)
 

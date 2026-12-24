@@ -4,6 +4,7 @@
 // Jetzt gibt es den ersten von vier Pfeilern, vom Boden bis zur ersten Etage (57,6 m).
 
 import { PFEILER } from './baustelle.js';
+import { GELD } from './werte.js';
 
 export const MASSSTAB = 0.32;
 export const SOCKEL_HOEHE = 0.6;
@@ -36,11 +37,17 @@ function stuecke(von, bis, art, n = Math.max(1, Math.round(laenge(von, bis) / 1.
   return Array.from({ length: n }, (_, i) => ({ art, von: misch(von, bis, i / n), bis: misch(von, bis, (i + 1) / n) }));
 }
 
+// Für die Namen der Bauabschnitte
+const ZAHL = ['Erst', 'Zweit', 'Dritt', 'Viert'];
+
+// Gibt alle Teile zurück und dazu, wo jeder Bauabschnitt endet
 function pfeiler() {
-  const teile = [];
+  const teile = [], abschnitte = [];
+  const ende = (name) => abschnitte.push({ name, von: abschnitte.at(-1)?.bis ?? 0, bis: teile.length });
   let mehrStege = MEHR_STEGE;
   // Ring um den Fuß jedes Eckstiels
   for (let e = 0; e < 4; e++) for (let k = 0; k < 4; k++) teile.push({ art: 'ring', von: kante(e, k, 0), bis: kante(e, (k + 1) % 4, 0) });
+  ende('Die vier Füße');
   for (let feld = 0; feld < FELDER; feld++) {
     for (let st = 0; st < STUFEN; st++) {
       const u = (feld + st / STUFEN) / FELDER, o = (feld + (st + 1) / STUFEN) / FELDER;
@@ -48,7 +55,12 @@ function pfeiler() {
         for (let k = 0; k < 4; k++) teile.push({ art: 'kante', von: kante(e, k, u), bis: kante(e, k, o) });
         for (let k = 0; k < 4; k++) teile.push({ art: 'strebe', von: kante(e, (k + st) % 4, u), bis: kante(e, (k + st + 1) % 4, o) });
         for (let k = 0; k < 4; k++) teile.push({ art: 'ring', von: kante(e, k, o), bis: kante(e, (k + 1) % 4, o) });
+        // Ganz am Anfang sind die Abschnitte klein, damit die erste Prämie schnell kommt
+        if (!feld && !st && e % 2) ende(e === 1 ? 'Vordere Eckstiele' : 'Hintere Eckstiele');
       }
+      const nr = feld * STUFEN + st + 1;
+      if (feld === 1 || (!feld && st)) ende(`Eckstiele, Stück ${nr}`);
+      else if (feld > 1 && st % 2) ende(`Eckstiele, Stück ${nr - 1}–${nr}`);
     }
     const u = feld / FELDER, o = (feld + 1) / FELDER;
     // Auf jeder Seite ein großes Kreuz aus Doppelträgern
@@ -62,7 +74,9 @@ function pfeiler() {
         const eins = stuecke(plus(A, hoch), plus(B, hoch), 'kreuz'), zwei = stuecke(plus(A, runter), plus(B, runter), 'kreuz', eins.length);
         eins.forEach((t, i) => { teile.push(t, zwei[i]); if (i % 2 === 0 || mehrStege-- > 0) teile.push({ art: 'steg', von: zwei[i].bis, bis: t.bis }); });
       }
+      if (feld < 2 && e === 1) ende(`${ZAHL[feld]}e Kreuze, vorn`);
     }
+    ende(`${ZAHL[feld]}e Kreuze${feld < 2 ? ', hinten' : ''}`);
     // Darüber rundherum ein Gitterträger
     for (let e = 0; e < 4; e++) {
       const f = (e + 1) % 4;
@@ -72,11 +86,16 @@ function pfeiler() {
         teile.push(unten[i], t, { art: 'steg', von: unten[i].von, bis: t.bis });
         if (i) teile.push({ art: 'steg', von: unten[i].von, bis: t.von });
       });
+      if (!feld && e === 1) ende('Erster Kranz, vorn');
     }
     // Innen ein Kreuz, damit sich nichts verzieht
     for (const [a, b] of [[0, 2], [1, 3]]) teile.push(...stuecke(ecke(a, o, mitteHalb(o)), ecke(b, o, mitteHalb(o)), 'riegel'));
+    ende(`${ZAHL[feld]}er Kranz${feld ? '' : ', hinten'}`);
   }
-  return teile;
+  return { teile, abschnitte };
 }
 
-export const TURMTEILE = pfeiler();
+const PLAN = pfeiler();
+export const TURMTEILE = PLAN.teile;
+// Bauabschnitte: { nr, name, von, bis, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“
+export const ABSCHNITTE = PLAN.abschnitte.map((a, i) => ({ nr: i + 1, ...a, praemie: GELD.praemien[i] }));

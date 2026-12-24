@@ -38,9 +38,14 @@ export function baueEffekte() {
   const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 80);
   const steine = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), 70);
   steine.netz.castShadow = true;
+  const SCHNIPSEL = 320;
+  // Papierschnipsel in den Farben der Trikolore, wenn ein Bauabschnitt fertig ist
+  const schnipsel = new Schwarm(kasten(1, 0.15, 0.7), new THREE.MeshBasicMaterial(), SCHNIPSEL);
+  const TRIKOLORE = ['#2f4f9e', '#ffffff', '#d8392c'].map((f) => new THREE.Color(f));
+  for (let i = 0; i < SCHNIPSEL; i++) schnipsel.netz.setColorAt(i, TRIKOLORE[i % 3]);
   const weiss = new THREE.Color('#ffffff');
   for (let i = 0; i < 70; i++) steine.netz.setColorAt(i, weiss);
-  gruppe.add(funken.netz, rauch.netz, steine.netz);
+  gruppe.add(funken.netz, rauch.netz, steine.netz, schnipsel.netz);
   const v = new THREE.Vector3(), r = () => Math.random() - 0.5;
   const rauchZeit = {}; // je Schornstein
   return {
@@ -67,6 +72,9 @@ export function baueEffekte() {
       rauchZeit[wer] = stark ? 0.16 : 0.42;
       rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 3.2, stark ? 0.15 : 0.1, -0.04, 2.6);
     },
-    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); steine.zeige(dt); },
+    schnipselBei(p, anzahl) {
+      for (let i = 0; i < anzahl; i++) schnipsel.neu(p, v.set(r() * 3.2, 1.2 + Math.random() * 2.2, r() * 3.2), 2.6 + Math.random() * 1.4, 0.075 + Math.random() * 0.04, 1.9);
+    },
+    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); steine.zeige(dt); schnipsel.zeige(dt); },
   };
 }

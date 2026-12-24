@@ -8,7 +8,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - Reihenfolge getauscht: Die Prämien für fertige Bauabschnitte kommen direkt danach (jetzt v0.7.0). Beides soll in einem Zug entstehen, dann schaut Tobias es sich an.
 - Grafik aus der Nähe (jetzt v0.8.0) und das verständliche Automatisieren (v0.9.0) gehören zusammen und kommen als nächster Block.
 
-**Daraus wurde:** v0.6.0 und v0.7.0, Entscheidungen ab Nr. 80.
+**Daraus wurde:** v0.6.0 und v0.7.0, Entscheidungen Nr. 80 bis 85.
 
 ## 24.12.2026 – zu v0.5.0, nach dem ersten Anspielen
 

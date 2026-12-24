@@ -5,4 +5,4 @@ Hier stehen nur Zahlen und Listen, keine Abläufe. Wer die Balance ändern will,
 - `werte.js`: Zeiten, Mengen, Geld, Lauftempo, Förderbänder
 - `angebot.js`: alle Waren und Upgrades mit Preis, Voraussetzung, Wirkung und Erklärung
 - `baustelle.js`: wo welche Station steht, Maße von Formen und Maschinen
-- `turm.js`: Bauteilliste des Turms in Baureihenfolge
+- `turm.js`: Bauteilliste des Turms in Baureihenfolge und die Bauabschnitte (die Prämien stehen in `werte.js`)

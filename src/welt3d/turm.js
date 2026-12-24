@@ -1,11 +1,14 @@
 // Der Turm: Sockel, eingebaute Träger, Umriss des nächsten Teils und der Seilzug, der alles hochzieht
 
 import * as THREE from 'three';
-import { TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
+import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
+import { abschnittVon } from '../regeln/turmbau.js';
 import { STATIONEN, SOCKEL, PFEILER } from '../daten/baustelle.js';
 import { kasten, rolle, modell, stoffEisen } from './formen.js';
 import { teilLage, traegerEinfach } from './traeger.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
+
+const LEUCHTET = 2.6; // Sekunden
 
 function sockelSteine(x, z) {
   return [
@@ -69,6 +72,18 @@ export function baueTurm(traegerGeo) {
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
   const umriss = new THREE.Mesh(einfach, umrissStoff);
   umriss.matrixAutoUpdate = false;
+  // Der ganze Rest des Bauabschnitts, blass: So sieht man, was noch fehlt
+  const groesster = Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
+  const vorschau = new THREE.InstancedMesh(einfach, new THREE.MeshBasicMaterial({ color: '#fff3d6', transparent: true, opacity: 0.2, depthWrite: false }), groesster);
+  // Ein fertiger Abschnitt leuchtet kurz golden auf
+  const glanzStoff = new THREE.MeshBasicMaterial({ color: '#ffc44d', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const glanz = new THREE.InstancedMesh(einfach, glanzStoff, groesster);
+  vorschau.frustumCulled = glanz.frustumCulled = false;
+  glanz.visible = false;
+  gruppe.add(vorschau, glanz);
+  // Von hinten nach vorn eingetragen: Mit jedem Träger fällt einfach der letzte weg
+  const fuelle = (netz, a, mehr) => { for (let i = a.von; i < a.bis; i++) netz.setMatrixAt(a.bis - 1 - i, teilLage(TURMTEILE[i], m, mehr)); netz.count = a.bis - a.von; netz.instanceMatrix.needsUpdate = true; };
+  let gefuellt = null, leuchtet = 0;
   const fliegt = new THREE.Mesh(traegerGeo, stoffEisen);
   fliegt.castShadow = true;
   const seil = new THREE.Mesh(rolle(0.018, 1, 5), new THREE.MeshBasicMaterial({ color: '#5a4636' }));
@@ -87,14 +102,26 @@ export function baueTurm(traegerGeo) {
     seil.scale.set(1, l, 1);
   }
 
+  function feiere(geschafft) {
+    const a = ABSCHNITTE.find((x) => x.bis === gezeigt);
+    if (!a) return;
+    fuelle(glanz, a, 1.25);
+    leuchtet = LEUCHTET;
+    const orte = [];
+    for (let i = 0; i < 16; i++) orte.push(new THREE.Vector3(...TURMTEILE[a.von + Math.floor(((i + 0.5) / 16) * (a.bis - a.von))].bis));
+    geschafft(orte);
+  }
+
   return {
     gruppe,
+    get leuchtet() { return leuchtet > 0; },
     ziel(nr) {
       const t = TURMTEILE[Math.min(nr, TURMTEILE.length - 1)];
       return new THREE.Vector3(...t.von).lerp(p.set(...t.bis), 0.5);
     },
-    // gelandet(ort): wird für jeden Träger aufgerufen, der oben ankommt
-    zeige(s, dt, gelandet) {
+    // gelandet(ort): wird für jeden Träger aufgerufen, der oben ankommt.
+    // geschafft(orte): wenn damit ein Bauabschnitt fertig ist
+    zeige(s, dt, gelandet, geschafft) {
       zeit += dt;
       if (gezeigt === null || s.platziert < gezeigt || s.platziert - gezeigt > 15) { gezeigt = s.platziert; flug = 0; }
       const rueckstand = s.platziert - gezeigt;
@@ -102,7 +129,7 @@ export function baueTurm(traegerGeo) {
       if (rueckstand > 0) {
         flug += (dt / 1.5) * Math.min(6, rueckstand);
         winde.trommel.rotation.x -= dt * 9;
-        if (flug >= 1) { gelandet(this.ziel(gezeigt)); gezeigt++; flug = 0; if (gezeigt === s.platziert) fliegt.visible = seil.visible = false; }
+        if (flug >= 1) { gelandet(this.ziel(gezeigt)); gezeigt++; flug = 0; feiere(geschafft); if (gezeigt === s.platziert) fliegt.visible = seil.visible = false; }
         if (fliegt.visible) {
           const w = flug * flug * (3 - 2 * flug), zum = Math.max(0, (w - 0.75) * 4);
           teilLage(TURMTEILE[gezeigt], m).decompose(p, q, g);
@@ -116,6 +143,13 @@ export function baueTurm(traegerGeo) {
         }
       }
       alle.count = gezeigt;
+      leuchtet -= dt;
+      glanz.visible = leuchtet > 0;
+      glanzStoff.opacity = Math.max(0, leuchtet / LEUCHTET) ** 1.5 * 0.9;
+      const a = abschnittVon(s);
+      vorschau.visible = !!a && a.bis - s.platziert > 1;
+      if (a && gefuellt !== a.nr) { gefuellt = a.nr; fuelle(vorschau, a, 0.9); }
+      if (a) vorschau.count = a.bis - s.platziert - 1;
       const teil = TURMTEILE[s.platziert];
       umriss.visible = !!teil;
       if (!teil) return;
