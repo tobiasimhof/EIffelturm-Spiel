@@ -13,7 +13,8 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 | `modelle/mini-characters/character-female-d.glb` | Mini Characters | Händlerin für Upgrades | nein |
 | `modelle/nature-kit/tree_*.glb`, `plant_bushLarge.glb`, `grass_large.glb` | Nature Kit | Bäume, Büsche, Gras | Farben im Spiel angepasst |
 | `modelle/nature-kit/fence_planks.glb`, `log_stack.glb` | Nature Kit | Zaun, Holzstapel | Farben im Spiel angepasst |
-| `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte | nein |
+| `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte auf Sand | nein, im Spiel gekürzt |
+| `klang/impact-sounds/footstep_wood_*.ogg` | Impact Sounds | Schritte auf Treppe und Stegen | nein, im Spiel gekürzt |
 | `klang/impact-sounds/impactMining_*.ogg` | Impact Sounds | Erz und Kohle aufnehmen | nein |
 | `klang/impact-sounds/impactSoft_heavy_*.ogg` | Impact Sounds | einwerfen, gießen, schmelzen | nein |
 | `klang/impact-sounds/impactMetal_heavy_*.ogg` | Impact Sounds | Träger kommt oben an | nein |

@@ -206,6 +206,8 @@ function ziehBand(e, haelt) {
 
 const imBild = (p) => [(p.x / innerWidth) * 2 - 1, 1 - (p.y / innerHeight) * 2]; // aus Pixeln
 
+const aufHolz = () => s.figur.y > 0.7; // Treppe, Stege und Bretter. Die Steinsockel sind niedriger
+
 function spielzug(dt) {
   const e = eingabe.hole();
   const tasten = (a, b) => (eingabe.ist(a) ? 1 : 0) - (eingabe.ist(b) ? 1 : 0);
@@ -252,7 +254,7 @@ function spielzug(dt) {
   meldeEreignisse();
 
   schrittTon -= dt;
-  if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele('schritt'); }
+  if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
   const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
@@ -308,11 +310,11 @@ function meldeEreignisse() {
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert') { klang.spiele('geld', { leiser: x.seilzug ? 0.35 : 0.8 }); if (x.seilzug) anzeige.geldPlus(x.geld); speichereStand(s); }
-    if (x.typ === 'gesprungen') klang.spiele('schritt', { hoehe: 1.25 });
+    if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
     if (x.typ === 'gelandet') {
       const wucht = Math.min(1, x.tief / 4);
       if (x.tief > 0.15 || x.heu) kamera.federe(x.heu ? 0.4 : 0.12 + wucht * 0.28);
-      klang.spiele(x.heu || x.tief > 1.2 ? 'werfen' : 'schritt', { hoehe: x.heu ? 1.4 : 1 - wucht * 0.3, leiser: x.heu ? 0.7 : 0.6 + wucht * 0.4 });
+      klang.spiele(x.heu || x.tief > 1.2 ? 'werfen' : aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: x.heu ? 1.4 : 1 - wucht * 0.3, leiser: x.heu ? 0.7 : 0.6 + wucht * 0.4 });
       if (x.liegt) { anzeige.ruf(RUFE[ruf++ % RUFE.length], x.liegt); }
     }
     if (x.typ === 'ebene') {
@@ -335,7 +337,7 @@ function bild(jetzt) {
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
   if (zustand === 'handel') { laufenLassen(s, dt * tempo); meldeEreignisse(); handel.zeige(); }
   const feuer = anlage(s, 'ofen');
-  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - feuer.x, s.figur.z - feuer.z) / 7) : 0);
+  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - feuer.x, s.figur.y, s.figur.z - feuer.z) / 6) : 0);
   gesichert += dt;
   if (gesichert > 10 && zustand !== 'start') { gesichert = 0; speichereStand(s); }
 

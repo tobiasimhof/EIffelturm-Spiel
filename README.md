@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.14.0 vom 24.12.2026 |
-| **Letzter Schritt** | v0.14.0: Bänder legt man Stück für Stück, sie docken gerade an. Kleinere Maschinen. Alles auf der Baustelle lässt sich umstellen und drehen. |
-| **Nächster Schritt** | v0.15.0: Sammelstation für die Förderbänder, der Seilzug verschwindet. Eckpunkte stehen (Entscheidungen Nr. 117 und 121), der genaue Plan braucht noch ein OK. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.14.1 vom 24.12.2026 |
+| **Letzter Schritt** | v0.14.1: Das Rauschen beim Laufen ist weg. Davor v0.14.0: Bänder Stück für Stück, kleine Maschinen, alles lässt sich umstellen. |
+| **Nächster Schritt** | v0.15.0: Flüssiges Eisen fließt von allein in die Formen, der Ofen bekommt mehr Lager und Nachschub. Danach Sammelstation, Laufband und Sprungkraft, Kran, alles in einem Zug. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
