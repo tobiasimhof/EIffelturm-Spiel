@@ -69,7 +69,8 @@ export function entpacke(text) {
     s.naechsteId = id;
   }
   s.baender = liste(roh.baender).slice(0, 60).map((b) => lesBand(b, id++)).filter(Boolean);
-  s.bandstuecke = ganz(roh.bandstuecke, 1000);
+  // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
+  s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
   for (const b of s.lager) if (b.hand) { rette(s, b.hand); b.hand = null; }
   s.figur = {

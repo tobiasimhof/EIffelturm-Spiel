@@ -11,6 +11,7 @@ import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
 import { baueBaender } from './baender.js';
+import { baueWegweiser } from './wegweiser.js';
 import { baueWaren, trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
 import { baueFigur } from './figur.js';
@@ -68,7 +69,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const stationen = baueStationen(traegerGeo);
   const waren = baueWaren(traegerGeo);
   const bauten = baueBauten(waren);
-  const baender = baueBaender(waren);
+  const baender = baueBaender(waren), wegweiser = baueWegweiser();
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const turm = baueTurm(traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
@@ -79,7 +80,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
-  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -150,6 +151,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         rauch: (p, id) => effekte.schornstein(p, dt, false, id),
       });
       baender.zeige(s, dt, zug);
+      wegweiser.zeige(s, dt, kamera);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); }, (orte) => {
         for (const p of orte) effekte.schnipselBei(p, 13);

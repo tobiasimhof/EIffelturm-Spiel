@@ -83,6 +83,17 @@ export function zielOrt(s, x, z) {
   return { ...ort, dreh, passt: passt(s, baute, ort.x, ort.z, dreh) };
 }
 
+// Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
+const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger' };
+export const NUR_KELLE = 'Flüssiges Eisen geht nur mit der Kelle';
+export const amOfen = (x, z, weit) => abstandZu(STATIONEN.ofen, x, z).d < weit;
+export function bauText(s, ort) {
+  const arm = s.bau.baute.art === 'greifarm', quellen = arm ? quellenBei(s, ort.x, ort.z) : [];
+  if (ort.passt) return arm ? `Hier hinstellen (nimmt ${[...new Set(quellen.map((st) => NIMMT_ARM[st.art]))].join(' und ')})` : 'Hier hinstellen';
+  if (!arm || quellen.length) return 'Hier passt es nicht';
+  return amOfen(ort.x, ort.z, 0.9) ? NUR_KELLE : 'Hier gibt es nichts zu holen';
+}
+
 export function beginneBau(s) {
   if (s.bau || s.bandbau || !s.lager.length) return false;
   s.bau = { baute: s.lager.shift(), dreh: 0, alt: null };

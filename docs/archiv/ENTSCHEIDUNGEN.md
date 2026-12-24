@@ -98,3 +98,7 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 92 | 24.12.2026 | Das Gießen bleibt vorerst Handarbeit. | Später zusammen mit den Maschinen entscheiden. |
 | 93 | 24.12.2026 | Oberflächen wie Holz, Ziegel und Rost berechnet die Grafikkarte, statt Bilddateien zu laden. Abschaltbar im Menü. | Bleibt scharf aus jeder Nähe, passt auf alle eigenen Modelle und kostet keine Ladezeit. |
 | 94 | 24.12.2026 | Schrift für Überschriften, Knöpfe und Schilder: Zilla Slab (OFL). | Frei nutzbar, auch für Steam. Kräftige Serifen passen zur Zeit um 1887. |
+| 95 | 24.12.2026 | Ofen kostet 20, 28, 36, 46 und Walze 22, 30, 40, 50. Setzt Nr. 87 um. | Mehr Plätze sollen etwas mehr kosten. Gemessen bleibt die längste Pause bei 5 Minuten. |
+| 96 | 24.12.2026 | Das Förderband freizuschalten kostet 30, ohne Greifarm und ohne Bandstücke. Der erste Greifarm kostet 28. Setzt Nr. 69 um. | Zusammen fast so viel wie das bisherige Paket für 65, aber man sieht, was man wofür bezahlt. |
+| 97 | 24.12.2026 | Die Pfeile für Eingang und Ausgang sind ein Vorschlag. Bänder und Greifarme arbeiten weiter rund um jede Station. Setzt Nr. 71 um. | So passt alles, was schon steht, und man kann frei bauen. |
+| 98 | 24.12.2026 | Walzmotor und Bauplan Walzmotor kosten je 80. | Gemessen: sonst über 5 Minuten Pause davor. |

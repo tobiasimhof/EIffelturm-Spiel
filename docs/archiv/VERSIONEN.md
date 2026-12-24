@@ -4,27 +4,38 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 ist fertig, v0.9.0 ist freigegeben und folgt direkt.** Die neuen Preise gelten, das Gießen bleibt Handarbeit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
-
-### Plan v0.9.0 – Verständlicher spielen und automatisieren
-
-**Teil A: Anfangsphase nachschärfen**
-- **Preise:** Ofen 20, 28, 36, 46 (bisher 15, 22, 28, 36) und Walze 22, 30, 40, 50 (bisher 18, 26, 34, 42). Gemessen mit dem Bot: Automatisieren nach 48 statt 44 Minuten, längste Pause 5,0 Minuten. Noch teurer (Ofen bis 54, Walze bis 58) dauert 50 Minuten, dann aber mit fast 6 Minuten Pause.
-- **Tragen erklären:** Zwei Blöcke auf einmal gehen schon heute, zwei Träger erst mit der „Breiteren Walze“. Das sagt das Spiel nirgends. Neu: „1 von 5 Blöcken“ unten links, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „Tisch voll: 1 von 1 Träger“.
-
-**Teil B: Automatisieren**
-- **Freischalten und Kaufen getrennt,** auch beim Greifarm (Nr. 69). Beim Freischalten ist nichts mehr dabei, und eine Meldung sagt, wo man die Maschine kauft. Dafür wird das Freischalten günstiger.
-- **Eingang und Ausgang** zeigen Pfeile am Boden, sobald man ein Band zieht oder etwas hinstellt (Nr. 71).
-- **Bandstücke** kosten 1 Geld und werden beim Ziehen bezahlt, der Preis steht dabei (Nr. 66 und 70). Aufheben gibt das Geld zurück. Bandstücke aus alten Spielständen werden beim Laden in Geld umgetauscht.
-- **Ecken:** Setzt man ein Band an ein anderes an, verbinden sie sich zu einer sauberen Kurve.
-- **Hinweise statt Rätsel:** Liegt am Anfang eines Bandes kein Greifarm, steht dort, dass noch nichts aufgelegt wird. Am Ofen steht, dass flüssiges Eisen nur mit der Kelle in die Form kommt.
-- Preise der späteren Phase danach neu messen, höchstens 5 Minuten zwischen zwei Käufen.
+**Stand: v0.8.0 und v0.9.0 sind fertig.** Als Nächstes schaut Tobias sich beide an. Danach die Einzelheiten zu v0.10.0 mit „Grill Me“ klären.
 
 ### Danach
 
 **v0.10.0 – Trainingspark:** kommt wieder in den Plan, weil er zur Ich-Perspektive passt. Mit einem kleinen Minispiel verbessert man Tempo, Sprungkraft und Stärke. Gehört zusammen mit dem, was nach dem ersten Pfeiler kommt (andere Bereiche, Sammelstation, Kran, Treppe, selbst einsetzen), siehe `SPIEL.md`. Vorher mit „Grill Me“ klären.
 
 **v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
+
+## v0.9.0 – Verständlicher spielen und automatisieren (24.12.2026)
+
+**Plan (freigegeben):** Ofen und Walze kosten mehr, das Spiel erklärt das Tragen. Beim Automatisieren sind Freischalten und Kaufen getrennt, Bänder bezahlt man beim Ziehen, Pfeile zeigen Eingang und Ausgang, angesetzte Bänder verbinden sich sauber, und Hinweise sagen, was fehlt. Spielstände laufen weiter.
+
+**Was: Anfangsphase**
+- **Preise:** Ofen 20, 28, 36, 46 (vorher 15, 22, 28, 36). Walze 22, 30, 40, 50 (vorher 18, 26, 34, 42).
+- **Tragen:** „1 von 5 Blöcken“ unten links, „Noch einen Block dazunehmen“ an der nächsten Form, „Tisch voll: 1 von 1“ am Walzwerk.
+
+**Was: Automatisieren**
+- **Freischalten und Kaufen getrennt.** Das „Förderband“ im Techbaum kostet 30 statt 65, dafür ist nichts mehr dabei. Die Meldung danach sagt, wo es Greifarme gibt. Der erste Greifarm kostet 28, jeder weitere 4 mehr.
+- **Bandstücke** kosten 1 Geld, bezahlt wird beim Ziehen. Der Preis steht dabei, fehlt Geld, steht da wie viel. Aufheben gibt alles zurück. Die Pakete mit 10 Stück beim Händler entfallen.
+- **Pfeile am Boden** (`src/regeln/anschluss.js`, `src/welt3d/wegweiser.js`): grün für hinein, orange für heraus, mit kleinem Schild. Hat ein Greifarm noch kein Band, zeigt der Pfeil genau dorthin. Beim Ziehen bleibt nur das Ziel stehen, zu dem die Ware passt. Beim Hinstellen steht dabei, was der Greifarm dort nimmt.
+- **Angesetzte Bänder** werden zu einer Strecke: Kurve statt Knick, Waren fahren ohne Sprung hinüber. Mündet ein Band seitlich ein, ist der Rand dort offen. Das Ende eines Bandes fängt den Anfang des nächsten.
+- **Schilder**, wenn etwas fehlt: „Hier fehlt ein Greifarm“ und „Das Band muss bis zum Seilzug führen“. Am Ofen: „Flüssiges Eisen geht nur mit der Kelle“.
+- **Walzmotor** und sein Bauplan kosten je 80 (vorher 90 und 85), sonst wäre die Pause davor länger als 5 Minuten.
+
+**Anders als im Plan**
+- Der Hinweis „Zieh ein Band“ kommt erst ab 6 Geld. Im Test stand er schon da, als das Geld für das Band noch nicht reichte.
+
+**Alte Spielstände** laufen weiter. Übrige Bandstücke werden beim Laden zu Geld, ein Greifarm, der beim Freischalten dabei war, bleibt.
+
+**Geprüft**
+- 35 Regel-Tests, davon 3 neue (alte Spielstände, Tragen, Pfeile). Alle 6 Browser-Läufe. Neue Szenen als Bild angesehen.
+- Bot: Automatisieren nach 48 Minuten (vorher 44), Pfeiler nach 1,9 Stunden, höchstens 5,0 Minuten zwischen zwei Käufen.
 
 ## v0.8.0 – Grafik aus der Nähe (24.12.2026)
 

@@ -46,11 +46,18 @@ const BILDER = {
   'techbaum-spaeter': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 60, gekauft: HAND, taste: 'e', ware: 'plan-ruehren' },
   meldung: { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 20, gekauft: ['schlag-2', 'schlag-3'], taste: 'e', ware: 'schlag-4', kauf: true },
   meilenstein: { hin: [0.7, 0.7, -4.9], figur: { x: 0.4, z: -3.9 }, gekauft: HAND, bauten: reihe(5, 'leer'), hand: { art: 'traeger', menge: 5 }, platziert: 260, taste: 'e' },
-  'arm-hinstellen': { hin: [-0.9, 0, -0.5], figur: { x: -0.6, z: 0.8 }, lager: [{ id: 9, art: 'greifarm' }], bau: true },
+  'arm-hinstellen': { hin: [-0.9, 0, -0.5], figur: { x: 0.6, z: 1.6 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
+  'arm-ofen': { hin: [-2.9, 0, 0], figur: { x: -2.4, z: 2 }, gekauft: ALLES, lager: [{ id: 9, art: 'greifarm' }], bau: true },
+  // Zwei angesetzte Bänder und ein seitlich mündendes, dem der Greifarm fehlt
+  'band-ansetzen': { hin: [2, 0, -3.7], figur: { x: 4.6, z: -2.6 }, gekauft: ALLES, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2.5, -2.5], [2.5, -4], [['traeger', 1.2]]), band(4, [2, -4], [1.5, -4], [['traeger', 0.4]]), band(5, [4.5, -3.5], [3, -3.5])], walzwerk: { traeger: 4 } },
+  'band-anfang': { hin: [1.8, 0, -3.6], figur: { x: 4.6, z: -3.2 }, gekauft: ALLES, geld: 20, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], walzwerk: { traeger: 4 }, taste: 'b' },
+  'band-fehlt': { hin: [3, 0, 1.4], figur: { x: 3.2, z: 3.6 }, gekauft: ALLES, baender: [band(3, [4.5, 1.5], [2, 1.5])] },
+  'tisch-voll': { hin: 'walzwerk', figur: { x: 1.9, z: -0.3 }, walzwerk: { bloecke: 1, traeger: 1 } },
+  'noch-ein-block': { hin: [-0.9, 0.17, -1.2], figur: { x: -0.9, z: -0.3 }, bauten: [f(1, -0.9, -1.2, 'fertig')], hand: { art: 'block', menge: 1 } },
   band: { hin: [2, 0.2, -3.6], figur: { x: 3.4, z: -3.6 }, bauten: [f(1, -0.9, -1.2), arm(2, 2, -2.26)], baender: [band(3, [2, -3], [2, -4.5], [['traeger', 2.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
   'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-4.5, 0.5], [-4, 0.5], [-4, 0]], ware: [{ art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
-  'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, bandstuecke: 20, zieh: [-330, -110] },
-  'band-zu-lang': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, bandstuecke: 5, zieh: [-330, -110] },
+  'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 20, gekauft: ALLES, zieh: [-330, -110] },
+  'band-zu-lang': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 5, gekauft: ALLES, zieh: [-330, -110] },
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
   halb: { hin: [2.6, 5, -10.6], figur: { x: -4, z: 5 }, platziert: 800 },
   fertig: { hin: [2.6, 6.5, -10.6], figur: { x: -7, z: 5.5 }, platziert: 1500, geld: 640, gekauft: ALLES, bauten: VIELE, zahlen: true },
@@ -61,7 +68,7 @@ const BILDER = {
   if (!process.argv[2] || process.argv.includes('fabrik')) {
     const { neuesSpiel, laufenLassen } = await import('../../src/regeln/spiel.js'), { kaufe } = await import('../../src/regeln/ausbau.js'), { spieleBis, stelleAllesAuf } = await import('../bot.js');
     const s = Object.assign(neuesSpiel(), { geld: 1e5, automatik: true, warBeimHaendler: true, platziert: 640 });
-    for (const id of [...ALLES, ...Array(6).fill('greifarm'), 'band', 'form', 'form', 'form', 'form', 'ruehrmaschine', 'walzmotor']) kaufe(s, id);
+    for (const id of [...ALLES, ...Array(6).fill('greifarm'), 'form', 'form', 'form', 'form', 'ruehrmaschine', 'walzmotor']) kaufe(s, id);
     stelleAllesAuf(s);
     spieleBis((x) => x.platziert >= 700, { s, dt: 1 / 20 });
     for (let i = 0; i < 40; i++) laufenLassen(s, 0.05);

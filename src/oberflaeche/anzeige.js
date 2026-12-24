@@ -2,7 +2,8 @@
 
 import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
-import { koennen } from '../regeln/ausbau.js';
+import { MENGEN } from '../daten/werte.js';
+import { darfBand, koennen } from '../regeln/ausbau.js';
 import { abschnittVon } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
@@ -10,7 +11,7 @@ const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
 const TRAEGT = {
   erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
-  block: (m) => (m > 1 ? `${m} Eisenblöcke` : 'Eisenblock'), traeger: (m) => (m > 1 ? `${m} Träger` : 'Träger'),
+  block: (m) => `${m} von ${MENGEN.tragen} Blöcken`, traeger: (m) => (m > 1 ? `${m} Träger` : 'Träger'),
 };
 const GESAMT = TURMTEILE.length.toLocaleString('de-DE');
 
@@ -55,7 +56,7 @@ export function baueAnzeige() {
     kiloPlus() { const h = el('hand'); h.classList.remove('plus1'); void h.offsetWidth; h.classList.add('plus1'); },
     geldPlus(betrag, art = '') {
       const o = document.createElement('span');
-      o.className = `plus ${art}`; o.textContent = `+${betrag}`;
+      o.className = `plus ${betrag < 0 ? 'minus' : art}`; o.textContent = `${betrag < 0 ? '−' : '+'}${Math.abs(betrag)}`;
       el('geldkasten').append(o);
       setTimeout(() => o.remove(), art ? 2600 : 1100);
     },
@@ -87,13 +88,12 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', s.bandstuecke > 0 && !bau && !zug);
-      setze('band-text', `Förderband verlegen (${s.bandstuecke} Stück)`);
+      zeige('band', darfBand(s) && !bau && !zug);
       zeige('drehen', !!bau && s.bau.baute.art !== 'greifarm');
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.art === 'abbrechen' ? 'Doch nicht' : umstellen.art === 'band' ? 'Förderband aufheben' : `${BAUARTEN[umstellen.was].name} ${umstellen.art === 'aufstellen' ? 'aufstellen' : 'umstellen'}`);
       if (bau) {
-        setze('tun-text', bau.passt ? 'Hier hinstellen' : 'Hier passt es nicht');
+        setze('tun-text', bau.text);
         zeige('tun-halten', false);
       }
       if (zug) { setze('tun-text', zug.text); zeige('tun-halten', false); }

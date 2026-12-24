@@ -19,15 +19,15 @@ export function koennen(s) {
 // So viele Stück einer Baute hat man insgesamt, auch im Lager und gerade in der Hand
 export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau ? [s.bau.baute] : [])].filter((b) => b.art === art).length;
 
-// Bandstücke, die man noch hat, und die verlegten
-export const alleBandstuecke = (s) => s.baender.reduce((n, b) => n + b.zellen.length, s.bandstuecke);
 // Wie oft man eine Ware schon hat, die es mehrmals gibt
-export const stueckzahl = (s, w) => (w.bringt ? anzahl(s, w.bringt) : Math.floor(alleBandstuecke(s) / w.baender));
+export const stueckzahl = (s, w) => anzahl(s, w.bringt);
+// Förderbänder zieht man, sobald man sie freigeschaltet hat
+export const darfBand = (s) => hatGekauft(s, 'transport-1');
 
 export function preisVon(s, w) {
   // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form hat man schon.
   if (Array.isArray(w.preis)) return w.preis[Math.min(w.preis.length, Math.max(1, stueckzahl(s, w))) - 1];
-  return w.preis + (w.teurer ? w.teurer * Math.max(0, stueckzahl(s, w) - w.frei) : 0);
+  return w.preis + (w.teurer ? w.teurer * stueckzahl(s, w) : 0);
 }
 
 // So viele Stück darf man zurzeit haben
@@ -50,7 +50,6 @@ export function kaufe(s, id) {
   if (!w || lageVon(s, w) !== 'kaufbar') return false;
   s.geld -= preisVon(s, w);
   if (!w.hoechstens) s.gekauft.push(id);
-  if (w.baender) s.bandstuecke += w.baender;
   if (w.bringt) s.lager.push({ id: s.naechsteId++, art: w.bringt, ...(w.bringt === 'form' ? { zustand: 'leer', rest: 0 } : {}) });
   s.ereignisse.push({ typ: 'gekauft', ware: id });
   return true;

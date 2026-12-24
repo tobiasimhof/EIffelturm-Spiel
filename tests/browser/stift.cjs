@@ -100,7 +100,7 @@ const { starte } = require('./hilfe.cjs');
     await tippe('#handel-zu');
     await bis(() => window.__spiel.zustand === 'spiel');
     // Förderband direkt auf den Boden zeichnen, die Kamera bleibt dabei stehen
-    await seite.evaluate(() => { const s = window.__spiel; s.stand.bandstuecke = 20; Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.schaue(0, 0.45); });
+    await seite.evaluate(() => { const s = window.__spiel; s.stand.geld = 20; s.stand.gekauft.push('transport-1'); Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.schaue(0, 0.45); });
     await seite.waitForTimeout(600);
     await tippe('#band');
     await bis(() => !!window.__spiel.stand.bandbau && document.getElementById('band').hidden);

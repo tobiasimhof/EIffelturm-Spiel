@@ -28,6 +28,7 @@ export const BAND = {
   zelle: 0.5, // Kantenlänge eines Bandstücks
   tempo: 2.4, // Bandstücke je Sekunde
   abstand: 0.95, // Bandstücke zwischen zwei Waren
+  preis: 1, // Geld je Bandstück, bezahlt beim Ziehen. Beim Aufheben gibt es alles zurück.
 };
 
 export const GELD = {

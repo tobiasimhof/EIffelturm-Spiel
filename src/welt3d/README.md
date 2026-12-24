@@ -7,6 +7,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `stationen.js`: Haufen, Ofen, Walzwerk
 - `bauten.js`: Formen, Maschinen und der Umriss beim Hinstellen
 - `baender.js`: Förderbänder, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
+- `wegweiser.js`: Pfeile und Schilder: Eingang, Ausgang und was einem Band noch fehlt
 - `haendler.js`: die beiden Stände
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
 - `traeger.js`, `turm.js`: der Träger, der Turm und der Seilzug

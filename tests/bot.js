@@ -3,7 +3,7 @@
 
 import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
 import { abstandZu, bewege } from '../src/regeln/bewegung.js';
-import { kaufbarBei, kaufe, preisVon } from '../src/regeln/ausbau.js';
+import { darfBand, kaufbarBei, kaufe, preisVon } from '../src/regeln/ausbau.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
 import { bandZelle, beginneBand, legeBand } from '../src/regeln/transport.js';
 import { STATIONEN } from '../src/daten/baustelle.js';
@@ -91,26 +91,30 @@ export function stelleAllesAuf(s) {
       if (!stelleHin(s, ort)) { brichBauAb(s); return; } // steht gerade selbst im Weg: beim nächsten Mal
     } else {
       if (!beginneBand(s)) return;
+      s.geldBeimZiehen = s.geld;
       if (!legeBand(s, bandZelle(s, ...p.von), bandZelle(s, ...p.bis, true))) { s.bandbau = null; return; }
     }
+    s.geldBeimZiehen = null;
     s.planNr = (s.planNr ?? 0) + 1;
   }
 }
 // Bänder und Greifarme kauft er nur, solange sein Plan noch welche braucht
 function willKaufen(s) {
-  const plan = offenerPlan(s), braucht = { greifarm: plan.some((p) => p.arm) && !s.lager.length, band: plan.some((p) => p.von) && s.bandstuecke < 6 };
+  const braucht = { greifarm: offenerPlan(s).some((p) => p.arm) && !s.lager.length };
   return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.
 // waehle: was er als Nächstes kauft (sonst das Günstigste)
 export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen } = {}) {
+  // Fehlte ihm beim Ziehen Geld, versucht er es erst mit mehr Geld wieder
+  const willZiehen = () => !!offenerPlan(s)[0]?.von && darfBand(s) && s.geld > (s.geldBeimZiehen ?? 2);
   let punkt = null, neuBei = 0, klickBei = 0, will = null, zuletzt = s.spielzeit, stand = s.platziert;
   while (!ziel(s)) {
     if (s.spielzeit > maxSekunden) throw new Error(`Nicht geschafft in ${maxSekunden} s: ${JSON.stringify(s)}`);
     if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
-    if (kauft && !s.hand && !will) { if (s.lager.length || s.bandstuecke) stelleAllesAuf(s); will = waehle(s); }
+    if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
     const id = will?.bei ?? naechsterSchritt(s).ziel;
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;

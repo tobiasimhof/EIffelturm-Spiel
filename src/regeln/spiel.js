@@ -4,13 +4,13 @@
 // abkühlen lassen, Block herausnehmen, auf den Walztisch legen, walzen, Träger zum Seilzug tragen, Geld.
 // Klicken löst genau einen Handgriff aus, am Haufen einen Schlag. Halten muss man nur beim Walzen.
 
-import { ZEITEN, MENGEN } from '../daten/werte.js';
+import { BAND, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
-import { koennen, kaufbarBei } from './ausbau.js';
-import { alleStationen, hatBaute } from './bauen.js';
+import { darfBand, koennen, kaufbarBei } from './ausbau.js';
+import { GIBT, alleStationen, hatBaute, quellenBei } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
-import { laufeTransport, laeuftAllein, wegeVonArm } from './transport.js';
+import { laufeTransport, laeuftAllein, wegeVonArm, zumZiel } from './transport.js';
 import { fertig, platziere } from './turmbau.js';
 
 export { fertig };
@@ -34,7 +34,6 @@ export function neuesSpiel() {
     lager: [], // gekauft, aber noch nicht hingestellt
     bau: null, // was man gerade hinstellt: { baute, dreh, alt }
     baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }] }
-    bandstuecke: 0, // gekauft, aber noch nicht verlegt
     bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null }
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
@@ -114,7 +113,7 @@ const AKTIONEN = [
     tu: (s, st, k) => { Object.assign(st.baute, { zustand: 'kuehlt', rest: k.abkuehlen, dauer: k.abkuehlen }); gib(s); },
   },
   {
-    id: 'block-nehmen', art: 'form', text: 'Block herausnehmen',
+    id: 'block-nehmen', art: 'form', text: (s) => (s.hand ? 'Noch einen Block dazunehmen' : 'Block herausnehmen'),
     geht: (s, st, k) => st.baute.zustand === 'fertig' && platzFuer(s, 'block', MENGEN.tragen),
     tu: (s, st) => { Object.assign(st.baute, { zustand: 'leer', rest: 0 }); nimm(s, 'block', 1); },
   },
@@ -134,7 +133,7 @@ const AKTIONEN = [
     },
   },
   {
-    id: 'traeger-nehmen', art: 'walzwerk', text: (s) => `${mehrere(nehmbar(s), 'Träger', 'Träger')} nehmen`,
+    id: 'traeger-nehmen', art: 'walzwerk', text: (s, k) => `${mehrere(nehmbar(s), 'Träger', 'Träger')} nehmen${tischVoll(s, k) ? ` (Tisch voll: ${s.walzwerk.traeger} von ${k.walze})` : ''}`,
     geht: (s) => s.walzwerk.traeger > 0 && platzFuer(s, 'traeger', MENGEN.tragen),
     tu: (s) => { const m = nehmbar(s); s.walzwerk.traeger -= m; nimm(s, 'traeger', m); },
   },
@@ -156,6 +155,8 @@ const AKTIONEN = [
 
 // So viele Blöcke gehen beim nächsten Zug durch, und so viele Träger kann man jetzt mitnehmen
 const walzbar = (s, k) => Math.min(tischFrei(s, k), s.walzwerk.bloecke);
+// Es liegen Blöcke bereit, aber die fertigen Träger sind im Weg
+const tischVoll = (s, k) => !motor(s) && s.walzwerk.bloecke > 0 && !tischFrei(s, k);
 const nehmbar = (s) => Math.min(s.walzwerk.traeger, MENGEN.tragen - (s.hand?.menge ?? 0));
 
 // Was kann man an dieser Station gerade tun? (null = nichts)
@@ -183,6 +184,7 @@ export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
   if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest)} s`;
   if (st.art === s.hand?.art && (st.art === 'erz' || st.art === 'kohle')) return `Mehr als ${s.hand.menge} kg kannst du nicht tragen`;
+  if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return `Mehr als ${MENGEN.tragen} Blöcke kannst du nicht tragen`;
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
     if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s`;
@@ -197,7 +199,7 @@ export function hinweisAn(s, st) {
   if (st.art === 'walzmotor') return 'Walzt, was auf dem Tisch liegt';
   if (st.art === 'greifarm') {
     const wege = wegeVonArm(s, st.baute);
-    return wege.length ? `Greifarm: lädt ${wege.map((w) => HOLT[w.art]).filter((w, i, a) => a.indexOf(w) === i).join(' und ')} um` : 'Der Greifarm braucht ein Band, das zum Ziel führt';
+    return wege.length ? `Greifarm: lädt ${wege.map((w) => HOLT[w.art]).filter((w, i, a) => a.indexOf(w) === i).join(' und ')} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
   }
   return null;
 }
@@ -272,6 +274,7 @@ const PLATZ = {
   form: 'Such einen Platz für die Form', ruehrmaschine: 'Stell sie direkt neben den Ofen', walzmotor: 'Stell ihn direkt neben das Walzwerk',
   greifarm: 'Stell ihn neben einen Haufen, eine Form oder das Walzwerk',
 };
+const BAND_REICHT = 6; // so viele Stücke braucht ein kurzes Band höchstens. Vorher rät der Hinweis nicht dazu
 const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
 const zuForm = (f) => `baute-${f.id}`;
 const amHaufen = (s, art) => stationenInReichweite(s.figur, [STATIONEN[art]]).length > 0;
@@ -299,7 +302,7 @@ export function naechsterSchritt(s) {
     case 'traeger': return { ziel: 'seilzug', text: `Bring ${menge > 1 ? 'die' : 'den'} Träger zum Seilzug` };
   }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };
-  if (s.bandstuecke && !s.baender.length && hatBaute(s, 'greifarm')) return { ziel: null, text: 'Verleg dein Förderband: Taste B' };
+  if (darfBand(s) && !s.baender.length && s.geld >= BAND_REICHT * BAND.preis && s.bauten.some((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length)) return { ziel: null, text: 'Zieh ein Band vom Greifarm zum Ziel: Taste B' };
   const nimmMit = { ziel: 'walzwerk', text: s.walzwerk.traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' };
   // Liegen noch Träger im Weg, passt nur ein Teil der Blöcke durch die Walze: erst Platz machen
   const imWeg = !motor(s) && s.walzwerk.traeger && walzbar(s, k) < Math.min(k.walze, s.walzwerk.bloecke);
