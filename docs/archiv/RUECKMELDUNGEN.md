@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.5.0, nach dem ersten Anspielen
+
+- Der Start wirkt viel besser, die neue Anfangsphase war die richtige Entscheidung. Der Ton gefällt.
+- Entscheidung: Das Spiel soll auf die Ich-Perspektive umgestellt werden. So ist man mehr im Spiel, und die Bauteile lassen sich danach besser anpassen. Das ist der nächste Schritt.
+- Beobachtung aus „Put Out The Sun“: Man fängt klein an, das erste Feld bringt eine große Prämie, und davon kann man sich sofort das nächste, stärkere Gerät leisten. So steigert man sich immer weiter. Vielleicht lässt sich das ähnlich nutzen.
+
+**Daraus wurde:** v0.5.1, Entscheidung Nr. 79, Plan für v0.6.0 und Vorschlag für v0.8.0 im Ausblick in `VERSIONEN.md`.
+
 ## 24.12.2026 – Freigabe für v0.5.0 und Notiz zur Grafik
 
 - Der Plan ist freigegeben. Im Mittelpunkt steht nur die Anfangsphase, sie wird immer wieder gespielt.

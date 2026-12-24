@@ -82,3 +82,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 76 | 24.12.2026 | Auf den Walztisch passen nur so viele fertige Träger, wie die Walze auf einmal schafft. | Sonst könnte man 5 Träger sammeln und die Anfangsphase überspringen. |
 | 77 | 24.12.2026 | Die Preise der Anfangsphase sind 10 bis 20 % niedriger als im Plan. | Gemessen: Mit dem begrenzten Tisch hätte es sonst zu lange gedauert. |
 | 78 | 24.12.2026 | Spielstände von vor v0.5.0 beginnen von vorn. | Fast alle Zahlen und Käufe haben sich geändert. |
+| 79 | 24.12.2026 | Das Spiel wird auf die Ich-Perspektive (First Person) umgestellt. Ändert Nr. 5. | Man ist mehr im Spiel, und die Bauteile lassen sich danach gezielt für die Nähe verbessern. |

@@ -8,20 +8,20 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.5.0 vom 24.12.2026 |
+| **Aktuelle Version** | v0.5.1 vom 24.12.2026 (nur Doku, das Spiel ist auf dem Stand von v0.5.0) |
 | **Letzter Schritt** | Die neue Anfangsphase: Erz und Kohle losschlagen, immer besseres Werkzeug, Formen, Ofen und Walze Schritt für Schritt bis 5. Nach etwa 45 bis 60 Minuten öffnet sich das Automatisieren. |
-| **Nächster Schritt** | Tobias spielt die Anfangsphase, danach wird sie nachgebessert, bis sie sitzt. Automatisieren verständlicher machen und die Grafik kommen erst danach. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | v0.6.0: Umstellung auf die Ich-Perspektive (First Person). Der Plan wartet auf Tobias' OK. Danach wird die Grafik aus der Nähe verbessert. Plan und Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff und jeden Schlag, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Anfangsphase:** Fühlt sich das Losschlagen gut an? Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf?
+1. **Anfangsphase:** Der Start wirkt laut Tobias viel besser. Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf?
 2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels
-5. **Grafik:** Wann kommt die nächste Design-Stufe? Vorschlag dazu unter „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md).
+5. **Prämien:** Soll ein fertiger Bauabschnitt am Turm eine Prämie bringen, mit der man sich gleich das nächste Werkzeug kaufen kann? Vorschlag im Ausblick (v0.8.0).
 6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
