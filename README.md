@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.4.3 vom 24.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
+| **Aktuelle Version** | v0.4.4 vom 24.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
 | **Letzter Schritt** | Plan für die Anfangsphase überarbeitet: Erz und Kohle schlägt man los, am Anfang mit vielen Schlägen, mit besserem Werkzeug mit wenigen. Stärke entfällt vorerst. |
 | **Nächster Schritt** | v0.5.0: die neue Anfangsphase. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. Danach v0.6.0 (Förderbänder und Greifarme verständlicher) und v0.7.0 (die Baustelle beleben). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
@@ -17,7 +17,7 @@
 
 ## Offene Fragen
 
-1. **Losschlagen:** Ist das der richtige Hebel für den Anfang?
+1. **Losschlagen:** Fühlt es sich gut an? Zeigt sich beim Spielen von v0.5.0.
 2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels

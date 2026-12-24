@@ -76,3 +76,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 70 | 23.12.2026 | Bandstücke bezahlt man beim Ziehen. Ergänzt Nr. 66. | Weniger Klicks, und man sieht sofort den Preis. |
 | 71 | 23.12.2026 | Greifarme und Maschinen zeigen Eingang und Ausgang. | Man soll sehen, wo ein Band hingehört. |
 | 72 | 24.12.2026 | Stärke kommt vorerst nicht ins Spiel. Ändert Nr. 68. | Die Wege sind kurz, und der Seilzug setzt die Träger an den Turm. Im Pyramidenspiel ist das anders. |
+| 73 | 24.12.2026 | Erz und Kohle schlägt man mit einzelnen Klicks los, erst einmal zum Ausprobieren. Halten schlägt nicht weiter. | Macht den Anfang zäh, und Werkzeug wirkt bei jedem Schlag. Klicken fühlt sich besser an als Halten. |

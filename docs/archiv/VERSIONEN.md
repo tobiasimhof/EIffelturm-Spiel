@@ -6,7 +6,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Ziel:** Der Anfang ist zäh, und jedes neue Werkzeug macht ihn spürbar leichter. Danach kommen Formen, Ofen und Walze, erst dann wird automatisiert. Aus 1 Geld je Gang werden Schritt für Schritt 5.
 
-**Der Hebel: Erz und Kohle muss man losschlagen.** Ein Klick ist ein Schlag. Am Anfang braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug nur noch einen.
+**Der Hebel: Erz und Kohle muss man losschlagen.** Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Am Anfang braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug nur noch einen.
 
 | Was besser wird | Stufen | Preise |
 |---|---|---|
@@ -22,7 +22,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Bei jedem Schlag fliegen Brocken, und ein Balken zeigt, wie viel schon los ist. Besseres Werkzeug klingt kräftiger und bricht größere Stücke.
 - Kurz E legt Blöcke auf den Walztisch, E halten walzt so viele davon, wie die Walze schafft.
 - Die Anzeige zeigt, was noch geht („2 von 3 kg“), und nach einem Kauf steht kurz da, was neu ist.
-- Schnelleres Abkühlen und schnelleres Walzen rücken in die Zeit nach dem ersten Automatisieren.
+- Schnelleres Abkühlen (4 und 3 Sekunden) und schnelleres Walzen rücken in die Zeit nach dem ersten Automatisieren.
+- „Mehr Formen“, „Zu zweit statt einzeln“ und „Schweres Werkzeug“ entfallen. Formen kauft man direkt beim Händler für Werkzeuge, Ofen und Walze verbessert man bei den Upgrades.
+- Greifarme schlagen am Haufen selbst los. Das Automatisieren nimmt einem also genau die Arbeit ab, die am Anfang so mühsam war. Bänder, Greifarme und Maschinen bleiben sonst bis v0.6.0, wie sie sind.
 - Alte Spielstände beginnen von vorn, weil sich fast alle Zahlen ändern.
 
 **Danach, v0.6.0 – Automatisieren verständlich machen**
@@ -35,9 +37,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 **Gemessen für den Plan** (Bot in einer Kopie, Sekunden je Träger)
 - Mit den Zahlen von v0.4.0 bringt besseres Werkzeug allein nichts: 17,0 mit der Hand, 17,2 mit 5 kg. Man wartet nur auf die Form.
 - Mit dem Losschlagen: am Anfang etwa 33, nach vier Werkzeugkäufen etwa 16, am Ende 6.
-- Mit den Preisen oben: erster Kauf nach 1,5 Minuten, längste Pause 3,2 Minuten, zum ersten Mal 5 auf einmal nach 34 Minuten, alles gekauft nach 50 Minuten. Ein Mensch braucht länger.
+- Mit den Preisen oben: erster Kauf nach 1,5 Minuten, längste Pause 3,2 Minuten, zum ersten Mal 5 auf einmal nach 34 Minuten, alles gekauft nach 50 Minuten. Ein Mensch braucht länger. Schlägt man fast doppelt so schnell wie der Bot, sind es 45 Minuten.
 - Verworfen: weitere Wege und 2 kg je Block. Das macht den Anfang auch zäh, aber nur durch mehr Laufen.
 - Noch nicht gemessen: wie es mit dem Automatisieren danach weitergeht.
+
+## v0.4.4 – Losschlagen nur mit Klicken (24.12.2026, nur Doku)
+
+- Im Plan für v0.5.0 festgelegt: Ein Klick ist ein Schlag, Halten schlägt nicht weiter. Dazu geklärt, was aus den alten Upgrades und den Greifarmen wird.
+- Geprüft: Der Anfang bleibt auch bei sehr schnellem Klicken zäh genug. Am Spiel wurde nichts geändert.
 
 ## v0.4.3 – Der Hebel für den Anfang (24.12.2026, nur Doku)
 

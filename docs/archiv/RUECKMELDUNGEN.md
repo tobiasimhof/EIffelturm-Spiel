@@ -2,6 +2,12 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zum Losschlagen
+
+- Das Losschlagen soll ausprobiert werden, aber nur mit Klicken, nicht mit Halten.
+
+**Daraus wurde:** v0.4.4, Entscheidung Nr. 73.
+
 ## 24.12.2026 – zum zweiten Plan für v0.5.0
 
 - Stärke muss nicht sein. Im Pyramidenspiel passt sie zu weiten Wegen und vielen Blöcken, hier sind die Wege kurz und das Seil setzt die Träger.
