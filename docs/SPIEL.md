@@ -95,6 +95,8 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
+**Offen:** Ob der Park noch kommt, ist nicht entschieden. Stärke ist vorerst gestrichen, weil die Wege kurz sind.
+
 Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP statt Geld.
 
 - Jeder Wert hat sein eigenes Level: zum Beispiel **Stärke** (mehr Träger tragen), **Ausdauer** (schneller laufen), **Geschick** (schneller arbeiten und platzieren).

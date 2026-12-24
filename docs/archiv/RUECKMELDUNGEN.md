@@ -2,6 +2,13 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zum zweiten Plan für v0.5.0
+
+- Stärke muss nicht sein. Im Pyramidenspiel passt sie zu weiten Wegen und vielen Blöcken, hier sind die Wege kurz und das Seil setzt die Träger.
+- Beim Werkzeug noch unsicher. Gesucht ist ein Hebel, der das Spiel am Anfang sehr zäh macht und durch Werkzeug besser wird.
+
+**Daraus wurde:** v0.4.3, Entscheidung Nr. 72, überarbeiteter Plan für v0.5.0 mit dem Losschlagen.
+
 ## 23.12.2026 – zum ersten Plan für v0.5.0
 
 - Wofür der Greifarm da ist, war nicht klar. Bänder werden wohl erst mit den Maschinen richtig nützlich.
