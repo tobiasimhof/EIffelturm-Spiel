@@ -5,11 +5,10 @@ import { BAUARTEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
 import { wegeVonArm } from '../regeln/transport.js';
 import { greifarm } from './baender.js';
-import { kasten, rolle, modell, zahnrad, stoffEisen } from './formen.js';
+import { kasten, modell } from './formen.js';
+import { ruehrmaschine, walzmotor } from './maschinen.js';
 import { glut, hof, schein, standschatten } from './stoffe.js';
-import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
-
-const KUPFER = '#c07a4f', GRUEN = '#5f7f6a';
+import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
 
 const FORMSAND = '#a98a5c', MULDE = '#7d6340';
 function form() {
@@ -53,44 +52,6 @@ function form() {
   };
 }
 
-// Kleine Dampfmaschine: Kessel, Schornstein, Schwungrad. Beide Maschinen sind so gebaut.
-function dampfmaschine({ breite, kessel, farbe, raeder }) {
-  const g = new THREE.Group(), b = breite / 2;
-  g.add(modell([
-    { g: kasten(breite, 0.12, 0.9), f: HOLZ2, p: [0, 0.06, 0] },
-    { g: kasten(breite - 0.1, 0.1, 0.12), f: EISEN2, p: [0, 0.17, 0.3] },
-    { g: kasten(breite - 0.1, 0.1, 0.12), f: EISEN2, p: [0, 0.17, -0.3] },
-    { g: rolle(0.27, kessel, 18), f: farbe, r: [0, 0, Math.PI / 2], p: [0, 0.52, -0.08] },
-    { g: rolle(0.285, 0.05, 18), f: MESSING, r: [0, 0, Math.PI / 2], p: [-kessel * 0.32, 0.52, -0.08] },
-    { g: rolle(0.285, 0.05, 18), f: MESSING, r: [0, 0, Math.PI / 2], p: [kessel * 0.32, 0.52, -0.08] },
-    { g: kasten(0.09, 0.2, 0.42), f: EISEN2, p: [-kessel * 0.32, 0.24, -0.08] }, { g: kasten(0.09, 0.2, 0.42), f: EISEN2, p: [kessel * 0.32, 0.24, -0.08] },
-    { g: rolle(0.085, 0.03, 14), f: MESSING, r: [Math.PI / 2, 0, 0], p: [b - 0.28, 0.96, -0.05] }, { g: rolle(0.07, 0.034, 14), f: '#f4ead5', r: [Math.PI / 2, 0, 0], p: [b - 0.28, 0.96, -0.047] }, // Druckmesser
-    { g: rolle(0.075, 0.6, 8), f: EISEN, p: [-b + 0.24, 1.0, -0.08] },
-    { g: rolle(0.09, 0.08, 8, 0.12), f: EISEN2, p: [-b + 0.24, 1.32, -0.08] },
-    { g: rolle(0.05, 0.12, 8), f: MESSING, p: [b - 0.28, 0.84, -0.08] },
-  ], stoffEisen));
-  const drehen = raeder.map((x) => {
-    const halter = modell([{ g: zahnrad(0.225, 14, 0.07), f: '#6f6d7c' }, { g: rolle(0.045, 0.1, 10), f: MESSING, r: [Math.PI / 2, 0, 0] }], stoffEisen);
-    halter.position.set(x, 0.5, 0.36);
-    g.add(halter);
-    return halter;
-  });
-  const kolben = modell([{ g: kasten(0.34, 0.06, 0.06), f: '#c9c7d6' }, { g: rolle(0.05, 0.08, 8), f: MESSING, r: [Math.PI / 2, 0, 0], p: [0.16, 0, 0] }], stoffEisen);
-  kolben.position.set(0, 0.5, 0.45);
-  g.add(kolben);
-  g.add(standschatten([[0, 0, breite, 0.9]]));
-  let w = 0;
-  return {
-    gruppe: g,
-    rauch: new THREE.Vector3(-b + 0.24, 1.4, -0.08),
-    zeige(_, laeuft, dt) {
-      if (laeuft) w += dt * 5;
-      drehen.forEach((d, i) => { d.rotation.z = i ? -w - 0.3 : w; });
-      kolben.position.x = Math.sin(w) * 0.12;
-    },
-  };
-}
-
 // Balken in der Welt, der sich immer zur Kamera dreht
 const HINTEN = new THREE.MeshBasicMaterial({ color: '#43352e', fog: false }), FUELLUNG = new THREE.MeshBasicMaterial({ color: '#ffb347', fog: false });
 export function weltBalken() {
@@ -115,14 +76,12 @@ export function weltBalken() {
   };
 }
 
-export function baueBauten(waren) {
+// anlagen: die Modelle der Anlagen. Maschinen hängen an ihrer und wandern so mit
+export function baueBauten(waren, anlagen) {
   const gruppe = new THREE.Group(), steht = new Map();
-  const NEU = {
-    form,
-    ruehrmaschine: () => dampfmaschine({ breite: 0.9, kessel: 0.6, farbe: KUPFER, raeder: [0.1] }),
-    walzmotor: () => dampfmaschine({ breite: 1.3, kessel: 0.95, farbe: GRUEN, raeder: [-0.2, 0.22] }),
-    greifarm: () => greifarm(waren),
-  };
+  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren) };
+  // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
+  const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
   const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.55, depthWrite: false });
   const schlecht = new THREE.MeshBasicMaterial({ color: '#d5452c', transparent: true, opacity: 0.5, depthWrite: false });
@@ -145,17 +104,19 @@ export function baueBauten(waren) {
     gruppe,
     // ort: wohin man gerade zielt, oder null. rauch(p): Rauchwolke an dieser Stelle
     zeige(s, dt, { ort, kamera, laeuft, rauch }) {
-      for (const [id, m] of steht) if (!s.bauten.includes(m.baute)) { gruppe.remove(m.gruppe, m.balken.gruppe); steht.delete(id); }
+      for (const [id, m] of steht) if (!s.bauten.includes(m.baute)) { m.gruppe.removeFromParent(); m.balken.gruppe.removeFromParent(); steht.delete(id); }
       for (const b of s.bauten) {
         let m = steht.get(b.id);
         if (!m || m.baute !== b) {
-          if (m) gruppe.remove(m.gruppe, m.balken.gruppe);
+          if (m) { m.gruppe.removeFromParent(); m.balken.gruppe.removeFromParent(); }
           m = { ...NEU[b.art](), baute: b, balken: weltBalken() };
-          gruppe.add(m.gruppe, m.balken.gruppe);
+          (anlagen[BAUARTEN[b.art].an] ?? gruppe).add(m.gruppe);
+          gruppe.add(m.balken.gruppe);
           steht.set(b.id, m);
         }
-        m.gruppe.position.set(b.x, 0, b.z);
-        m.gruppe.rotation.y = b.dreh ? Math.PI / 2 : 0;
+        const { an: fest, plaetze } = BAUARTEN[b.art];
+        if (fest) { const [x, z] = plaetze[b.nr ?? 0]; m.gruppe.position.set(x, 0, z); m.gruppe.scale.x = spiegel(b.nr); }
+        else { m.gruppe.position.set(b.x, 0, b.z); m.gruppe.rotation.y = b.dreh ? Math.PI / 2 : 0; }
         const an = !!laeuft[b.art];
         m.zeige(b, an, dt, b.art === 'greifarm' ? wegeVonArm(s, b) : undefined);
         if (an && m.rauch) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
@@ -174,7 +135,8 @@ export function baueBauten(waren) {
         o.visible = !!ort && s.bau?.baute.art === art;
         if (!o.visible) continue;
         o.position.set(ort.x, 0, ort.z);
-        o.rotation.y = s.bau.dreh ? Math.PI / 2 : 0;
+        o.rotation.y = (ort.dreh ?? 0) * Math.PI / 2;
+        o.scale.x = spiegel(ort.nr);
         const stoff = ort.passt ? gut : schlecht;
         o.traverse((k) => { if (k.isInstancedMesh) k.visible = false; else if (k.isMesh) { k.material = stoff; k.castShadow = false; } });
       }

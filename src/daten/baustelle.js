@@ -3,31 +3,49 @@
 
 export const PFEILER = { x: 2.6, z: -10.6, halb: 4 }; // Mitte und halbe Breite des ersten Pfeilers am Boden
 
-// Feste Stationen. Formen und Maschinen stehen im Spielstand, weil man sie verschieben kann.
-export const STATIONEN = {
-  erz: { art: 'erz', name: 'Erzhaufen', x: -7, z: 1.3, r: 1.05, h: 0.9 },
-  kohle: { art: 'kohle', name: 'Kohlehaufen', x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
-  ofen: { art: 'ofen', name: 'Ofen', x: -3.4, z: -1.4, b: 1.9, t: 1.6, h: 1.8 },
-  walzwerk: { art: 'walzwerk', name: 'Walzwerk', x: 2.3, z: -1.3, b: 1.7, t: 1.2, h: 1.3 },
-  seilzug: { art: 'seilzug', name: 'Seilzug', x: 0.7, z: -4.9, b: 1.3, t: 0.9, h: 0.8 },
-  werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  hantel: { art: 'hantel', name: 'Trainingspark', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
+// Die großen Anlagen mit ihrem Platz am Anfang. Man kann sie verschieben und drehen, dann steht der neue Platz im Spielstand.
+// rein: Bandstücke, von denen aus ein Förderband hineinführt, raus: wo etwas herauskommt. Beides von der Mitte aus
+// gesehen, solange nichts gedreht ist: x, z und die Richtung nach außen. wen: für „Such einen Platz für …“
+const AM_ANFANG = {
+  erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', x: -7, z: 1.3, r: 1.05, h: 0.9 },
+  kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
+  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]] },
+  walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
+  seilzug: { art: 'seilzug', name: 'Seilzug', wen: 'den Seilzug', x: 0.5, z: -4.75, b: 1.3, t: 0.9, h: 0.8, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] },
+  werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  hantel: { art: 'hantel', name: 'Trainingspark', wen: 'den Trainingspark', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
 };
-for (const [id, st] of Object.entries(STATIONEN)) st.schluessel = id; // so heißt sie in den Regeln
+
+// Um so viele Vierteldrehungen gedreht (gegen den Uhrzeigersinn, von oben gesehen)
+export const gedreht = (x, z, dreh) => [[x, z], [z, 0 - x], [0 - x, 0 - z], [0 - z, x]][dreh];
+
+// Eine Anlage an diesem Platz, so wie die Regeln eine Station sehen.
+// rein: zelle = Bandstück davor, ort = wohin ein Greifarm ablegt. raus: ort = woher er nimmt. n = Richtung nach außen
+export function aufgestellt(id, { x, z, dreh = 0 }) {
+  const { rein = [], raus = [], ...st } = AM_ANFANG[id], quer = dreh % 2 === 1;
+  const aufPlatz = (dx, dz) => { const [a, b] = gedreht(dx, dz, dreh); return [x + a, z + b]; };
+  const drin = (dx, dz, nx, nz) => { const weg = nx ? Math.abs(dx) - st.b / 2 + 0.25 : Math.abs(dz) - st.t / 2 + 0.25; return aufPlatz(dx - nx * weg, dz - nz * weg); };
+  const seite = ([dx, dz, nx, nz]) => ({ zelle: aufPlatz(dx, dz), ort: drin(dx, dz, nx, nz), n: gedreht(nx, nz, dreh) });
+  return {
+    ...st, schluessel: id, x, z, dreh, ...(st.r ? {} : { b: quer ? st.t : st.b, t: quer ? st.b : st.t }),
+    rein: rein.map(seite), raus: raus.map(seite),
+  };
+}
+
+export const STATIONEN = Object.fromEntries(Object.entries(AM_ANFANG).map(([id, st]) => [id, aufgestellt(id, st)]));
 
 // Die vier Steinsockel des Pfeilers sind nur im Weg, dazwischen kann man durchlaufen
 export const SOCKEL = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b], i) => ({
   schluessel: `sockel-${i}`, art: 'stein', x: PFEILER.x + a * (PFEILER.halb - 0.45), z: PFEILER.z + b * (PFEILER.halb - 0.45), b: 1.7, t: 1.7, h: 0.6,
 }));
 
-export const FEST = [...Object.values(STATIONEN), ...SOCKEL];
-
-// Was man selbst hinstellt. neben: muss direkt an dieser Station stehen, aber nicht davor.
+// Was man kauft und selbst hinstellt. an: gehört fest zu dieser Anlage und wandert mit ihr.
+// plaetze: wo es dort stehen kann (von der Mitte aus, die Anlage nicht gedreht). drin: braucht keinen eigenen Platz am Boden
 export const BAUARTEN = {
   form: { name: 'Form', b: 1.5, t: 0.7, h: 0.3 },
-  ruehrmaschine: { name: 'Rührmaschine', b: 0.9, t: 0.9, h: 1.3, neben: 'ofen' },
-  walzmotor: { name: 'Walzmotor', b: 1.3, t: 0.9, h: 1.3, neben: 'walzwerk' },
+  ruehrmaschine: { name: 'Rührmaschine', b: 0.42, t: 0.42, h: 1, an: 'ofen', plaetze: [[-1.26, 0.5], [1.26, 0.5]] },
+  walzmotor: { name: 'Walzmotor', b: 0.36, t: 0.36, h: 1, an: 'walzwerk', plaetze: [[0.66, -0.4]], drin: true },
   greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
 };
 

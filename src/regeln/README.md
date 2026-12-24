@@ -4,9 +4,11 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 
 - `spiel.js`: Herstellung vom Erz bis zum Geld, Hinweis auf den nächsten Schritt
 - `ausbau.js`: kaufen, freischalten, was man dadurch kann
-- `bauen.js`: Formen und Maschinen hinstellen und umstellen
+- `anlagen.js`: wo die großen Anlagen gerade stehen, und ihr Raster beim Umstellen
+- `bauen.js`: Formen, Maschinen und ganze Anlagen hinstellen und umstellen
+- `einrasten.js`: Formen in einer Linie, Hilfslinien
 - `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, umladen
-- `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile am Boden
+- `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile und Tafeln am Boden
 - `training.js`: Trainingspark: Zeiger, grüner Bereich, XP und Stärke
 - `turmbau.js`: welche Teile sitzen, Geld dafür, Prämie für fertige Bauabschnitte
 - `einsetzen.js`: welches Teil man meint, ob man herankommt und wo der Pfeil hinzeigt
@@ -14,5 +16,6 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `bewegung.js`: Hindernisse und was in Reichweite ist
 - `blick.js`: worauf man schaut, welche Station man damit meint
 - `speichern.js`: Spielstand in Text und zurück
+- `umzug.js`: ältere Spielstände an die neuen Plätze und Eingänge anpassen
 
 Arbeiter und Bestzeit kommen später dazu.

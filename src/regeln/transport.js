@@ -1,23 +1,36 @@
 // Förderbänder und Greifarme: verlegen, aufheben und alles, was darauf fährt
 //
 // Ein Band ist eine Reihe von Bandstücken im Raster. ware[0] ist am weitesten vorn,
-// „ort“ zählt in Bandstücken ab dem Anfang. Am Ende fällt alles in die Station daneben oder auf das nächste Band.
+// „ort“ zählt in Bandstücken ab dem Anfang. In eine Station führt es nur an einem ihrer Eingänge (rein in baustelle.js),
+// sonst am Ende auf das nächste Band.
 // Ein Greifarm nimmt nur etwas, wenn es auch irgendwo ankommt und dort gebraucht wird. So staut sich nichts.
 
 import { BAND } from '../daten/werte.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { darfBand, koennen } from './ausbau.js';
-import { GIBT, NUR_KELLE, alleStationen, amOfen, quellenBei, rette, zelleFrei } from './bauen.js';
+import { GIBT, NUR_KELLE, alleStationen, anOfen, quellenBei, rette, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
 import { ziehHoch } from './turmbau.js';
 
 export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], seilzug: ['traeger'] };
 const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
 export const zumZiel = (art) => ZUM[Object.keys(NIMMT).find((st) => NIMMT[st].includes(art))];
-const ENDE_NAH = 0.8, ARM_WEIT = 1; // so weit reichen das Bandende und der Greifarm
+export const ARM_WEIT = 1; // so weit reicht der Greifarm
+const HINEIN = 0.8; // so viele Bandstücke fahren die Waren am Eingang einer Station noch weiter
 const TISCH_VOLL = 8; // Blöcke, die am Walzwerk warten dürfen
 const Z = BAND.zelle;
 const weit = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const gleich = (a, b) => weit(a, b) < 1e-6;
+
+// Der Eingang einer Station, vor dem dieses Bandstück liegt
+function eingangBei(stationen, c, arten = null) {
+  for (const st of stationen) {
+    if (!NIMMT[st.art] || (arten && !NIMMT[st.art].some((art) => arten.includes(art)))) continue;
+    const rein = st.rein.find((e) => gleich(e.zelle, c));
+    if (rein) return { st, ...rein };
+  }
+  return null;
+}
 
 // ---------- Wer ist mit wem verbunden? ----------
 
@@ -26,14 +39,14 @@ function netz(s) {
   const alt = gemerkt.get(s);
   if (alt && alt.bauten === s.bauten && alt.n === s.bauten.length && alt.baender === s.baender && alt.m === s.baender.length && alt.umbau === s.umbau) return alt;
   const stationen = alleStationen(s);
-  const ziele = (x, z, max) => stationen.filter((st) => NIMMT[st.art]).map((st) => ({ st, d: abstandZu(st, x, z).d })).filter((e) => e.d <= max).sort((a, b) => a.d - b.d).map((e) => e.st);
+  const ziele = (x, z) => stationen.filter((st) => NIMMT[st.art]).flatMap((st) => st.rein.map((e) => ({ st, ort: e.ort, d: weit(e.ort, [x, z]) }))).filter((e) => e.d <= ARM_WEIT).sort((a, b) => a.d - b.d);
   const enden = new Map();
   for (const b of s.baender) {
-    const ende = b.zellen.at(-1), dort = ziele(...ende, ENDE_NAH);
-    // Kein Ziel in der Nähe: Führt ein anderes Band weiter?
+    const ende = b.zellen.at(-1), rein = eingangBei(stationen, ende), dort = rein ? [rein.st] : [];
+    // Kein Eingang: Führt ein anderes Band weiter?
     let weiter = null;
-    for (const o of s.baender) if (o !== b) o.zellen.forEach((c, i) => { const d = weit(c, ende); if (d < Z * 1.1 && (!weiter || i < weiter.i)) weiter = { band: o, i }; });
-    enden.set(b, { dort, weiter });
+    if (!rein) for (const o of s.baender) if (o !== b) o.zellen.forEach((c, i) => { const d = weit(c, ende); if (d < Z * 1.1 && (!weiter || i < weiter.i)) weiter = { band: o, i }; });
+    enden.set(b, { dort, rein, weiter });
   }
   const n = { bauten: s.bauten, n: s.bauten.length, baender: s.baender, m: s.baender.length, umbau: s.umbau, enden, arme: [], vor: new Map() };
   // Setzt ein Band genau am Anfang eines anderen an, fahren die Waren dort ohne Sprung weiter
@@ -44,8 +57,8 @@ function netz(s) {
     const wege = [];
     for (const von of quellenBei(s, b.x, b.z)) {
       const art = GIBT[von.art];
-      const station = ziele(b.x, b.z, ARM_WEIT).find((st) => st.schluessel !== von.schluessel && NIMMT[st.art].includes(art));
-      if (station) { wege.push({ von, art, station, nach: [station.x, station.z] }); continue; }
+      const ziel = ziele(b.x, b.z).find(({ st }) => st.schluessel !== von.schluessel && NIMMT[st.art].includes(art));
+      if (ziel) { wege.push({ von, art, station: ziel.st, nach: ziel.ort }); continue; }
       const stellen = s.baender.filter((o) => fuehrt(o, art)).flatMap((band) => band.zellen.map((c, i) => ({ band, i, nach: c, d: weit(c, [b.x, b.z]) }))).filter((c) => c.d <= ARM_WEIT).sort((x, y) => x.d - y.d);
       if (stellen.length) wege.push({ von, art, ...stellen[0] });
     }
@@ -75,10 +88,11 @@ function hinweiseFuer(s, n) {
   return aus;
 }
 export const bandHinweise = (s) => netz(s).hinweise;
-// Die Nachbarn eines Bandes: das Bandstück davor und das danach, wenn dort ein anderes Band anschließt
+// Die Nachbarn eines Bandes: das Bandstück davor und das danach, wenn dort ein anderes Band anschließt.
+// rein: An seinem Ende geht es in eine Station, { st, zelle, n (nach außen) }
 export function anschlussVon(s, band) {
-  const n = netz(s), { dort, weiter } = n.enden.get(band);
-  return { vor: n.vor.get(band)?.zellen.at(-1) ?? null, nach: !dort.length && weiter ? weiter.band.zellen[weiter.i] : null, seitlich: !dort.length && weiter?.i > 0 ? weiter : null };
+  const n = netz(s), { dort, rein, weiter } = n.enden.get(band);
+  return { vor: n.vor.get(band)?.zellen.at(-1) ?? null, nach: !dort.length && weiter ? weiter.band.zellen[weiter.i] : null, seitlich: !dort.length && weiter?.i > 0 ? weiter : null, rein };
 }
 export const laeuftAllein = (s) => netz(s).allein;
 export const wegeVonArm = (s, baute) => netz(s).arme.find((a) => a.baute === baute)?.wege ?? [];
@@ -125,14 +139,15 @@ export function laufeTransport(s, dt) {
   const n = netz(s);
   if (!s.baender.length && !n.arme.length) return;
   for (const b of s.baender) {
-    let vor = b.zellen.length - 1 + BAND.abstand;
+    const { dort, rein, weiter } = n.enden.get(b), ende = b.zellen.length - 1 + (rein ? HINEIN : 0);
+    let vor = ende + BAND.abstand;
     for (const w of b.ware) {
       w.ort = Math.max(w.ort, Math.min(w.ort + BAND.tempo * dt, vor - BAND.abstand));
       vor = w.ort;
     }
     const kopf = b.ware[0];
-    if (!kopf || kopf.ort < b.zellen.length - 1 - 1e-6) continue;
-    const { dort, weiter } = n.enden.get(b), st = dort.find((x) => NIMMT[x.art].includes(kopf.art));
+    if (!kopf || kopf.ort < ende - 1e-6) continue;
+    const st = dort.find((x) => NIMMT[x.art].includes(kopf.art));
     if (st ? gibAb(s, st, kopf.art) : weiter && (n.vor.get(weiter.band) === b ? legeAuf(weiter.band, -1, kopf.art) : legeAuf(weiter.band, weiter.i, kopf.art, b.zellen.at(-1)))) b.ware.shift();
   }
   if (!n.arme.length) return;
@@ -156,47 +171,81 @@ export function laufeTransport(s, dt) {
 
 // ---------- Verlegen und aufheben ----------
 
-const raster = (w) => Math.round(w / Z) * Z;
+const raster = (w) => Math.round(w / Z) * Z + 0; // + 0: aus -0 wird 0
 
 // Hier hört ein Band im Freien auf, man kann es also verlängern
-const loseEnden = (s) => { const { enden } = netz(s); return s.baender.filter((b) => !enden.get(b).dort.length && !enden.get(b).weiter).map((b) => b.zellen.at(-1)); };
+const loseBaender = (s) => { const { enden } = netz(s); return s.baender.filter((b) => !enden.get(b).dort.length && !enden.get(b).weiter); };
 const nebeneinander = (a, b) => Math.abs(weit(a, b) - Z) < 1e-6;
+export const armBei = (s, c) => s.bauten.find((b) => b.art === 'greifarm' && weit(c, [b.x, b.z]) <= ARM_WEIT) ?? null;
 
-// Das nächste freie Bandstück zu dem Punkt, auf den man zeigt. Es rastet neben Greifarmen und losen Enden (Anfang)
-// und neben Stationen (Ende) gern ein. null, wenn dort nirgends Platz ist.
+// Was fährt auf einem Band, das hier anfängt? null, wenn es noch niemand weiß
+function artenAb(s, c) {
+  const arten = s.bauten.filter((b) => b.art === 'greifarm' && weit(c, [b.x, b.z]) <= ARM_WEIT).flatMap((b) => quellenBei(s, b.x, b.z).map((st) => GIBT[st.art]));
+  return arten.length ? arten : null;
+}
+export const artenBeimZiehen = (s) => (s.bandbau?.von ? artenAb(s, s.bandbau.band?.zellen[0] ?? s.bandbau.von) : null);
+
+// Das nächste freie Bandstück zu dem Punkt, auf den man zeigt. Neben Greifarmen rastet es gern ein.
+// ende: Zeigt man auf eine Station, ist es das vor ihrem nächsten freien Eingang. null, wenn dort nirgends Platz ist
 export function bandZelle(s, x, z, ende = false) {
+  if (ende) {
+    const arten = artenBeimZiehen(s);
+    const eingaenge = alleStationen(s).filter((st) => NIMMT[st.art] && (!arten || NIMMT[st.art].some((art) => arten.includes(art)))).flatMap((st) => {
+      const anStation = abstandZu(st, x, z).d;
+      return st.rein.map((e) => ({ c: e.zelle, d: weit(e.zelle, [x, z]), gemeint: anStation < 0.5 || weit(e.zelle, [x, z]) < 0.7 }));
+    }).filter((e) => e.gemeint && (zelleFrei(s, ...e.c) || (s.bandbau?.von && gleich(e.c, s.bandbau.von)))).sort((a, b) => a.d - b.d);
+    if (eingaenge.length) return eingaenge[0].c;
+  }
   let beste = null, wert = Infinity;
-  const arme = s.bauten.filter((b) => b.art === 'greifarm'), ziele = alleStationen(s).filter((st) => NIMMT[st.art]), lose = ende ? s.baender.map((b) => b.zellen[0]) : loseEnden(s);
+  const arme = ende ? [] : s.bauten.filter((b) => b.art === 'greifarm');
   for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
     const c = [raster(x) + i * Z, raster(z) + j * Z], d = weit(c, [x, z]);
     if (d > 1.9 || d - 0.5 >= wert) continue;
-    const gern = ende ? ziele.some((st) => abstandZu(st, ...c).d <= ENDE_NAH) : arme.some((a) => weit(c, [a.x, a.z]) <= ARM_WEIT);
-    const passend = gern || lose.some((e) => nebeneinander(e, c));
-    const w = d - (passend ? 0.5 : 0);
-    if (w < wert && zelleFrei(s, ...c)) { beste = c; wert = w; }
+    const w = d - (arme.some((a) => weit(c, [a.x, a.z]) <= ARM_WEIT) ? 0.5 : 0);
+    // Zeigt man auf das Ende des eigenen Bandes, bleibt es dabei
+    if (w < wert && (zelleFrei(s, ...c) || (ende && s.bandbau?.band && gleich(c, s.bandbau.von)))) { beste = c; wert = w; }
   }
   return beste;
 }
+// Wo ein Band anfängt: Zeigt man auf ein loses Ende, geht es dort weiter. { zelle, band (nur dann) } oder null
+export function bandAnfang(s, x, z) {
+  const nah = loseBaender(s).map((band) => ({ band, zelle: band.zellen.at(-1), d: weit(band.zellen.at(-1), [x, z]) })).filter((e) => e.d < 0.75).sort((a, b) => a.d - b.d)[0];
+  if (nah) return { zelle: nah.zelle, band: nah.band };
+  const zelle = bandZelle(s, x, z);
+  return zelle && { zelle, band: null };
+}
 
-// Sucht den Weg für ein Band: kurz und mit wenigen Ecken, um alles herum.
-// geht: Es kann verlegt werden. preis: was es kostet. grund: warum es nicht geht (weg, geld, kurz)
+// Sucht den Weg für ein Band: kurz und mit wenigen Ecken, um alles herum. In einen Eingang führt es möglichst gerade hinein.
+// band: das Band, das dabei länger wird. Dann ist „von“ sein letztes Stück und schon bezahlt.
+// geht: Es kann verlegt werden. preis: was es kostet. grund: warum es nicht geht (weg, geld, kurz).
+// rein: Es endet an einem Eingang, das ist dort die Richtung nach außen
 const RICHTUNGEN = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-export function bandWeg(s, von, bis) {
+const nr = (c) => `${Math.round(c[0] / Z)},${Math.round(c[1] / Z)}`;
+export function bandWeg(s, von, bis, band = null) {
   if (!von || !bis) return { zellen: von ? [von] : [], geht: false, grund: 'weg' };
-  if (von[0] === bis[0] && von[1] === bis[1]) return { zellen: [von], geht: false, grund: 'kurz' };
-  const nr = (c) => `${Math.round(c[0] / Z)},${Math.round(c[1] / Z)}`, frei = new Map();
+  if (gleich(von, bis) && band) return { zellen: [von], geht: false, grund: 'kurz' };
+  const rein = eingangBei(alleStationen(s), bis), hinein = rein ? RICHTUNGEN.findIndex(([dx, dz]) => dx === -rein.n[0] && dz === -rein.n[1]) : -1;
+  const z = band?.zellen ?? [], start = z.length > 1 ? RICHTUNGEN.findIndex(([dx, dz]) => gleich([z.at(-2)[0] + dx * Z, z.at(-2)[1] + dz * Z], von)) : -1;
+  const zellen = gleich(von, bis) ? [von] : (hinein >= 0 && sucheWeg(s, von, bis, start, hinein)) || sucheWeg(s, von, bis, start);
+  if (!zellen) return { zellen: [von, bis], geht: false, grund: 'weg' };
+  const preis = (zellen.length - (band ? 1 : 0)) * BAND.preis, geht = preis <= s.geld;
+  return { zellen, preis, geht, grund: geht ? null : 'geld', rein: rein?.n ?? null };
+}
+// start: Richtung, in der das Band schon läuft. hinein: In dieser Richtung muss es ankommen (sonst -1)
+function sucheWeg(s, von, bis, start = -1, hinein = -1) {
+  const frei = new Map(), ziel = nr(bis);
   const istFrei = (c) => { const k = nr(c); if (!frei.has(k)) frei.set(k, zelleFrei(s, ...c)); return frei.get(k); };
-  const faecher = [[{ c: von, r: -1, vor: null }]], fertig = new Set(), ziel = nr(bis);
+  const faecher = [[{ c: von, r: start, vor: null }]], fertig = new Set();
   for (let kosten = 0; kosten < faecher.length && kosten < 400; kosten++) {
     for (const k of faecher[kosten] ?? []) {
       const id = `${nr(k.c)},${k.r}`;
       if (fertig.has(id)) continue;
       fertig.add(id);
       if (nr(k.c) === ziel) {
+        if (hinein >= 0 && k.r !== hinein) continue;
         const zellen = [];
         for (let p = k; p; p = p.vor) zellen.unshift(p.c);
-        const preis = zellen.length * BAND.preis, geht = preis <= s.geld;
-        return { zellen, preis, geht, grund: geht ? null : 'geld' };
+        return zellen;
       }
       RICHTUNGEN.forEach(([dx, dz], r) => {
         const c = [k.c[0] + dx * Z, k.c[1] + dz * Z];
@@ -205,62 +254,75 @@ export function bandWeg(s, von, bis) {
       });
     }
   }
-  return { zellen: [von, bis], geht: false, grund: 'weg' };
+  return null;
 }
 
+// Beim Ziehen: { von: Stelle, an der es weitergeht (null: noch nicht angefangen), band: das Band, das dort endet }
 export function beginneBand(s) {
   if (s.bau || s.bandbau || !darfBand(s)) return false;
-  s.bandbau = { von: null };
+  s.bandbau = { von: null, band: null };
   s.arbeit = null;
   return true;
 }
+export function setzeAnfang(s, anfang) { if (s.bandbau && anfang) Object.assign(s.bandbau, { von: anfang.zelle, band: anfang.band }); }
 
-export function legeBand(s, von, bis) {
-  const weg = bandWeg(s, von, bis);
+// Verlegt das Stück bis dorthin. Danach geht es am Ende gleich weiter, außer das Band ist schon am Ziel.
+// anBand: Man zeigt auf ein anderes Band, dort soll dieses enden
+export function legeBand(s, von, bis, anBand = false) {
+  let band = s.bandbau?.band ?? null;
+  const weg = bandWeg(s, von, bis, band);
   if (!weg.geht) return false;
   s.geld -= weg.preis;
-  s.baender.push({ id: s.naechsteId++, zellen: weg.zellen, ware: [] });
-  s.bandbau = null;
+  if (band) band.zellen.push(...weg.zellen.slice(1));
+  else s.baender.push(band = { id: s.naechsteId++, zellen: weg.zellen, ware: [] });
   s.umbau++;
+  const { dort, weiter } = netz(s).enden.get(band);
+  s.bandbau = dort.length || (anBand && weiter) ? null : { von: band.zellen.at(-1), band };
   s.ereignisse.push({ typ: 'hingestellt', geld: -weg.preis });
   return true;
 }
 
-// Das Geld für jedes Bandstück kommt zurück, und was darauf lag, geht nicht verloren
-export function hebeBandAuf(s, band) {
+// Nimmt beim Verlegen das letzte Stück wieder weg
+export function nimmZurueck(s) {
+  const band = s.bandbau?.band;
+  if (!band) { s.bandbau = null; return; }
+  s.bandbau = null;
+  hebeBandAuf(s, band, band.zellen.length - 1);
+  s.bandbau = s.baender.includes(band) ? { von: band.zellen.at(-1), band } : { von: null, band: null };
+}
+
+// Nimmt ein Band auf, ganz oder ab einem Stück bis zum Ende. Das Geld kommt zurück, und was darauf lag, geht nicht verloren
+export function hebeBandAuf(s, band, ab = 0) {
   const i = s.baender.indexOf(band);
   if (i < 0 || s.bau || s.bandbau) return false;
-  s.baender.splice(i, 1);
-  const preis = band.zellen.length * BAND.preis;
+  const preis = (band.zellen.length - ab) * BAND.preis, weg = (w) => w.ort > ab - 1 + 1e-6;
+  for (const w of band.ware) if (weg(w)) rette(s, w.art);
+  if (ab > 0) { band.ware = band.ware.filter((w) => !weg(w)); band.zellen.length = ab; } else s.baender.splice(i, 1);
   s.geld += preis;
-  for (const w of band.ware) rette(s, w.art);
   s.umbau++;
   s.ereignisse.push({ typ: 'aufgehoben', geld: preis });
   return true;
 }
 
-// Das nächste Band an dieser Stelle. Ohne Angabe da, wo die Figur steht
+// Das nächste Bandstück an dieser Stelle: { band, nr (das wievielte), d }. Ohne Angabe da, wo die Figur steht
 export function bandHier(s, stelle = [s.figur.x, s.figur.z], reichweite = 0.8) {
   let nah = null, d = reichweite;
-  for (const band of s.baender) for (const c of band.zellen) { const w = weit(c, stelle) - Z / 2; if (w < d) { d = w; nah = band; } }
-  return nah && { band: nah, d };
+  for (const band of s.baender) band.zellen.forEach((c, i) => { const w = weit(c, stelle) - Z / 2; if (w < d) { d = w; nah = { band, nr: i }; } });
+  return nah && { ...nah, d };
 }
 
-// Wohin führt das Ende eines Bandes?
-const stationAmEnde = (s, c) => alleStationen(s).filter((st) => NIMMT[st.art] && abstandZu(st, ...c).d <= ENDE_NAH)[0] ?? null;
-export const armBei = (s, c) => s.bauten.find((b) => b.art === 'greifarm' && weit(c, [b.x, b.z]) <= ARM_WEIT) ?? null;
-
-// Was beim Ziehen unten im Bild steht. von: der Anfang, wenn er schon feststeht. weg: aus bandWeg
-export function bandText(s, von, zelle, weg) {
+// Was beim Ziehen unten im Bild steht. zelle: worauf man zeigt. weg: aus bandWeg, sobald der Anfang feststeht
+export function bandText(s, zelle, weg) {
+  const { von, band } = s.bandbau;
   if (!von) {
     if (!zelle) return 'Hier ist kein Platz';
+    if (loseBaender(s).some((b) => gleich(b.zellen.at(-1), zelle))) return 'Hier das Band verlängern';
     if (armBei(s, zelle)) return 'Hier am Greifarm anfangen';
-    if (loseEnden(s).some((e) => nebeneinander(e, zelle))) return 'Hier das Band verlängern';
-    return amOfen(...zelle, 0.8) ? NUR_KELLE : 'Hier anfangen (noch ohne Greifarm)';
+    return anOfen(s, ...zelle, 0.8) ? NUR_KELLE : 'Hier anfangen (noch ohne Greifarm)';
   }
-  if (weg.grund === 'kurz') return 'Bis zum Ziel ziehen';
+  if (weg.grund === 'kurz') return 'Klick aufs nächste Stück oder hör hier auf';
   if (weg.grund === 'weg') return 'Hier ist kein Weg frei';
   if (weg.grund === 'geld') return `Kostet ${weg.preis}. Dir fehlen noch ${weg.preis - s.geld}`;
-  const anBand = s.baender.some((b) => b.zellen.some((c) => nebeneinander(c, zelle)));
-  return `Bis ${ZUM[stationAmEnde(s, zelle)?.art] ?? (anBand ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}`;
+  const rein = eingangBei(alleStationen(s), zelle), anBand = s.baender.some((b) => b !== band && b.zellen.some((c) => nebeneinander(c, zelle)));
+  return `Bis ${ZUM[rein?.st.art] ?? (anBand ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}`;
 }

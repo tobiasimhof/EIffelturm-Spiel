@@ -5,7 +5,6 @@ import { GRENZE, STATIONEN, PFEILER } from '../daten/baustelle.js';
 import { TURM_MITTE } from '../daten/turm.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
-import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
@@ -57,7 +56,6 @@ function baufeld(grob, X, Z, k) {
   c.drawImage(grob, X(FELD.x), Z(FELD.z), FELD.l * k, FELD.l * k, 0, 0, n, n);
   c.setTransform(m, 0, 0, m, -FELD.x * m, -FELD.z * m); // ab hier in Metern
   c.lineCap = 'round'; c.lineJoin = 'round';
-  const flecken = (x, y, r, anzahl, farben, gross) => { for (let i = 0; i < anzahl; i++) { const w = z() * 7, a = Math.sqrt(z()) * r; c.fillStyle = farben[Math.floor(z() * farben.length)]; c.beginPath(); c.ellipse(x + Math.cos(w) * a, y + Math.sin(w) * a, gross * (0.4 + z()), gross * (0.25 + z() * 0.6), z() * 3, 0, 7); c.fill(); } };
   const dunkel = (x, y, r, farbe, wie) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${farbe},${wie})`); g.addColorStop(0.55, `rgba(${farbe},${wie * 0.7})`); g.addColorStop(1, `rgba(${farbe},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
   // Grobe und feine Flecken im Sand
   const alles = () => [FELD.x + z() * FELD.l, FELD.z + z() * FELD.l];
@@ -82,45 +80,14 @@ function baufeld(grob, X, Z, k) {
     }
     ps.forEach(([x, y], i) => { if (i % 3 === 0) { c.strokeStyle = 'rgba(112,80,46,.28)'; c.lineWidth = 0.02; c.beginPath(); c.arc(x + (z() - 0.5) * 0.2, y + (z() - 0.5) * 0.2, 0.035, z() * 6, z() * 6 + 4.5); c.stroke(); } });
   }
-  // Asche am Ofen, Kohlenstaub und rote Erde an den Haufen
-  const { ofen, kohle, erz, walzwerk, seilzug } = STATIONEN;
-  dunkel(ofen.x, ofen.z + 0.7, 2.3, '58,44,36', 0.5); dunkel(ofen.x, ofen.z, 1.9, '58,44,36', 0.5);
-  dunkel(kohle.x, kohle.z, 2.3, '34,30,34', 0.72); dunkel(erz.x, erz.z, 2.3, '126,62,36', 0.6);
-  dunkel(walzwerk.x, walzwerk.z + 0.4, 1.9, '84,58,38', 0.34); dunkel(seilzug.x, seilzug.z, 1.4, '104,76,46', 0.3);
-  flecken(kohle.x, kohle.z, 2.2, 700, ['rgba(30,28,34,.5)', 'rgba(56,52,60,.4)'], 0.035);
-  flecken(erz.x, erz.z, 2.2, 700, ['rgba(140,68,40,.5)', 'rgba(110,52,34,.45)', 'rgba(190,110,70,.4)'], 0.035);
-  flecken(ofen.x, ofen.z + 0.7, 2.0, 600, ['rgba(48,40,38,.4)', 'rgba(120,104,92,.35)', 'rgba(196,184,170,.3)'], 0.03);
-  flecken(walzwerk.x, walzwerk.z + 0.3, 1.6, 260, ['rgba(70,48,40,.4)', 'rgba(120,64,40,.35)'], 0.022);
   // Kleine Kiesel überall
   for (let i = 0; i < 2600; i++) { const [x, y] = alles(), r = 0.008 + z() * 0.018; c.fillStyle = 'rgba(110,82,52,.35)'; c.beginPath(); c.ellipse(x + r * 0.5, y + r * 0.4, r * 1.2, r * 0.8, 0, 0, 7); c.fill(); c.fillStyle = ['rgba(236,220,190,.8)', 'rgba(188,164,128,.8)', 'rgba(164,150,136,.8)'][i % 3]; c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0, 0, 7); c.fill(); }
   return b;
 }
 
-// Bohlenwege vom Ofen zu Walzwerk, Seilzug und Händlern. Nur zum Ansehen: Man läuft und baut darauf wie auf Sand
-function bohlen() {
-  const z = zufallsquelle(31), teile = [], farben = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
-  const reihe = (x1, z1, x2, z2, breit) => {
-    const l = Math.hypot(x2 - x1, z2 - z1), w = Math.atan2(-(z2 - z1), x2 - x1);
-    for (let d = 0.12; d < l; d += 0.255) {
-      if (z() < 0.05) continue; // hier fehlt eine
-      const t = d / l, dreh = w + (z() - 0.5) * 0.07;
-      teile.push({ g: kasten(0.235, 0.03, breit * (0.94 + z() * 0.1)), f: farben[Math.floor(z() * 4)], m: 'holz', p: [x1 + (x2 - x1) * t + (z() - 0.5) * 0.02, 0.006 + z() * 0.006, z1 + (z2 - z1) * t + (z() - 0.5) * 0.08], r: [(z() - 0.5) * 0.012, dreh, (z() - 0.5) * 0.02] });
-    }
-  };
-  reihe(-4.4, 0.32, 3.2, 0.32, 0.86);
-  reihe(0.62, -0.2, 0.62, -4.3, 0.8);
-  reihe(5.3, 0.62, 10.3, 0.62, 0.8);
-  return modell(teile);
-}
-
-// Lose Steine um Haufen und Ofen
+// Lose Steine überall
 function schutt() {
   const z = zufallsquelle(53), teile = [];
-  const streue = (x, zz, innen, aussen, n, farben, gross) => { for (let i = 0; i < n; i++) { const w = z() * 7, a = innen + (aussen - innen) * z() ** 1.7, r = gross * (0.35 + z() * z()); teile.push({ g: brocken(r), f: farben[Math.floor(z() * farben.length)], m: 'stein', p: [x + Math.cos(w) * a, r * 0.45, zz + Math.sin(w) * a], r: [z() * 3, z() * 3, 0], s: [1, 0.75, 1] }); } };
-  const { ofen, kohle, erz } = STATIONEN;
-  streue(erz.x, erz.z, 1.15, 2.3, 70, FARBE_ERZ, 0.055);
-  streue(kohle.x, kohle.z, 1.15, 2.3, 70, FARBE_KOHLE, 0.055);
-  streue(ofen.x, ofen.z, 1.05, 2.0, 50, ['#8a7f76', '#6d625b', '#b8664b', ...FARBE_KOHLE], 0.04);
   for (let i = 0; i < 150; i++) { const x = GRENZE.x1 + z() * (GRENZE.x2 - GRENZE.x1), y = GRENZE.z1 + z() * (GRENZE.z2 - GRENZE.z1), r = 0.012 + z() * 0.03; teile.push({ g: brocken(r), f: ['#cdb894', '#a99880', '#bfae92', '#94877a'][i % 4], m: 'stein', p: [x, r * 0.4, y], r: [z() * 3, z() * 3, 0], s: [1, 0.7, 1] }); }
   return modell(teile);
 }
@@ -169,9 +136,6 @@ function boden() {
   for (const [dicke, wege] of [[1.0 * k, [[S.erz, { x: -4, z: 0.4 }, { x: 2.2, z: 0.3 }], [S.kohle, { x: -5, z: -1.2 }, { x: -4, z: 0.4 }], [{ x: 2.2, z: 0.3 }, { x: 0.6, z: -1.3 }, S.seilzug], [{ x: 2.2, z: 0.3 }, { x: S.werkzeuge.x, z: 0.7 }, { x: S.upgrades.x, z: 0.7 }]]]]) {
     c.lineWidth = dicke;
     for (const w of wege) { c.beginPath(); w.forEach((p, i) => (i ? c.lineTo(X(p.x), Z(p.z)) : c.moveTo(X(p.x), Z(p.z)))); c.stroke(); }
-  }
-  for (const [st, farbe, r] of [[S.erz, 'rgba(140,75,50,.4)', 1.7], [S.kohle, 'rgba(45,42,52,.45)', 1.7], [S.ofen, 'rgba(70,55,50,.3)', 1.7]]) {
-    c.fillStyle = farbe; c.beginPath(); c.ellipse(X(st.x), Z(st.z), r * k, r * 0.85 * k, 0, 0, 7); c.fill();
   }
   const alsBild = (x) => { const t = new THREE.CanvasTexture(x); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const o = new THREE.Mesh(new THREE.PlaneGeometry(BODEN, BODEN).rotateX(-Math.PI / 2), bodenStoff(alsBild(b), alsBild(baufeld(b, X, Z, k)), FELD));
@@ -268,7 +232,7 @@ function vieleVon(vorlage, orte, schatten) {
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
   const wolkenGruppe = wolken();
-  gruppe.add(himmel(), wolkenGruppe, ...boden(), bohlen(), schutt(), ...haeuser(), ...seine());
+  gruppe.add(himmel(), wolkenGruppe, ...boden(), schutt(), ...haeuser(), ...seine());
 
   const z = zufallsquelle(12), R = 0.9;
   const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R };

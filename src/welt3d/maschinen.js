@@ -1,0 +1,76 @@
+// Die beiden Maschinen, die an einer Anlage stehen: Rührmaschine am Ofen, Walzmotor am Walzwerk.
+// Beide haben denselben kleinen stehenden Kessel. Vorn ist +z, die Mitte ist ihr Platz aus baustelle.js.
+
+import * as THREE from 'three';
+import { kasten, rolle, modell, stoffEisen } from './formen.js';
+import { standschatten } from './stoffe.js';
+import { EISEN, EISEN2, HOLZ2, MESSING } from './stationen.js';
+
+const KUPFER = '#c07a4f', GRUEN = '#5f7f6a', BLANK = '#8c8a9e', HELL = '#c9c7d6', ROT = '#b5532f';
+const VORN = [Math.PI / 2, 0, 0];
+
+const kessel = (farbe, y = 0, z = 0) => [
+  { g: kasten(0.36, 0.08, 0.34), f: HOLZ2, p: [0, y + 0.04, z] }, { g: rolle(0.16, 0.06, 18), f: EISEN2, p: [0, y + 0.11, z] },
+  { g: rolle(0.145, 0.42, 20), f: farbe, p: [0, y + 0.35, z] }, { g: rolle(0.152, 0.035, 20), f: MESSING, p: [0, y + 0.22, z] }, { g: rolle(0.152, 0.035, 20), f: MESSING, p: [0, y + 0.5, z] },
+  { g: rolle(0.145, 0.09, 20, 0.07), f: farbe, p: [0, y + 0.605, z] }, { g: rolle(0.05, 0.34, 10), f: EISEN, p: [0, y + 0.8, z] }, { g: rolle(0.05, 0.06, 10, 0.075), f: EISEN2, p: [0, y + 0.99, z] },
+];
+const messuhr = (x, y, z) => [{ g: rolle(0.05, 0.03, 14), f: MESSING, r: VORN, p: [x, y, z] }, { g: rolle(0.04, 0.034, 14), f: '#f4ead5', r: VORN, p: [x, y, z + 0.002] }];
+function speichenrad(r, x, y, z) {
+  const o = modell([
+    { g: new THREE.TorusGeometry(r, 0.022, 8, 28), f: ROT }, { g: rolle(0.035, 0.07, 10), f: MESSING, r: VORN },
+    ...[0, 1, 2].map((i) => ({ g: kasten(0.028, r * 1.95, 0.02), f: '#8f4027', r: [0, 0, (i * Math.PI) / 3 + 0.2] })),
+  ], stoffEisen);
+  o.position.set(x, y, z);
+  return o;
+}
+// Riemen über zwei Räder: oben und unten je ein gerades Stück
+function riemen(x1, y1, r1, x2, y2, r2, z) {
+  const l = Math.hypot(x2 - x1, y2 - y1), w = Math.atan2(y2 - y1, x2 - x1), a = Math.asin((r1 - r2) / l);
+  return [1, -1].map((i) => {
+    const n = w + i * (Math.PI / 2 - a), p = [x1 + Math.cos(n) * r1, y1 + Math.sin(n) * r1], q = [x2 + Math.cos(n) * r2, y2 + Math.sin(n) * r2];
+    return { g: kasten(Math.hypot(q[0] - p[0], q[1] - p[1]), 0.014, 0.05), f: '#6b4630', r: [0, 0, Math.atan2(q[1] - p[1], q[0] - p[0])], p: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, z] };
+  });
+}
+
+// Steht hinten auf dem Walzwerk und treibt die obere Walze über einen Riemen an. Die Walze liegt 0,66 weiter links in 0,8 Höhe
+export function walzmotor() {
+  const g = new THREE.Group(), Y = 0.2, HINTEN = -0.235, WALZE = [-0.66, 0.8];
+  g.add(modell([
+    ...kessel(GRUEN, Y, -0.03), ...messuhr(0.03, Y + 0.44, 0.115),
+    { g: rolle(0.02, 0.2, 8), f: HELL, r: VORN, p: [-0.02, Y + 0.4, -0.18] },
+    { g: rolle(0.03, 0.24, 8), f: BLANK, r: VORN, p: [...WALZE, -0.16] },
+    ...riemen(-0.02, Y + 0.4, 0.16, ...WALZE, 0.21, HINTEN),
+  ], stoffEisen));
+  const klein = speichenrad(0.14, -0.02, Y + 0.4, HINTEN), gross = speichenrad(0.19, ...WALZE, HINTEN);
+  g.add(klein, gross);
+  return {
+    gruppe: g, rauch: new THREE.Vector3(0, Y + 1.06, -0.03),
+    zeige(_, laeuft, dt) { if (laeuft) { gross.rotation.z += dt * 4; klein.rotation.z += dt * 5.4; } },
+  };
+}
+
+// Steht vorn neben dem Ofen und schiebt eine lange Stange durch das flüssige Eisen in der Rinne
+export function ruehrmaschine() {
+  const g = new THREE.Group(), stange = new THREE.Group();
+  g.add(modell([
+    ...kessel(KUPFER), ...messuhr(-0.05, 0.42, 0.15),
+    { g: rolle(0.02, 0.2, 8), f: HELL, r: VORN, p: [0.08, 0.42, 0.18] },
+    { g: kasten(0.05, 0.36, 0.05), f: EISEN2, p: [0.42, 0.24, 0.32] }, { g: kasten(0.09, 0.07, 0.09), f: MESSING, p: [0.42, 0.475, 0.32] },
+  ], stoffEisen), standschatten([[0, 0, 0.42, 0.42]]));
+  const rad = speichenrad(0.14, 0.08, 0.42, 0.26);
+  stange.add(modell([
+    { g: rolle(0.02, 1.08, 8), f: BLANK, r: [0, 0, Math.PI / 2], p: [0.66, 0, 0] },
+    { g: kasten(0.03, 0.03, 0.22), f: BLANK, p: [1.18, 0, -0.1] }, { g: kasten(0.03, 0.15, 0.03), f: BLANK, p: [1.18, -0.06, -0.2] }, { g: kasten(0.05, 0.05, 0.22), f: EISEN2, p: [1.18, -0.13, -0.2] },
+  ], stoffEisen));
+  stange.position.set(0, 0.475, 0.32);
+  g.add(rad, stange);
+  let w = 0;
+  return {
+    gruppe: g, rauch: new THREE.Vector3(0, 1.06, 0),
+    zeige(_, laeuft, dt) {
+      if (laeuft) w += dt * 5;
+      rad.rotation.z = -w;
+      stange.position.x = Math.sin(w) * 0.17;
+    },
+  };
+}

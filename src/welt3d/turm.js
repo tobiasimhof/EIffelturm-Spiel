@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
-import { STATIONEN, SOCKEL, PFEILER } from '../daten/baustelle.js';
+import { SOCKEL, PFEILER } from '../daten/baustelle.js';
 import { kasten, rolle, modell, zahnrad, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { teilLage, traegerEinfach } from './traeger.js';
@@ -20,8 +20,7 @@ function sockelSteine(x, z) {
 }
 
 function seilzug() {
-  const st = STATIONEN.seilzug, g = new THREE.Group();
-  g.position.set(st.x, 0, st.z);
+  const g = new THREE.Group();
   const teile = [
     { g: kasten(1.3, 0.1, 0.9), f: HOLZ2, p: [0, 0.05, 0] },
     { g: kasten(1.0, 0.05, 0.3), f: HOLZ, p: [0, 0.5, 0.28] },
@@ -50,7 +49,7 @@ function seilzug() {
   ]);
   trommel.position.set(0, 0.74, -0.19);
   g.add(trommel);
-  return { gruppe: g, trommel, oben: new THREE.Vector3(st.x, 0.95, st.z - 0.1) };
+  return { gruppe: g, trommel };
 }
 
 // Die drei anderen Fundamente: Hier geht es später weiter
@@ -101,7 +100,7 @@ export function baueTurm(traegerGeo) {
   gruppe.add(umriss, seil);
 
   // Lage des Trägers am Seilzug: im Bogen an seinen Platz
-  const vonP = new THREE.Vector3(STATIONEN.seilzug.x - 0.6, 0.95, STATIONEN.seilzug.z), vonQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), vonS = new THREE.Vector3(1, 1, 1.25);
+  const vonP = new THREE.Vector3(), vonQ = new THREE.Quaternion(), quer = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), oben = new THREE.Vector3(), vonS = new THREE.Vector3(1, 1, 1.25);
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), g = new THREE.Vector3(), haken = new THREE.Vector3(), rolleOben = new THREE.Vector3(), weg = new THREE.Vector3(), hoch = new THREE.Vector3(0, 1, 0);
   let zeit = 0, stand = null, flug = 0, feier = null;
   let fluege = []; // aus den Händen: { teil, o, t, p, q, s }
@@ -139,7 +138,7 @@ export function baueTurm(traegerGeo) {
   }
 
   return {
-    gruppe,
+    gruppe, seilzug: winde.gruppe,
     get leuchtet() { return leuchtet > 0; },
     // Ein Träger ist eingesetzt. kamera: Aus ihren Händen gleitet er los
     ereignis(e, kamera) {
@@ -177,12 +176,14 @@ export function baueTurm(traegerGeo) {
         const w = flug * flug * (3 - 2 * flug), zum = Math.max(0, (w - 0.75) * 4);
         teilLage(TURMTEILE[warten[0]], m).decompose(p, q, g);
         rolleOben.copy(p); rolleOben.y += 1.6;
+        winde.gruppe.localToWorld(vonP.set(-0.6, 0.95, 0)); winde.gruppe.localToWorld(oben.set(0, 0.95, -0.1));
+        vonQ.copy(winde.gruppe.quaternion).multiply(quer);
         fliegt.position.lerpVectors(vonP, p, w);
         fliegt.position.y = vonP.y + (p.y - vonP.y) * Math.min(1, w * 1.25) + Math.sin(w * Math.PI) * 0.7;
         fliegt.quaternion.slerpQuaternions(vonQ, q, zum);
         fliegt.scale.lerpVectors(vonS, g, zum);
         haken.set(0, 0, 0.5).multiply(fliegt.scale).applyQuaternion(fliegt.quaternion).add(fliegt.position);
-        lege(w < 0.5 ? winde.oben : rolleOben, haken);
+        lege(w < 0.5 ? oben : rolleOben, haken);
       }
       if (feier && !fluege.some((f) => f.teil < feier.bis) && !warten.some((nr) => nr < feier.bis)) { feiere(feier, geschafft); feier = null; }
       leuchtet -= dt;

@@ -5,9 +5,11 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `welt.js`: baut alles auf, Licht, Pfeil zum Ziel
 - `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun
 - `stationen.js`: Haufen, Ofen, Walzwerk
-- `bauten.js`: Formen, Maschinen und der Umriss beim Hinstellen
-- `baender.js`: Förderbänder, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
-- `wegweiser.js`: Pfeile und Schilder: Eingang, Ausgang und was einem Band noch fehlt
+- `anlagen.js`: stellt alle großen Anlagen an ihren Platz, auch beim Umstellen, dazu Bodenflecken und Bohlenwege
+- `maschinen.js`: Rührmaschine und Walzmotor
+- `bauten.js`: Formen, Greifarme, Maschinen und der Umriss beim Hinstellen
+- `baender.js`: Förderbänder mit Rampen, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
+- `wegweiser.js`: Pfeile, Tafeln und Schilder: Eingang, Ausgang und was einem Band noch fehlt
 - `haendler.js`: die beiden Stände
 - `park.js`: der Trainingspark mit Hanteln
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
