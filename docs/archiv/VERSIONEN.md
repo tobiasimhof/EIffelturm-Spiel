@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: Der Plan für v0.8.0 und v0.9.0 liegt Tobias vor und wartet auf das OK.** Beide werden in einem Zug umgesetzt, bleiben aber zwei Versionen mit eigenem Merge-Commit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
+**Stand: v0.8.0 und v0.9.0 sind freigegeben (24.12.2026).** Der Stil im Vergleichsbild gefällt, die neuen Preise gelten, das Gießen bleibt Handarbeit. Beide werden in einem Zug umgesetzt, bleiben aber zwei Versionen mit eigenem Merge-Commit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
 
 ### Plan v0.8.0 – Grafik aus der Nähe
 
@@ -38,11 +38,9 @@ Vorweg zu klären: Auf dem Testrechner ohne Grafikkarte wird der Browser manchma
 - **Hinweise statt Rätsel:** Liegt am Anfang eines Bandes kein Greifarm, steht dort, dass noch nichts aufgelegt wird. Am Ofen steht, dass flüssiges Eisen nur mit der Kelle in die Form kommt.
 - Preise der späteren Phase danach neu messen, höchstens 5 Minuten zwischen zwei Käufen.
 
-**Drei Fragen an Tobias:** Gefällt der Stil im Vergleichsbild? Passen die neuen Preise für Ofen und Walze? Soll das Gießen vorerst Handarbeit bleiben (Vorschlag: ja, eine Gießrinne käme später als teure Maschine)?
-
 ### Danach
 
-**v0.10.0 – Trainingspark:** kommt wieder in den Plan, weil er zur Ich-Perspektive passt. Mit einem kleinen Minispiel verbessert man Tempo, Sprungkraft und Stärke. Offen ist vor allem, was Stärke und Sprungkraft im Spiel bringen, siehe `SPIEL.md`. Vorher mit „Grill Me“ klären.
+**v0.10.0 – Trainingspark:** kommt wieder in den Plan, weil er zur Ich-Perspektive passt. Mit einem kleinen Minispiel verbessert man Tempo, Sprungkraft und Stärke. Gehört zusammen mit dem, was nach dem ersten Pfeiler kommt (andere Bereiche, Sammelstation, Kran, Treppe, selbst einsetzen), siehe `SPIEL.md`. Vorher mit „Grill Me“ klären.
 
 **v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
 

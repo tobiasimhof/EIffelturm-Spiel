@@ -109,13 +109,13 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-**Kommt wieder (geplant für v0.10.0), Einzelheiten offen.** In der Ich-Perspektive spürt man schnelleres Laufen und höheres Springen selbst. Im Spiel ist davon noch nichts.
+**Kommt wieder (geplant für v0.10.0), Einzelheiten offen.** Richtig wichtig wird er, sobald man Träger selbst einsetzt, siehe „Nach dem ersten Pfeiler“. In der Ich-Perspektive spürt man schnelleres Laufen und höheres Springen selbst. Im Spiel ist davon noch nichts.
 
 | Wert | Was er bringen könnte (Vorschlag) |
 |---|---|
 | **Tempo** | schneller laufen, das spürt man auf jedem Weg |
-| **Stärke** | nach dem Automatisieren mehr als 5 Blöcke oder Träger tragen. Vorher begrenzt die Walze, sonst wäre das Ziel „5 Träger auf einmal“ zu leicht. |
-| **Sprungkraft** | braucht erst einen Zweck, zum Beispiel am Turm hinaufklettern oder über Förderbänder und Kisten abkürzen |
+| **Stärke** | mehr Träger auf einmal tragen |
+| **Sprungkraft** | schneller den Turm hinauf, über Förderbänder und Kisten abkürzen |
 
 Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP statt Geld.
 
@@ -149,6 +149,19 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 - Der Pfeiler besteht aus **25 Bauabschnitten**. Was vom aktuellen Abschnitt noch fehlt, sieht man blass am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 - Im Moment zieht ein **Seilzug** alles hoch. Ob Treppe, Förderbänder, Aufzug oder Kran dazukommen, ist **offen**. Zum Seilzug bringen kann die Träger schon ein Förderband.
+
+## Nach dem ersten Pfeiler
+
+**Richtung steht, Einzelheiten offen.** Im Spiel ist davon noch nichts.
+
+1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
+2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
+3. In jedem Bereich kommen die Träger an einer **Sammelstation** am Boden an.
+4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
+5. Oben nimmt man sie und **setzt sie selbst ein**. Hinauf geht es über die Treppe.
+6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal).
+
+Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Setzt man jedes Teil einzeln oder mehrere mit einem Klick? Was übernehmen später Arbeiter? Beginnt das Ziel „5 Träger auf einmal“ dann erst mit genug Stärke?
 
 ## Balance
 
