@@ -1,7 +1,7 @@
 // Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun
 
 import * as THREE from 'three';
-import { GRENZE, STATIONEN, PFEILER } from '../daten/baustelle.js';
+import { GRENZE, STATIONEN, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
 import { TURM_MITTE } from '../daten/turm.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
@@ -133,7 +133,7 @@ function boden() {
   // Trampelpfade zwischen den Stationen
   const S = STATIONEN;
   c.strokeStyle = 'rgba(196,160,112,.5)'; c.lineCap = 'round'; c.lineJoin = 'round';
-  for (const [dicke, wege] of [[1.0 * k, [[S.erz, { x: -4, z: 0.4 }, { x: 2.2, z: 0.3 }], [S.kohle, { x: -5, z: -1.2 }, { x: -4, z: 0.4 }], [{ x: 2.2, z: 0.3 }, { x: 0.6, z: -1.3 }, S.seilzug], [{ x: 2.2, z: 0.3 }, { x: S.werkzeuge.x, z: 0.7 }, { x: S.upgrades.x, z: 0.7 }]]]]) {
+  for (const [dicke, wege] of [[1.0 * k, [[S.erz, { x: -4, z: 0.4 }, { x: 2.2, z: 0.3 }], [S.kohle, { x: -5, z: -1.2 }, { x: -4, z: 0.4 }], [{ x: 2.2, z: 0.3 }, { x: 0.6, z: -1.3 }, VOR_DEM_TURM], [{ x: 2.2, z: 0.3 }, { x: S.werkzeuge.x, z: 0.7 }, { x: S.upgrades.x, z: 0.7 }]]]]) {
     c.lineWidth = dicke;
     for (const w of wege) { c.beginPath(); w.forEach((p, i) => (i ? c.lineTo(X(p.x), Z(p.z)) : c.moveTo(X(p.x), Z(p.z)))); c.stroke(); }
   }

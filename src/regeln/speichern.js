@@ -2,7 +2,7 @@
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
-import { insLager, liesAnlagen, zieheUm } from './umzug.js';
+import { insLager, liesAnlagen, seilzugWeg, zieheUm } from './umzug.js';
 import { HOECHSTENS, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
@@ -44,7 +44,8 @@ function lesBand(b, id) {
 function lesBaute(b, id) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
   const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh % 4 || 0 };
-  if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else aus.dreh %= 2;
+  if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
+  if (b.art === 'sammel') aus.traeger = ganz(b.traeger, 1000);
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
   if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 });
   return aus;
@@ -61,7 +62,7 @@ export function entpacke(text) {
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
   s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
-  gesetzte(s); // bis v0.12.0 setzte der Seilzug alles der Reihe nach ein
+  gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.warBeimHaendler = roh.warBeimHaendler === true;
@@ -77,7 +78,7 @@ export function entpacke(text) {
   s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0), dauer: zahl(roh.ofen?.dauer, 1, 60, 5) };
   s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
   let id = 1;
-  const alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 60).map((b) => lesBaute(b, id++)).filter(Boolean);
+  const alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 120).map((b) => lesBaute(b, id++)).filter(Boolean);
   const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
@@ -92,6 +93,7 @@ export function entpacke(text) {
   s.naechsteId = Math.max(s.naechsteId, id);
   s.anlagen = liesAnlagen(roh.anlagen);
   rueckeMaschinen(s);
+  if (!(roh.fassung >= 16)) seilzugWeg(s, roh.anlagen?.seilzug);
   // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage
   if (!roh.anlagen) zieheUm(s);
   // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück

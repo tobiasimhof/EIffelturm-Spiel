@@ -4,12 +4,25 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.15.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 bis 3 in einem Zug.
+**Stand: v0.8.0 bis v0.16.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 und 2 in einem Zug.
 
-1. **v0.16.0 – Sammelstation:** Zwischenlager für die Förderbänder, der Seilzug verschwindet ganz. Damit setzt man ab dann alles selbst ein.
-2. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
-3. **v0.18.0 – Kran** von Lager zu Lager.
-4. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+1. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
+2. **v0.18.0 – Kran** von Lager zu Lager.
+3. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.16.0 – Sammelstation statt Seilzug (24.12.2026)
+
+**Plan (Entscheidungen Nr. 110 bis 113 und 117):** Der Seilzug baute Träger von allein ein. Tobias möchte jeden Träger selbst einsetzen. Dafür bringen die Bänder sie in ein Zwischenlager am Turm.
+
+**Was** ([Bild](entwuerfe/v0.16.0-sammelstation.jpg))
+- **Sammelstation** (Händler für Werkzeuge, 25 Geld, jede weitere 5 mehr): Holzrost mit Rungen, der Stapel wächst sichtbar, eine Tafel zeigt die Anzahl. Frei hinstellbar, vier Eingänge für Bänder, der Inhalt zieht beim Umstellen mit.
+- **Platz** 10, mit Verbesserungen 25, 50 und 100. Dafür gibt es im Techbaum die neue Seite „Baustelle“.
+- **Voll heißt voll:** Dann hält das Band an. Der Walzmotor wartet, sobald 20 Träger auf dem Tisch liegen.
+- **Der Seilzug ist weg.** In alten Spielständen mit Förderbändern steht an seinem Platz kostenlos eine Sammelstation, vorhandene Bänder führen ohne Umbau hinein.
+
+**Folge:** Die Fabrik ist jetzt schneller als das Hochtragen. Der Pfeiler dauert beim Bot 3,2 statt 1,4 Stunden. Tempo und Kran kommen als Nächstes und setzen genau dort an.
+
+**Geprüft:** 72 Regel-Tests, davon 4 neue (nehmen und ablegen, nie im Kreis, voller Tisch, alte Spielstände). Alle neun Browser-Läufe, der für die Förderbänder trägt jetzt vom Band über die Sammelstation bis zum Turm. Bilder aller vier Größen angesehen.
 
 ## v0.15.0 – Gießrinne und ein größerer Ofen (24.12.2026)
 

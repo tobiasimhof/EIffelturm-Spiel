@@ -7,15 +7,14 @@
 // Auch eine Gießrinne ist so ein Band (rinne: true). Sie beginnt am Ofen, darauf fließt nur Eisen in die Formen daneben (rinne.js).
 
 import { BAND, RINNE } from '../daten/werte.js';
-import { TURMTEILE } from '../daten/turm.js';
 import { darfBand, darfRinne, koennen } from './ausbau.js';
 import { GIBT, alleStationen, anOfen, ohneRinne, quellenBei, rette, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
 import { amOfen, ausgussBei, fliesse, formenAn } from './rinne.js';
-import { ziehHoch } from './turmbau.js';
+import { fertig } from './turmbau.js';
 
-export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], seilzug: ['traeger'] };
-const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
+export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], sammel: ['traeger'] };
+const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', sammel: 'zur Sammelstation' };
 export const zumZiel = (art) => ZUM[Object.keys(NIMMT).find((st) => NIMMT[st].includes(art))];
 export const ARM_WEIT = 1; // so weit reicht der Greifarm
 const HINEIN = 0.8; // so viele Bandstücke fahren die Waren am Eingang einer Station noch weiter
@@ -54,22 +53,24 @@ function netz(s) {
   const n = { bauten: s.bauten, n: s.bauten.length, baender: s.baender, m: s.baender.length, umbau: s.umbau, enden, rinnen, arme: [], vor: new Map() };
   // Setzt ein Band genau am Anfang eines anderen an, fahren die Waren dort ohne Sprung weiter
   for (const [b, { dort, weiter }] of enden) if (!dort.length && weiter?.i === 0 && !n.vor.has(weiter.band)) n.vor.set(weiter.band, b);
-  const fuehrt = (b, art, tiefe = 0) => { const e = enden.get(b); return e.dort.some((st) => NIMMT[st.art].includes(art)) || (!!e.weiter && tiefe < 12 && fuehrt(e.weiter.band, art, tiefe + 1)); };
+  // Die Station, bei der diese Ware auf dem Band am Ende ankommt
+  const fuehrt = (b, art, tiefe = 0) => { const e = enden.get(b); return e.dort.find((st) => NIMMT[st.art].includes(art)) ?? (e.weiter && tiefe < 12 ? fuehrt(e.weiter.band, art, tiefe + 1) : null); };
   for (const b of s.bauten) {
     if (b.art !== 'greifarm') continue;
     const wege = [];
     for (const von of quellenBei(s, b.x, b.z)) {
       const art = GIBT[von.art];
-      const ziel = ziele(b.x, b.z).find(({ st }) => st.schluessel !== von.schluessel && NIMMT[st.art].includes(art));
+      // Nie im Kreis: nicht dorthin zurück, wo es herkommt, und zwischen zwei Sammelstationen nur in eine Richtung
+      const ziel = ziele(b.x, b.z).find(({ st }) => st.schluessel !== von.schluessel && NIMMT[st.art].includes(art) && !wege.some((w) => w.von.schluessel === st.schluessel && w.station?.schluessel === von.schluessel));
       if (ziel) { wege.push({ von, art, station: ziel.st, nach: ziel.ort }); continue; }
-      const stellen = s.baender.filter((o) => fuehrt(o, art)).flatMap((band) => band.zellen.map((c, i) => ({ band, i, nach: c, d: weit(c, [b.x, b.z]) }))).filter((c) => c.d <= ARM_WEIT).sort((x, y) => x.d - y.d);
+      const stellen = s.baender.filter((o) => (fuehrt(o, art)?.schluessel ?? von.schluessel) !== von.schluessel).flatMap((band) => band.zellen.map((c, i) => ({ band, i, nach: c, d: weit(c, [b.x, b.z]) }))).filter((c) => c.d <= ARM_WEIT).sort((x, y) => x.d - y.d);
       if (stellen.length) wege.push({ von, art, ...stellen[0] });
     }
     n.arme.push({ baute: b, wege });
   }
   // Was der Spieler nicht mehr selbst machen muss
   n.allein = { formen: new Set(), giessen: new Set(rinnen.filter((r) => r.am).flatMap((r) => r.formen.map((f) => f.baute))) };
-  for (const w of n.arme.flatMap((a) => a.wege)) if (w.art === 'block') n.allein.formen.add(w.von.baute); else n.allein[w.art] = true;
+  for (const w of n.arme.flatMap((a) => a.wege)) if (w.art === 'block') n.allein.formen.add(w.von.baute); else if (w.von.art !== 'sammel') n.allein[w.art] = true;
   n.hinweise = hinweiseFuer(s, n);
   gemerkt.set(s, n);
   return n;
@@ -117,12 +118,15 @@ function legeAuf(band, i, art, her = null) {
 }
 
 function gibAb(s, st, art) {
-  if (st.art === 'seilzug') { if (!ziehHoch(s)) return false; }
+  if (st.art === 'sammel') { if (platzIn(s, st.baute) < 1) return false; st.baute.traeger = (st.baute.traeger ?? 0) + 1; }
   else if (st.art === 'ofen') s.ofen[art] += 1;
   else s.walzwerk.bloecke += 1;
   s.ereignisse.push({ typ: 'angekommen', art, station: st });
   return true;
 }
+
+// So viele Träger passen noch in diese Sammelstation
+export const platzIn = (s, baute) => Math.max(0, koennen(s).platz - (baute.traeger ?? 0));
 
 export function unterwegs(s) {
   const u = { erz: 0, kohle: 0, block: 0, traeger: 0, eisen: 0 };
@@ -139,8 +143,10 @@ function nimmVon(s, k, u, { von, art }) {
     Object.assign(von.baute, { zustand: 'leer', rest: 0 });
     return true;
   }
-  if (!s.walzwerk.traeger || s.platziert + u.traeger >= TURMTEILE.length) return false;
-  s.walzwerk.traeger -= 1;
+  // Träger nimmt er immer. Ist die Sammelstation voll, wartet er damit, und das Band hält an
+  const lager = von.art === 'sammel' ? von.baute : s.walzwerk;
+  if (!lager.traeger || fertig(s)) return false;
+  lager.traeger -= 1;
   return true;
 }
 

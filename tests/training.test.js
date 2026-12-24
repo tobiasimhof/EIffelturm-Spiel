@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ziehHoch } from '../src/regeln/turmbau.js';
+import { offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { neuesSpiel, schritt, aktionAn, hinweisAn, naechsterSchritt, formen } from '../src/regeln/spiel.js';
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { alsStation } from '../src/regeln/bauen.js';
@@ -169,11 +169,11 @@ test('das Spiel zeigt den Weg zum Park genau einmal und drängt nicht', () => {
   schritt(s, DT, S.walzwerk, { klick: true });
   assert.equal(s.ereignisse.filter((e) => e.typ === 'zu-schwer').length, 1);
   s.hand = null;
-  ziehHoch(s);
+  setzeEin(s, offeneTeile(s)[0]);
   assert.equal(naechsterSchritt(s).ziel, 'hantel');
   schritt(s, DT, S.walzwerk, { klick: true });
   s.hand = null;
-  ziehHoch(s);
+  setzeEin(s, offeneTeile(s)[0]);
   assert.notEqual(naechsterSchritt(s).ziel, 'hantel', 'wer nicht hingeht, wird nicht weiter geschickt');
   s.ereignisse.length = 0;
   s.walzwerk.traeger = 2;
@@ -188,7 +188,7 @@ test('ohne ein einziges Training geht alles weiter, bis zum Automatisieren und d
   const abstand = kaeufe.map((k, i) => k.min - (kaeufe[i - 1]?.min ?? 0));
   console.log(`   ohne Training: 400 Träger nach ${(s.spielzeit / 60).toFixed(0)} min, längste Pause ${Math.max(...abstand).toFixed(1)} min`);
   // Freiwillig, aber es lohnt sich: Ohne Training läuft man für jeden Träger einzeln zum Turm
-  assert.ok(s.spielzeit < 85 * 60 && Math.max(...abstand) < 8.5);
+  assert.ok(s.spielzeit < 100 * 60 && Math.max(...abstand) < 10.5);
 });
 
 test('alte Spielstände: Wer schon automatisieren darf, behält 5. Im Weg Stehendes geht nicht verloren', () => {
@@ -200,7 +200,7 @@ test('alte Spielstände: Wer schon automatisieren darf, behält 5. Im Weg Stehen
   assert.deepEqual(alt({ staerke: { stufe: 2, xp: 9999 } }).staerke, { stufe: 2, xp: brauchtXp({ staerke: { stufe: 2 } }) - 1 });
   // Wo jetzt der Park ist, standen eine Form und ein Band
   const s = alt({ automatik: true, gekauft: ['walze-2', 'transport-1'], bauten: [{ art: 'form', x: -0.9, z: -1.2 }, { art: 'form', x: H.x, z: H.z }], baender: [{ zellen: [[8, 4], [8, 4.5], [8, 5]], ware: [] }, { zellen: [[2, -3], [2, -3.5], [2, -4]], ware: [] }] });
-  assert.deepEqual([s.bauten.length, s.lager.length, s.baender.length, s.geld], [1, 1, 1, 15]);
+  assert.deepEqual([s.bauten.length, s.lager.length, s.baender.length, s.geld], [2, 1, 1, 15]);
   assert.deepEqual(s.ereignisse, []);
   assert.equal(entpacke(packe(s)).geld, 15, 'nur einmal');
 });

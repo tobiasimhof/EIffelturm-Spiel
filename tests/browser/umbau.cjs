@@ -106,7 +106,7 @@ const { starte } = require('./hilfe.cjs');
     await s(async () => {
       const { neuesSpiel } = await import('/src/regeln/spiel.js'), { kaufe } = await import('/src/regeln/ausbau.js'), { ANGEBOT } = await import('/src/daten/angebot.js'), { stelleAllesAuf } = await import('/tests/bot.js');
       const x = Object.assign(neuesSpiel(), { geld: 1e5, automatik: true, warBeimHaendler: true });
-      for (let i = 0; i < 30; i++) for (const w of ANGEBOT) kaufe(x, w.id);
+      for (let i = 0; i < 30; i++) for (const w of ANGEBOT) if (w.id !== 'sammel' || !x.lager.some((b) => b.art === 'sammel')) kaufe(x, w.id);
       stelleAllesAuf(x);
       const { figur, ereignisse, ...rest } = x;
       Object.assign(window.__spiel.stand, rest, { ofen: { erz: 0, kohle: 0, fluessig: 0, schmilzt: 0, rest: 0 }, walzwerk: { bloecke: 2, traeger: 0, lauf: 0 }, platziert: 0, umbau: 500 });
@@ -115,7 +115,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await geheZu(0.6, 3); await t.blicke([-1.4, 0.4, -1.5]);
     await s(() => { window.__spiel.tempo = 4; });
-    await bis(() => { const x = window.__spiel.stand; return x.platziert >= 1 && x.ofen.fluessig >= 1; });
+    await bis(() => { const x = window.__spiel.stand; return x.bauten.some((b) => b.traeger > 0) && x.ofen.fluessig >= 1; });
     await t.foto('umbau-fabrik');
     assert.deepEqual(t.fehler, []);
     console.log('ok: Anlagen umstellen');

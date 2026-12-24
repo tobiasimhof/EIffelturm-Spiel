@@ -35,10 +35,9 @@ const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
-  // Ein Träger sitzt: je weiter weg, desto leiser. eigen: selbst eingesetzt, dann steigt dort „+1“ auf
-  gelandet(p, eigen) {
+  // Ein Träger sitzt: Dort steigt „+1“ auf. Je weiter weg, desto leiser
+  gelandet(p) {
     klang.spiele('hammer', { leiser: 1 / (1 + Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z) / 8) });
-    if (!eigen) return;
     kamera.ruck(0.012);
     p.project(kamera.kamera);
     anzeige.turmPlus((p.x + 1) / 2, (1 - p.y) / 2);
@@ -310,8 +309,8 @@ function meldeEreignisse() {
     if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
-    if (x.typ === 'angekommen' && x.art !== 'traeger') klang.spiele(x.art === 'block' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
-    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: x.seilzug ? 0.35 : 0.8 }); if (x.seilzug) anzeige.geldPlus(x.geld); speichereStand(s); }
+    if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
+    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
     if (x.typ === 'gelandet') {
       const wucht = Math.min(1, x.tief / 4);

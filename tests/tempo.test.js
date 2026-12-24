@@ -60,10 +60,13 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   // Kauft er zwei Stufen der Walze im selben Gang, überspringt er eine
   const mengen = [...new Set(proGang)];
   assert.deepEqual([mengen.slice(0, 3), mengen.at(-1)], [[1, 2, 3], 5], 'er trägt Schritt für Schritt mehr auf einmal zum Turm');
-  assert.ok(Math.max(...abstand) < 5.5, `keine zu langen Pausen zwischen zwei Käufen: ${Math.max(...abstand)} min`);
+  // Danach darf es länger dauern: Jeden Träger setzt man selbst ein, und die Verbesserungen kosten mehr
+  const pause = (spaet) => Math.max(...abstand.filter((_, i) => kaeufe[i].min > mittel === spaet));
+  assert.ok(pause(false) < 5.5, `keine zu langen Pausen zwischen zwei Käufen: ${pause(false)} min`);
+  assert.ok(pause(true) < 10.5, `auch später nicht: ${pause(true)} min`);
   // Jede Prämie der Anfangsphase kann man sofort ausgeben
   for (const a of ABSCHNITTE.filter((x) => x.bis < 250)) assert.ok(kaeufe.some((k) => k.traeger >= a.bis && k.traeger < a.bis + 5), `nach „${a.name}“ gibt es gleich etwas Neues`);
-  assert.ok(amEnde < 3.5, `am Ende ${amEnde} s je Träger`);
+  assert.ok(amEnde < 8.5, `am Ende ${amEnde} s je Träger`);
   assert.equal(s.platziert, TURMTEILE.length);
   assert.equal(naechsterSchritt(s).ziel, null);
 });

@@ -12,7 +12,6 @@ const AM_ANFANG = {
   kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
   ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
-  seilzug: { art: 'seilzug', name: 'Seilzug', wen: 'den Seilzug', x: 0.5, z: -4.75, b: 1.3, t: 0.9, h: 0.8, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   hantel: { art: 'hantel', name: 'Trainingspark', wen: 'den Trainingspark', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
@@ -23,13 +22,14 @@ export const gedreht = (x, z, dreh) => [[x, z], [z, 0 - x], [0 - x, 0 - z], [0 -
 
 // Eine Anlage an diesem Platz, so wie die Regeln eine Station sehen.
 // rein: zelle = Bandstück davor, ort = wohin ein Greifarm ablegt. raus: ort = woher er nimmt. n = Richtung nach außen
-export function aufgestellt(id, { x, z, dreh = 0 }) {
-  const { rein = [], raus = [], rinne = [], ...st } = AM_ANFANG[id], quer = dreh % 2 === 1;
+export const aufgestellt = (id, ort) => ({ ...mitSeiten(AM_ANFANG[id], ort), schluessel: id });
+export function mitSeiten({ rein = [], raus = [], rinne = [], ...st }, { x, z, dreh = 0 }) {
+  const quer = dreh % 2 === 1;
   const aufPlatz = (dx, dz) => { const [a, b] = gedreht(dx, dz, dreh); return [x + a, z + b]; };
   const drin = (dx, dz, nx, nz) => { const weg = nx ? Math.abs(dx) - st.b / 2 + 0.25 : Math.abs(dz) - st.t / 2 + 0.25; return aufPlatz(dx - nx * weg, dz - nz * weg); };
   const seite = ([dx, dz, nx, nz]) => ({ zelle: aufPlatz(dx, dz), ort: drin(dx, dz, nx, nz), n: gedreht(nx, nz, dreh) });
   return {
-    ...st, schluessel: id, x, z, dreh, ...(st.r ? {} : { b: quer ? st.t : st.b, t: quer ? st.b : st.t }),
+    ...st, x, z, dreh, ...(st.r ? {} : { b: quer ? st.t : st.b, t: quer ? st.b : st.t }),
     rein: rein.map(seite), raus: raus.map(seite), rinne: rinne.map(seite),
   };
 }
@@ -48,9 +48,13 @@ export const BAUARTEN = {
   ruehrmaschine: { name: 'Rührmaschine', b: 0.42, t: 0.42, h: 1, an: 'ofen', plaetze: [[-1.26, 0.5], [1.26, 0.5]] },
   walzmotor: { name: 'Walzmotor', b: 0.36, t: 0.36, h: 1, an: 'walzwerk', plaetze: [[0.66, -0.4]], drin: true },
   greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
+  sammel: { name: 'Sammelstation', b: 1.3, t: 0.9, h: 0.9, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] }, // von allen vier Seiten. Steht im Raster der Bänder
 };
 
 export const ERSTE_FORM = { art: 'form', x: -0.9, z: -1.2, dreh: 0 };
+
+// Hier stand bis v0.15.0 der Seilzug. In alten Spielständen steht dort jetzt eine Sammelstation, und vom Walzwerk führt ein Weg dorthin
+export const VOR_DEM_TURM = { x: 0.5, z: -4.75, dreh: 0 };
 
 export const START = { x: -0.8, y: 0, z: 4.6, blick: Math.PI }; // y: so hoch steht man über dem Boden
 

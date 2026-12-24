@@ -7,6 +7,7 @@ const f = (id, x, z, zustand = 'leer', rest = 0, dreh = 0) => ({ id, art: 'form'
 // Ein gerades Band von a nach b, dazu die Waren darauf
 const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.5); return { id, zellen: Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]), ware: ware.map(([art, ort]) => ({ art, ort })) }; };
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
+const sammel = (id, x, z, traeger = 0, dreh = 0) => ({ id, art: 'sammel', x, z, dreh, traeger });
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
 const bis = (name, n) => Array.from({ length: n - 1 }, (_, i) => `${name}-${i + 2}`);
@@ -33,7 +34,14 @@ const BILDER = {
   'traeger-tragen': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: HAND, bauten: reihe(5, 'kuehlt'), hand: { art: 'traeger', menge: 5 } },
   ofen5: { hin: [-3.25, 1.1, -1.25], figur: { x: -2.45, z: 0.75 }, gekauft: HAND, bauten: reihe(5), ofen: { schmilzt: 5, rest: 3 } },
   ofen3: { hin: [-3.25, 1.1, -1.25], figur: { x: -2.45, z: 0.75 }, gekauft: [...bis('ofen', 3), ...bis('walze', 3)], ofen: { schmilzt: 3, rest: 3 } },
-  seilzug: { hin: [1.2, 2.2, -8], figur: { x: 0.4, z: -3.9 }, platziert: 380, plus: 1 },
+  // Sammelstation: die vier Größen, mit Band, beim Hinstellen, im Techbaum und beim Händler
+  sammel: { hin: [0.5, 0.35, -4.75], figur: { x: 1.9, z: -3.1 }, gekauft: ALLES, platziert: 380, walzwerk: { traeger: 9 }, bauten: [f(1, -0.9, -1.2), arm(2, 3.96, -1.5), sammel(9, 0.5, -4.75, 7)], baender: [{ id: 3, zellen: [[4, -2], [4, -2.5], [4, -3], [4, -3.5], [4, -4], [4, -4.5], [4, -5], [3.5, -5], [3, -5], [2.5, -5], [2, -5], [1.5, -5]], ware: [{ art: 'traeger', ort: 10.8 }, { art: 'traeger', ort: 9.2 }, { art: 'traeger', ort: 6 }] }] },
+  'sammel-25': { hin: [0.5, 0.35, -4.75], figur: { x: 1.4, z: -3.2 }, gekauft: [...ALLES, 'platz-1'], platziert: 380, bauten: [f(1, -0.9, -1.2), sammel(9, 0.5, -4.75, 25)], hand: { art: 'traeger', menge: 3 } },
+  'sammel-50': { hin: [0.5, 0.45, -4.75], figur: { x: 1.7, z: -3.1 }, gekauft: [...ALLES, 'platz-1', 'platz-2'], platziert: 380, bauten: [f(1, -0.9, -1.2), sammel(9, 0.5, -4.75, 41, 1)] },
+  'sammel-100': { hin: [0.5, 0.6, -4.75], figur: { x: 2.1, z: -2.6 }, gekauft: [...ALLES, 'platz-1', 'platz-2', 'platz-3'], platziert: 380, bauten: [f(1, -0.9, -1.2), sammel(9, 0.5, -4.75, 100), sammel(10, 3, -4.75, 63)] },
+  'sammel-stellen': { hin: [1.4, 0, -4.2], figur: { x: 1.6, z: -2.2 }, gekauft: ALLES, platziert: 380, bauten: [f(1, -0.9, -1.2)], lager: [{ id: 9, art: 'sammel', traeger: 6 }], bau: true },
+  'techbaum-baustelle': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 90, automatik: true, gekauft: ALLES, taste: 'e', seite: 'turm', ware: 'platz-1' },
+  'sammel-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 90, automatik: true, gekauft: ALLES, taste: 'e', ware: 'sammel' },
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
   // Am Turm: Träger selbst einsetzen, Treppe, Stege, Abkürzungen
   fuesse: { hin: [-0.9, 0.7, -7], figur: { x: -0.3, z: -4.2 }, platziert: 3, hand: { art: 'traeger', menge: 1 } },
@@ -111,7 +119,7 @@ const BILDER = {
   if (!process.argv[2] || process.argv.includes('fabrik')) {
     const { neuesSpiel, laufenLassen } = await import('../../src/regeln/spiel.js'), { kaufe } = await import('../../src/regeln/ausbau.js'), { spieleBis, stelleAllesAuf } = await import('../bot.js');
     const s = Object.assign(neuesSpiel(), { geld: 1e5, automatik: true, warBeimHaendler: true, platziert: 640 });
-    for (const id of [...ALLES, ...Array(6).fill('greifarm'), 'form', 'form', 'form', 'form', 'ruehrmaschine', 'walzmotor']) kaufe(s, id);
+    for (const id of [...ALLES, ...Array(6).fill('greifarm'), 'sammel', 'form', 'form', 'form', 'form', 'ruehrmaschine', 'walzmotor']) kaufe(s, id);
     stelleAllesAuf(s);
     spieleBis((x) => x.platziert >= 700, { s, dt: 1 / 20 });
     for (let i = 0; i < 40; i++) laufenLassen(s, 0.05);
@@ -130,7 +138,7 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, dann, dreht, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -142,6 +150,7 @@ const BILDER = {
         if (bau) await seite.keyboard.press('q');
         if (BILDER[name].dann) { await seite.waitForFunction(() => !!window.__spiel.stand.bau); await t.blicke(BILDER[name].dann); for (let i = 0; i < (BILDER[name].dreht ?? 0); i++) await seite.keyboard.press('r', { delay: 60 }); }
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }
+        if (BILDER[name].seite) await seite.click(`[data-seite="${BILDER[name].seite}"]`);
         if (ware) await seite.click(`[data-ware="${ware}"]`);
         if (kauf) { await seite.keyboard.up(taste); await seite.click('#kaufen'); await seite.click('#handel-zu'); }
         // Beim Losschlagen läuft es fast normal schnell, sonst sieht man weder Schwung noch Brocken

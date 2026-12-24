@@ -146,3 +146,8 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 140 | 24.12.2026 | Die Kelle bleibt bei höchstens 5 Blöcken, auch mit dem Hochofen (8). | Der Hochofen soll die Rinne belohnen. |
 | 141 | 24.12.2026 | Das Lager am Ofen gilt nur für Maschinen. Von Hand darf man immer einwerfen. | Niemand soll mit vollen Händen vor dem Ofen stehen. |
 | 142 | 24.12.2026 | Der Techbaum bekommt zwei Seiten: Handarbeit und Fabrik. | 20 Karten passen am Tablet nicht lesbar auf eine Seite. Am Anfang sieht man nur, was man schon brauchen kann. |
+| 143 | 24.12.2026 | Sammelstationen haben dieselbe Grundfläche und dieselben vier Eingänge wie der alte Seilzug. | Bänder in alten Spielständen kommen ohne Umbau an. |
+| 144 | 24.12.2026 | Wer schon Bänder hatte, bekommt eine Sammelstation geschenkt. | Sonst stünde nach dem Update die Fabrik still. |
+| 145 | 24.12.2026 | E nimmt an der Sammelstation, solange die Hand Platz hat, erst danach legt E ab. | Eine Taste reicht. Meist will man nehmen, denn füllen sollen die Bänder. |
+| 146 | 24.12.2026 | Greifarme dürfen Sammelstationen leeren, aber zwischen zwei Stationen nur in eine Richtung. | So lassen sich Ketten bauen, zum Beispiel später zum Kran, ohne dass Träger im Kreis fahren. |
+| 147 | 24.12.2026 | Der Walzmotor wartet bei 20 Trägern auf dem Tisch. | Sonst wäre der Walztisch ein unendliches Lager, und größere Sammelstationen wären nutzlos. |

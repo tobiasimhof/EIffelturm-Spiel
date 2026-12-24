@@ -30,7 +30,7 @@ const heraus = (p, text) => ({ x: p.x, z: p.z, dx: p.dx, dz: p.dz, rein: false, 
 export function tafeln(s) {
   if (!darfBand(s)) return [];
   const rinne = darfRinne(s) && !s.baender.some((b) => b.rinne && amOfen(s, b));
-  return alleStationen(s).filter((st) => st.rein && st.art !== 'seilzug').flatMap((st) => [
+  return alleStationen(s).filter((st) => st.rein && st.art !== 'sammel').flatMap((st) => [
     ...eingaengeVon(st).filter((p) => zelleFrei(s, p.x, p.z)).map((p) => hinein(p, NIMMT[st.art])),
     ...((GIBT[st.art] || (rinne && st.art === 'ofen')) && st.raus.length ? [ausgangVon(st)].filter((p) => zelleFrei(s, p.x, p.z)).map((p) => heraus(p, '')) : []),
   ]);
@@ -41,9 +41,9 @@ export function anschluesse(s, ort = null) {
   if (s.bau?.baute.anlage) {
     if (!ort) return [];
     const st = alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh });
-    if (st.art === 'seilzug') return [];
     return [...eingaengeVon(st).map((p) => hinein(p, NIMMT[st.art])), ...(st.raus.length ? [heraus(ausgangVon(st), GIBT[st.art] ? `${waren([GIBT[st.art]])} heraus` : 'Hier arbeitest du')] : [])];
   }
+  if (s.bau?.baute.art === 'sammel') return ort ? eingaengeVon(alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh })).map((p) => ({ ...hinein(p, ['traeger']), text: '' })) : [];
   if (!darfBand(s) || (!s.bau && !s.bandbau)) return [];
   const alle = alleStationen(s), aus = [], frei = (p) => zelleFrei(s, p.x, p.z);
   const eingaenge = (arten) => {

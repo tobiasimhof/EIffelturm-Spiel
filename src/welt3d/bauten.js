@@ -3,10 +3,12 @@
 import * as THREE from 'three';
 import { BAUARTEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
+import { koennen } from '../regeln/ausbau.js';
 import { wegeVonArm } from '../regeln/transport.js';
 import { greifarm } from './baender.js';
 import { kasten, modell } from './formen.js';
 import { ruehrmaschine, walzmotor } from './maschinen.js';
+import { sammelstation } from './lager.js';
 import { glut, hof, schein, standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
 
@@ -79,7 +81,7 @@ export function weltBalken() {
 // anlagen: die Modelle der Anlagen. Maschinen hängen an ihrer und wandern so mit
 export function baueBauten(waren, anlagen) {
   const gruppe = new THREE.Group(), steht = new Map();
-  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren) };
+  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger) };
   // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
   const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
@@ -116,9 +118,9 @@ export function baueBauten(waren, anlagen) {
         }
         const { an: fest, plaetze } = BAUARTEN[b.art];
         if (fest) { const [x, z] = plaetze[b.nr ?? 0]; m.gruppe.position.set(x, 0, z); m.gruppe.scale.x = spiegel(b.nr); }
-        else { m.gruppe.position.set(b.x, 0, b.z); m.gruppe.rotation.y = b.dreh ? Math.PI / 2 : 0; }
+        else { m.gruppe.position.set(b.x, 0, b.z); m.gruppe.rotation.y = (b.dreh ?? 0) * Math.PI / 2; }
         const an = !!laeuft[b.art];
-        m.zeige(b, an, dt, b.art === 'greifarm' ? wegeVonArm(s, b) : undefined);
+        m.zeige(b, an, dt, b.art === 'greifarm' ? wegeVonArm(s, b) : b.art === 'sammel' ? koennen(s).platz : undefined);
         if (an && m.rauch) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
         m.balken.gruppe.position.set(b.x, 0.62, b.z);
         m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? ANFANG.abkuehlen) + 0.001 : 0, kamera);
