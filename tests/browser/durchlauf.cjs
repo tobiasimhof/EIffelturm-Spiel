@@ -50,7 +50,7 @@ async function spiele(anzahl) {
   try {
     await t.oeffne();
     if (ende) {
-      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 2, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, hand: { art: 'erz', menge: 1 }, ofen: { erz: 0, kohle: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: -5, z: 0.5, blick: 0 } })));
+      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 4, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, hand: { art: 'erz', menge: 1 }, ofen: { erz: 0, kohle: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: -5, z: 0.5, blick: 0 } })));
       await t.oeffne();
     }
     await seite.click('#spielen');
@@ -59,7 +59,7 @@ async function spiele(anzahl) {
     const zuLange = new Promise((_, nein) => { setTimeout(() => nein(new Error('Zu langsam')), 75000).unref(); });
     const texte = await Promise.race([seite.evaluate(spiele, anzahl), zuLange]);
     console.log(`   ${ende ? 'letzter' : 'erster'} Träger bei ${Math.round(await seite.evaluate(() => window.__spiel.stand.spielzeit))} s Spielzeit, ${Math.round((Date.now() - start) / 1000)} s echt`);
-    if (!ende) assert.deepEqual(texte, ['Block herausnehmen', 'Durch die Walze ziehen (halten)', 'Eisen herauslassen', 'Erz nehmen', 'Hochziehen lassen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle nehmen', 'Rühren und schmelzen', 'Träger nehmen']);
+    if (!ende) assert.deepEqual(texte, ['Block auf den Tisch legen', 'Block durch die Walze ziehen (halten)', 'Block herausnehmen', 'Eisen herauslassen', 'Erz losschlagen', 'Hochziehen lassen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle losschlagen', 'Rühren und schmelzen', 'Träger nehmen']);
     const geld = ende ? '701' : '1';
     await seite.waitForFunction((g) => document.getElementById('geld').textContent === g, geld);
     assert.equal(await seite.textContent('#traeger'), `${ende ? '1.500' : 1} / 1.500`);

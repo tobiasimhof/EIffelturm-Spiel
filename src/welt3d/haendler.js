@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { kasten, rolle, modell } from './formen.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
-import { schaufel, eimer } from './dinge.js';
+import { behaelter, werkzeug } from './dinge.js';
 
 function schild(text) {
   const b = document.createElement('canvas');
@@ -69,10 +69,12 @@ export function baueHaendler(figuren) {
     werkzeuge: stand(STATIONEN.werkzeuge, 'Werkzeuge', '#b5532f', figuren.werkzeuge),
     upgrades: stand(STATIONEN.upgrades, 'Upgrades', '#4f7690', figuren.upgrades),
   };
-  const s1 = schaufel(), s2 = eimer();
-  s1.position.set(-0.68, 0.64, 0.38); s1.rotation.y = 1.2;
-  s2.position.set(0.66, 0.68, 0.36);
-  staende.werkzeuge.gruppe.add(s1, s2, modell([{ g: rolle(0.1, 0.06, 8), f: MESSING, p: [0.35, 0.6, 0.42] }, { g: kasten(0.06, 0.05, 0.36), f: EISEN, p: [-0.98, 0.9, 0.52], r: [1.3, 0, 0] }]));
+  // Ausgestellt: Spitzhacke und Eimer auf der Theke, die Schubkarre daneben
+  const s1 = werkzeug(3), s2 = behaelter(3), karre = behaelter(5);
+  s1.position.set(-0.78, 0.6, 0.4); s1.rotation.y = 1.45;
+  s2.position.set(0.66, 0.565, 0.36);
+  karre.position.set(-1.35, 0, 0.35); karre.rotation.y = 0.5;
+  staende.werkzeuge.gruppe.add(s1, s2, karre, modell([{ g: rolle(0.1, 0.06, 8), f: MESSING, p: [0.35, 0.6, 0.42] }, { g: kasten(0.06, 0.05, 0.36), f: EISEN, p: [-0.98, 0.9, 0.52], r: [1.3, 0, 0] }]));
   // Bauplan, Papierrollen und ein kleines Turmmodell
   const turm = [];
   for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) turm.push({ g: kasten(0.035, 0.26, 0.035), f: '#8a5a48', p: [0.66 + x * 0.055, 0.68, 0.36 + z * 0.055], r: [z * -0.24, 0, x * 0.24] });

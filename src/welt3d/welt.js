@@ -6,7 +6,7 @@ import { STATIONEN } from '../daten/baustelle.js';
 import { ZEITEN } from '../daten/werte.js';
 import { lohntBesuch } from '../regeln/spiel.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
-import { baueStationen } from './stationen.js';
+import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
 import { baueBaender } from './baender.js';
@@ -79,21 +79,35 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   ]), new THREE.MeshBasicMaterial({ color: '#ff8a1f' }));
   szene.add(pfeil);
 
-  let zeit = 0, funkenZeit = 0;
+  const FARBEN = Object.fromEntries([['erz', FARBE_ERZ], ['kohle', FARBE_KOHLE]].map(([k, f]) => [k, f.map((c) => new THREE.Color(c))]));
+  let zeit = 0, funkenZeit = 0, richtung = [0, 0]; // richtung: vom Haufen zur Figur
   const punkt = new THREE.Vector3();
   return {
     szene, zeichner,
     schatten(an) { sonne.castShadow = an; },
     // Einmalige Effekte zu Ereignissen aus den Regeln
     ereignis(e) {
-      if (e.typ === 'erledigt') figur.greif();
+      if (e.typ === 'geschlagen') {
+        // Je besser das Werkzeug, desto mehr und größere Brocken
+        const st = e.station, k = e.anteil, dx = e.x - st.x, dz = e.z - st.z, l = Math.hypot(dx, dz) || 1;
+        figur.schlag();
+        stationen[e.art].stoss(0.03 + k * 0.05);
+        punkt.set(st.x + (dx / l) * st.r * 0.72, 0.42, st.z + (dz / l) * st.r * 0.72);
+        richtung = [dx / l, dz / l];
+        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 5 + Math.round(k * 8), 0.05 + k * 0.05);
+        effekte.staubBei(punkt, 1 + Math.round(k * 3));
+      } else if (e.typ === 'losgebrochen') {
+        // Das Kilo selbst: zwei dicke Brocken
+        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 2, 0.13);
+      } else if (e.typ === 'erledigt') figur.greif();
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
-    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, kamera }) {
+    // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt
+    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, haufen = null, kamera }) {
       zeit += dt;
       umgebung.zeige(dt);
       stationen.zeige(s, dt, arbeitet);
@@ -104,7 +118,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       baender.zeige(s, dt, zug);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); });
-      figur.zeige(s, dt, laeuft, arbeitet, baender.hoehe(s, s.figur.x, s.figur.z));
+      figur.zeige(s, dt, laeuft, arbeitet, baender.hoehe(s, s.figur.x, s.figur.z), haufen);
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
       const was = arbeitet ? s.arbeit?.id : null;
       effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);

@@ -9,6 +9,7 @@ import { bandZelle, beginneBand, legeBand } from '../src/regeln/transport.js';
 import { STATIONEN } from '../src/daten/baustelle.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
+const KLICK = 0.35; // Sekunden zwischen zwei Klicks, wie bei einem Menschen, der zügig klickt
 
 // Schneidet die Strecke a-b das vergrößerte Hindernis?
 function versperrt(a, b, o, luft) {
@@ -101,14 +102,15 @@ function willKaufen(s) {
   return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 
-// kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten
-export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [] } = {}) {
-  let punkt = null, neuBei = 0, will = null, zuletzt = s.spielzeit, stand = s.platziert;
+// kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.
+// waehle: was er als Nächstes kauft (sonst das Günstigste)
+export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen } = {}) {
+  let punkt = null, neuBei = 0, klickBei = 0, will = null, zuletzt = s.spielzeit, stand = s.platziert;
   while (!ziel(s)) {
     if (s.spielzeit > maxSekunden) throw new Error(`Nicht geschafft in ${maxSekunden} s: ${JSON.stringify(s)}`);
     if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
-    if (kauft && !s.hand && !will) { if (s.lager.length || s.bandstuecke) stelleAllesAuf(s); will = willKaufen(s); }
+    if (kauft && !s.hand && !will) { if (s.lager.length || s.bandstuecke) stelleAllesAuf(s); will = waehle(s); }
     const id = will?.bei ?? naechsterSchritt(s).ziel;
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
@@ -124,7 +126,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
       if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, alleHindernisse(s)); neuBei = s.spielzeit + 0.4; }
       bewege(s.figur, punkt.x - s.figur.x, punkt.z - s.figur.z, dt, alleHindernisse(s));
     }
-    schritt(s, dt, hier, { haelt: dort, klick: dort });
+    if (schritt(s, dt, hier, { haelt: dort, klick: dort && s.spielzeit >= klickBei })) klickBei = s.spielzeit + KLICK;
     s.ereignisse.length = 0;
   }
   return s;

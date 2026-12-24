@@ -6,45 +6,45 @@
 <title>Eiffelturm-Spiel</title>
 <meta name="description" content="Bau den Eiffelturm: ein 3D-Aufbauspiel im Browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l2 10 3 9 7 9h-6l-3-5h-6l-3 5H4l7-9 3-9z' fill='%238a5a48'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="src/oberflaeche/stil.css?v=0.4.0">
+<link rel="stylesheet" href="src/oberflaeche/stil.css?v=0.5.0">
 <script type="importmap">
 {
  "imports": {
   "three": "./vendor/three-0.188.0/build/three.module.js",
   "three/addons/": "./vendor/three-0.188.0/examples/jsm/",
-  "./src/daten/angebot.js": "./src/daten/angebot.js?v=0.4.0",
-  "./src/daten/baustelle.js": "./src/daten/baustelle.js?v=0.4.0",
-  "./src/daten/turm.js": "./src/daten/turm.js?v=0.4.0",
-  "./src/daten/werte.js": "./src/daten/werte.js?v=0.4.0",
-  "./src/main.js": "./src/main.js?v=0.4.0",
-  "./src/oberflaeche/ablage.js": "./src/oberflaeche/ablage.js?v=0.4.0",
-  "./src/oberflaeche/anzeige.js": "./src/oberflaeche/anzeige.js?v=0.4.0",
-  "./src/oberflaeche/handel.js": "./src/oberflaeche/handel.js?v=0.4.0",
-  "./src/oberflaeche/klang.js": "./src/oberflaeche/klang.js?v=0.4.0",
-  "./src/oberflaeche/menue.js": "./src/oberflaeche/menue.js?v=0.4.0",
-  "./src/oberflaeche/symbole.js": "./src/oberflaeche/symbole.js?v=0.4.0",
-  "./src/regeln/ausbau.js": "./src/regeln/ausbau.js?v=0.4.0",
-  "./src/regeln/bauen.js": "./src/regeln/bauen.js?v=0.4.0",
-  "./src/regeln/bewegung.js": "./src/regeln/bewegung.js?v=0.4.0",
-  "./src/regeln/speichern.js": "./src/regeln/speichern.js?v=0.4.0",
-  "./src/regeln/spiel.js": "./src/regeln/spiel.js?v=0.4.0",
-  "./src/regeln/transport.js": "./src/regeln/transport.js?v=0.4.0",
-  "./src/regeln/turmbau.js": "./src/regeln/turmbau.js?v=0.4.0",
-  "./src/steuerung/eingabe.js": "./src/steuerung/eingabe.js?v=0.4.0",
-  "./src/steuerung/kamera.js": "./src/steuerung/kamera.js?v=0.4.0",
-  "./src/version.js": "./src/version.js?v=0.4.0",
-  "./src/welt3d/baender.js": "./src/welt3d/baender.js?v=0.4.0",
-  "./src/welt3d/bauten.js": "./src/welt3d/bauten.js?v=0.4.0",
-  "./src/welt3d/dinge.js": "./src/welt3d/dinge.js?v=0.4.0",
-  "./src/welt3d/effekte.js": "./src/welt3d/effekte.js?v=0.4.0",
-  "./src/welt3d/figur.js": "./src/welt3d/figur.js?v=0.4.0",
-  "./src/welt3d/formen.js": "./src/welt3d/formen.js?v=0.4.0",
-  "./src/welt3d/haendler.js": "./src/welt3d/haendler.js?v=0.4.0",
-  "./src/welt3d/stationen.js": "./src/welt3d/stationen.js?v=0.4.0",
-  "./src/welt3d/traeger.js": "./src/welt3d/traeger.js?v=0.4.0",
-  "./src/welt3d/turm.js": "./src/welt3d/turm.js?v=0.4.0",
-  "./src/welt3d/umgebung.js": "./src/welt3d/umgebung.js?v=0.4.0",
-  "./src/welt3d/welt.js": "./src/welt3d/welt.js?v=0.4.0"
+  "./src/daten/angebot.js": "./src/daten/angebot.js?v=0.5.0",
+  "./src/daten/baustelle.js": "./src/daten/baustelle.js?v=0.5.0",
+  "./src/daten/turm.js": "./src/daten/turm.js?v=0.5.0",
+  "./src/daten/werte.js": "./src/daten/werte.js?v=0.5.0",
+  "./src/main.js": "./src/main.js?v=0.5.0",
+  "./src/oberflaeche/ablage.js": "./src/oberflaeche/ablage.js?v=0.5.0",
+  "./src/oberflaeche/anzeige.js": "./src/oberflaeche/anzeige.js?v=0.5.0",
+  "./src/oberflaeche/handel.js": "./src/oberflaeche/handel.js?v=0.5.0",
+  "./src/oberflaeche/klang.js": "./src/oberflaeche/klang.js?v=0.5.0",
+  "./src/oberflaeche/menue.js": "./src/oberflaeche/menue.js?v=0.5.0",
+  "./src/oberflaeche/symbole.js": "./src/oberflaeche/symbole.js?v=0.5.0",
+  "./src/regeln/ausbau.js": "./src/regeln/ausbau.js?v=0.5.0",
+  "./src/regeln/bauen.js": "./src/regeln/bauen.js?v=0.5.0",
+  "./src/regeln/bewegung.js": "./src/regeln/bewegung.js?v=0.5.0",
+  "./src/regeln/speichern.js": "./src/regeln/speichern.js?v=0.5.0",
+  "./src/regeln/spiel.js": "./src/regeln/spiel.js?v=0.5.0",
+  "./src/regeln/transport.js": "./src/regeln/transport.js?v=0.5.0",
+  "./src/regeln/turmbau.js": "./src/regeln/turmbau.js?v=0.5.0",
+  "./src/steuerung/eingabe.js": "./src/steuerung/eingabe.js?v=0.5.0",
+  "./src/steuerung/kamera.js": "./src/steuerung/kamera.js?v=0.5.0",
+  "./src/version.js": "./src/version.js?v=0.5.0",
+  "./src/welt3d/baender.js": "./src/welt3d/baender.js?v=0.5.0",
+  "./src/welt3d/bauten.js": "./src/welt3d/bauten.js?v=0.5.0",
+  "./src/welt3d/dinge.js": "./src/welt3d/dinge.js?v=0.5.0",
+  "./src/welt3d/effekte.js": "./src/welt3d/effekte.js?v=0.5.0",
+  "./src/welt3d/figur.js": "./src/welt3d/figur.js?v=0.5.0",
+  "./src/welt3d/formen.js": "./src/welt3d/formen.js?v=0.5.0",
+  "./src/welt3d/haendler.js": "./src/welt3d/haendler.js?v=0.5.0",
+  "./src/welt3d/stationen.js": "./src/welt3d/stationen.js?v=0.5.0",
+  "./src/welt3d/traeger.js": "./src/welt3d/traeger.js?v=0.5.0",
+  "./src/welt3d/turm.js": "./src/welt3d/turm.js?v=0.5.0",
+  "./src/welt3d/umgebung.js": "./src/welt3d/umgebung.js?v=0.5.0",
+  "./src/welt3d/welt.js": "./src/welt3d/welt.js?v=0.5.0"
  }
 }
 </script>
@@ -61,6 +61,7 @@
     </div>
   </div>
   <div class="zettel" id="ziel"></div>
+  <div class="zettel" id="meldung" role="status" hidden></div>
   <div id="richtung" hidden><svg viewBox="0 0 40 40"><path d="M20 4 36 32 20 25 4 32z"/></svg></div>
   <button id="menueknopf" class="zettel" aria-label="Menü öffnen" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -69,7 +70,7 @@
   <div id="unten">
     <div id="info" hidden></div>
     <div id="tasten">
-      <div class="zettel taste" id="tun" hidden><kbd>E</kbd><div><b id="tun-text"></b><div id="tun-halten" hidden><small>gedrückt halten</small><div class="balken"><i id="tun-balken"></i></div></div></div></div>
+      <div class="zettel taste" id="tun" hidden><kbd>E</kbd><div><b id="tun-text"></b><div id="tun-halten" hidden><small>gedrückt halten</small><div class="balken"><i id="tun-balken"></i></div></div><div id="tun-schlag" hidden><div class="balken"><i id="schlag-balken"></i></div></div></div></div>
       <div class="zettel taste klein" id="drehen" hidden><kbd>R</kbd><b>Drehen</b></div>
       <div class="zettel taste klein" id="umstellen" hidden><kbd>Q</kbd><b id="umstellen-text"></b></div>
       <div class="zettel taste klein" id="band" hidden><kbd>B</kbd><b id="band-text"></b></div>
@@ -82,13 +83,14 @@
   <div class="zettel karte">
     <h1>Eiffelturm-Spiel</h1>
     <p>Paris, 1887. Hier soll der höchste Turm der Welt stehen. Fang mit dem ersten Träger an.</p>
+    <p id="neuanfang" hidden>Der Anfang ist neu gemacht, mit anderen Werkzeugen und Preisen. Deshalb beginnst du wieder bei null.</p>
     <div id="laden">Lädt …<div class="balken"><i id="ladebalken"></i></div></div>
     <button class="haupt" id="spielen" hidden>Spielen</button>
     <dl class="tasten">
       <dt>W A S D</dt><dd>laufen</dd>
       <dt>Maus</dt><dd>umsehen (mit dem Stift: ziehen)</dd>
       <dt>Mausrad, + und −</dt><dd>näher heran oder weiter weg</dd>
-      <dt>E oder Mausklick</dt><dd>nehmen, abgeben, ansprechen (mit dem Stift: antippen)</dd>
+      <dt>E oder Mausklick</dt><dd>losschlagen, nehmen, abgeben (mit dem Stift: antippen)</dd>
       <dt>E gedrückt halten</dt><dd>nur beim Walzen</dd>
       <dt>Esc</dt><dd>Menü und Pause</dd>
     </dl>
@@ -143,7 +145,7 @@
         <h3>Tasten</h3>
         <dl class="tasten">
           <dt>W A S D</dt><dd>laufen</dd>
-          <dt>E, Klick oder Antippen</dt><dd>nehmen, abgeben, ansprechen</dd>
+          <dt>E, Klick oder Antippen</dt><dd>losschlagen (ein Klick, ein Schlag), nehmen, abgeben</dd>
           <dt>E halten</dt><dd>walzen, Förderband ziehen</dd>
           <dt>Q und R</dt><dd>umstellen und drehen</dd>
           <dt>B</dt><dd>Förderband verlegen</dd>
@@ -170,6 +172,6 @@
   addEventListener('error', (e) => zeigeFehler(e.message || 'Eine Datei konnte nicht geladen werden: ' + (e.target.src || e.target.href)), true);
   addEventListener('unhandledrejection', (e) => zeigeFehler(String(e.reason && e.reason.message || e.reason)));
 </script>
-<script type="module" src="src/main.js?v=0.4.0"></script>
+<script type="module" src="src/main.js?v=0.5.0"></script>
 </body>
 </html>

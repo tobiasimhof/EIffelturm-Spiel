@@ -1,6 +1,7 @@
 // Spielstand und Einstellungen im Browser ablegen
 
 import { packe, entpacke } from '../regeln/speichern.js';
+import { STAND_VERSION } from '../regeln/spiel.js';
 
 const STAND = 'eiffelturm-spielstand', EINSTELLUNGEN = 'eiffelturm-einstellungen';
 export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true };
@@ -10,6 +11,10 @@ function lies(k) { try { return localStorage.getItem(k); } catch { return null; 
 
 export const speichereStand = (s) => schreibe(STAND, packe(s));
 export const ladeStand = () => entpacke(lies(STAND));
+// Liegt da noch ein Spielstand aus einer Fassung, die nicht mehr passt?
+export function alterStand() {
+  try { return JSON.parse(lies(STAND)).version < STAND_VERSION; } catch { return false; }
+}
 export const speichereEinstellungen = (e) => schreibe(EINSTELLUNGEN, JSON.stringify(e));
 
 export function ladeEinstellungen() {

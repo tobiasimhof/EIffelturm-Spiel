@@ -1,4 +1,4 @@
-// Beide Händler, Kaufen, Hinstellen und Umstellen. Beginnt mit einem Spielstand aus v0.2.0
+// Beide Händler, Kaufen, Hinstellen, Umstellen und der Weg zum Automatisieren. Beginnt mit einem alten Spielstand
 
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
@@ -9,12 +9,22 @@ const { starte } = require('./hilfe.cjs');
   const bis = (f, wert) => seite.waitForFunction(f, wert, { timeout: 15000, polling: 30 });
   const lage = (id) => seite.getAttribute(`[data-ware="${id}"]`, 'data-lage');
   const geheZu = (x, z) => seite.evaluate(([a, b]) => Object.assign(window.__spiel.stand.figur, { x: a, z: b, blick: Math.PI }), [x, z]);
-  const s = (f) => seite.evaluate(f);
+  const s = (f, wert) => seite.evaluate(f, wert);
+  // Alles passt am Tablet ohne Rollen ins Fenster
+  const passt = () => s(() => { const o = document.getElementById('handel-inhalt'), e = document.getElementById('erklaerung'); return o.scrollHeight <= o.clientHeight + 1 && e.scrollHeight <= e.clientHeight + 1; });
   try {
     await t.oeffne();
-    await s(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 1, geld: 40, platziert: 64, spielzeit: 1800, hand: null, ofen: { erz: 1, kohle: 1, fluessig: false }, formen: [{ zustand: 'kuehlt', rest: 9 }], walzwerk: { traeger: 0 }, figur: { x: 0.2, z: 3, blick: 0 } })));
+    assert.ok(!(await seite.isVisible('#neuanfang')));
+    const lade = (stand) => s((x) => localStorage.setItem('eiffelturm-spielstand', JSON.stringify(x)), stand);
+    await lade({ version: 3, geld: 40, platziert: 64, spielzeit: 1800, gekauft: ['schaufel'] });
     await t.oeffne();
-    assert.equal(await seite.textContent('#geld'), '40', 'der alte Spielstand gilt weiter');
+    assert.equal(await seite.textContent('#geld'), '0', 'alte Spielstände beginnen von vorn');
+    assert.ok(await seite.isVisible('#neuanfang'), 'und das Startbild sagt warum');
+    await t.foto('neuanfang');
+    await lade({ version: 4, geld: 40, platziert: 64, spielzeit: 1800, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: 0.2, z: 3, blick: 0 } });
+    await t.oeffne();
+    assert.equal(await seite.textContent('#geld'), '40');
+    assert.ok(!(await seite.isVisible('#neuanfang')));
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await seite.textContent('#traeger'), '64 / 1.500');
@@ -27,47 +37,63 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.zustand === 'handel');
     assert.equal(await seite.textContent('#handel-name'), 'Werkzeuge und Maschinen');
     assert.equal(await s(() => !!document.pointerLockElement), false);
-    const rest = await s(() => window.__spiel.stand.bauten[0].rest);
-    await bis((r) => window.__spiel.stand.bauten[0].rest < r - 0.3, rest);
-    assert.deepEqual([await lage('schaufel'), await lage('eimer'), await lage('form'), await lage('walzmotor')], ['kaufbar', 'gesperrt', 'gesperrt', 'gesperrt']);
+    const zeit = await s(() => window.__spiel.stand.spielzeit);
+    await bis((r) => window.__spiel.stand.spielzeit > r + 0.3, zeit);
+    assert.deepEqual([await lage('schlag-2'), await lage('schlag-3'), await lage('form'), await lage('walzmotor')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
+    assert.ok(await passt(), 'das Regal passt ganz ins Bild');
     assert.ok(await seite.isVisible('#handel-leer') && !(await seite.isVisible('#kaufen')), 'ohne Auswahl keine Empfehlung');
     // Antippen erklärt nur: was es ist, was sich ändert und was danach möglich wird
-    await seite.click('[data-ware="eimer"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /Vorher nötig: „Schaufel“/);
+    await seite.click('[data-ware="schlag-3"]');
+    assert.match(await seite.textContent('#kaufen-nicht'), /Vorher nötig: „Fäustel“/);
     assert.ok(!(await seite.isVisible('#kaufen')), 'Gesperrtes kann man nicht kaufen');
-    await seite.click('[data-ware="schaufel"]');
+    await seite.click('[data-ware="walzmotor"]');
+    assert.match(await seite.textContent('#kaufen-nicht'), /sobald du zum ersten Mal 5 Träger auf einmal abgibst/);
+    await seite.click('[data-ware="schlag-2"]');
     assert.equal(await seite.textContent('#handel-geld'), '40', 'Antippen kauft nichts');
-    assert.match(await seite.textContent('#was-text'), /dreimal seltener/);
-    assert.match((await seite.textContent('#was-aendert')).replace(/\s+/g, ' '), /Erz oder Kohle je Gang1 kg3 kg/);
-    assert.deepEqual(await seite.locator('#was-hilft .an').allTextContents(), ['Holen']);
-    assert.match(await seite.textContent('#was-danach'), /Eimer/);
+    assert.match(await seite.textContent('#was-text'), /doppelt so schnell/);
+    assert.match((await seite.textContent('#was-aendert')).replace(/\s+/g, ' '), /Schläge für 1 kg105/);
+    assert.deepEqual(await seite.locator('#was-hilft .an').allTextContents(), ['Losschlagen']);
+    assert.match(await seite.textContent('#was-danach'), /Spitzhacke/);
     await t.foto('erklaerung');
     await seite.click('#kaufen');
-    await bis(() => document.getElementById('handel-geld').textContent === '25');
+    await bis(() => document.getElementById('handel-geld').textContent === '37');
     assert.match(await seite.textContent('#kaufen-nicht'), /Hast du/);
-    assert.equal(await lage('schaufel'), 'gekauft');
+    assert.equal(await lage('schlag-2'), 'gekauft');
     await t.foto('regal');
     await seite.keyboard.press('Escape');
     await bis(() => window.__spiel.zustand === 'spiel' && document.getElementById('handel').hidden);
+    // Nach dem Schließen steht kurz da, was neu ist
+    assert.match(await seite.textContent('#meldung'), /Fäustel.*5 Schläge für 1 kg statt 10/);
+    await t.foto('neu');
+    await seite.waitForSelector('#meldung', { state: 'hidden', timeout: 12000 });
 
-    // Techbaum: „Mehr Formen“ bringt eine Form, die man gleich hinstellt
+    // Techbaum
     await geheZu(9.2, 0.4);
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Upgrades');
-    assert.deepEqual([await lage('ofen-1'), await lage('ofen-2'), await lage('formen-1')], ['kaufbar', 'gesperrt', 'kaufbar']);
-    // Alles passt am Tablet ohne Rollen ins Fenster
-    assert.ok(await s(() => { const o = document.getElementById('handel-inhalt'), e = document.getElementById('erklaerung'); return o.scrollHeight <= o.clientHeight + 1 && e.scrollHeight <= e.clientHeight + 1; }), 'der Techbaum passt ganz ins Bild');
-    await seite.click('[data-ware="transport-1"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 40\. Dir fehlen noch 15/);
+    assert.deepEqual([await lage('ofen-2'), await lage('ofen-3'), await lage('walze-2'), await lage('transport-1')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
+    assert.ok(await passt(), 'der Techbaum passt ganz ins Bild');
+    await s(() => { window.__spiel.stand.geld = 5; });
+    await seite.click('[data-ware="ofen-2"]');
+    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 9\. Dir fehlen noch 4/);
     await t.foto('techbaum');
-    await seite.click('[data-ware="formen-1"]');
+    await s(() => { window.__spiel.stand.geld = 37; });
+    await seite.click('#handel-zu');
+    await bis(() => window.__spiel.zustand === 'spiel');
+
+    // Eine Form stellt man nach dem Kauf gleich selbst hin
+    await geheZu(6.4, 0.4);
+    await bis(() => window.__spiel.hier()?.schluessel === 'werkzeuge');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Werkzeuge und Maschinen');
+    await seite.click('[data-ware="form"]');
+    assert.equal(await seite.textContent('#was-anzahl'), 'Du hast 1 von 5');
     await seite.click('#kaufen');
     await bis(() => window.__spiel.zustand === 'spiel' && window.__spiel.stand.bau?.baute.art === 'form');
     await bis(() => !document.getElementById('drehen').hidden);
 
     // Vor dem Händler passt sie nicht, auf freiem Platz schon
-   
     await bis(() => document.getElementById('tun-text').textContent === 'Hier passt es nicht');
     await seite.keyboard.press('e', { delay: 40 });
     await seite.waitForTimeout(300);
@@ -92,7 +118,22 @@ const { starte } = require('./hilfe.cjs');
 
     // Alles ist gespeichert
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [13, ['schaufel', 'formen-1'], 2, 64]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.geld, x.gekauft, x.bauten.length, x.platziert]; }), [28, ['schlag-2'], 2, 64]);
+
+    // Zum ersten Mal 5 Träger auf einmal: Jetzt gibt es Maschinen
+    await seite.click('#spielen');
+    await bis(() => window.__spiel.zustand === 'spiel');
+    assert.equal(await lage('plan-ruehren'), null);
+    await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; });
+    await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => window.__spiel.stand.automatik && window.__spiel.stand.geld === 50);
+    assert.match(await seite.textContent('#meldung'), /5 Träger auf einmal!.*automatisieren/);
+    await geheZu(9.2, 0.4);
+    await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => window.__spiel.zustand === 'handel');
+    assert.deepEqual([await lage('plan-ruehren'), await lage('plan-walzen'), await lage('transport-1'), await lage('kuehl-2')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Händler, Techbaum und Hinstellen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Händler', e); await t.foto('handel-fehler'); }

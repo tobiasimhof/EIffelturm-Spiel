@@ -1,12 +1,16 @@
 // Die Fenster der beiden Händler: links Regal oder Techbaum, rechts die Erklärung zu dem, was man angetippt hat.
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
+import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SPALTEN, WARE, WERTE } from '../daten/angebot.js';
-import { alleBandstuecke, anzahl, fehltFuer, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
+import { alleBandstuecke, anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
 const el = (id) => document.getElementById(id);
 const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
+// Die drei Regalbretter beim Händler für Werkzeuge
+const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
+const AB_WANN = `Öffnet sich, sobald du zum ersten Mal ${MENGEN.meilenstein} Träger auf einmal abgibst`;
 const mitEinheit = (zahl, einheit) => `${zahl}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
@@ -26,13 +30,21 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
   // Beide Fenster nur einmal bauen, danach nur noch auffrischen
   const regal = document.createElement('div');
   regal.className = 'regal';
-  regal.append(...ANGEBOT.filter((w) => w.bei === 'werkzeuge').map(karte));
+  for (const [name, passt] of REGALE) {
+    const s = document.createElement('section');
+    s.innerHTML = `<h3>${name}</h3>`;
+    s.append(...ANGEBOT.filter((w) => w.bei === 'werkzeuge' && passt(w)).map(karte));
+    regal.append(s);
+  }
   const baum = document.createElement('div');
   baum.className = 'baum';
   for (const [spalte, name] of Object.entries(SPALTEN)) {
     const s = document.createElement('section');
     s.innerHTML = `<h3>${name}</h3>`;
-    s.append(...ANGEBOT.filter((w) => w.spalte === spalte).map(karte));
+    const waren = ANGEBOT.filter((w) => w.spalte === spalte);
+    s.append(...waren.map(karte));
+    // Eine Linie nur dorthin, wo das Nächste das Vorige braucht
+    waren.forEach((w, i) => karten.get(w.id).classList.toggle('kette', !!waren[i + 1]?.braucht?.includes(w.id)));
     baum.append(s);
   }
   const inhalt = { werkzeuge: regal, upgrades: baum };
@@ -65,7 +77,7 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     const lage = lageVon(stand, w), hat = lage === 'gekauft' || lage === 'voll', preis = preisVon(stand, w);
     el('was-bild').innerHTML = symbol(w.id);
     el('was-name').textContent = w.name;
-    el('was-anzahl').textContent = w.hoechstens > 1 && w.bringt ? `Du hast ${stueckzahl(stand, w)} von ${w.hoechstens}` : '';
+    el('was-anzahl').textContent = w.hoechstens > 1 && w.bringt ? `Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
     el('was-text').textContent = w.text;
     el('was-aendert').innerHTML = aenderungen(w, hat);
     el('was-hilft').innerHTML = Object.entries(SCHRITTE).map(([id, name]) => `<span${w.hilft.includes(id) ? ' class="an"' : ''}>${name}</span>`).join('');
@@ -79,7 +91,8 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     el('kaufen-preis').textContent = preis;
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-      : lage === 'voll' ? `${HAKEN}<span>Mehr geht nicht</span>`
+      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) < w.hoechstens ? 'Mehr gibt es erst, wenn du automatisieren darfst' : 'Mehr geht nicht'}</span>`
+        : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${AB_WANN}</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }
@@ -98,7 +111,7 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     schliesse() { offen = null; el('handel').hidden = true; },
     zeige() {
       if (!offen) return;
-      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.bandstuecke}`;
+      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.bandstuecke}|${stand.automatik}`;
       if (neu === alt) return;
       alt = neu;
       el('handel-geld').textContent = stand.geld.toLocaleString('de-DE');
