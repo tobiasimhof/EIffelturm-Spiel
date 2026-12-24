@@ -4,14 +4,38 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick (noch nicht freigegeben)
 
-Zuerst wird die Anfangsphase nach Tobias' Rückmeldungen nachgebessert. Danach:
+**v0.6.0 – Ich-Perspektive (First Person)**
+- Man sieht mit den Augen der Figur. Die bisherige Ansicht von hinten fällt weg.
+- Hände, Werkzeug und Getragenes sind im Bild: Hacke in der Hand, Korb und Eimer vor sich, Schubkarre zum Schieben, Kelle rechts, Träger auf der Schulter. Man sieht den eigenen Schatten.
+- Ein Punkt in der Bildmitte zeigt, was man gerade bedient. Bisher war es immer die nächste Station.
+- Formen, Maschinen und Bänder stellt man dorthin, wo man hinschaut.
+- Mit dem Stift: ziehen zum Umsehen, eine Station antippen bedient sie.
+- Im Menü: Sichtfeld einstellbar, Wackeln beim Gehen abschaltbar, damit niemandem schlecht wird.
+- Preise, Zeiten und Wege bleiben gleich, damit die Anfangsphase gleich lang bleibt.
 
-**v0.6.0 – Automatisieren verständlich machen**
+**v0.7.0 – Grafik aus der Nähe:** Holz, Eisen und Ziegel mit sichtbarem Material, bessere Modelle der Stationen, wärmeres Licht, leuchtendes Eisen, Boden mit Spuren und Bohlen. Vorschlag unter „Aussehen“ in `SPIEL.md`.
+
+**v0.8.0 – Bauabschnitte mit Prämie:** Der Pfeiler wird in Abschnitte geteilt. Ein fertiger Abschnitt bringt auf einen Schlag so viel Geld, dass man sich gleich das nächste Werkzeug kaufen kann. Preise neu messen, damit die Anfangsphase bei 45 bis 60 Minuten bleibt. Noch zu klären: Das Geld je Träger bleibt unabhängig von der Höhe (Nr. 48), die Prämie käme dazu.
+
+**v0.9.0 – Automatisieren verständlich machen**
 - Freischalten bei den Upgrades und Kaufen beim Händler für Werkzeuge bleiben getrennt, auch beim Greifarm. Nach dem Freischalten sagt eine Meldung, wo man die Maschine kauft.
 - Greifarme, Maschinen und Stationen zeigen Eingang und Ausgang am Boden, damit man weiß, wo ein Band hingehört.
 - Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
 
-**v0.7.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+**v0.10.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+
+## v0.5.1 – Entscheidung für die Ich-Perspektive (24.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung zu v0.5.0 festgehalten, Ausblick neu geordnet: erst Ich-Perspektive, dann Grafik, dann Bauabschnitte mit Prämie, danach das Automatisieren.
+
+**Warum**
+- Aus der Ich-Perspektive ist man näher am Geschehen. Erst wenn feststeht, wie nah man an den Teilen steht, lohnt es sich, sie schöner zu machen.
+
+**Geprüft**
+- Ich-Perspektive in einer Kopie grob ausprobiert und auf Bildern angesehen. Haufen, Ofen und vor allem der Turm wirken viel größer. Zwei Dinge sind aufgefallen: Träger vor dem Bauch verdecken das halbe Bild, deshalb kommen sie auf die Schulter. Und glatte Flächen fallen aus der Nähe stärker auf.
+- „Put Out The Sun“ angesehen (Dezember 2026, Ich-Perspektive). Jeder fertige Abschnitt bringt dort eine Prämie, und acht Wassergeräte lösen einander ab. Gelobt wird der Aufstieg vom Spucken zu riesigen Geräten. Kritisiert wird, dass manche teuren Geräte weniger bringen als billige und dass es später eintönig wird.
+- Am Spiel wurde nichts geändert.
 
 ## v0.5.0 – Die neue Anfangsphase (24.12.2026)
 
