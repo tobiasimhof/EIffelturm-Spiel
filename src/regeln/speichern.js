@@ -4,7 +4,7 @@ import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, rette } from './bauen.js';
 import { schiebeHeraus } from './bewegung.js';
 import { TURMTEILE } from '../daten/turm.js';
-import { WARE, ENTFALLEN } from '../daten/angebot.js';
+import { WARE } from '../daten/angebot.js';
 import { BAND } from '../daten/werte.js';
 import { GRENZE, BAUARTEN } from '../daten/baustelle.js';
 
@@ -12,7 +12,7 @@ const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
 
 export function packe(s) {
-  const { arbeit, ereignisse, bau, bandbau, umbau, ...stand } = s;
+  const { arbeit, ereignisse, bau, bandbau, umbau, pause, ...stand } = s;
   // Was man gerade in der Hand hat, um es hinzustellen, kommt an den alten Platz oder ins Lager
   if (bau?.alt) stand.bauten = [...s.bauten, { ...bau.baute, ...bau.alt }];
   else if (bau) stand.lager = [bau.baute, ...s.lager];
@@ -22,22 +22,6 @@ export function packe(s) {
 const zahl = (w, min, max, ersatz) => (Number.isFinite(w) ? Math.min(max, Math.max(min, w)) : ersatz);
 const ganz = (w, max = 1e9) => Math.floor(zahl(w, 0, max, 0));
 const liste = (w) => (Array.isArray(w) ? w : []);
-
-// Spielstände aus v0.2.x: eine feste Form, Geld und Träger bleiben erhalten
-function vonVersion1(r) {
-  const neu = neuesSpiel(), f = r.formen?.[0];
-  return {
-    ...r, version: 2, gekauft: [], lager: [],
-    ofen: { ...r.ofen, fluessig: r.ofen?.fluessig === true ? 1 : 0 },
-    bauten: [{ ...neu.bauten[0], zustand: f?.zustand, rest: f?.rest }],
-  };
-}
-
-// Spielstände aus v0.3.x: Für Werkzeug, das es nicht mehr einzeln gibt, kommt das Geld zurück
-function vonVersion2(r) {
-  const alt = [...new Set(liste(r.gekauft))].filter((id) => Object.hasOwn(ENTFALLEN, id));
-  return { ...r, version: 3, geld: ganz(r.geld) + alt.reduce((summe, id) => summe + ENTFALLEN[id], 0) };
-}
 
 const WAREN = ['erz', 'kohle', 'block', 'traeger'];
 // Ein Band ist nur gültig, wenn jedes Stück im Raster liegt und an das vorige anschließt
@@ -58,13 +42,12 @@ function lesBaute(b, id) {
   return aus;
 }
 
-// Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist
+// Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist. Das gilt auch für alles vor v0.5.0:
+// Damals waren fast alle Zahlen anders.
 export function entpacke(text) {
   let roh;
   try { roh = JSON.parse(text); } catch { return null; }
   if (!roh || typeof roh !== 'object') return null;
-  if (roh.version === 1) roh = vonVersion1(roh);
-  if (roh.version === 2) roh = vonVersion2(roh);
   if (roh.version !== STAND_VERSION) return null;
   const s = neuesSpiel();
   s.geld = ganz(roh.geld);
@@ -72,6 +55,8 @@ export function entpacke(text) {
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.warBeimHaendler = roh.warBeimHaendler === true;
+  s.automatik = roh.automatik === true;
+  s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
   s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0) };
   s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };

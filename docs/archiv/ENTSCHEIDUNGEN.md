@@ -77,3 +77,8 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 71 | 23.12.2026 | Greifarme und Maschinen zeigen Eingang und Ausgang. | Man soll sehen, wo ein Band hingehört. |
 | 72 | 24.12.2026 | Stärke kommt vorerst nicht ins Spiel. Ändert Nr. 68. | Die Wege sind kurz, und der Seilzug setzt die Träger an den Turm. Im Pyramidenspiel ist das anders. |
 | 73 | 24.12.2026 | Erz und Kohle schlägt man mit einzelnen Klicks los, erst einmal zum Ausprobieren. Halten schlägt nicht weiter. | Macht den Anfang zäh, und Werkzeug wirkt bei jedem Schlag. Klicken fühlt sich besser an als Halten. |
+| 74 | 24.12.2026 | Die Anfangsphase hat Vorrang. Sie soll 45 bis 60 Minuten dauern, danach beginnt das Automatisieren. Verschiebt Nr. 66, 70 und 71 nach hinten. | Tobias spielt sie immer wieder. Sie muss sitzen, bevor es weitergeht. |
+| 75 | 24.12.2026 | Automatisieren öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt. Präzisiert Nr. 67. | Ein klares Ziel, das man selbst sieht. |
+| 76 | 24.12.2026 | Auf den Walztisch passen nur so viele fertige Träger, wie die Walze auf einmal schafft. | Sonst könnte man 5 Träger sammeln und die Anfangsphase überspringen. |
+| 77 | 24.12.2026 | Die Preise der Anfangsphase sind 10 bis 20 % niedriger als im Plan. | Gemessen: Mit dem begrenzten Tisch hätte es sonst zu lange gedauert. |
+| 78 | 24.12.2026 | Spielstände von vor v0.5.0 beginnen von vorn. | Fast alle Zahlen und Käufe haben sich geändert. |

@@ -2,10 +2,12 @@
 
 import { TURMTEILE } from '../daten/turm.js';
 import { BAUARTEN } from '../daten/baustelle.js';
+import { koennen } from '../regeln/ausbau.js';
 
 const el = (id) => document.getElementById(id);
+const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
 const TRAEGT = {
-  erz: (m) => `Erz, ${m} kg`, kohle: (m) => `Kohle, ${m} kg`,
+  erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
   block: (m) => (m > 1 ? `${m} Eisenblöcke` : 'Eisenblock'), traeger: (m) => (m > 1 ? `${m} Träger` : 'Träger'),
 };
@@ -16,7 +18,23 @@ export function baueAnzeige() {
   // Nur ändern, was sich wirklich geändert hat
   const setze = (id, text) => { if (alt[id] !== text) { alt[id] = text; el(id).textContent = text; } };
   const zeige = (id, an) => { if (alt[`${id}?`] !== an) { alt[`${id}?`] = an; el(id).hidden = !an; } };
+  let meldungWeg = 0;
   return {
+    // Kurz sagen, was neu ist: [[Name, was es bringt], …]
+    melde(titel, zeilen) {
+      const m = el('meldung');
+      m.replaceChildren(...[titel, ...zeilen].map((z, i) => {
+        const o = document.createElement(i ? 'p' : 'b');
+        if (Array.isArray(z)) { const n = document.createElement('strong'); n.textContent = z[0]; o.append(n, z[1]); } else o.textContent = z;
+        return o;
+      }));
+      m.hidden = false;
+      m.classList.remove('da'); void m.offsetWidth; m.classList.add('da');
+      clearTimeout(meldungWeg);
+      meldungWeg = setTimeout(() => { m.hidden = true; }, 4500 + zeilen.length * 1500);
+    },
+    // Ein Kilo ist losgebrochen: Die Anzeige unten links hüpft kurz
+    kiloPlus() { const h = el('hand'); h.classList.remove('plus1'); void h.offsetWidth; h.classList.add('plus1'); },
     geldPlus(betrag) {
       const o = document.createElement('span');
       o.className = 'plus'; o.textContent = `+${betrag}`;
@@ -42,9 +60,10 @@ export function baueAnzeige() {
       setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
       const b = `${(s.platziert / TURMTEILE.length) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
+      const k = koennen(s);
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
-      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge));
+      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
       zeige('band', s.bandstuecke > 0 && !bau && !zug);
@@ -57,6 +76,14 @@ export function baueAnzeige() {
         zeige('tun-halten', false);
       }
       if (zug) { setze('tun-text', zug.text); zeige('tun-halten', false); }
+      // Am Haufen: wie viel vom nächsten Kilo schon los ist. Ein Feld je Schlag
+      const schlaegt = !!aktion?.schlag && k.schlaege > 1;
+      zeige('tun-schlag', schlaegt);
+      if (schlaegt) {
+        if (alt.felder !== k.schlaege) { alt.felder = k.schlaege; el('tun-schlag').style.setProperty('--felder', k.schlaege); }
+        const los = Math.round(s.los[aktion.art] * 100);
+        if (alt.los !== los) { alt.los = los; el('schlag-balken').style.width = `${los}%`; }
+      }
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }
       zeige('info', !aktion && !bau && !zug && !!hinweis);

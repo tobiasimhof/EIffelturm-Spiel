@@ -15,21 +15,29 @@ const form = o('M4 20h40v18H4z', H2) + o('M9 24h30v10H9z', '#c9a873') + o('M12 2
 const walzen = k(24, 14, 10, E) + k(24, 14, 3, M) + k(24, 38, 9, E) + k(24, 38, 3, M) + o('M2 24h20v4H2z', '#c2492a') + o('M26 24h20v4H26z', R);
 const kessel = (f) => o('M6 38h36v5H6z', H2) + `<rect x="8" y="18" width="30" height="17" rx="8" fill="${f}"/>` + o('M15 18h4v17h-4zM28 18h4v17h-4z', M) + o('M10 6h7v13h-7z', E) + o('M8 4h11v4H8z', E2) + k(35, 34, 8, E2) + k(35, 34, 3, M);
 
+const hacke = (kopf, glanz) => l('M13 43 29 15', H, 5) + o('M5 21C12 8 30 3 45 14c-10-3-17-2-22 1C17 18 11 20 5 21z', kopf) + l('M12 15c7-6 17-7 25-4', glanz, 2) + o('M23 9l9 4-4 8-9-4z', M);
+const plan = (was) => o('M4 6h40v36H4z', '#3f6f93') + o('M4 6h40v4H4zM4 38h40v4H4z', '#2f5674') + l('M10 15h28M10 24h28M10 33h28M17 12v24M31 12v24', '#6d9abb', 1) + `<g transform="translate(9.5 9.5) scale(.6)">${was}</g>`;
+const schwungrad = (x, y) => `<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="#b5532f" stroke-width="4"/>` + l(`M${x - 9} ${y}h18M${x} ${y - 9}v18`, '#b5532f', 2.4) + k(x, y, 3, M);
+
 const SYMBOLE = {
-  schaufel: l('M40 7 22 25', H, 4) + o('M25 18 30 23 19 38c-4 5-11 5-13 3s-1-9 3-12z', E),
-  eimer: l('M10 17C12 2 36 2 38 17', E, 3) + o('M8 17h32l-4 25H12z', '#8f8da0') + o('M9 23h30l-1 4H10z', M) + `<ellipse cx="24" cy="17" rx="16" ry="4" fill="#2c2b33"/>`,
+  'schlag-2': l('M12 43 27 21', H, 5) + o('M17 5 43 20l-7 12L10 17z', E) + l('M16 9 40 23', '#7d7b90', 2.4) + l('M15 20 21 10M32 30l6-10', M, 3),
+  'schlag-3': hacke(E, '#8b899e'),
+  'schlag-4': hacke('#aeb4c4', '#eef1f7') + o('M41 26l1.6 4.4L47 32l-4.4 1.600L41 38l-1.6-4.400L35 32l4.4-1.600z', '#ffe49a'),
+  'schlag-5': l('M9 9h30', E2, 5) + o('M16 8h16v22H16z', '#b5532f') + o('M15 12h18v4H15zM15 24h18v4H15z', M) + o('M19 30h10v5H19z', E) + o('M21.5 35h5L24 47z', '#aeb4c4') + l('M7 32c3 1 5 3 6 6M41 32c-3 1-5 3-6 6', G, 2.6),
+  'trag-2': l('M9 21C10 3 38 3 39 21', '#9a6a38', 3.4) + o('M6 20h36l-5 22H11z', '#c08a4e') + l('M8 27h32M10 34h28M16 21l2 20M24 21v20M32 21l-2 20', '#8f6233', 1.8) + o('M5 18h38v5H5z', '#9a6a38') + zahl(2),
+  'trag-3': l('M10 17C12 2 36 2 38 17', E, 3) + o('M8 17h32l-4 25H12z', '#8f8da0') + o('M9 23h30l-1 4H10z', M) + `<ellipse cx="24" cy="17" rx="16" ry="4" fill="#2c2b33"/>` + zahl(3),
+  'trag-4': o('M10 17c3-7 7-8 10-5 3-4 8-3 10 5z', '#a8543a') + o('M4 16h32l-6 15H12z', '#b8743f') + l('M4 16h32', '#8a5328', 3) + l('M30 28 45 20M13 31 9 41', H2, 3.4) + k(23, 36, 7, E2) + k(23, 36, 2.5, M) + zahl(5),
   band: o('M10 17h11v7H10zM26 17h11v7H26z', '#b5603c') + bandstueck, 'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
   greifarm: kran, 'transport-2': kran + l('M4 8h7M2 14h7M4 20h7', G, 3),
-  form, 'formen-1': form,
-  ruehrmaschine: kessel('#c07a4f'), 'ofen-3': kessel('#c07a4f'),
-  walzmotor: kessel('#5f7f6a'), 'walzwerk-3': kessel('#5f7f6a'),
-  'werkzeuge-1': traeger(9) + traeger(26) + l('M15 5v37M33 5v37', H, 4) + zahl(2),
-  'werkzeuge-2': kelle + zahl(3),
-  'ofen-1': ofen + zahl(2), 'ofen-2': ofen + zahl(3), 'ofen-4': ofen + zahl(5),
-  'formen-2': form + o('M8 12c4-5 8 3 12-1s8 3 12-1 6 1 8 0v5c-3 2-5-1-8 1s-8-3-12 1-8-3-12 1z', '#c9a873'),
-  'formen-3': form + o('M14 2c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM33 4c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z', W),
-  'walzwerk-1': walzen + o('M38 2c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z', M),
-  'walzwerk-2': walzen + l('M24 14h14V4h7', H, 4),
+  form, ruehrmaschine: kessel('#c07a4f'), walzmotor: kessel('#5f7f6a'),
+  'ofen-2': ofen + zahl(2), 'ofen-3': o('M33 4h7v20h-7z', '#a0573e') + o('M32 3h9v3h-9z', '#c9bda6') + ofen + zahl(3),
+  'ofen-4': ofen + o('M1 27h11v3H1zM1 38h11v3H1z', H) + o('M2 30h9l-1.5 4 1.5 4H2l1.5-4z', '#83523a') + zahl(4), 'ofen-5': o('M33 2h7v22h-7zM8 2h7v22H8z', '#a0573e') + o('M32 1h9v3h-9zM7 1h9v3H7z', '#c9bda6') + ofen + zahl(5),
+  'walze-2': walzen + zahl(2), 'walze-3': o('M7 4h5v40H7zM36 4h5v40h-5z', '#5f7f6a') + walzen + zahl(3), 'walze-4': walzen + schwungrad(12, 13) + zahl(4), 'walze-5': walzen + schwungrad(11, 13) + schwungrad(37, 13) + zahl(5),
+  'kuehl-1': form + o('M8 12c4-5 8 3 12-1s8 3 12-1 6 1 8 0v5c-3 2-5-1-8 1s-8-3-12 1-8-3-12 1z', '#c9a873'),
+  'kuehl-2': form + o('M14 2c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM33 4c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z', W),
+  'tempo-1': walzen + o('M38 2c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z', M),
+  'tempo-2': walzen + l('M24 14h14V4h7', H, 4),
+  'plan-ruehren': plan(kessel('#e0a583')), 'plan-walzen': plan(kessel('#9cc2a8')),
 };
 export const symbol = (id) => `<svg viewBox="0 0 48 48" aria-hidden="true">${SYMBOLE[id] ?? ''}</svg>`;
 export const hatSymbol = (id) => id in SYMBOLE;

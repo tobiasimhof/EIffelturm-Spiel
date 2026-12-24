@@ -8,20 +8,21 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.4.4 vom 24.12.2026 (nur Doku, im Spiel steht weiter Version 0.4.0) |
-| **Letzter Schritt** | Plan für die Anfangsphase überarbeitet: Erz und Kohle schlägt man los, am Anfang mit vielen Schlägen, mit besserem Werkzeug mit wenigen. Stärke entfällt vorerst. |
-| **Nächster Schritt** | v0.5.0: die neue Anfangsphase. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. Danach v0.6.0 (Förderbänder und Greifarme verständlicher) und v0.7.0 (die Baustelle beleben). |
+| **Aktuelle Version** | v0.5.0 vom 24.12.2026 |
+| **Letzter Schritt** | Die neue Anfangsphase: Erz und Kohle losschlagen, immer besseres Werkzeug, Formen, Ofen und Walze Schritt für Schritt bis 5. Nach etwa 45 bis 60 Minuten öffnet sich das Automatisieren. |
+| **Nächster Schritt** | Tobias spielt die Anfangsphase, danach wird sie nachgebessert, bis sie sitzt. Automatisieren verständlicher machen und die Grafik kommen erst danach. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Maus umsehen, Mausrad Abstand. E oder Mausklick für jeden Handgriff und jeden Schlag, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Losschlagen:** Fühlt es sich gut an? Zeigt sich beim Spielen von v0.5.0.
+1. **Anfangsphase:** Fühlt sich das Losschlagen gut an? Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf?
 2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
 3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
 4. **Name** des Spiels
-5. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+5. **Grafik:** Wann kommt die nächste Design-Stufe? Vorschlag dazu unter „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md).
+6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

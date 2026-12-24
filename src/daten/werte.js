@@ -1,21 +1,24 @@
 // Alle Zahlen für Tempo, Mengen und Geld. Preise stehen in angebot.js.
 
-export const ZEITEN = { schmelzen: 5 }; // Sekunden, läuft von allein
+export const ZEITEN = {
+  schmelzen: 5, // Sekunden, läuft von allein
+  schlag: 0.25, // Sekunden zwischen zwei Schlägen. Schneller klicken bringt nichts.
+};
 
 export const MENGEN = {
   erzJeTraeger: 1,
   kohleJeTraeger: 1,
+  tragen: 5, // so viele Blöcke oder Träger trägt man höchstens
+  meilenstein: 5, // Wer so viele Träger auf einmal abgibt, darf automatisieren
 };
 
 // Was man ohne Käufe kann. Käufe überschreiben einzelne Werte (angebot.js, „wirkt“).
 export const ANFANG = {
-  hol: 1, // kg Erz oder Kohle auf einmal
-  kelle: 1, // Formen, die eine Kelle füllt
-  zange: 1, // Blöcke auf einmal tragen
-  walze: 1, // Blöcke auf einmal durch die Walze ziehen
-  gurt: 1, // Träger auf einmal tragen
-  ofen: 1, // Portionen je Schmelze (1 Portion = 1 Träger)
-  abkuehlen: 10, // Sekunden in der Form
+  schlaege: 10, // Schläge, bis 1 kg Erz oder Kohle losbricht
+  hol: 1, // kg Erz oder Kohle je Gang
+  ofen: 1, // Blöcke je Schmelze. So viele Formen füllt auch eine Kelle.
+  walze: 1, // Blöcke auf einmal durch die Walze ziehen. So viele Träger passen auch auf den Tisch.
+  abkuehlen: 5, // Sekunden in der Form
   walzen: 4, // Sekunden je Zug. Das ist der einzige Handgriff, bei dem man die Taste hält.
   arm: 2, // Sekunden, bis ein Greifarm ein Stück umgeladen hat und wieder zurück ist
 };

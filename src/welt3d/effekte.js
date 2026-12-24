@@ -11,8 +11,9 @@ class Schwarm {
     this.naechstes = 0;
     this.m = new THREE.Matrix4();
   }
-  neu(p, v, dauer, groesse, fall, wachse = 0) {
-    const t = this.teile[this.naechstes++ % this.teile.length];
+  neu(p, v, dauer, groesse, fall, wachse = 0, farbe = null) {
+    const nr = this.naechstes++ % this.teile.length, t = this.teile[nr];
+    if (farbe) { this.netz.setColorAt(nr, farbe); this.netz.instanceColor.needsUpdate = true; }
     t.p.copy(p); t.v.copy(v); Object.assign(t, { rest: dauer, dauer, groesse, fall, wachse });
   }
   zeige(dt) {
@@ -35,13 +36,27 @@ export function baueEffekte() {
   const gruppe = new THREE.Group();
   const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffb640' }), 110);
   const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 80);
-  gruppe.add(funken.netz, rauch.netz);
+  const steine = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), 70);
+  steine.netz.castShadow = true;
+  const weiss = new THREE.Color('#ffffff');
+  for (let i = 0; i < 70; i++) steine.netz.setColorAt(i, weiss);
+  gruppe.add(funken.netz, rauch.netz, steine.netz);
   const v = new THREE.Vector3(), r = () => Math.random() - 0.5;
   const rauchZeit = {}; // je Schornstein
   return {
     gruppe,
     funkenBei(p, anzahl = 8, kraft = 1) {
       for (let i = 0; i < anzahl; i++) funken.neu(p, v.set(r() * 2.6 * kraft, 0.8 + Math.random() * 1.8 * kraft, r() * 2.6 * kraft), 0.35 + Math.random() * 0.4, 0.035 + Math.random() * 0.025, 6);
+    },
+    // Brocken fliegen vom Haufen zur Figur hin. richtung: [x, z] vom Haufen weg
+    brockenBei(p, richtung, farben, anzahl, gross) {
+      for (let i = 0; i < anzahl; i++) {
+        const w = 0.6 + Math.random() * 1.3;
+        steine.neu(p, v.set(richtung[0] * w + r() * 1.7, 1.5 + Math.random() * 1.7, richtung[1] * w + r() * 1.7), 0.7 + Math.random() * 0.35, gross * (0.7 + Math.random() * 0.7), 9.5, 0, farben[Math.floor(Math.random() * farben.length)]);
+      }
+    },
+    staubBei(p, anzahl) {
+      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.8, 0.2 + Math.random() * 0.3, r() * 0.8), 0.6, 0.06, -0.02, 1.8);
     },
     dampfBei(p, anzahl = 5) {
       for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);
@@ -52,6 +67,6 @@ export function baueEffekte() {
       rauchZeit[wer] = stark ? 0.16 : 0.42;
       rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 3.2, stark ? 0.15 : 0.1, -0.04, 2.6);
     },
-    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); },
+    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); steine.zeige(dt); },
   };
 }

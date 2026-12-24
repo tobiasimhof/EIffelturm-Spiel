@@ -25,13 +25,19 @@ export const alleBandstuecke = (s) => s.baender.reduce((n, b) => n + b.zellen.le
 export const stueckzahl = (s, w) => (w.bringt ? anzahl(s, w.bringt) : Math.floor(alleBandstuecke(s) / w.baender));
 
 export function preisVon(s, w) {
+  // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form hat man schon.
+  if (Array.isArray(w.preis)) return w.preis[Math.min(w.preis.length, Math.max(1, stueckzahl(s, w))) - 1];
   return w.preis + (w.teurer ? w.teurer * Math.max(0, stueckzahl(s, w) - w.frei) : 0);
 }
 
+// So viele Stück darf man zurzeit haben
+export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.hoechstens;
+
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
-  if (w.hoechstens) { if (stueckzahl(s, w) >= w.hoechstens) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
+  if (w.hoechstens) { if (stueckzahl(s, w) >= grenzeVon(s, w)) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
   else if (hatGekauft(s, w.id)) return 'gekauft';
+  if (w.spaeter && !s.automatik) return 'gesperrt';
   if (w.braucht?.some((id) => !hatGekauft(s, id))) return 'gesperrt';
   return s.geld >= preisVon(s, w) ? 'kaufbar' : 'teuer';
 }

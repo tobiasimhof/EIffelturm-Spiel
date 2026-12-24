@@ -14,11 +14,12 @@ import { baueAnzeige } from './oberflaeche/anzeige.js';
 import { baueMenue } from './oberflaeche/menue.js';
 import { baueKlang } from './oberflaeche/klang.js';
 import { baueHandel } from './oberflaeche/handel.js';
-import { ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
+import { alterStand, ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
 
 const el = (id) => document.getElementById(id);
 const leinwand = el('bild');
 const einst = ladeEinstellungen();
+el('neuanfang').hidden = !alterStand();
 let s = ladeStand() ?? neuesSpiel();
 let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers)
 
@@ -56,6 +57,8 @@ wendeAn();
 
 function weiter() {
   if (handel.offen) klang.spiele('zu');
+  sammleKaeufe();
+  if (neues.length) { anzeige.melde('Neu', neues.splice(0).map((id) => [WARE[id].name, WARE[id].neu])); }
   zustand = 'spiel';
   hielt = false;
   el('start').hidden = true;
@@ -75,6 +78,12 @@ function pause() {
   speichereStand(s);
   klang.spiele('klick');
   menue.oeffne(s);
+}
+
+// Was man bei einem Besuch gekauft hat. Steht nach dem Schließen kurz auf dem Bildschirm
+const neues = [];
+function sammleKaeufe() {
+  for (const x of s.ereignisse) if (x.typ === 'gekauft' && !x.gemerkt) { x.gemerkt = true; if (WARE[x.ware].neu && !neues.includes(x.ware)) neues.push(x.ware); }
 }
 
 function sprich(haendler) {
@@ -107,7 +116,7 @@ addEventListener('resize', groesse);
 groesse();
 
 const TON = {
-  'erz-nehmen': 'schaufeln', 'kohle-nehmen': 'schaufeln', einwerfen: 'werfen', schmelzen: 'werfen', herauslassen: 'blech', zurueckgiessen: 'werfen',
+  einwerfen: 'werfen', schmelzen: 'werfen', herauslassen: 'blech', zurueckgiessen: 'werfen',
   giessen: 'werfen', 'block-nehmen': 'blech', auflegen: 'blech', walzen: 'blech', 'traeger-nehmen': 'blech',
 };
 const KLICK_GILT = 0.25; // Sekunden: Ein Klick kurz vor der Station zählt noch
@@ -219,16 +228,31 @@ function spielzug(dt) {
   if (laeuft && schrittTon <= 0) { schrittTon = 0.29; klang.spiele('schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
-  return { laeuft, arbeitet, station, haelt };
+  const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
+  return { laeuft, arbeitet, station, haelt, haufen };
+}
+
+// Besseres Werkzeug klingt schwerer und tiefer. Kohle ist weicher als Erz
+function schlagTon(x) {
+  const k = x.anteil;
+  klang.spiele('schlag', { hoehe: (1.45 - Math.sqrt(k) * 0.7) * (x.art === 'kohle' ? 0.9 : 1), leiser: 0.45 + Math.sqrt(k) * 0.6 });
+  if (k === 1) klang.spiele('blech', { hoehe: 0.55, leiser: 0.35 });
 }
 
 function meldeEreignisse() {
+  sammleKaeufe();
   const alle = s.ereignisse.splice(0);
   for (const x of alle) {
     welt.ereignis(x);
     if (x.typ === 'erledigt') {
       if (TON[x.id]) klang.spiele(TON[x.id]);
       if (x.id !== 'sprechen') s.figur.blick = Math.atan2(x.station.x - s.figur.x, x.station.z - s.figur.z);
+    }
+    if (x.typ === 'geschlagen') { schlagTon(x); s.figur.blick = Math.atan2(x.station.x - s.figur.x, x.station.z - s.figur.z); }
+    if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
+    if (x.typ === 'automatik') {
+      klang.spiele('glocke');
+      anzeige.melde('5 Träger auf einmal!', ['Jetzt darfst du automatisieren. Bei den Händlern gibt es ab sofort Maschinen, Förderbänder und Greifarme.']);
     }
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });

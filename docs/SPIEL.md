@@ -18,7 +18,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
 | **Mausrad**, + und − | Abstand der Kamera. Schaut man nach oben, sieht man den ganzen Pfeiler. |
-| **E**, linke Maustaste oder Antippen | ein Handgriff: nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen |
+| **E**, linke Maustaste oder Antippen | ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
 | **B** | Förderband verlegen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
@@ -31,40 +31,44 @@ Oben steht immer der nächste sinnvolle Arbeitsschritt, und ein Pfeil zeigt, woh
 
 ## Die Herstellungskette
 
-Erz und Kohle holen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → *später polieren* → zum Seilzug bringen → Geld
+Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → *später polieren* → zum Seilzug bringen → Geld
 
 - **Menge:** 1 kg Erz + 1 kg Kohle = 1 Träger. Das Verhältnis ist immer gleich.
-- **Erz und Kohle:** zwei Haufen, die nie leer werden. Mit der Hand nimmt man 1 kg, mit der Schaufel 3 kg, mit dem Eimer 5 kg. Man trägt immer nur eine Sorte.
+- **Losschlagen:** Erz und Kohle liegen auf zwei Haufen, die nie leer werden. Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Ein Balken zeigt, wie viel vom nächsten Kilo schon los ist. Mit dem alten Hammer braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug einen.
+- **Holen:** mit den Händen 1 kg, mit dem Korb 2, mit dem Eimer 3, mit der Schubkarre 5. Man trägt immer nur eine Sorte und darf auch losgehen, wenn noch Platz ist.
 - **Ein Ofen**, in den Erz und Kohle direkt hineinkommen. Es gibt keinen Hochofen. Ein Klick startet die Schmelze, danach arbeitet er 5 Sekunden allein. In der Zeit kann man schon Nachschub holen.
 - **Handgriffe:** Keine Geschicklichkeitsprüfung. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Walzen (am Anfang 4 Sekunden).
-- **Abkühlen:** läuft in der Form von allein, am Anfang 10 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
-- **Träger:** nur eine Sorte. Fertige Träger stapeln sich am Walzwerk, bis man sie abholt. Am Anfang gießt, walzt und trägt man ein Stück, mit „Zu zweit statt einzeln“ zwei und mit „Schweres Werkzeug“ drei. Das Training soll das später noch erhöhen.
+- **Abkühlen:** läuft in der Form von allein, am Anfang 5 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
+- **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz. Das Geld je Gang steigt also mit der Walze.
+- **Tragen:** Blöcke und Träger trägt man so viele, wie fertig sind, höchstens 5. Stärke gibt es nicht. Träger gibt es nur in einer Sorte.
 - **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.
 - **Geld** gibt es nur für platzierte Träger. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
 
 ## Automatisieren
 
-Am Anfang stehen alle grundlegenden Stationen schon da, und man startet jeden Schritt von Hand.
+Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schritt von Hand.
 
-- **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt. Später kommt auch eine für das Aufsammeln von Erz und Kohle.
+**Automatisieren öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt.** Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen. Bis dahin sollen etwa 45 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
+
+- **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss vor der Figur, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei, kauft danach günstig Bandstücke und zieht das Band vom Anfang bis zum Ziel lang. Den Weg um Hindernisse herum findet es selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band. Man kann darüber laufen. Aufheben gibt alle Stücke zurück.
-- **Greifarme** heben Erz, Kohle, Blöcke oder Träger auf ein Band. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.
+- **Greifarme** schlagen Erz und Kohle selbst los und heben sie auf ein Band, ebenso Blöcke und Träger. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.
 - **Alles zusammen:** Mit beiden Maschinen, Bändern und genug Greifarmen bleibt nur noch das Gießen als Handarbeit.
 - **Förderbänder nach oben zum Turm** *(später)*
-- **Mehr davon:** Bis zu 8 Formen kann man jetzt schon aufstellen. Weitere Öfen und Walzwerke folgen.
+- **Mehr davon:** Am Anfang sind höchstens 5 Formen möglich, mit dem Automatisieren 8. Weitere Öfen und Walzwerke folgen.
 
 ## Die drei Händler
 
 Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich ihr Fenster. Ofen, Formen und Maschinen laufen dabei weiter. Ein Ausrufezeichen über dem Stand zeigt, dass man sich dort gerade etwas leisten kann.
 
-**Erst verstehen, dann kaufen:** Antippen kauft noch nichts. Es zeigt, was das Ding ist, was sich ändert (vorher und nachher mit Zahlen), bei welchen Arbeitsschritten es hilft und was danach möglich wird. Gekauft wird mit einem eigenen Knopf. Die Händler empfehlen nichts und verraten nicht, was gerade bremst. Das soll man selbst herausfinden.
+**Erst verstehen, dann kaufen:** Antippen kauft noch nichts. Es zeigt, was das Ding ist, was sich ändert (vorher und nachher mit Zahlen), bei welchen Arbeitsschritten es hilft und was danach möglich wird. Gekauft wird mit einem eigenen Knopf. Nach dem Schließen steht kurz auf dem Bildschirm, was neu ist. Die Händler empfehlen nichts und verraten nicht, was gerade bremst. Das soll man selbst herausfinden.
 
 | Händler | Was es dort gibt | Stand |
 |---|---|---|
-| **Werkzeuge und Maschinen** | Schaufel, Eimer, Formen, Maschinen, Förderbänder, Greifarme | im Spiel |
+| **Werkzeuge und Maschinen** | Werkzeug zum Losschlagen und Tragen, Formen, Maschinen, Förderbänder, Greifarme | im Spiel |
 | **Upgrades** | der Techbaum: Hier schaltet man frei und verbessert | im Spiel |
 | **Arbeiter** | 3 Arbeiter im Angebot, das alle paar Minuten wechselt. Jeder hat andere Stärken, gute sind teurer. Einmaliger Preis, kein Lohn. | später |
 
@@ -72,24 +76,33 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 
 | Ware | Preis | Vorher nötig |
 |---|---|---|
-| Schaufel (3 kg) | 15 | nichts |
-| Eimer (5 kg) | 35 | Schaufel |
-| Weitere Form | 14, jede weitere 4 mehr, höchstens 8 | „Mehr Formen“ |
-| Rührmaschine | 40 | im Techbaum freischalten |
-| Walzmotor | 50 | im Techbaum freischalten |
+| Fäustel, 5 Schläge für 1 kg | 3 | nichts |
+| Spitzhacke, 3 Schläge | 6 | Fäustel |
+| Stahlhacke, 2 Schläge | 9 | Spitzhacke |
+| Druckluftbohrer, 1 Schlag | 15 | Stahlhacke |
+| Korb, 2 kg | 6 | nichts |
+| Eimer, 3 kg | 12 | Korb |
+| Schubkarre, 5 kg | 18 | Eimer |
+| Weitere Form | 9, 12, 16, 22, dann 26, 30, 34 | nichts, ab der sechsten Form das Automatisieren |
+| Rührmaschine | 40 | Bauplan |
+| Walzmotor | 50 | Bauplan |
 | 10 Bandstücke | 10 | „Förderband“ |
 | Greifarm | 18, jeder weitere 3 mehr, höchstens 12 | „Förderband“ |
+
+Rührmaschine, Walzmotor, Bandstücke und Greifarme gibt es erst mit dem Automatisieren.
 
 ## Techbaum
 
 Fünf Spalten, von oben nach unten. Man entscheidet selbst, wofür man sein Geld zuerst ausgibt. Gekauft ist grün, kaufbar leuchtet orange, Gesperrtes ist grau mit Schloss und sagt, was noch fehlt.
 
-| Formen | Ofen | Werkzeuge | Walzwerk | Transport |
+| Ofen (Blöcke je Schmelze) | Walze (Blöcke auf einmal) | Tempo | Maschinen | Transport |
 |---|---|---|---|---|
-| Mehr Formen (die zweite ist dabei), 12 | Größerer Ofen (2 Portionen), 15 | Zu zweit statt einzeln, 25 | Geölte Walzen (3 s), 20 | Förderband (10 Stücke und ein Greifarm sind dabei), 40 |
-| Feuchter Sand (8 s), 30 | Zweiter Schornstein (3 Portionen), 30 | Schweres Werkzeug, 50 | Lange Kurbel (2 s), 40 | Flinke Greifarme (1 s), 45 |
-| Kühlwasser (5 s), 55 | Rührmaschine freischalten, 40 | | Walzmotor freischalten, 50 | |
-| | Riesenofen (5 Portionen), 60 | | | |
+| Größerer Ofen (2), 9 | Breitere Walze (2), 10 | Feuchter Sand (Abkühlen 4 s), 30 | Bauplan Rührmaschine, 40 | Förderband (10 Stücke und ein Greifarm sind dabei), 40 |
+| Zweiter Schornstein (3), 12 | Stärkeres Gestell (3), 15 | Kühlwasser (Abkühlen 3 s), 55 | Bauplan Walzmotor, 50 | Flinke Greifarme (1 s), 45 |
+| Großer Blasebalg (4), 16 | Schwungrad (4), 20 | Geölte Walzen (Walzen 3 s), 25 | | |
+| Riesenofen (5), 22 | Große Walzstraße (5), 25 | Lange Kurbel (Walzen 2 s), 45 | | |
+
+Mit dem Ofen wächst auch die Kelle. Jede Stufe von Ofen und Walze sieht man auf der Baustelle. Tempo, Maschinen und Transport gibt es erst mit dem Automatisieren.
 
 Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der Preis und was man vorher freigeschaltet hat, nicht die Höhe des Turms.
 
@@ -130,13 +143,13 @@ Ein kleiner Fitnesspark auf der Baustelle bringt Abwechslung. Hier zählt XP sta
 
 ## Balance
 
-- Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 12 Trägern reicht es für die zweite Form.
-- Man soll am Anfang nicht schon nach einer Minute durchstarten. Danach soll alle 3 bis 6 Minuten ein Kauf möglich sein.
-- **Am Anfang bremst das Warten auf die Form.** Deshalb ist die zweite Form der günstigste Kauf. Danach bremsen die Laufwege, und dagegen helfen Schaufel, „Zu zweit statt einzeln“ und später die Bänder.
-- **Jeder frühe Kauf muss etwas bringen.** Ein Test misst das: Zweite Form, größerer Ofen, Schaufel und „Zu zweit statt einzeln“ machen die Arbeit jeweils mindestens 7 % schneller.
+- Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
+- **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5.
+- Alle 2 bis 3 Minuten soll ein Kauf möglich sein, nach dem Automatisieren höchstens alle 5.
+- **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.4.0** mit einem Bot, der ohne Pause arbeitet und immer das Günstigste kauft: erster Kauf nach 3,6 Minuten, längste Pause zwischen zwei Käufen etwa 5 Minuten, alles gekauft nach knapp 2 Stunden, Pfeiler fertig nach 2,2 Stunden. Am Anfang dauert ein Träger 17 Sekunden, am Ende 2,6. Ein Mensch braucht länger.
+- **Gemessen in v0.5.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, Automatisieren nach 44 Minuten mit 19 Käufen, Pfeiler fertig nach 2,1 Stunden, längste Pause zwischen zwei Käufen 4,6 Minuten. Ein Träger dauert am Anfang 26 Sekunden, vor dem Automatisieren 6, am Ende 2. Ein Mensch braucht länger.
 
 ## Vergleichsspiele
 
@@ -173,13 +186,21 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Modelle von Kenney (CC0). Sie dürfen zerlegt und neu zusammengesetzt werden.
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
-- Haufen, Ofen, Formen, Walzwerk, Maschinen, Förderbänder, Greifarme, Werkzeuge, Händlerstände, Seilzug, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
+- Haufen, Ofen, Formen, Walzwerk, Maschinen, Förderbänder, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Seilzug, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Fehlt noch:** Poliermaschine, Trainingsgeräte, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
+**Die nächste Design-Stufe (Vorschlag, noch nicht geplant).** Das Spiel wirkt noch sehr einfach. Das liegt weniger an fehlenden Modellen als an glatten Flächen ohne Material, flachem Licht, leerem Boden und einer Oberfläche mit Standardschrift.
+
+1. **Ohne etwas zu besorgen:** weiche Schatten in Ecken und unter Dingen, wärmeres Licht, Leuchten bei glühendem Eisen, Dunst in der Ferne. Boden mit Spuren, Bohlen und Schutt. Holz, Eisen und Ziegel mit sichtbarem Material. Eigene Modelle mit abgeschrägten Kanten, Nieten und Gebrauchsspuren. Bessere Arbeitsbewegungen, eigene freie Schrift und überarbeitete Symbole. Das bringt am meisten.
+2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
+3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
+
+Alles, was viel Rechenleistung braucht, muss sich fürs Tablet abschalten lassen.
+
 ## Geschichte dahinter
 
-Der echte Turm besteht aus Puddeleisen. Es wurde im Ofen gerührt, unter dem Dampfhammer geschlagen und dann gewalzt, nicht gegossen. Im Spiel gießen wir trotzdem, weil das Abkühlen in Formen eine einfache und gute Spielentscheidung ist. Es heißt überall „Eisen“, nicht „Stahl“.
+Der echte Turm besteht aus Puddeleisen. Es wurde im Ofen gerührt, unter dem Dampfhammer geschlagen und dann gewalzt, nicht gegossen. Im Spiel gießen wir trotzdem, weil das Abkühlen in Formen eine einfache und gute Spielentscheidung ist. Was man herstellt, heißt überall „Eisen“, nicht „Stahl“.
 
 - [Der Turm und sein Eisen (toureiffel.paris)](https://www.toureiffel.paris/en/news/130-years/what-eiffel-tower-made)
 - [Bau des Turms (toureiffel.paris)](https://toureiffel.paris/en/the-monument/history)

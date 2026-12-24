@@ -4,7 +4,7 @@ const ORDNER = 'assets/klang/';
 const reihe = (name, n) => Array.from({ length: n }, (_, i) => `impact-sounds/${name}_00${i}`);
 export const GERAEUSCHE = {
   schritt: { dateien: reihe('footstep_grass', 5), laut: 0.28 },
-  schaufeln: { dateien: reihe('impactMining', 5), laut: 0.5 },
+  schlag: { dateien: reihe('impactMining', 5), laut: 0.6 },
   werfen: { dateien: reihe('impactSoft_heavy', 3), laut: 0.7 },
   hammer: { dateien: reihe('impactMetal_heavy', 5), laut: 0.6 },
   blech: { dateien: reihe('impactPlate_medium', 5), laut: 0.4 },

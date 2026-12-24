@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – Freigabe für v0.5.0 und Notiz zur Grafik
+
+- Der Plan ist freigegeben. Im Mittelpunkt steht nur die Anfangsphase, sie wird immer wieder gespielt.
+- Sie soll etwa 45 bis 60 Minuten dauern. Danach beginnt der mittlere Teil mit den ersten Maschinen.
+- Eingang und Ausgang an Maschinen und das Automatisieren dürfen warten.
+- Grafik: Gemeint waren nicht mehr Blumen und Bäume. Das Spiel wirkt sehr einfach. Frage, welche Wege es zu einer nächsten Design-Stufe gibt und ob dafür etwas besorgt werden muss. Vorerst nur als Überlegung.
+
+**Daraus wurde:** v0.5.0, Entscheidungen Nr. 74 bis 78, Vorschlag zur Grafik unter „Aussehen“ in `SPIEL.md`.
+
 ## 24.12.2026 – zum Losschlagen
 
 - Das Losschlagen soll ausprobiert werden, aber nur mit Klicken, nicht mit Halten.

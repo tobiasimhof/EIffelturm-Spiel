@@ -2,44 +2,43 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Geplant: v0.5.0 – Die Anfangsphase neu (wartet auf OK)
+## Ausblick (noch nicht freigegeben)
 
-**Ziel:** Der Anfang ist zäh, und jedes neue Werkzeug macht ihn spürbar leichter. Danach kommen Formen, Ofen und Walze, erst dann wird automatisiert. Aus 1 Geld je Gang werden Schritt für Schritt 5.
+Zuerst wird die Anfangsphase nach Tobias' Rückmeldungen nachgebessert. Danach:
 
-**Der Hebel: Erz und Kohle muss man losschlagen.** Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Am Anfang braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug nur noch einen.
-
-| Was besser wird | Stufen | Preise |
-|---|---|---|
-| Schläge für 1 kg | alter Hammer 10, Fäustel 5, Spitzhacke 3, Stahlspitzhacke 2, Druckluftbohrer 1 | 3, 6, 10, 18 |
-| kg je Gang | Hände 1, Korb 2, Eimer 3, Schubkarre 5 | 7, 14, 22 |
-| Formen | 1 bis 5 | 10, 14, 20, 26 |
-| Ofen, die Kelle wächst mit | 1 bis 5 Blöcke | 10, 14, 20, 26 |
-| Walze | 1 bis 5 Blöcke auf einmal | 12, 18, 24, 30 |
-| Automatisieren | öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt | |
-
-- **Keine Stärke:** Blöcke und Träger trägt man immer so viele, wie fertig sind, höchstens 5.
-- **Ein Block bleibt bei 1 kg Erz und 1 kg Kohle,** die Haufen bleiben, wo sie sind. Abkühlen dauert 5 statt 10 Sekunden.
-- Bei jedem Schlag fliegen Brocken, und ein Balken zeigt, wie viel schon los ist. Besseres Werkzeug klingt kräftiger und bricht größere Stücke.
-- Kurz E legt Blöcke auf den Walztisch, E halten walzt so viele davon, wie die Walze schafft.
-- Die Anzeige zeigt, was noch geht („2 von 3 kg“), und nach einem Kauf steht kurz da, was neu ist.
-- Schnelleres Abkühlen (4 und 3 Sekunden) und schnelleres Walzen rücken in die Zeit nach dem ersten Automatisieren.
-- „Mehr Formen“, „Zu zweit statt einzeln“ und „Schweres Werkzeug“ entfallen. Formen kauft man direkt beim Händler für Werkzeuge, Ofen und Walze verbessert man bei den Upgrades.
-- Greifarme schlagen am Haufen selbst los. Das Automatisieren nimmt einem also genau die Arbeit ab, die am Anfang so mühsam war. Bänder, Greifarme und Maschinen bleiben sonst bis v0.6.0, wie sie sind.
-- Alte Spielstände beginnen von vorn, weil sich fast alle Zahlen ändern.
-
-**Danach, v0.6.0 – Automatisieren verständlich machen**
+**v0.6.0 – Automatisieren verständlich machen**
 - Freischalten bei den Upgrades und Kaufen beim Händler für Werkzeuge bleiben getrennt, auch beim Greifarm. Nach dem Freischalten sagt eine Meldung, wo man die Maschine kauft.
 - Greifarme, Maschinen und Stationen zeigen Eingang und Ausgang am Boden, damit man weiß, wo ein Band hingehört.
 - Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
 
-**Danach, v0.7.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+**v0.7.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
 
-**Gemessen für den Plan** (Bot in einer Kopie, Sekunden je Träger)
-- Mit den Zahlen von v0.4.0 bringt besseres Werkzeug allein nichts: 17,0 mit der Hand, 17,2 mit 5 kg. Man wartet nur auf die Form.
-- Mit dem Losschlagen: am Anfang etwa 33, nach vier Werkzeugkäufen etwa 16, am Ende 6.
-- Mit den Preisen oben: erster Kauf nach 1,5 Minuten, längste Pause 3,2 Minuten, zum ersten Mal 5 auf einmal nach 34 Minuten, alles gekauft nach 50 Minuten. Ein Mensch braucht länger. Schlägt man fast doppelt so schnell wie der Bot, sind es 45 Minuten.
-- Verworfen: weitere Wege und 2 kg je Block. Das macht den Anfang auch zäh, aber nur durch mehr Laufen.
-- Noch nicht gemessen: wie es mit dem Automatisieren danach weitergeht.
+## v0.5.0 – Die neue Anfangsphase (24.12.2026)
+
+**Plan (freigegeben):** Der Anfang ist zäh, und jedes neue Werkzeug macht ihn spürbar leichter. Danach kommen Formen, Ofen und Walze, erst dann wird automatisiert. Das soll 45 bis 60 Minuten dauern. Aus 1 Geld je Gang werden Schritt für Schritt 5.
+
+**Was**
+- **Losschlagen:** Erz und Kohle bricht man mit Klicken los, ein Klick ist ein Schlag. Brocken fliegen, ein Balken mit einem Feld je Schlag zeigt den Fortschritt. Die Figur hat das passende Werkzeug in der Hand, sonst auf dem Rücken. Besseres klingt schwerer und bricht größere Stücke.
+- **Werkzeug:** Fäustel, Spitzhacke, Stahlhacke und Druckluftbohrer (5, 3, 2 und 1 Schläge für 1 kg statt 10). Korb, Eimer und Schubkarre (2, 3 und 5 kg). Sie stehen beim Schlagen neben der Figur und füllen sich sichtbar.
+- **Formen, Ofen und Walze** wachsen in kleinen Schritten von 1 bis 5. Jede Stufe von Ofen und Walze sieht man auf der Baustelle.
+- **Walzen:** Ein Klick legt alle Blöcke auf den Tisch, E halten walzt so viele, wie die Walze schafft.
+- **Tragen:** Blöcke und Träger trägt man so viele, wie fertig sind, höchstens 5. „Mehr Formen“, „Zu zweit statt einzeln“ und „Schweres Werkzeug“ sind weg.
+- **Automatisieren** öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt. Schnelleres Abkühlen und Walzen gibt es auch erst dann. Greifarme schlagen selbst los.
+- **Anzeigen:** „2 von 3 kg“, kurze Meldung nach jedem Kauf, Händler für Werkzeuge mit drei Regalbrettern.
+- Abkühlen dauert 5 statt 10 Sekunden. Alte Spielstände beginnen von vorn, das Startbild sagt es.
+
+**Anders als im Plan**
+- Auf den Walztisch passen nur so viele fertige Träger, wie die Walze auf einmal schafft. Sonst könnte man dort 5 sammeln und das Automatisieren nach wenigen Minuten öffnen.
+- Mit dieser Regel dauerte es beim Bot über 53 Minuten. Weil ein Mensch länger braucht, sind die Preise bis auf Fäustel und Spitzhacke um 10 bis 20 % niedriger.
+- Aus der Stahlspitzhacke wurde die Stahlhacke, damit der Name ins Regal passt.
+
+**Warum**
+- Werkzeug lohnte sich bisher nicht, weil man am Anfang nur auf die Form wartete und bald automatisieren konnte.
+
+**Geprüft**
+- 26 Tests ohne Grafik, neu dabei: Schläge zählen, Halten schlägt nicht, Platz auf dem Tisch, Meilenstein, Formen von 5 auf 8, alte Spielstände. Der Tempo-Test hält fest, dass der Meilenstein beim Bot zwischen 40 und 55 Minuten liegt.
+- Gemessen: erster Kauf nach 1,5 Minuten, Automatisieren nach 44, dabei nie mehr als 2,8 Minuten bis zum nächsten Kauf. Wer zuerst nur Werkzeug kauft, braucht 46. Pfeiler fertig nach 2,1 Stunden.
+- 6 Browser-Tests mit Maus, Tastatur und Stift, dazu Bilder aller Werkzeuge, Stufen und Fenster angesehen.
 
 ## v0.4.4 – Losschlagen nur mit Klicken (24.12.2026, nur Doku)
 
