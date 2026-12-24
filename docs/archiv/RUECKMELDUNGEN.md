@@ -2,6 +2,17 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – zu v0.6.0 und v0.7.0, nach den ersten zwei Prämien
+
+- Macht Spaß, Tobias ist drangeblieben. Bisher nur ein paar Minuten gespielt, noch nichts automatisiert.
+- Zielen fühlt sich gut an, auch mit dem Stift. Schwindelig wird Tobias nicht.
+- Die Prämien passen. Verbesserungen wie mehr Plätze im Ofen sollen aber etwas mehr kosten.
+- Stand beim Spielen: 2 kg auf einmal, 2 Schläge je kg, Ofen für 2, zwei Formen. Es fehlt noch die Walze für 2. Eindruck: Man kann nur eins tragen.
+- Idee: Mit der Ich-Perspektive hätte das Training mit Minispiel wieder Sinn, für Tempo, Sprungkraft und vielleicht Stärke.
+- Tobias möchte neben der Entwicklung weiterspielen und danach in einem neuen Chat weitermachen.
+
+**Daraus wurde:** v0.7.1, Entscheidungen Nr. 86 bis 88, Plan für v0.8.0 und v0.9.0 im Ausblick in `VERSIONEN.md`.
+
 ## 24.12.2026 – Freigabe für v0.6.0 und v0.7.0
 
 - Der Plan für die Ich-Perspektive ist freigegeben.

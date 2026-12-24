@@ -2,16 +2,63 @@
 
 Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
-## Ausblick (noch nicht freigegeben)
+## Ausblick
 
-**v0.8.0 – Grafik aus der Nähe:** Holz, Eisen und Ziegel mit sichtbarem Material, bessere Modelle der Stationen, wärmeres Licht, leuchtendes Eisen, Boden mit Spuren und Bohlen. Vorschlag unter „Aussehen“ in `SPIEL.md`. Wird zusammen mit v0.9.0 angegangen.
+**Stand: Der Plan für v0.8.0 und v0.9.0 liegt Tobias vor und wartet auf das OK.** Beide werden in einem Zug umgesetzt, bleiben aber zwei Versionen mit eigenem Merge-Commit. Spielstände aus v0.7.0 müssen weiterlaufen, weil Tobias nebenher spielt.
 
-**v0.9.0 – Automatisieren verständlich machen**
-- Freischalten bei den Upgrades und Kaufen beim Händler für Werkzeuge bleiben getrennt, auch beim Greifarm. Nach dem Freischalten sagt eine Meldung, wo man die Maschine kauft.
-- Greifarme, Maschinen und Stationen zeigen Eingang und Ausgang am Boden, damit man weiß, wo ein Band hingehört.
-- Ein Bandstück kostet 1 Geld und wird beim Ziehen bezahlt. Angesetzte Bänder verbinden sich zu einer sauberen Ecke.
+### Plan v0.8.0 – Grafik aus der Nähe
 
-**v0.10.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz, Bohlenwege.
+Ziel: Holz sieht aus wie Holz, Ziegel wie Ziegel, Eisen wie Eisen. Regeln und Preise bleiben gleich.
+
+1. **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Flecken und Rost, rauer Stein. Das berechnet die Grafikkarte, es kommen keine Bilddateien dazu.
+2. **Kanten:** wirken abgerundet und leicht abgenutzt statt messerscharf.
+3. **Boden:** Sand mit Körnung, Fahrspuren, Bohlenwege zwischen den Stationen, dunkle Erde und Schutt an Ofen und Haufen.
+4. **Licht:** wärmere Sonne, dunklere Ecken und Bodenkanten. Glühendes Eisen und das Ofenfeuer strahlen sichtbar auf ihre Umgebung.
+5. **Bessere Modelle,** wo man am nächsten steht: Ofenöffnung mit Bogen und Glut, Walzwerk mit Achsen und Zahnrädern aus Metall, Formen, Seilzug mit gewickeltem Seil, Hände und Werkzeuge.
+6. **Aufräumen:** Der Balken über dem Ofen verdeckt aus der Nähe das Bild. Eine frei nutzbare Schrift wird mitgeliefert, damit das Spiel auf jedem Gerät gleich aussieht.
+7. **Menü:** Schalter „Feine Oberflächen“, falls das Tablet zu langsam wird.
+
+Nicht dabei: neue Figuren, Häuser, Bäume und Musik.
+
+Vorweg zu klären: Auf dem Testrechner ohne Grafikkarte wird der Browser manchmal minutenlang sehr langsam, dann laufen Browser-Tests in die Zeitgrenze („Zu langsam“). Beschäftigt ist dabei der Teil, der die Seite zusammensetzt, nicht das Spiel. Das gab es auch schon mit v0.6.0. Zuerst prüfen, ob die Tests ohne bewegte Anzeigen (zum Beispiel den hüpfenden Pfeil) stabil laufen.
+
+**Vorversuch vom 24.12.2026:** [Vergleichsbild](entwuerfe/v0.8.0-vergleich.jpg), links v0.7.0, rechts der Versuch. Der Code liegt als [Patch](entwuerfe/v0.8.0-material.patch) daneben und passt auf v0.7.0 (`git apply docs/archiv/entwuerfe/v0.8.0-material.patch`). Gemessen ohne Grafikkarte: 4,6 bis 4,8 statt 5 Bilder je Sekunde. Bekannte Schwächen: Die Steinchen im Sand sehen aus wie Löcher, Zahnräder und Werkzeuge in der Hand haben noch kein Material, die Zuordnung läuft nur über die Farbe, an schrägen Kanten flimmert es leicht.
+
+### Plan v0.9.0 – Verständlicher spielen und automatisieren
+
+**Teil A: Anfangsphase nachschärfen**
+- **Preise:** Ofen 20, 28, 36, 46 (bisher 15, 22, 28, 36) und Walze 22, 30, 40, 50 (bisher 18, 26, 34, 42). Gemessen mit dem Bot: Automatisieren nach 48 statt 44 Minuten, längste Pause 5,0 Minuten. Noch teurer (Ofen bis 54, Walze bis 58) dauert 50 Minuten, dann aber mit fast 6 Minuten Pause.
+- **Tragen erklären:** Zwei Blöcke auf einmal gehen schon heute, zwei Träger erst mit der „Breiteren Walze“. Das sagt das Spiel nirgends. Neu: „1 von 5 Blöcken“ unten links, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „Tisch voll: 1 von 1 Träger“.
+
+**Teil B: Automatisieren**
+- **Freischalten und Kaufen getrennt,** auch beim Greifarm (Nr. 69). Beim Freischalten ist nichts mehr dabei, und eine Meldung sagt, wo man die Maschine kauft. Dafür wird das Freischalten günstiger.
+- **Eingang und Ausgang** zeigen Pfeile am Boden, sobald man ein Band zieht oder etwas hinstellt (Nr. 71).
+- **Bandstücke** kosten 1 Geld und werden beim Ziehen bezahlt, der Preis steht dabei (Nr. 66 und 70). Aufheben gibt das Geld zurück. Bandstücke aus alten Spielständen werden beim Laden in Geld umgetauscht.
+- **Ecken:** Setzt man ein Band an ein anderes an, verbinden sie sich zu einer sauberen Kurve.
+- **Hinweise statt Rätsel:** Liegt am Anfang eines Bandes kein Greifarm, steht dort, dass noch nichts aufgelegt wird. Am Ofen steht, dass flüssiges Eisen nur mit der Kelle in die Form kommt.
+- Preise der späteren Phase danach neu messen, höchstens 5 Minuten zwischen zwei Käufen.
+
+**Drei Fragen an Tobias:** Gefällt der Stil im Vergleichsbild? Passen die neuen Preise für Ofen und Walze? Soll das Gießen vorerst Handarbeit bleiben (Vorschlag: ja, eine Gießrinne käme später als teure Maschine)?
+
+### Danach
+
+**v0.10.0 – Trainingspark:** kommt wieder in den Plan, weil er zur Ich-Perspektive passt. Mit einem kleinen Minispiel verbessert man Tempo, Sprungkraft und Stärke. Offen ist vor allem, was Stärke und Sprungkraft im Spiel bringen, siehe `SPIEL.md`. Vorher mit „Grill Me“ klären.
+
+**v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
+
+## v0.7.1 – Plan für v0.8.0 und v0.9.0 (24.12.2026, nur Doku)
+
+**Was**
+- Rückmeldung zu v0.6.0 und v0.7.0 festgehalten.
+- Plan für die nächsten beiden Versionen ausgearbeitet, Trainingspark wieder aufgenommen.
+- Vergleichsbild und Vorversuch zur Grafik im Ordner `entwuerfe/` abgelegt.
+
+**Warum**
+- Tobias macht in einem neuen Chat weiter. Alles dafür Nötige soll im Repo stehen.
+
+**Geprüft**
+- Grafik und Preise in Kopien ausprobiert und gemessen. Am Spiel wurde nichts geändert.
+- 32 Regel-Tests. Der Browser-Durchlauf bis zum ersten Träger lief dreimal in die Zeitgrenze und danach durch, zeitgleich mit v0.6.0 und gleich schnell (25 und 26 Sekunden). Ursache siehe Plan für v0.8.0.
 
 ## v0.7.0 – Bauabschnitte mit Prämie (24.12.2026)
 

@@ -8,20 +8,20 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.7.0 vom 24.12.2026 |
+| **Aktuelle Version** | v0.7.1 vom 24.12.2026 (Spiel wie v0.7.0, dazu der neue Plan) |
 | **Letzter Schritt** | v0.6.0: Ich-Perspektive (First Person), bedient wird, worauf man schaut. v0.7.0: Der Pfeiler hat 25 Bauabschnitte, jeder fertige bringt eine Prämie. |
-| **Nächster Schritt** | Tobias schaut sich v0.6.0 und v0.7.0 an. Danach folgen zusammen, nach einem eigenen Plan, v0.8.0 (Grafik aus der Nähe) und v0.9.0 (Automatisieren verständlich machen). Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | Der Plan für v0.8.0 (Grafik aus der Nähe) und v0.9.0 (verständlicher spielen und automatisieren) steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und **wartet auf Tobias' OK**, mit drei Fragen. Danach beide in einem Zug umsetzen. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen, R drehen, B Förderband ziehen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
-1. **Anfangsphase:** Der Start wirkt laut Tobias viel besser. Dauert es wirklich 45 bis 60 Minuten, bis man automatisieren darf? Fühlen sich die Prämien groß genug an, und kommen sie oft genug?
-2. **Trainingspark:** Kommt er noch, wenn es keine Stärke gibt?
-3. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
-4. **Name** des Spiels
-5. **Ich-Perspektive:** Fühlt sich das Zielen leicht an? Wird jemandem beim Laufen schwindelig (dann Sichtfeld und Wippen im Menü ändern)?
+1. **Plan für v0.8.0 und v0.9.0:** Gefällt der Stil im [Vergleichsbild](docs/archiv/entwuerfe/v0.8.0-vergleich.jpg)? Passen die neuen Preise für Ofen und Walze? Bleibt das Gießen vorerst Handarbeit?
+2. **Anfangsphase:** Die ersten zwei Prämien haben Spaß gemacht. Tobias spielt nebenher weiter: Wie lange dauert es bis zum Automatisieren?
+3. **Trainingspark:** Was bringen Stärke und Sprungkraft im Spiel? Vor v0.10.0 mit „Grill Me“ klären.
+4. **Turm:** Im Moment zieht ein Seilzug jeden Träger hoch. Reicht das, oder kommen Kran, Aufzug und Treppe dazu?
+5. **Name** des Spiels
 6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
