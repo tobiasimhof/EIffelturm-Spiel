@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { kasten, rolle, modell } from './formen.js';
+import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
 import { behaelter, werkzeug } from './dinge.js';
 
@@ -13,7 +14,7 @@ function schild(text) {
   c.fillStyle = '#f4ead5'; c.fillRect(0, 0, 512, 112);
   c.strokeStyle = '#43352e'; c.lineWidth = 10; c.strokeRect(5, 5, 502, 102);
   c.fillStyle = '#38291f'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '700 66px Rockwell, "Roboto Slab", "Noto Serif", Georgia, serif';
+  c.font = '700 72px "Zilla Slab", Georgia, serif';
   c.fillText(text, 256, 60, 470);
   const t = new THREE.CanvasTexture(b);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -39,7 +40,7 @@ function stand(st, text, farbe, gltf) {
   const brett = schild(text);
   brett.position.set(0, 1.87, 0.2);
   const halter = modell([{ g: kasten(1.8, 0.44, 0.05), f: HOLZ2, p: [0, 1.87, 0.17] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [-0.7, 1.7, 0.14] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [0.7, 1.7, 0.14] }]);
-  g.add(brett, halter);
+  g.add(brett, halter, standschatten([[0, 0, 2, 1.1]]));
 
   const person = gltf.scene;
   person.traverse((o) => { if (o.isMesh) o.castShadow = true; });

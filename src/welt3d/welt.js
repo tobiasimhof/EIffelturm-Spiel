@@ -17,6 +17,7 @@ import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
+import { stelleFein } from './stoffe.js';
 import { rolle, kasten, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
@@ -24,7 +25,6 @@ export const MODELLE = {
   figur: 'mini-characters/character-worker',
   haendler: 'mini-characters/character-male-b',
   ingenieurin: 'mini-characters/character-female-d',
-  zahnrad: 'factory-kit/cog-a',
   tree_oak: 'nature-kit/tree_oak',
   tree_default: 'nature-kit/tree_default',
   tree_fat: 'nature-kit/tree_fat',
@@ -41,6 +41,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     geladen[name] = await lader.loadAsync(`assets/modelle/${pfad}.glb`);
     fortschritt(++n / Object.keys(MODELLE).length);
   }));
+  // Die Schilder werden mit dieser Schrift gemalt
+  await document.fonts?.load('700 72px "Zilla Slab"').catch(() => {});
   const szenen = Object.fromEntries(Object.entries(geladen).map(([k, g]) => [k, g.scene]));
 
   const zeichner = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' });
@@ -49,8 +51,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
   szene.fog = new THREE.Fog(DUNST, 50, 190);
-  szene.add(new THREE.HemisphereLight('#dcecff', '#c9a878', 1.7));
-  const sonne = new THREE.DirectionalLight('#fff0d4', 2.6);
+  szene.add(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35));
+  const sonne = new THREE.DirectionalLight('#ffe3b4', 3.4);
   sonne.position.set(-19, 38, 15);
   sonne.target.position.set(0.6, 0, -5);
   sonne.castShadow = true;
@@ -63,9 +65,9 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
 
   const traegerGeo = traegerForm();
   const umgebung = baueUmgebung(szene, szenen);
-  const stationen = baueStationen(szenen.zahnrad, traegerGeo);
+  const stationen = baueStationen(traegerGeo);
   const waren = baueWaren(traegerGeo);
-  const bauten = baueBauten(szenen.zahnrad, waren);
+  const bauten = baueBauten(waren);
   const baender = baueBaender(waren);
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const turm = baueTurm(traegerGeo);
@@ -73,7 +75,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const haende = baueHaende(traegerGeo);
   const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
   licht.position.copy(sonne.position).sub(sonne.target.position);
-  haende.licht(new THREE.HemisphereLight('#dcecff', '#c9a878', 1.9), licht);
+  haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
@@ -114,6 +116,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // So hoch steht man hier: Über Bänder kann man laufen
     hoehe: (s) => baender.hoehe(s, s.figur.x, s.figur.z),
     schatten(an) { sonne.castShadow = an; },
+    fein: stelleFein,
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick) {
       if (e.typ === 'geschlagen') {
@@ -155,7 +158,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       });
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: baender.hoehe(s, s.figur.x, s.figur.z), haufen: haufen && STATIONEN[haufen] });
       if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
-      ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
+      ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;
       effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);
       funkenZeit -= dt;

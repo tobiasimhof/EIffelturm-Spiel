@@ -3,7 +3,19 @@
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
 
+// Einmal mit echt gefangener Maus: beim Losspielen, frei im Menü
+async function echteMaus() {
+  const t = await starte({ breite: 960, hoehe: 540, mausEcht: true }), { seite } = t;
+  await t.oeffne();
+  await seite.click('#spielen');
+  await seite.waitForFunction(() => document.pointerLockElement === document.getElementById('bild'));
+  await seite.keyboard.press('Escape');
+  await seite.waitForFunction(() => !document.pointerLockElement && window.__spiel.zustand === 'pause');
+  await t.zu();
+}
+
 (async () => {
+  try { await echteMaus(); } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: echte Maus', e); }
   const t = await starte({ breite: 960, hoehe: 540 });
   const { seite } = t;
   const hole = () => seite.evaluate(() => { const s = window.__spiel; return { w: s.kamera.drehung, n: s.kamera.neigung, z: s.zustand, zeit: s.stand.spielzeit, f: { ...s.stand.figur }, lock: !!document.pointerLockElement, klick: !document.getElementById('klick').hidden, menue: !document.getElementById('menue').hidden }; });
@@ -19,8 +31,7 @@ const { starte } = require('./hilfe.cjs');
     a = await hole();
     assert.equal(a.z, 'spiel'); assert.ok(a.lock, 'Maus ist gefangen'); assert.ok(!a.klick);
 
-    // Der ferngesteuerte Browser meldet bei gefangener Maus jede Bewegung hin und zurück,
-    // deshalb kommen die Werte hier so an, wie eine echte Maus sie liefert
+    // So kommen Bewegungen einer gefangenen Maus an
     await seite.evaluate(() => { for (let i = 0; i < 5; i++) document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { movementX: 20, movementY: 8, pointerType: 'mouse' })); });
     await kurz();
     let b = await hole();
@@ -89,10 +100,12 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.down('w'); await kurz(500); await seite.keyboard.up('w');
     b = await hole();
     assert.equal(b.zeit, a.zeit, 'in der Pause läuft keine Zeit'); assert.deepEqual(b.f, a.f);
-    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
+    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.uncheck('#fein'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
     assert.equal(await seite.textContent('#laut-wert'), '25 %');
     assert.equal(await seite.textContent('#sichtfeld-wert'), '80°');
     assert.equal(await seite.evaluate(() => window.__spiel.kamera.kamera.fov), 80, 'das Sichtfeld ändert sich sofort');
+    // Feine Oberflächen aus und wieder an: Beides zeichnet ohne Fehler (die stünden in t.fehler)
+    assert.equal(await seite.evaluate(() => { const { welt, kamera } = window.__spiel; for (const an of [true, false]) { welt.fein(an); welt.zeichne(kamera.kamera); } return welt.zeichner.info.render.triangles > 1000; }), true);
     await seite.click('#speichern');
     assert.equal(await seite.textContent('#gespeichert'), 'Gespeichert');
     await seite.click('#weiter'); await kurz(500);
@@ -112,7 +125,8 @@ const { starte } = require('./hilfe.cjs');
 
     // Einstellungen überleben das Neuladen
     await t.oeffne();
-    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, '80', false]);
+    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, fein.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, false, '80', false]);
+    assert.ok(await seite.evaluate(() => document.fonts.check('700 20px "Zilla Slab"')), 'eigene Schrift ist da');
     await seite.click('#spielen'); await kurz(500);
     assert.ok((await seite.evaluate(() => window.__spiel.klang.geladen())) > 20, 'Geräusche sind geladen');
     // Von vorn beginnen fragt nach

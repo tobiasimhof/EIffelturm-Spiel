@@ -1,12 +1,15 @@
 /* Aussehen der Oberfläche: Papier und Eisen, wie ein Bauplan von 1887 */
 
+@font-face { font-family: "Zilla Slab"; font-weight: 600; font-display: swap; src: url("../../assets/schriften/zilla-slab/zilla-slab-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-weight: 700; font-display: swap; src: url("../../assets/schriften/zilla-slab/zilla-slab-latin-700-normal.woff2") format("woff2"); }
 :root {
   --papier: #f4ead5; --papier2: #e9dbbd; --tinte: #38291f; --tinte2: #7a6350;
   --eisen: #43352e; --glut: #e0661c; --glut2: #ffb347; --gruen: #5d8a3c;
-  --kopf: "Rockwell", "Roboto Slab", "Noto Serif", Georgia, serif;
+  --kopf: "Zilla Slab", Georgia, serif;
   --text: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; font-variant-numeric: lining-nums !important; } /* gerade Ziffern: Sonst sieht die 0 aus wie ein o */
+#geldkasten, #turmkasten .zeile, .geldstand { font-variant-numeric: lining-nums tabular-nums !important; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; color: var(--tinte); font: 16px/1.4 var(--text); user-select: none; -webkit-user-select: none; }
 #bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
@@ -26,12 +29,12 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 
 /* Oben links: Geld und Träger */
 #kasse { position: absolute; left: 18px; top: 16px; display: flex; gap: 10px; }
-#geldkasten { position: relative; display: flex; align-items: center; gap: 9px; padding: 7px 16px 7px 10px; font: 700 25px/1 var(--kopf); font-variant-numeric: tabular-nums; }
+#geldkasten { position: relative; display: flex; align-items: center; gap: 9px; padding: 7px 16px 7px 10px; font: 700 25px/1 var(--kopf); }
 .muenze { width: 27px; height: 27px; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #ffe49a, #e2a52e 62%, #b87a18); border: 2px solid #7d5312; }
 .plus { position: absolute; left: 44px; top: 100%; color: var(--gruen); font-size: 22px; text-shadow: 0 0 3px var(--papier), 0 0 6px var(--papier); animation: steigt 1.1s ease-out forwards; }
 @keyframes steigt { from { transform: translateY(4px); opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
 #turmkasten { padding: 6px 13px 7px; width: clamp(264px, 22vw, 276px); }
-#turmkasten .zeile { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#turmkasten .zeile { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; white-space: nowrap; }
 #turmkasten .unten { margin-top: 5px; font-size: 13px; color: var(--tinte2); }
 #praemie { display: flex; align-items: center; gap: 4px; color: var(--tinte); }
 #praemie .muenze { width: 14px; height: 14px; border-width: 1px; margin-left: 2px; }
@@ -127,7 +130,7 @@ button.warnung { background: #a93522; color: #fff; }
 /* Händler: links Regal oder Techbaum, rechts die Erklärung */
 #handel .karte { width: min(1140px, 100%); padding: 18px 22px 20px; display: flex; flex-direction: column; overflow: hidden; }
 .kopfzeile .titel { display: block; }
-.geldstand { display: flex; align-items: center; gap: 9px; font: 700 25px/1 var(--kopf); font-variant-numeric: tabular-nums; margin-right: 8px; }
+.geldstand { display: flex; align-items: center; gap: 9px; font: 700 25px/1 var(--kopf); margin-right: 8px; }
 #handel-teile { display: grid; grid-template-columns: 1fr 316px; gap: 20px; min-height: 0; margin-top: 12px; }
 #handel-inhalt { overflow: auto; min-height: 0; margin: 0 -8px; padding: 4px 8px 6px; }
 .regal { display: grid; gap: 14px; }

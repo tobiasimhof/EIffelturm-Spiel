@@ -92,3 +92,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 86 | 24.12.2026 | Der Trainingspark kommt wieder in den Plan, mit Tempo, Sprungkraft und vielleicht Stärke. Ändert Nr. 72. | In der Ich-Perspektive spürt man solche Verbesserungen selbst. |
 | 87 | 24.12.2026 | Ofen und Walze sollen etwas mehr kosten. Die Prämien bleiben. Die genauen Preise stehen im Plan für v0.9.0. | Die Prämien passen, mehr Plätze im Ofen sind dafür zu günstig. |
 | 88 | 24.12.2026 | Spielstände laufen über v0.8.0 und v0.9.0 hinweg weiter. | Tobias spielt neben der Entwicklung, um ein Gefühl für die Dauer zu bekommen. |
+| 89 | 24.12.2026 | Nach dem ersten Pfeiler öffnen sich die anderen Bereiche. Der Ofen bleibt im Anfangsbereich. | Förderbänder bekommen eine echte Aufgabe: Sie versorgen die anderen Bereiche. |
+| 90 | 24.12.2026 | Auf Dauer setzt man Träger selbst ein. Sie kommen über eine Sammelstation am Boden und einen Kran zu einer Sammelstation oben. Im ersten Pfeiler setzt der Seilzug sie weiter allein ein. Ändert für später Nr. 72. | Dann lohnen sich Treppe, Tempo, Sprungkraft und Stärke. |
+| 91 | 24.12.2026 | Wie viele Träger man auf einmal trägt, soll später von der Stärke abhängen. Einzelheiten klärt „Grill Me“ vor v0.10.0. Ergänzt Nr. 86. | Figur und Maschine verbessern sich getrennt. |
+| 92 | 24.12.2026 | Das Gießen bleibt vorerst Handarbeit. | Später zusammen mit den Maschinen entscheiden. |
+| 93 | 24.12.2026 | Oberflächen wie Holz, Ziegel und Rost berechnet die Grafikkarte, statt Bilddateien zu laden. Abschaltbar im Menü. | Bleibt scharf aus jeder Nähe, passt auf alle eigenen Modelle und kostet keine Ladezeit. |
+| 94 | 24.12.2026 | Schrift für Überschriften, Knöpfe und Schilder: Zilla Slab (OFL). | Frei nutzbar, auch für Steam. Kräftige Serifen passen zur Zeit um 1887. |

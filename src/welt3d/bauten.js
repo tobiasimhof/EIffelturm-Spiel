@@ -5,56 +5,72 @@ import { BAUARTEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
 import { wegeVonArm } from '../regeln/transport.js';
 import { greifarm } from './baender.js';
-import { kasten, rolle, modell, glut, stoffEisen } from './formen.js';
+import { kasten, rolle, modell, zahnrad, stoffEisen } from './formen.js';
+import { glut, hof, schein, standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
 const KUPFER = '#c07a4f', GRUEN = '#5f7f6a';
 
+const FORMSAND = '#a98a5c', MULDE = '#7d6340';
 function form() {
   const g = new THREE.Group();
-  g.add(modell([
-    { g: kasten(1.5, 0.1, 0.7), f: HOLZ2, p: [0, 0.05, 0] },
-    { g: kasten(1.5, 0.24, 0.12), f: HOLZ, p: [0, 0.18, 0.29] },
-    { g: kasten(1.5, 0.24, 0.12), f: HOLZ, p: [0, 0.18, -0.29] },
-    { g: kasten(0.2, 0.24, 0.5), f: HOLZ, p: [-0.65, 0.18, 0] },
-    { g: kasten(0.2, 0.24, 0.5), f: HOLZ, p: [0.65, 0.18, 0] },
-    { g: kasten(1.1, 0.06, 0.46), f: '#c9a873', p: [0, 0.12, 0] },
-    { g: kasten(0.06, 0.28, 0.76), f: EISEN, p: [-0.42, 0.17, 0] },
-    { g: kasten(0.06, 0.28, 0.76), f: EISEN, p: [0.42, 0.17, 0] },
-  ]));
+  const teile = [
+    { g: kasten(1.48, 0.08, 0.68), f: HOLZ2, p: [0, 0.05, 0] },
+    { g: kasten(1.5, 0.24, 0.09), f: HOLZ, p: [0, 0.18, 0.305] },
+    { g: kasten(1.5, 0.24, 0.09), f: HOLZ, p: [0, 0.18, -0.305] },
+    { g: kasten(0.1, 0.23, 0.52), f: HOLZ, p: [-0.68, 0.18, 0] },
+    { g: kasten(0.1, 0.23, 0.52), f: HOLZ, p: [0.68, 0.18, 0] },
+    // Formsand mit dem Abdruck für das Eisen
+    { g: kasten(0.8, 0.05, 0.44), f: MULDE, m: 'sand', p: [0, 0.115, 0] },
+    { g: kasten(1.26, 0.16, 0.06), f: FORMSAND, m: 'sand', p: [0, 0.17, 0.233] },
+    { g: kasten(1.26, 0.16, 0.06), f: FORMSAND, m: 'sand', p: [0, 0.17, -0.233] },
+    { g: kasten(0.24, 0.158, 0.41), f: FORMSAND, m: 'sand', p: [-0.51, 0.17, 0] },
+    { g: kasten(0.24, 0.158, 0.41), f: FORMSAND, m: 'sand', p: [0.51, 0.17, 0] },
+  ];
+  // Eisenwinkel halten die Ecken, Zwingen die langen Bretter. Der Sand bleibt frei
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    teile.push({ g: kasten(0.12, 0.2, 0.014), f: EISEN, p: [x * 0.69, 0.18, z * 0.355] }, { g: kasten(0.014, 0.2, 0.12), f: EISEN, p: [x * 0.754, 0.18, z * 0.3] });
+    teile.push({ g: kasten(0.06, 0.27, 0.016), f: EISEN2, p: [x * 0.36, 0.17, z * 0.356] }, { g: kasten(0.06, 0.016, 0.13), f: EISEN2, p: [x * 0.36, 0.307, z * 0.3] });
+  }
+  for (const x of [-1, 1]) teile.push({ g: new THREE.TorusGeometry(0.055, 0.011, 6, 14), f: EISEN2, p: [x * 0.768, 0.17, 0], r: [0, Math.PI / 2, 0] });
+  g.add(modell(teile), standschatten([[0, 0, 1.5, 0.7]]));
   const stoffHeiss = glut();
-  const eisen = new THREE.Mesh(kasten(0.76, 0.15, 0.4), stoffHeiss);
-  eisen.position.y = 0.225;
+  const eisen = new THREE.Mesh(kasten(0.76, 0.14, 0.4), stoffHeiss), licht = schein(2.6, 1.8), dunst = hof(1.25);
+  eisen.position.y = 0.21;
   eisen.castShadow = true;
-  g.add(eisen);
+  dunst.position.y = 0.36;
+  g.add(eisen, licht, dunst);
   return {
     gruppe: g,
     zeige(b) {
+      const heiss = b.zustand === 'kuehlt' ? 0.18 + 0.82 * Math.min(1, b.rest / (b.dauer ?? ANFANG.abkuehlen)) : 0.12;
       eisen.visible = b.zustand !== undefined && b.zustand !== 'leer';
-      stoffHeiss.userData.heiss(b.zustand === 'kuehlt' ? 0.18 + 0.82 * Math.min(1, b.rest / (b.dauer ?? ANFANG.abkuehlen)) : 0.12);
+      stoffHeiss.userData.heiss(heiss);
+      licht.visible = dunst.visible = eisen.visible && heiss > 0.2;
+      licht.material.opacity = (heiss - 0.18) * 0.55;
+      dunst.material.opacity = (heiss - 0.18) * 0.42;
     },
   };
 }
 
 // Kleine Dampfmaschine: Kessel, Schornstein, Schwungrad. Beide Maschinen sind so gebaut.
-function dampfmaschine({ breite, kessel, farbe, raeder, zahnrad }) {
+function dampfmaschine({ breite, kessel, farbe, raeder }) {
   const g = new THREE.Group(), b = breite / 2;
   g.add(modell([
     { g: kasten(breite, 0.12, 0.9), f: HOLZ2, p: [0, 0.06, 0] },
     { g: kasten(breite - 0.1, 0.1, 0.12), f: EISEN2, p: [0, 0.17, 0.3] },
     { g: kasten(breite - 0.1, 0.1, 0.12), f: EISEN2, p: [0, 0.17, -0.3] },
-    { g: rolle(0.27, kessel, 10), f: farbe, r: [0, 0, Math.PI / 2], p: [0, 0.52, -0.08] },
-    { g: rolle(0.285, 0.05, 10), f: MESSING, r: [0, 0, Math.PI / 2], p: [-kessel * 0.32, 0.52, -0.08] },
-    { g: rolle(0.285, 0.05, 10), f: MESSING, r: [0, 0, Math.PI / 2], p: [kessel * 0.32, 0.52, -0.08] },
+    { g: rolle(0.27, kessel, 18), f: farbe, r: [0, 0, Math.PI / 2], p: [0, 0.52, -0.08] },
+    { g: rolle(0.285, 0.05, 18), f: MESSING, r: [0, 0, Math.PI / 2], p: [-kessel * 0.32, 0.52, -0.08] },
+    { g: rolle(0.285, 0.05, 18), f: MESSING, r: [0, 0, Math.PI / 2], p: [kessel * 0.32, 0.52, -0.08] },
+    { g: kasten(0.09, 0.2, 0.42), f: EISEN2, p: [-kessel * 0.32, 0.24, -0.08] }, { g: kasten(0.09, 0.2, 0.42), f: EISEN2, p: [kessel * 0.32, 0.24, -0.08] },
+    { g: rolle(0.085, 0.03, 14), f: MESSING, r: [Math.PI / 2, 0, 0], p: [b - 0.28, 0.96, -0.05] }, { g: rolle(0.07, 0.034, 14), f: '#f4ead5', r: [Math.PI / 2, 0, 0], p: [b - 0.28, 0.96, -0.047] }, // Druckmesser
     { g: rolle(0.075, 0.6, 8), f: EISEN, p: [-b + 0.24, 1.0, -0.08] },
     { g: rolle(0.09, 0.08, 8, 0.12), f: EISEN2, p: [-b + 0.24, 1.32, -0.08] },
     { g: rolle(0.05, 0.12, 8), f: MESSING, p: [b - 0.28, 0.84, -0.08] },
   ], stoffEisen));
   const drehen = raeder.map((x) => {
-    const halter = new THREE.Group(), o = zahnrad.clone();
-    o.scale.setScalar(0.5);
-    o.rotation.x = Math.PI / 2;
-    halter.add(o);
+    const halter = modell([{ g: zahnrad(0.225, 14, 0.07), f: '#6f6d7c' }, { g: rolle(0.045, 0.1, 10), f: MESSING, r: [Math.PI / 2, 0, 0] }], stoffEisen);
     halter.position.set(x, 0.5, 0.36);
     g.add(halter);
     return halter;
@@ -62,6 +78,7 @@ function dampfmaschine({ breite, kessel, farbe, raeder, zahnrad }) {
   const kolben = modell([{ g: kasten(0.34, 0.06, 0.06), f: '#c9c7d6' }, { g: rolle(0.05, 0.08, 8), f: MESSING, r: [Math.PI / 2, 0, 0], p: [0.16, 0, 0] }], stoffEisen);
   kolben.position.set(0, 0.5, 0.45);
   g.add(kolben);
+  g.add(standschatten([[0, 0, breite, 0.9]]));
   let w = 0;
   return {
     gruppe: g,
@@ -85,9 +102,12 @@ export function weltBalken() {
   g.visible = false;
   return {
     gruppe: g,
-    zeige(w, kamera) {
-      g.visible = w > 0;
+    // abhier: Näher als so viele Meter ist er weg, dann steht die Zeit ja unten im Bild
+    zeige(w, kamera, abhier = 0) {
+      const weit = g.position.distanceTo(kamera.position);
+      g.visible = w > 0 && weit > abhier;
       if (!g.visible) return;
+      g.scale.setScalar(THREE.MathUtils.clamp(weit / 4, 0.5, 1.4));
       vorn.scale.set(Math.max(0.001, 0.62 * w), 0.07, 1);
       vorn.position.x = -0.31 * (1 - w);
       g.quaternion.copy(kamera.quaternion);
@@ -95,12 +115,12 @@ export function weltBalken() {
   };
 }
 
-export function baueBauten(zahnrad, waren) {
+export function baueBauten(waren) {
   const gruppe = new THREE.Group(), steht = new Map();
   const NEU = {
     form,
-    ruehrmaschine: () => dampfmaschine({ breite: 0.9, kessel: 0.6, farbe: KUPFER, raeder: [0.1], zahnrad }),
-    walzmotor: () => dampfmaschine({ breite: 1.3, kessel: 0.95, farbe: GRUEN, raeder: [-0.2, 0.22], zahnrad }),
+    ruehrmaschine: () => dampfmaschine({ breite: 0.9, kessel: 0.6, farbe: KUPFER, raeder: [0.1] }),
+    walzmotor: () => dampfmaschine({ breite: 1.3, kessel: 0.95, farbe: GRUEN, raeder: [-0.2, 0.22] }),
     greifarm: () => greifarm(waren),
   };
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
@@ -146,7 +166,7 @@ export function baueBauten(zahnrad, waren) {
         o.position.set(ort.x, 0, ort.z);
         o.rotation.y = s.bau.dreh ? Math.PI / 2 : 0;
         const stoff = ort.passt ? gut : schlecht;
-        o.traverse((k) => { if (k.isMesh) { k.material = stoff; k.castShadow = false; } });
+        o.traverse((k) => { if (k.isInstancedMesh) k.visible = false; else if (k.isMesh) { k.material = stoff; k.castShadow = false; } });
       }
     },
   };

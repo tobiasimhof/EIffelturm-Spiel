@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 24.12.2026 – Freigabe für v0.8.0 und v0.9.0, Ideen für die Zeit nach dem ersten Pfeiler
+
+- Beide Pläne sind freigegeben. Der Stil im Vergleichsbild gefällt sehr gut, die neuen Preise für Ofen und Walze werden erst einmal übernommen, das Gießen bleibt vorerst Handarbeit.
+- Wie viele Träger man auf einmal trägt, soll später über die Attribute gehen (Stärke), nicht über die Walze.
+- Nach 1.500 Teilen sollen sich die anderen Bereiche öffnen und bespielbar werden. Der Ofen darf nur im Anfangsbereich stehen, damit Förderbänder die anderen Bereiche versorgen und so mehr Sinn haben.
+- Dort kommen die Träger an einer Sammelstation an. Ein Kran zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation. Von dort setzt man sie selbst ein.
+- Dass Träger automatisch eingesetzt werden, ist für den Anfang gut. Auf Dauer soll man sie selbst einsetzen. Dann hat die Treppe wieder Sinn, ebenso Tempo und Sprungkraft (schneller nach oben) und Stärke (mehr Träger mitnehmen).
+
+**Daraus wurde:** v0.8.0 und v0.9.0, Entscheidungen Nr. 89 bis 92, Abschnitt „Nach dem ersten Pfeiler“ in `SPIEL.md`.
+
 ## 24.12.2026 – zu v0.6.0 und v0.7.0, nach den ersten zwei Prämien
 
 - Macht Spaß, Tobias ist drangeblieben. Bisher nur ein paar Minuten gespielt, noch nichts automatisiert.

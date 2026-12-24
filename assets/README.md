@@ -4,13 +4,13 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 
 - `modelle/`: 3D-Modelle
 - `klang/`: Geräusche und Musik
+- `schriften/`: Schriften
 
 | Datei | Paket | Wofür | Verändert? |
 |---|---|---|---|
 | `modelle/mini-characters/character-worker.glb` | Mini Characters | Spielfigur | nein |
 | `modelle/mini-characters/character-male-b.glb` | Mini Characters | Händler für Werkzeuge und Maschinen | nein |
 | `modelle/mini-characters/character-female-d.glb` | Mini Characters | Händlerin für Upgrades | nein |
-| `modelle/factory-kit/cog-a.glb` | Factory Kit | Zahnräder am Walzwerk und an den Maschinen | nein |
 | `modelle/nature-kit/tree_*.glb`, `plant_bushLarge.glb`, `grass_large.glb` | Nature Kit | Bäume, Büsche, Gras | Farben im Spiel angepasst |
 | `modelle/nature-kit/fence_planks.glb`, `log_stack.glb` | Nature Kit | Zaun, Holzstapel | Farben im Spiel angepasst |
 | `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte | nein |
@@ -22,5 +22,6 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 | `klang/interface-sounds/confirmation_001.ogg`, `click_001.ogg` | Interface Sounds | Geld, Knöpfe | nein |
 | `klang/interface-sounds/open_001.ogg`, `close_001.ogg`, `confirmation_002.ogg`, `error_004.ogg` | Interface Sounds | Fenster der Händler auf und zu, gekauft, geht nicht | nein |
 | `klang/interface-sounds/drop_001.ogg` | Interface Sounds | Form oder Maschine hingestellt | nein |
+| `schriften/zilla-slab/*.woff2` | Zilla Slab (Mozilla, OFL 1.1) | Überschriften, Knöpfe, Schilder der Händler | nein |
 
-Das Ofenfeuer ist kein Sound von Kenney, sondern wird im Spiel aus Rauschen erzeugt.
+Holz, Ziegel, Rost und Sand sind keine Bilddateien. Die Grafikkarte berechnet sie, siehe `src/welt3d/stoffe.js`. Das Ofenfeuer ist kein Sound von Kenney, sondern wird im Spiel aus Rauschen erzeugt.

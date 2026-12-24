@@ -8,7 +8,8 @@ import { koennen } from '../regeln/ausbau.js';
 import { ANFANG, FIGUR } from '../daten/werte.js';
 import { ANGEBOT } from '../daten/angebot.js';
 import { behaelter, trageDinge, werkzeug } from './dinge.js';
-import { kasten, rolle, brocken, modell, glut, stoff, stoffEisen } from './formen.js';
+import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandEisen } from './formen.js';
+import { glut } from './stoffe.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
 const LEDER = '#b07a42', LEDER2 = '#94622f', STULPE = '#7d4f27', HEMD = '#4a6d92', HEMD2 = '#3d5b7c';
@@ -17,22 +18,37 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Unterarm mit Hemdsärmel und Lederhandschuh. Der Arm zeigt nach oben (y), der Griff geht quer durch die Faust (x)
 const ARM = [
-  { g: rolle(0.066, 0.42, 8, 0.046), f: HEMD, p: [0, -0.35, 0] },
-  { g: rolle(0.052, 0.035, 8), f: HEMD2, p: [0, -0.155, 0] },
-  { g: rolle(0.043, 0.1, 8, 0.053), f: STULPE, p: [0, -0.095, 0] },
+  { g: rolle(0.066, 0.42, 14, 0.047), f: HEMD, p: [0, -0.355, 0] },
+  // Falten im Ärmel und umgeschlagener Bund
+  { g: rolle(0.0545, 0.022, 14, 0.052), f: HEMD2, p: [0, -0.21, 0] }, { g: rolle(0.058, 0.02, 14, 0.055), f: HEMD2, p: [0, -0.27, 0.001] },
+  { g: rolle(0.054, 0.045, 14), f: HEMD2, p: [0, -0.158, 0] },
+  { g: rolle(0.041, 0.1, 14, 0.055), f: STULPE, p: [0, -0.092, 0], r: [Math.PI, 0, 0] },
+  { g: rolle(0.0445, 0.012, 14), f: LEDER2, p: [0, -0.062, 0] },
 ];
+const FINGER = [-0.034, -0.0115, 0.0115, 0.034];
 const FAUST = [
-  { g: kasten(0.09, 0.082, 0.05), f: LEDER, p: [0, -0.012, -0.022] },
-  ...[-0.033, -0.011, 0.011, 0.033].flatMap((x, i) => [
-    { g: kasten(0.02, 0.034, 0.052), f: LEDER, p: [x, 0.034, 0.002] },
-    { g: kasten(0.019, 0.05 - Math.abs(i - 1.5) * 0.005, 0.024), f: LEDER2, p: [x, 0.014, 0.034] },
-  ]),
+  { g: kugel(1), f: LEDER, p: [0, -0.014, -0.014], s: [0.05, 0.046, 0.031] },
+  // Jeder Finger: über den Knöchel nach vorn, dann um den Griff nach unten
+  ...FINGER.flatMap((x, i) => {
+    const kurz = Math.abs(i - 1.5) * 0.003;
+    return [
+      { g: kapsel(0.0125, 0.034), f: LEDER, p: [x, 0.026, 0.004], r: [Math.PI / 2 - 0.25, 0, 0] },
+      { g: kapsel(0.0118, 0.026 - kurz), f: LEDER, p: [x, 0.009 + kurz, 0.032], r: [-0.1, 0, 0] },
+      { g: kapsel(0.011, 0.012), f: LEDER2, p: [x, -0.013 + kurz, 0.022], r: [1.1, 0, 0] },
+    ];
+  }),
 ];
-const daumen = (seite) => ({ g: kasten(0.024, 0.062, 0.026), f: LEDER2, p: [seite * 0.05, 0.0, 0.014], r: [0.35, 0, seite * -0.5] });
+const daumen = (seite) => ({ g: kapsel(0.0145, 0.04), f: LEDER2, p: [seite * 0.043, 0.0, 0.022], r: [0.5, 0, seite * -0.75] });
 // Offene Hand: Handfläche nach -z
 const OFFEN = [
-  { g: kasten(0.088, 0.085, 0.03), f: LEDER, p: [0, 0, 0] },
-  ...[-0.033, -0.011, 0.011, 0.033].map((x, i) => ({ g: kasten(0.019, 0.07 - Math.abs(i - 1.5) * 0.01, 0.022), f: LEDER2, p: [x, 0.072, -0.012], r: [-0.35, 0, 0] })),
+  { g: kugel(1), f: LEDER, p: [0, -0.002, 0], s: [0.047, 0.05, 0.02] },
+  ...FINGER.flatMap((x, i) => {
+    const kurz = Math.abs(i - 1.5) * 0.004;
+    return [
+      { g: kapsel(0.0122, 0.03), f: LEDER, p: [x * 1.02, 0.054 - kurz, -0.004], r: [-0.25, 0, 0] },
+      { g: kapsel(0.0112, 0.024), f: LEDER2, p: [x * 1.06, 0.086 - kurz * 2, -0.017], r: [-0.6, 0, 0] },
+    ];
+  }),
 ];
 // seite: 1 = linke Hand, -1 = rechte
 const arm = (seite, offen) => modell([...ARM, ...(offen ? OFFEN : FAUST), daumen(offen ? -seite : seite)]);
@@ -161,7 +177,7 @@ export function baueHaende(traegerGeo) {
   kurbel.add(ul, ur, griff, hebel);
 
   // Eigene Stoffe: Dieselben in zwei Szenen mit verschiedenem Licht müsste die Grafikkarte jedes Mal umrechnen
-  const eigene = new Map([[stoff, stoff.clone()], [stoffEisen, stoffEisen.clone()]]);
+  const eigene = new Map([[stoff, stoffHand], [stoffEisen, stoffHandEisen]]);
   szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
 
   let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;

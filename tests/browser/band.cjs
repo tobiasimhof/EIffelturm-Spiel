@@ -76,6 +76,7 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => document.getElementById('tun-text').textContent === 'Hier anfangen');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => !!window.__spiel.stand.bandbau?.von && document.getElementById('tun-text').textContent === 'Bis zum Ziel ziehen');
+    await seite.waitForTimeout(150); // Taste ist losgelassen, erst dann umsehen
     await drehe(0.7, 0.4);
     await bis(() => /^Bis hier: \d+ von/.test(document.getElementById('tun-text').textContent));
     await seite.keyboard.press('e', { delay: 40 });

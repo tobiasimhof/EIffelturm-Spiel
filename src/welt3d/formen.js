@@ -3,21 +3,40 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { materialStoff, merkeStoff } from './stoffe.js';
 
 export const kasten = (b, h, t) => new THREE.BoxGeometry(b, h, t);
 export const rolle = (r, l, ecken = 12, r2 = r) => new THREE.CylinderGeometry(r2, r, l, ecken);
 export const brocken = (r) => new THREE.IcosahedronGeometry(r, 0);
+export const kugel = (r) => new THREE.SphereGeometry(r, 12, 8);
+export const kapsel = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8);
+// Eine Fläche aus Punkten [x, y] mit Löchern, in die Tiefe gezogen und an den Kanten gebrochen. Mitte bei z = 0
+export function platte(punkte, tiefe, loecher = [], fase = 0.008) {
+  const pfad = (ps, art) => { const p = new art(); ps.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
+  const flaeche = pfad(punkte, THREE.Shape);
+  flaeche.holes = loecher.map((l) => pfad(l, THREE.Path));
+  return new THREE.ExtrudeGeometry(flaeche, { depth: tiefe - 2 * fase, bevelEnabled: fase > 0, bevelSize: fase, bevelOffset: -fase, bevelThickness: fase, bevelSegments: 1, steps: 1 }).translate(0, 0, fase - tiefe / 2);
+}
+export const bogen = (r, von, bis, n, x = 0, y = 0) => Array.from({ length: n + 1 }, (_, i) => { const w = von + ((bis - von) * i) / n; return [x + Math.cos(w) * r, y + Math.sin(w) * r]; });
+// Ein Zahnrad mit Speichenlöchern. Achse in z
+export function zahnrad(r, zaehne, dicke) {
+  const rand = [];
+  for (let i = 0; i < zaehne; i++) for (const [t, k] of [[-0.3, 0.84], [-0.17, 1], [0.17, 1], [0.3, 0.84]]) { const w = ((i + t) / zaehne) * Math.PI * 2; rand.push([Math.cos(w) * r * k, Math.sin(w) * r * k]); }
+  const loecher = Array.from({ length: 5 }, (_, i) => { const w = (i / 5) * Math.PI * 2; return bogen(r * 0.17, 0, -Math.PI * 1.8, 9, Math.cos(w) * r * 0.5, Math.sin(w) * r * 0.5); });
+  return platte(rand, dicke, loecher, Math.min(0.008, dicke * 0.2));
+}
 
-// teile: [{ g, f: Farbe, p: [x,y,z], r: [x,y,z], s: Zahl oder [x,y,z] }]
+// teile: [{ g, f: Farbe, m: Material (sonst nach der Farbe, siehe stoffe.js), p: [x,y,z], r: [x,y,z], s: Zahl oder [x,y,z] }]
 export function verschmelze(teile) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const c = new THREE.Color();
-  return mergeGeometries(teile.map(({ g, f = '#ffffff', p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
+  return mergeGeometries(teile.map(({ g, f = '#ffffff', m: material, p = [0, 0, 0], r = [0, 0, 0], s = 1 }) => {
     const o = g.index ? g.toNonIndexed() : g.clone();
-    for (const name of Object.keys(o.attributes)) if (name !== 'position') o.deleteAttribute(name);
+    for (const name of Object.keys(o.attributes)) if (name !== 'position' && name !== 'normal') o.deleteAttribute(name);
+    o.clearGroups();
+    merkeStoff(o, g, { f, m: material, s });
     m.compose(new THREE.Vector3(...p), q.setFromEuler(e.set(...r)), Array.isArray(s) ? new THREE.Vector3(...s) : new THREE.Vector3(s, s, s));
     o.applyMatrix4(m);
-    o.computeVertexNormals();
     c.set(f);
     const n = o.attributes.position.count;
     const farben = new Float32Array(n * 3);
@@ -27,26 +46,16 @@ export function verschmelze(teile) {
   }));
 }
 
-export const stoff = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0 });
-export const stoffEisen = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.5, metalness: 0.25 });
+const WERTE = { roughness: 0.85, metalness: 0 }, WERTE_EISEN = { roughness: 0.5, metalness: 0.25 };
+export const stoff = materialStoff(WERTE), stoffEisen = materialStoff(WERTE_EISEN);
+// Dieselben noch einmal für die Hände, die in einer eigenen Szene liegen
+export const stoffHand = materialStoff(WERTE, { amBoden: false }), stoffHandEisen = materialStoff(WERTE_EISEN, { amBoden: false });
+export const stoffTurm = materialStoff(WERTE_EISEN, { inWelt: true });
 
 export function modell(teile, material = stoff) {
   const o = new THREE.Mesh(verschmelze(teile), material);
   o.castShadow = o.receiveShadow = true;
   return o;
-}
-
-// Glühendes Eisen: eigene Leuchtfarbe, die sich ändern lässt (heiss von 0 bis 1)
-const KALT = new THREE.Color('#5d4a45'), ROT = new THREE.Color('#d8401c'), HELL = new THREE.Color('#ffb347');
-export function glut() {
-  const mat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.6 });
-  mat.userData.heiss = (h) => {
-    const f = h > 0.5 ? ROT.clone().lerp(HELL, (h - 0.5) * 2) : KALT.clone().lerp(ROT, h * 2);
-    mat.color.copy(f);
-    mat.emissive.copy(f).multiplyScalar(Math.min(1, h * 1.4));
-  };
-  mat.userData.heiss(1);
-  return mat;
 }
 
 // Immer gleicher Zufall, damit die Welt bei jedem Start gleich aussieht
