@@ -8,6 +8,7 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, umladen
 - `turmbau.js`: Träger an den Turm setzen, Geld dafür
 - `bewegung.js`: Laufen und Hindernisse
+- `blick.js`: worauf man schaut, welche Station man damit meint
 - `speichern.js`: Spielstand in Text und zurück
 
 Arbeiter und Bestzeit kommen später dazu.

@@ -1,70 +1,72 @@
-// Kamera hinter der Figur: dreht sich mit der Maus, weicht Hindernissen aus
+// Die Kamera ist das Auge der Figur: Man sieht alles aus der Ich-Perspektive
 
 import * as THREE from 'three';
 import { START } from '../daten/baustelle.js';
+import { FIGUR } from '../daten/werte.js';
+import { bodenpunkt } from '../regeln/blick.js';
 
-const AUGENHOEHE = 0.78, TIEF = -0.08; // flacher geht die Kamera nicht, sie schaut dann nach oben
+const STEIL = 1.45; // fast senkrecht nach oben und unten
+const RUHIG = 0.14; // so schaut man am Anfang: ganz leicht nach unten
 const klemme = THREE.MathUtils.clamp;
 
 export function baueKamera() {
-  const kamera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 320);
-  let drehung = START.blick + Math.PI, neigung = 0.4, abstand = 5.4, ist = 5.4;
-  const mitte = new THREE.Vector3(START.x, AUGENHOEHE, START.z), richtung = new THREE.Vector3(), soll = new THREE.Vector3(), strahl = new THREE.Vector3();
+  const kamera = new THREE.PerspectiveCamera(65, 16 / 9, 0.05, 320);
+  kamera.rotation.order = 'YXZ';
+  let drehung = 0, neigung = RUHIG, hoch = 0, takt = 0, schwung = 0, stoss = 0, zeit = 0;
+  const auge = new THREE.Vector3(START.x, FIGUR.auge, START.z), v = new THREE.Vector3();
 
-  // Wie weit kommt die Kamera nach hinten, bevor sie in einer Station steckt?
-  function platz(max, hindernisse) {
-    let frei = max;
-    for (const o of hindernisse) {
-      if (o.h < 1) continue;
-      const hb = (o.r ?? o.b / 2) + 0.18, ht = (o.r ?? o.t / 2) + 0.18;
-      let t0 = 0, t1 = max;
-      for (const [p, d, a, b] of [
-        [mitte.x, richtung.x, o.x - hb, o.x + hb], [mitte.y, richtung.y, -1, o.h + 0.1], [mitte.z, richtung.z, o.z - ht, o.z + ht],
-      ]) {
-        if (Math.abs(d) < 1e-6) { if (p < a || p > b) t1 = -1; continue; }
-        t0 = Math.max(t0, Math.min((a - p) / d, (b - p) / d)); t1 = Math.min(t1, Math.max((a - p) / d, (b - p) / d));
-      }
-      if (t1 > t0) frei = Math.min(frei, Math.max(0.9, t0));
-    }
-    return frei;
-  }
-
-  return {
+  const api = {
     kamera,
+    // Um die Hochachse. 0 = Blick zum Turm (nach hinten, -z)
     get drehung() { return drehung; },
-    get abstand() { return abstand; },
+    // Nach unten ist positiv
     get neigung() { return neigung; },
-    drehe(dx, dy, rad) {
-      drehung -= dx;
-      neigung = klemme(neigung + dy, -0.85, 1.35);
-      abstand = klemme(abstand * Math.exp(rad * 0.14), 2, 22);
+    // Wie stark der Kopf gerade wippt (0 bis 1) und in welchem Takt. Die Hände wippen mit
+    get gang() { return { schwung, takt }; },
+    sichtfeld(grad) { kamera.fov = grad; kamera.updateProjectionMatrix(); },
+    schaue(w, n = RUHIG) { drehung = w; neigung = n; stoss = 0; },
+    drehe(dx, dy) { drehung -= dx; neigung = klemme(neigung + dy, -STEIL, STEIL); },
+    // Kleiner Ruck beim Zuschlagen
+    ruck(kraft) { stoss = kraft; },
+
+    // figur.x und figur.z ist, wo man steht. hoehe: worauf man steht, zum Beispiel auf einem Förderband
+    folge(figur, dt, { laeuft = false, hoehe = 0, wackeln = true } = {}) {
+      hoch = THREE.MathUtils.damp(hoch, hoehe, 14, dt);
+      schwung = THREE.MathUtils.damp(schwung, laeuft ? 1 : 0, 9, dt);
+      if (laeuft) takt += (dt * Math.PI) / FIGUR.schritt;
+      stoss = THREE.MathUtils.damp(stoss, 0, 16, dt);
+      auge.set(figur.x, FIGUR.auge + hoch, figur.z);
+      const w = wackeln ? schwung : 0;
+      kamera.position.copy(auge);
+      kamera.position.y += Math.abs(Math.sin(takt)) * 0.022 * w;
+      kamera.position.addScaledVector(v.set(Math.cos(drehung), 0, -Math.sin(drehung)), Math.cos(takt) * 0.009 * w);
+      kamera.rotation.set(-neigung - (wackeln ? stoss : 0), drehung, 0);
+      kamera.updateMatrixWorld();
     },
-    folge(figur, dt, hindernisse) {
-      soll.set(figur.x, AUGENHOEHE, figur.z);
-      mitte.lerp(soll, 1 - Math.exp(-dt * 16));
-      const n = Math.max(TIEF, neigung);
-      richtung.set(Math.sin(drehung) * Math.cos(n), Math.sin(n), Math.cos(drehung) * Math.cos(n));
-      const p = platz(abstand, hindernisse);
-      // Schnell heran, langsam wieder zurück
-      ist = p < ist ? p : THREE.MathUtils.damp(ist, p, 6, dt);
-      kamera.position.copy(mitte).addScaledVector(richtung, ist);
-      kamera.position.y = Math.max(0.18, kamera.position.y);
-      // Weiter nach oben schauen: So sieht man den ganzen Pfeiler
-      kamera.lookAt(mitte.x, mitte.y + 0.12 + Math.tan(n - neigung) * ist, mitte.z);
+    // Fürs Startbild: ein ruhiger Blick über die ganze Baustelle
+    ueberblick(dt) {
+      zeit += dt;
+      const w = 0.35 + Math.sin(zeit * 0.09) * 0.4;
+      kamera.position.set(0.5 + Math.sin(w) * 11.5, 3.4, -3 + Math.cos(w) * 11.5);
+      kamera.lookAt(1.2, 2.5, -5);
+      kamera.updateMatrixWorld();
     },
-    // Auf welche Stelle am Boden zeigt ein Punkt im Bild (x und y von -1 bis 1)? null: in den Himmel
-    boden(x, y) {
-      strahl.set(x, y, 0.5).unproject(kamera).sub(kamera.position).normalize();
-      if (strahl.y > -0.02) return null;
-      const w = -kamera.position.y / strahl.y;
-      return [kamera.position.x + strahl.x * w, kamera.position.z + strahl.z * w];
+
+    // Der Blick durch einen Punkt im Bild (x und y von -1 bis 1), ohne Angabe durch die Mitte. Für blick.js
+    strahl(x = 0, y = 0) {
+      const t = Math.tan(THREE.MathUtils.degToRad(kamera.fov) / 2);
+      v.set(x * t * kamera.aspect, y * t, -1).normalize();
+      const sn = Math.sin(-neigung), cn = Math.cos(-neigung), sw = Math.sin(drehung), cw = Math.cos(drehung);
+      const ry = v.y * cn - v.z * sn, vz = v.y * sn + v.z * cn;
+      return { x: auge.x, y: auge.y, z: auge.z, rx: v.x * cw + vz * sw, ry, rz: -v.x * sw + vz * cw };
     },
-    // Und umgekehrt: Wo im Bild liegt diese Stelle am Boden?
-    imBild(x, z) { strahl.set(x, 0, z).project(kamera); return [strahl.x, strahl.y]; },
-    // Welche Richtung ist „vorwärts“, vom Bild aus gesehen?
+    // Auf welche Stelle am Boden zeigt ein Punkt im Bild?
+    boden(x, y, weit, hindernisse) { return bodenpunkt(api.strahl(x, y), weit, hindernisse); },
+    // Wohin läuft man bei „vorwärts“ und „rechts“?
     laufrichtung(vor, rechts) {
       const s = Math.sin(drehung), c = Math.cos(drehung);
       return [-s * vor + c * rechts, -c * vor - s * rechts];
     },
   };
+  return api;
 }

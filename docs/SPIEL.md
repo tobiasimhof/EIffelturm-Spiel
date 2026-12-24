@@ -7,7 +7,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 - 3D-Incremental-Game mit Factory-Elementen: Man baut den Eiffelturm.
 - Es lebt davon, dass es sehr einfach ist. Man muss nichts ausrechnen.
 - PC im Querformat, Maus und Tastatur. Erst im Browser, später auf Steam. Es läuft auch auf dem Tablet mit Tastatur und Stift.
-- Klassische Third-Person-Ansicht. Man läuft mit einer Figur selbst über die Baustelle.
+- Ich-Perspektive (First Person): Man läuft selbst über die Baustelle und sieht seine Hände, das Werkzeug und was man trägt.
 - Solange das Spiel geschlossen ist, wird nicht weitergebaut.
 
 ## Steuerung
@@ -17,15 +17,16 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **W A S D** | laufen |
 | **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
-| **Mausrad**, + und − | Abstand der Kamera. Schaut man nach oben, sieht man den ganzen Pfeiler. |
-| **E**, linke Maustaste oder Antippen | ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen |
+| **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, abgeben, Händler ansprechen, hinstellen |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
-| **B** | Förderband verlegen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
+| **B** | Förderband verlegen: hinschauen, wo es anfängt, drücken, zum Ziel schauen, loslassen. Zwei kurze Klicks gehen auch. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | Form, Maschine oder Greifarm umstellen, ein Förderband aufheben, aus dem Lager aufstellen oder abbrechen |
 | **R** | beim Hinstellen drehen |
-| **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Bild, Tempo beim Umsehen, Vollbild, Speichern, von vorn beginnen |
+| **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
 Die Hinweise mit E, Q, R und B unten im Bild sind auch Knöpfe, die man antippen kann.
+
+**Zielen:** In der Bildmitte ist ein kleiner Punkt. Er wird zum Ring, wenn man dort etwas tun kann. Genau treffen muss man nicht. Der Ring füllt sich beim Losschlagen und Walzen.
 
 Oben steht immer der nächste sinnvolle Arbeitsschritt, und ein Pfeil zeigt, wohin man muss. Was man kaufen soll, sagt das Spiel nicht.
 
@@ -52,7 +53,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 **Automatisieren öffnet sich, sobald man zum ersten Mal 5 Träger auf einmal abgibt.** Vorher sieht man die Maschinen bei den Händlern schon, kann sie aber nicht kaufen. Bis dahin sollen etwa 45 bis 60 Minuten vergehen. Diese Anfangsphase hat im Moment Vorrang.
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
-- **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss vor der Figur, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
+- **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei, kauft danach günstig Bandstücke und zieht das Band vom Anfang bis zum Ziel lang. Den Weg um Hindernisse herum findet es selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band. Man kann darüber laufen. Aufheben gibt alle Stücke zurück.
 - **Greifarme** schlagen Erz und Kohle selbst los und heben sie auf ein Band, ebenso Blöcke und Träger. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.

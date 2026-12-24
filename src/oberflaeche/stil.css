@@ -15,6 +15,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 
 .zettel { background: var(--papier); border: 2px solid var(--eisen); border-radius: 6px; box-shadow: 0 2px 0 var(--eisen), 0 5px 14px rgba(40, 25, 15, .28); }
 
+/* Die Bildmitte: Darauf schaut man gerade */
+#punkt { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+#punkt::before { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(56, 41, 31, .65); }
+#punkt::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transform: scale(.5); transition: opacity .1s, transform .12s; background: conic-gradient(var(--glut2) var(--voll, 0%), rgba(255, 255, 255, .85) 0); mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); }
+#punkt.an::after, #punkt.nein::after { opacity: 1; transform: none; }
+#punkt.an::before { background: var(--glut2); }
+#punkt.nein::before { background: #d8432c; }
+#punkt.nein::after { background: #d8432c; }
+
 /* Oben links: Geld und Träger */
 #kasse { position: absolute; left: 18px; top: 16px; display: flex; gap: 10px; }
 #geldkasten { position: relative; display: flex; align-items: center; gap: 9px; padding: 7px 16px 7px 10px; font: 700 25px/1 var(--kopf); font-variant-numeric: tabular-nums; }

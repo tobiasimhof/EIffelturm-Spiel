@@ -205,10 +205,10 @@ export function hebeBandAuf(s, band) {
   return true;
 }
 
-// Das nächste Band in Reichweite der Figur
-export function bandHier(s, reichweite = 0.8) {
+// Das nächste Band an dieser Stelle. Ohne Angabe da, wo die Figur steht
+export function bandHier(s, stelle = [s.figur.x, s.figur.z], reichweite = 0.8) {
   let nah = null, d = reichweite;
-  for (const band of s.baender) for (const c of band.zellen) { const w = weit(c, [s.figur.x, s.figur.z]) - Z / 2; if (w < d) { d = w; nah = band; } }
+  for (const band of s.baender) for (const c of band.zellen) { const w = weit(c, stelle) - Z / 2; if (w < d) { d = w; nah = band; } }
   return nah && { band: nah, d };
 }
 

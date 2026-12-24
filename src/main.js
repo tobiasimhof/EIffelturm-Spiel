@@ -1,12 +1,14 @@
 // Verbindet Regeln, 3D-Welt, Steuerung und Oberfläche
 
 import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
-import { abstandZu, bewege, stationenInReichweite } from './regeln/bewegung.js';
+import { abstandZu, bewege } from './regeln/bewegung.js';
+import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { alleStationen, alleHindernisse, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
 import { armBei, bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, stationAmEnde } from './regeln/transport.js';
 import { WARE } from './daten/angebot.js';
 import { STATIONEN } from './daten/baustelle.js';
+import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
 import { baueKamera } from './steuerung/kamera.js';
@@ -26,6 +28,7 @@ let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers)
 const klang = baueKlang(einst.laut);
 const anzeige = baueAnzeige();
 const kamera = baueKamera();
+kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
   // Ein Träger ist oben angekommen: je weiter weg, desto leiser
@@ -48,11 +51,11 @@ const handel = baueHandel({
 const menue = baueMenue(einst, {
   weiter, klick: () => klang.spiele('klick'),
   speichern: () => speichereStand(s),
-  neu() { s = neuesSpiel(); speichereStand(s); weiter(); },
+  neu() { s = neuesSpiel(); kamera.schaue(s.figur.blick - Math.PI); speichereStand(s); weiter(); },
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
 });
 
-function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); }
+function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
 function weiter() {
@@ -122,13 +125,24 @@ const TON = {
 const KLICK_GILT = 0.25; // Sekunden: Ein Klick kurz vor der Station zählt noch
 let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0;
 
+// Bedient wird, worauf man schaut. Mit dem Stift gilt kurz auch das, was man angetippt hat
+let tipp = null; // { x, y, rest }: Stelle im Bild von -1 bis 1
+const nah = () => alleStationen(s).filter((st) => abstandZu(st, s.figur.x, s.figur.z).d < 1);
+function gemeint(haelt) {
+  // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert
+  const st = haelt && s.arbeit && nah().find((x) => x.schluessel === s.arbeit.schluessel);
+  return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
+}
+
 // Was macht die Taste Q gerade?
 function umstellbar() {
   if (s.bau || s.bandbau) return { art: 'abbrechen' };
   if (s.lager.length) return { art: 'aufstellen', was: s.lager[0].art };
-  const st = stationenInReichweite(s.figur, alleStationen(s)).find((x) => x.baute), b = bandHier(s);
-  if (b && (!st || b.d < abstandZu(st, s.figur.x, s.figur.z).d)) return { art: 'band', band: b.band };
-  return st ? { art: 'umstellen', was: st.baute.art, baute: st.baute } : null;
+  const strahl = kamera.strahl(), gesehen = imBlick(s.figur, alleStationen(s).filter((x) => x.baute), strahl)[0];
+  // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht
+  const b = gesehen?.w === 0 ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  if (b) return { art: 'band', band: b.band };
+  return gesehen ? { art: 'umstellen', was: gesehen.station.baute.art, baute: gesehen.station.baute } : null;
 }
 function stelleUm() {
   const u = umstellbar();
@@ -139,11 +153,11 @@ function stelleUm() {
   else hebeAuf(s, u.baute);
   klang.spiele('klick');
 }
-// Der Umriss steht vor der Figur, dort wo man hinschaut. Blick nach oben: weiter weg.
+// Der Umriss steht dort, wo man hinschaut, höchstens ein paar Schritte weit weg.
 // Hinter Hohem wie dem Ofen oder einem Stand verschwindet er nicht, sondern bleibt davor
 function bauOrt() {
   if (!s.bau) return null;
-  const [x, z] = kamera.laufrichtung(1, 0), max = Math.min(3.2, Math.max(1.2, 2.7 - kamera.neigung * 1.5));
+  const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
   const hohe = alleHindernisse(s).filter((o) => o.h >= 1);
   const frei = (w) => !hohe.some((o) => Math.abs(s.figur.x + x * w - o.x) < o.b / 2 && Math.abs(s.figur.z + z * w - o.z) < o.t / 2);
   let weit = 0.6;
@@ -154,24 +168,12 @@ function bauOrt() {
 // Förderband ziehen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen.
 // Wer nur kurz klickt, setzt den Anfang und klickt danach auf das Ziel.
 const BAND_WEIT = 9; // so weit reicht man von der Figur aus
-let gezogen = null, hielt = false, bandZug = null;
+let hielt = false, bandZug = null;
 function ziehBand(e, haelt) {
-  if (!s.bandbau) { gezogen = bandZug = null; hielt = haelt; return; }
-  const b = s.bandbau, klick = e.klicks.has('tun'), { x, z } = s.figur;
-  let p = e.punkt && kamera.boden((e.punkt.x / innerWidth) * 2 - 1, 1 - (e.punkt.y / innerHeight) * 2);
-  if (!p && b.von && gezogen && (haelt || hielt)) {
-    // Die Maus schiebt das Ende über den Boden. Beim Loslassen gilt noch, wohin man gezogen hat
-    const k = 0.0012 * kamera.abstand * einst.umsehen, [rx, rz] = kamera.laufrichtung(-e.dy * k * 1.7, e.dx * k);
-    p = [gezogen[0] + rx, gezogen[1] + rz];
-  }
-  if (!p) {
-    // Sonst liegt der Punkt vor der Figur. Blick nach oben: weiter weg
-    const w = Math.min(7, Math.max(0.9, 4 - kamera.neigung * 3.6)), [vx, vz] = kamera.laufrichtung(1, 0);
-    p = [x + vx * w, z + vz * w];
-  }
-  const weit = Math.hypot(p[0] - x, p[1] - z);
-  if (weit > BAND_WEIT) p = [x + ((p[0] - x) * BAND_WEIT) / weit, z + ((p[1] - z) * BAND_WEIT) / weit];
-  gezogen = p;
+  if (!s.bandbau) { bandZug = null; hielt = haelt; return; }
+  const b = s.bandbau, klick = e.klicks.has('tun');
+  // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden
+  const p = kamera.boden(...(e.punkt ? imBild(e.punkt) : [0, 0]), BAND_WEIT, alleHindernisse(s));
   const zelle = bandZelle(s, ...p, !!b.von);
   if (klick && !b.von) { if (zelle) { b.von = zelle; klang.spiele('klick'); } else klang.spiele('nein'); }
   const id = `${b.von}|${zelle}|${s.umbau}|${s.bandstuecke}`;
@@ -181,20 +183,22 @@ function ziehBand(e, haelt) {
   }[bandZug.grund] ?? `Bis ${ZUM[stationAmEnde(s, zelle)?.art] ?? 'hier'}: ${bandZug.zellen.length} von ${s.bandstuecke} Stück`;
   // Losgelassen: verlegen, wenn es geht. Sonst bleibt der Anfang stehen, und man zieht einfach weiter
   if (b.von && !haelt && (hielt || klick)) {
-    if (bandZug.geht) { legeBand(s, b.von, zelle); gezogen = bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
+    if (bandZug.geht) { legeBand(s, b.von, zelle); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
   }
   hielt = haelt;
 }
 const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
 
+const imBild = (p) => [(p.x / innerWidth) * 2 - 1, 1 - (p.y / innerHeight) * 2]; // aus Pixeln
+
 function spielzug(dt) {
   const e = eingabe.hole();
   const tasten = (a, b) => (eingabe.ist(a) ? 1 : 0) - (eingabe.ist(b) ? 1 : 0);
   const k = 0.0026 * einst.umsehen;
-  // Beim Ziehen eines Bandes bewegt die Maus das Ende. Läuft es aus dem Bild, dreht sich die Kamera mit
-  const zieht = s.bandbau?.von && eingabe.ist('tun') && gezogen, rand = zieht ? kamera.imBild(...gezogen)[0] : 0;
-  const mit = Math.abs(rand) > 0.7 ? Math.sign(rand) * dt * 1.5 : 0;
-  kamera.drehe((zieht ? mit : e.dx * k) + tasten('blickRechts', 'blickLinks') * dt * 2.2, (zieht ? 0 : e.dy * k) + tasten('blickRunter', 'blickHoch') * dt * 1.3, e.rad);
+  // Zeichnet der Stift ein Band bis an den Rand, dreht sich der Blick mit
+  const rand = s.bandbau?.von && e.punkt && eingabe.ist('tun') ? imBild(e.punkt)[0] : 0;
+  const mit = Math.abs(rand) > 0.86 ? Math.sign(rand) * dt * 1.2 : 0;
+  kamera.drehe(e.dx * k + mit + tasten('blickRechts', 'blickLinks') * dt * 2.2, e.dy * k + tasten('blickRunter', 'blickHoch') * dt * 1.3);
 
   if (e.klicks.has('umstellen')) stelleUm();
   if (e.klicks.has('band')) { if (s.bandbau) s.bandbau = null; else beginneBand(s); klang.spiele('klick'); }
@@ -208,24 +212,25 @@ function spielzug(dt) {
   }
 
   const haelt = eingabe.ist('tun');
+  if (e.tipp) { const [x, y] = imBild(e.tipp); tipp = { x, y, rest: KLICK_GILT }; } else if (tipp && !haelt && (tipp.rest -= dt) <= 0) tipp = null;
   const richtung = kamera.laufrichtung(tasten('vor', 'zurueck'), tasten('rechts', 'links'));
   let laeuft = false, arbeitet = false, station = null;
   const hindernisse = alleHindernisse(s);
   // Bei wenigen Bildern pro Sekunde in kleinen Schritten rechnen, damit nichts in Zeitlupe läuft
   const schritte = Math.ceil(dt / 0.05);
   for (let i = 0; i < schritte; i++) {
-    station = stationHier(s);
+    station = gemeint(haelt);
     arbeitet = haelt && !!station && !!aktionAn(s, station)?.dauer;
-    // Beim Arbeiten bleibt die Figur stehen und schaut zur Station
-    if (arbeitet) s.figur.blick = Math.atan2(station.x - s.figur.x, station.z - s.figur.z);
-    else laeuft = bewege(s.figur, ...richtung, dt / schritte, hindernisse);
+    // Beim Arbeiten bleibt man stehen
+    if (!arbeitet) laeuft = bewege(s.figur, ...richtung, dt / schritte, hindernisse);
     if (schritt(s, dt / schritte, station, { haelt, klick: klickRest > 0 })) klickRest = 0;
   }
   if (arbeitet) laeuft = false;
+  s.figur.blick = Math.atan2(...kamera.laufrichtung(1, 0));
   meldeEreignisse();
 
   schrittTon -= dt;
-  if (laeuft && schrittTon <= 0) { schrittTon = 0.29; klang.spiele('schritt'); }
+  if (laeuft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele('schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
   const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
@@ -243,12 +248,9 @@ function meldeEreignisse() {
   sammleKaeufe();
   const alle = s.ereignisse.splice(0);
   for (const x of alle) {
-    welt.ereignis(x);
-    if (x.typ === 'erledigt') {
-      if (TON[x.id]) klang.spiele(TON[x.id]);
-      if (x.id !== 'sprechen') s.figur.blick = Math.atan2(x.station.x - s.figur.x, x.station.z - s.figur.z);
-    }
-    if (x.typ === 'geschlagen') { schlagTon(x); s.figur.blick = Math.atan2(x.station.x - s.figur.x, x.station.z - s.figur.z); }
+    welt.ereignis(x, kamera.strahl());
+    if (x.typ === 'erledigt' && TON[x.id]) klang.spiele(TON[x.id]);
+    if (x.typ === 'geschlagen') { schlagTon(x); kamera.ruck(0.012 + x.anteil * 0.02); }
     if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
     if (x.typ === 'automatik') {
       klang.spiele('glocke');
@@ -281,10 +283,10 @@ function bild(jetzt) {
 
   const naechster = naechsterSchritt(s), ort = bauOrt();
   if (zustand !== 'pause') {
-    if (zustand === 'start') kamera.drehe(dt * 0.04, 0, 0);
-    kamera.folge(s.figur, dt, alleHindernisse(s));
-    welt.zeige(s, dt, { ...zug, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel) });
-    if (zeichnen) welt.zeichner.render(welt.szene, kamera.kamera);
+    if (zustand === 'start') kamera.ueberblick(dt);
+    else kamera.folge(s.figur, dt, { laeuft: zug.laeuft, hoehe: welt.hoehe(s), wackeln: einst.wackeln });
+    welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel) });
+    if (zeichnen) welt.zeichne(kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);
   }
   const amZug = zustand === 'spiel' && zug.station;
@@ -305,7 +307,7 @@ requestAnimationFrame(bild);
 window.__spiel = {
   get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
-  kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s), ort: bauOrt, band: () => bandZug,
+  kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };
 
 // Alles bereit

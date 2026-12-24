@@ -10,6 +10,7 @@ const { starte } = require('./hilfe.cjs');
   const lage = (id) => seite.getAttribute(`[data-ware="${id}"]`, 'data-lage');
   const geheZu = (x, z) => seite.evaluate(([a, b]) => Object.assign(window.__spiel.stand.figur, { x: a, z: b, blick: Math.PI }), [x, z]);
   const s = (f, wert) => seite.evaluate(f, wert);
+  const geheZuHaendler = async (x, wer) => { await geheZu(x, 0.4); await t.blicke(wer); };
   // Alles passt am Tablet ohne Rollen ins Fenster
   const passt = () => s(() => { const o = document.getElementById('handel-inhalt'), e = document.getElementById('erklaerung'); return o.scrollHeight <= o.clientHeight + 1 && e.scrollHeight <= e.clientHeight + 1; });
   try {
@@ -31,7 +32,7 @@ const { starte } = require('./hilfe.cjs');
     assert.match(await seite.textContent('#ziel'), /Schau mal bei den Händlern vorbei/);
 
     // Werkzeughändler: E öffnet, die Zeit läuft weiter, die Maus ist frei
-    await geheZu(6.4, 0.4);
+    await geheZuHaendler(6.4, 'werkzeuge');
     await bis(() => document.getElementById('tun-text').textContent === 'Ansehen, was es gibt');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel');
@@ -68,7 +69,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.waitForSelector('#meldung', { state: 'hidden', timeout: 12000 });
 
     // Techbaum
-    await geheZu(9.2, 0.4);
+    await geheZuHaendler(9.2, 'upgrades');
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Upgrades');
@@ -83,7 +84,7 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.zustand === 'spiel');
 
     // Eine Form stellt man nach dem Kauf gleich selbst hin
-    await geheZu(6.4, 0.4);
+    await geheZuHaendler(6.4, 'werkzeuge');
     await bis(() => window.__spiel.hier()?.schluessel === 'werkzeuge');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel' && document.getElementById('handel-name').textContent === 'Werkzeuge und Maschinen');
@@ -109,6 +110,7 @@ const { starte } = require('./hilfe.cjs');
     // Umstellen mit Q, abbrechen stellt zurück
     const da = await s(() => { const b = window.__spiel.stand.bauten[1]; return [b.x, b.z, b.dreh]; });
     await geheZu(da[0] + 0.8, da[1]);
+    await t.blicke([da[0], 0.17, da[1]]);
     await bis(() => document.getElementById('umstellen-text').textContent === 'Form umstellen');
     await seite.keyboard.press('q', { delay: 40 });
     await bis(() => !!window.__spiel.stand.bau);
@@ -125,11 +127,12 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.equal(await lage('plan-ruehren'), null);
     await s(() => { const x = window.__spiel.stand; Object.assign(x.figur, { x: 0.7, z: -3.8 }); x.hand = { art: 'traeger', menge: 5 }; x.geld = 45; });
+    await t.blicke('seilzug');
     await bis(() => document.getElementById('tun-text').textContent === 'Hochziehen lassen');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.stand.automatik && window.__spiel.stand.geld === 50);
     assert.match(await seite.textContent('#meldung'), /5 Träger auf einmal!.*automatisieren/);
-    await geheZu(9.2, 0.4);
+    await geheZuHaendler(9.2, 'upgrades');
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel');

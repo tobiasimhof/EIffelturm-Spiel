@@ -56,7 +56,7 @@ export function baueEffekte() {
       }
     },
     staubBei(p, anzahl) {
-      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.8, 0.2 + Math.random() * 0.3, r() * 0.8), 0.6, 0.06, -0.02, 1.8);
+      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.8, 0.2 + Math.random() * 0.3, r() * 0.8), 0.6, 0.032, -0.02, 1.8);
     },
     dampfBei(p, anzahl = 5) {
       for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);

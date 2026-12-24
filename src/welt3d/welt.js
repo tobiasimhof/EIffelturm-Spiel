@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { STATIONEN } from '../daten/baustelle.js';
 import { ZEITEN } from '../daten/werte.js';
 import { lohntBesuch } from '../regeln/spiel.js';
+import { abstandZu } from '../regeln/bewegung.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
@@ -13,6 +14,7 @@ import { baueBaender } from './baender.js';
 import { baueWaren, trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
 import { baueFigur } from './figur.js';
+import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
 import { rolle, kasten, verschmelze } from './formen.js';
@@ -44,6 +46,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const zeichner = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' });
   zeichner.shadowMap.enabled = true;
   zeichner.shadowMap.type = THREE.PCFShadowMap;
+  zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
   szene.fog = new THREE.Fog(DUNST, 50, 190);
   szene.add(new THREE.HemisphereLight('#dcecff', '#c9a878', 1.7));
@@ -67,10 +70,14 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const turm = baueTurm(traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
+  const haende = baueHaende(traegerGeo);
+  const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
+  licht.position.copy(sonne.position).sub(sonne.target.position);
+  haende.licht(new THREE.HemisphereLight('#dcecff', '#c9a878', 1.9), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
   ofenBalken.gruppe.position.set(STATIONEN.ofen.x, 1.15, STATIONEN.ofen.z + 0.95);
-  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, bauten.gruppe, baender.gruppe, haendler.gruppe, turm.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -80,35 +87,58 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   szene.add(pfeil);
 
   const FARBEN = Object.fromEntries([['erz', FARBE_ERZ], ['kohle', FARBE_KOHLE]].map(([k, f]) => [k, f.map((c) => new THREE.Color(c))]));
-  let zeit = 0, funkenZeit = 0, richtung = [0, 0]; // richtung: vom Haufen zur Figur
+  let zeit = 0, funkenZeit = 0, mitHaenden = false, richtung = [0, 0]; // richtung: vom Haufen zur Figur
   const punkt = new THREE.Vector3();
+  // Wo trifft der Blick den Haufen? Der ist ungefähr eine halbe Kugel. Schaut man vorbei: vorn in die Mitte
+  function treffer(st, b, e) {
+    const y = st.r / st.h, px = b.x - st.x, py = b.y * y, pz = b.z - st.z, dy = b.ry * y;
+    const a2 = b.rx ** 2 + dy ** 2 + b.rz ** 2, h = px * b.rx + py * dy + pz * b.rz, d = h * h - a2 * (px * px + py * py + pz * pz - (st.r * 0.96) ** 2);
+    const t = d > 0 ? (-h - Math.sqrt(d)) / a2 : -1;
+    if (t > 0 && b.y + b.ry * t > 0.05) return punkt.set(b.x + b.rx * t, b.y + b.ry * t, b.z + b.rz * t);
+    const l = Math.hypot(e.x - st.x, e.z - st.z) || 1;
+    return punkt.set(st.x + ((e.x - st.x) / l) * st.r * 0.72, 0.42, st.z + ((e.z - st.z) / l) * st.r * 0.72);
+  }
   return {
     szene, zeichner,
+    // Erst die Welt, dann die Hände darüber
+    zeichne(kamera) {
+      zeichner.info.reset();
+      zeichner.render(szene, kamera);
+      if (!mitHaenden) return;
+      zeichner.autoClear = false;
+      zeichner.clearDepth();
+      zeichner.render(haende.szene, haende.kamera);
+      zeichner.autoClear = true;
+    },
+    // So hoch steht man hier: Über Bänder kann man laufen
+    hoehe: (s) => baender.hoehe(s, s.figur.x, s.figur.z),
     schatten(an) { sonne.castShadow = an; },
-    // Einmalige Effekte zu Ereignissen aus den Regeln
-    ereignis(e) {
+    // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
+    ereignis(e, blick) {
       if (e.typ === 'geschlagen') {
         // Je besser das Werkzeug, desto mehr und größere Brocken
         const st = e.station, k = e.anteil, dx = e.x - st.x, dz = e.z - st.z, l = Math.hypot(dx, dz) || 1;
-        figur.schlag();
+        figur.schlag(); haende.schlag();
         stationen[e.art].stoss(0.03 + k * 0.05);
-        punkt.set(st.x + (dx / l) * st.r * 0.72, 0.42, st.z + (dz / l) * st.r * 0.72);
+        treffer(st, blick, e);
         richtung = [dx / l, dz / l];
-        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 5 + Math.round(k * 8), 0.05 + k * 0.05);
+        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 5 + Math.round(k * 8), 0.035 + k * 0.035);
         effekte.staubBei(punkt, 1 + Math.round(k * 3));
       } else if (e.typ === 'losgebrochen') {
         // Das Kilo selbst: zwei dicke Brocken
-        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 2, 0.13);
-      } else if (e.typ === 'erledigt') figur.greif();
+        effekte.brockenBei(punkt, richtung, FARBEN[e.art], 2, 0.085);
+      } else if (e.typ === 'erledigt') { figur.greif(); haende.greif(); }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
-    // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt
-    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, haufen = null, kamera }) {
+    // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt. ich: Man sieht durch die Augen der Figur.
+    // station: was man gerade anschaut. gang: wie der Kopf wippt
+    zeige(s, dt, { laeuft, arbeitet, ziel, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera }) {
       zeit += dt;
+      mitHaenden = ich && !s.bau && !s.bandbau;
       umgebung.zeige(dt);
       stationen.zeige(s, dt, arbeitet);
       bauten.zeige(s, dt, {
@@ -118,7 +148,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       baender.zeige(s, dt, zug);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       turm.zeige(s, dt, (p) => { effekte.funkenBei(p, 26, 1.3); gelandet(p); });
-      figur.zeige(s, dt, laeuft, arbeitet, baender.hoehe(s, s.figur.x, s.figur.z), haufen);
+      figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: baender.hoehe(s, s.figur.x, s.figur.z), haufen: haufen && STATIONEN[haufen] });
+      if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / ZEITEN.schmelzen + 0.001 : 0, kamera);
       const was = arbeitet ? s.arbeit?.id : null;
       effekte.schornstein(stationen.ofen.schornstein, dt, s.ofen.schmilzt || s.ofen.fluessig);
@@ -129,11 +160,17 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         if (was === 'walzen' || (s.walzwerk.lauf > 0)) effekte.funkenBei(stationen.walzwerk.spalt, 2, 0.8);
       }
       effekte.zeige(dt);
-      pfeil.visible = !!ziel;
+      // Der Pfeil steht über dem Ziel. Kommt man näher, rückt er davor auf Augenhöhe. Schaut man es an, ist er weg
+      pfeil.visible = !!ziel && !(ich && station?.schluessel === ziel.schluessel);
       if (ziel) {
-        // Über den Balken und Schildern bleibt genug Platz
-        const hoch = { form: 0.85, seilzug: 1.15, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45;
-        pfeil.position.set(ziel.art === 'ofen' ? ziel.x + 0.5 : ziel.x, hoch + Math.sin(zeit * 4) * 0.08, ziel.art === 'haendler' ? ziel.z + 0.2 : ziel.z);
+        const hoch = { form: 0.85, seilzug: 1.15, haendler: 2.85 }[ziel.art] ?? ziel.h + 0.45, { x, z } = s.figur, a = abstandZu(ziel, x, z);
+        const nah = ich ? THREE.MathUtils.smoothstep(4.2 - a.d, 0, 2.7) : 0, mix = THREE.MathUtils.lerp;
+        pfeil.position.set(
+          mix(ziel.art === 'ofen' ? ziel.x + 0.5 : ziel.x, x - a.nx * (a.d - 0.1), nah),
+          mix(hoch, Math.min(hoch, 0.92), nah) + Math.sin(zeit * 4) * 0.06,
+          mix(ziel.art === 'haendler' ? ziel.z + 0.2 : ziel.z, z - a.nz * (a.d - 0.1), nah),
+        );
+        pfeil.scale.setScalar(ich ? THREE.MathUtils.clamp(a.d / 6, 0.42, 1.7) : 1);
         pfeil.rotation.y = zeit * 1.5;
       }
     },

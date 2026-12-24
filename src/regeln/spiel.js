@@ -9,6 +9,7 @@ import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
 import { koennen, kaufbarBei } from './ausbau.js';
 import { alleStationen, hatBaute } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
+import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, wegeVonArm } from './transport.js';
 import { fertig, platziere } from './turmbau.js';
 
@@ -165,9 +166,12 @@ export function aktionAn(s, st) {
   return a ? (typeof a.text === 'function' ? { ...a, text: a.text(s, k) } : a) : null;
 }
 
-// Von allen Stationen in Reichweite die nächste, an der man etwas tun kann
-export function stationHier(s) {
-  const nah = stationenInReichweite(s.figur, alleStationen(s));
+// Die Station, die man gerade bedient: die, auf die man schaut (strahl, siehe blick.js).
+// Schaut man nur ungefähr hin, zählt zuerst, wo man etwas tun kann. Ohne Blick gilt die nächste.
+export function stationHier(s, strahl = null) {
+  const gesehen = strahl && imBlick(s.figur, alleStationen(s), strahl);
+  if (gesehen?.[0]?.w === 0) return gesehen[0].station;
+  const nah = gesehen ? gesehen.map((e) => e.station) : stationenInReichweite(s.figur, alleStationen(s));
   return nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? null;
 }
 

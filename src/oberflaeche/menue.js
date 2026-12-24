@@ -11,19 +11,23 @@ const dauer = (sek) => {
 export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = `Version ${VERSION}`;
-  const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten') };
+  const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
   regler.laut.value = einst.laut * 100;
   regler.umsehen.value = einst.umsehen * 100;
   regler.schatten.checked = einst.schatten;
+  regler.sichtfeld.value = einst.sichtfeld;
+  regler.wackeln.checked = einst.wackeln;
   const werte = () => {
     el('laut-wert').textContent = `${Math.round(einst.laut * 100)} %`;
     el('umsehen-wert').textContent = `${Math.round(einst.umsehen * 100)} %`;
+    el('sichtfeld-wert').textContent = `${einst.sichtfeld}°`;
   };
   werte();
   regler.laut.addEventListener('input', () => { einst.laut = regler.laut.value / 100; werte(); geaendert(); });
   regler.laut.addEventListener('change', klick);
   regler.umsehen.addEventListener('input', () => { einst.umsehen = regler.umsehen.value / 100; werte(); geaendert(); });
-  regler.schatten.addEventListener('change', () => { einst.schatten = regler.schatten.checked; klick(); geaendert(); });
+  regler.sichtfeld.addEventListener('input', () => { einst.sichtfeld = +regler.sichtfeld.value; werte(); geaendert(); });
+  for (const name of ['schatten', 'wackeln']) regler[name].addEventListener('change', () => { einst[name] = regler[name].checked; klick(); geaendert(); });
   el('weiter').addEventListener('click', () => { klick(); weiter(); });
   el('speichern').addEventListener('click', () => { klick(); el('gespeichert').textContent = speichern() ? 'Gespeichert' : 'Speichern ist in diesem Browser nicht möglich'; });
   el('neu').addEventListener('click', () => {

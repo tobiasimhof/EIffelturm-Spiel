@@ -1,0 +1,234 @@
+// Was man von sich selbst sieht: Hände, Werkzeug und was man trägt.
+//
+// Eigene kleine Szene, die über die Welt gezeichnet wird. So steckt nichts in den Stationen.
+// Vor dem Auge gilt: z = vorn, y = oben, x = LINKS (wie bei der Figur, die nach +z schaut).
+
+import * as THREE from 'three';
+import { koennen } from '../regeln/ausbau.js';
+import { ANFANG, FIGUR } from '../daten/werte.js';
+import { ANGEBOT } from '../daten/angebot.js';
+import { behaelter, trageDinge, werkzeug } from './dinge.js';
+import { kasten, rolle, brocken, modell, glut, stoff, stoffEisen } from './formen.js';
+import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
+
+const LEDER = '#b07a42', LEDER2 = '#94622f', STULPE = '#7d4f27', HEMD = '#4a6d92', HEMD2 = '#3d5b7c';
+const STUFEN = [ANFANG.schlaege, ...ANGEBOT.filter((w) => w.wirkt?.schlaege).map((w) => w.wirkt.schlaege)];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// Unterarm mit Hemdsärmel und Lederhandschuh. Der Arm zeigt nach oben (y), der Griff geht quer durch die Faust (x)
+const ARM = [
+  { g: rolle(0.066, 0.42, 8, 0.046), f: HEMD, p: [0, -0.35, 0] },
+  { g: rolle(0.052, 0.035, 8), f: HEMD2, p: [0, -0.155, 0] },
+  { g: rolle(0.043, 0.1, 8, 0.053), f: STULPE, p: [0, -0.095, 0] },
+];
+const FAUST = [
+  { g: kasten(0.09, 0.082, 0.05), f: LEDER, p: [0, -0.012, -0.022] },
+  ...[-0.033, -0.011, 0.011, 0.033].flatMap((x, i) => [
+    { g: kasten(0.02, 0.034, 0.052), f: LEDER, p: [x, 0.034, 0.002] },
+    { g: kasten(0.019, 0.05 - Math.abs(i - 1.5) * 0.005, 0.024), f: LEDER2, p: [x, 0.014, 0.034] },
+  ]),
+];
+const daumen = (seite) => ({ g: kasten(0.024, 0.062, 0.026), f: LEDER2, p: [seite * 0.05, 0.0, 0.014], r: [0.35, 0, seite * -0.5] });
+// Offene Hand: Handfläche nach -z
+const OFFEN = [
+  { g: kasten(0.088, 0.085, 0.03), f: LEDER, p: [0, 0, 0] },
+  ...[-0.033, -0.011, 0.011, 0.033].map((x, i) => ({ g: kasten(0.019, 0.07 - Math.abs(i - 1.5) * 0.01, 0.022), f: LEDER2, p: [x, 0.072, -0.012], r: [-0.35, 0, 0] })),
+];
+// seite: 1 = linke Hand, -1 = rechte
+const arm = (seite, offen) => modell([...ARM, ...(offen ? OFFEN : FAUST), daumen(offen ? -seite : seite)]);
+
+const x = V(0, 0, 0), y = V(0, 0, 0), z = V(0, 0, 0), m = new THREE.Matrix4();
+// Setzt eine Hand: wo sie greift, wo der Ellbogen ist (außerhalb des Bildes) und wohin der Griff zeigt
+function setze(o, hand, ellbogen, griff) {
+  y.subVectors(hand, ellbogen).normalize();
+  x.copy(griff).addScaledVector(y, -griff.dot(y)).normalize();
+  z.crossVectors(x, y);
+  if (z.z < 0) { x.negate(); z.negate(); }
+  o.quaternion.setFromRotationMatrix(m.makeBasis(x, y, z));
+  o.position.copy(hand);
+}
+// Dreht ein Ding so, dass sein Stiel (z) in eine Richtung zeigt und seine Breite (x) ungefähr in eine andere
+function richte(o, stiel, breit) {
+  z.copy(stiel).normalize();
+  x.copy(breit).addScaledVector(z, -breit.dot(z)).normalize();
+  y.crossVectors(z, x);
+  o.quaternion.setFromRotationMatrix(m.makeBasis(x, y, z));
+}
+
+const LINKS = V(0.44, -0.62, 0.02), RECHTS = V(-0.44, -0.62, 0.02); // Ellbogen
+const VOR = V(0, 0, 1), QUER = V(1, 0, 0);
+
+export function baueHaende(traegerGeo) {
+  const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(58, 16 / 9, 0.02, 6);
+  const wurzel = new THREE.Group();
+  szene.add(wurzel);
+  const alle = {}; // alles, was man in den Händen haben kann: { gruppe, folgt }
+  // folgt: wie stark es beim Hoch- und Runterschauen mitgeht (1 = ganz, 0 = bleibt waagerecht)
+  const neu = (name, folgt = 1) => { const g = new THREE.Group(); g.visible = false; wurzel.add(g); alle[name] = { gruppe: g, folgt }; return g; };
+  const dinge = trageDinge(traegerGeo);
+
+  // Rechts das Werkzeug, links Korb, Eimer oder ein Brocken
+  const rechts = neu('werkzeug'), links = neu('behaelter');
+  const dreher = new THREE.Group(), schulter = V(-0.4, -0.58, 0.05); // darum schwingt der Arm
+  dreher.position.copy(schulter);
+  rechts.add(dreher);
+  const GRIFF = V(-0.215, -0.2, 0.43), STIEL = V(0.3, 0.8, 0.52), BREIT = V(0.75, -0.35, 0.75);
+  const werkzeuge = STUFEN.map((_, i) => {
+    const g = new THREE.Group(), o = werkzeug(i + 1);
+    if (i < 4) {
+      const hand = arm(-1);
+      o.scale.setScalar(0.86);
+      o.position.copy(GRIFF).addScaledVector(y.copy(STIEL).normalize(), -0.03);
+      richte(o, STIEL, BREIT);
+      setze(hand, GRIFF, RECHTS, STIEL);
+      g.add(o, hand);
+    } else {
+      // Den Druckluftbohrer hält man waagerecht vor sich, die linke Hand stützt vorn
+      const hand = arm(-1), stuetze = arm(1);
+      o.scale.setScalar(0.8);
+      o.position.set(-0.13, -0.2, 0.47);
+      richte(o, V(0.14, -0.02, 1), QUER);
+      setze(hand, V(-0.24, -0.165, 0.31), RECHTS, V(1, 0.1, 0.2));
+      setze(stuetze, V(-0.03, -0.255, 0.5), LINKS, V(0.5, 0.2, 1));
+      g.add(o, hand, stuetze);
+      g.userData.stuetze = stuetze;
+    }
+    g.position.sub(schulter);
+    dreher.add(g);
+    return g;
+  });
+  const lasten = {};
+  for (const [art, farben] of [['erz', FARBE_ERZ], ['kohle', FARBE_KOHLE]]) {
+    // Mit bloßen Händen: ein Brocken auf der offenen Hand
+    const klumpen = new THREE.Group(), hand = arm(1, true);
+    setze(hand, V(0.23, -0.245, 0.45), LINKS, QUER);
+    hand.rotateX(-0.75);
+    const steine = modell([[0.07, 0, 0, 0], [0.055, -0.07, -0.01, 0.03], [0.05, 0.045, 0.02, 0.05], [0.045, -0.01, 0.06, 0.03]].map(([r, a, b, c], i) => ({ g: brocken(r), f: farben[i % 4], p: [a, b, c], r: [i, i * 2, 0] })));
+    steine.position.set(0.2, -0.155, 0.49);
+    klumpen.add(hand, steine);
+    klumpen.userData.menge = (n) => { klumpen.visible = n > 0; };
+    lasten[art] = { 1: klumpen };
+    for (const kg of [2, 3]) {
+      const g = new THREE.Group(), o = behaelter(kg, farben), h = arm(1), gross = kg === 2 ? 0.86 : 0.76, hoch = (kg === 2 ? 0.17 : 0.29) * gross;
+      o.scale.setScalar(gross);
+      o.position.set(0.22, -0.225 - hoch, 0.53);
+      setze(h, V(0.22 + 0.2 * gross, -0.225, 0.51), V(0.62, -0.62, 0.05), V(0.1, 0, 1));
+      g.add(o, h);
+      g.rotation.x = -0.1;
+      g.userData.menge = o.userData.menge;
+      lasten[art][kg] = g;
+    }
+    links.add(...Object.values(lasten[art]));
+  }
+
+  // Die Schubkarre schiebt man vor sich her. Sie bleibt am Boden
+  const karre = neu('karre', 0), karren = { erz: behaelter(5, FARBE_ERZ), kohle: behaelter(5, FARBE_KOHLE) };
+  const kipp = new THREE.Group(), l = arm(1), r = arm(-1);
+  setze(l, V(0.17, 0.27, -0.6), V(0.32, 0.3, -1.1), VOR); setze(r, V(-0.17, 0.27, -0.6), V(-0.32, 0.3, -1.1), VOR);
+  kipp.add(...Object.values(karren), l, r);
+  kipp.position.set(0, -FIGUR.auge, 1.12);
+  kipp.rotation.x = 0.2;
+  karre.add(kipp);
+
+  // Kelle: der lange Stiel zeigt nach rechts unten zu den Händen
+  const kelle = neu('kelle'), kl = arm(1), kr = arm(-1), topf = new THREE.Group();
+  dinge.kelle.scale.setScalar(1);
+  topf.add(dinge.kelle);
+  topf.position.set(0.0, -0.3, 0.62); topf.scale.setScalar(0.72); topf.rotation.set(0, 0.62, 0);
+  setze(kl, V(-0.115, -0.22, 0.47), V(0.3, -0.62, 0.05), V(-0.55, 0.3, -0.8)); setze(kr, V(-0.2, -0.175, 0.36), RECHTS, V(-0.55, 0.3, -0.8));
+  kelle.add(topf, kl, kr);
+
+  // Eisenblöcke trägt man vor dem Bauch: drei nebeneinander, zwei darauf. So kann man sie zählen
+  const block = neu('block'), bl = arm(1), br = arm(-1);
+  const heiss = glut(), bloecke = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Mesh(kasten(0.112, 0.07, 0.25), heiss); block.add(o); return o; });
+  heiss.userData.heiss(0.3);
+  block.add(bl, br);
+
+  // Träger liegen auf der rechten Schulter. Schaut man nach oben, verdecken sie den Turm nicht
+  const traeger = neu('traeger', 0.3), tr = arm(-1);
+  const PLATZ = [[0, 0], [-0.085, 0], [-0.042, 0.097], [-0.17, 0], [-0.127, 0.097]];
+  const lang = PLATZ.map(([a, b]) => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.scale.set(0.58, 0.58, 1.5); o.position.set(a, b, -0.5); return o; });
+  const buendel = new THREE.Group();
+  buendel.add(...lang);
+  buendel.position.set(-0.24, -0.17, 0); buendel.rotation.set(-0.03, -0.17, 0);
+  setze(tr, V(-0.32, -0.225, 0.44), V(-0.5, -0.7, 0.1), V(-0.17, 0, 1));
+  traeger.add(buendel, tr);
+
+  // Beim Walzen drehen beide Hände an der Kurbel. Sie sieht von jeder Seite der Walze gleich aus
+  const kurbel = neu('kurbel'), ul = arm(1), ur = arm(-1), griff = modell([{ g: rolle(0.021, 0.34, 8), f: '#8a5a34', r: [0, 0, Math.PI / 2] }, { g: rolle(0.027, 0.03, 8), f: '#4b4a55', r: [0, 0, Math.PI / 2], p: [0.17, 0, 0] }, { g: rolle(0.027, 0.03, 8), f: '#4b4a55', r: [0, 0, Math.PI / 2], p: [-0.17, 0, 0] }], stoffEisen);
+  const hebel = modell([{ g: kasten(0.036, 0.2, 0.026), f: '#4b4a55', p: [0, -0.085, 0] }, { g: rolle(0.034, 0.05, 8), f: '#5d5b68', r: [0, 0, Math.PI / 2], p: [0, -0.18, 0] }], stoffEisen);
+  hebel.position.x = -0.2;
+  kurbel.add(ul, ur, griff, hebel);
+
+  // Eigene Stoffe: Dieselben in zwei Szenen mit verschiedenem Licht müsste die Grafikkarte jedes Mal umrechnen
+  const eigene = new Map([[stoff, stoff.clone()], [stoffEisen, stoffEisen.clone()]]);
+  szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
+
+  let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;
+  const wechsel = (name) => { for (const [n, a] of Object.entries(alle)) a.gruppe.visible = n === name || (name === 'werkzeug' && n === 'behaelter'); zeigt = name; };
+
+  return {
+    szene, kamera,
+    licht(...lichter) { szene.add(...lichter); },
+    // Kurze Bewegung nach einem Klick, und ein Schlag mit dem Werkzeug
+    greif() { greif = 0; },
+    schlag() { schlag = 0; },
+    // auge: die Kamera der Welt
+    zeige(s, dt, { auge, arbeitet, haufen, gang, wackeln }) {
+      const k = koennen(s), stufe = STUFEN.indexOf(k.schlaege), menge = s.hand?.menge ?? 0, art = s.hand?.art;
+      zeit += dt; schlag += dt; greif += dt;
+      // Kurz woanders hinschauen heißt noch nicht, dass man mit dem Losschlagen aufhört
+      haufenRest = haufen ? 0.4 : haufenRest - dt;
+      const schlaegt = haufenRest > 0, last = art === 'erz' || art === 'kohle';
+      const soll = arbeitet ? 'kurbel' : art && !last ? art : last && k.hol === 5 && !schlaegt ? 'karre' : 'werkzeug';
+      // Wechseln: Hände kurz nach unten aus dem Bild, dann mit dem Neuen wieder hoch
+      if (zeigt === null) wechsel(soll);
+      tief = zeigt === soll ? Math.max(0, tief - dt * 6.5) : Math.min(1, tief + dt * 9);
+      if (tief >= 1 && zeigt !== soll) wechsel(soll);
+
+      kamera.aspect = auge.aspect; kamera.updateProjectionMatrix();
+      kamera.position.set(0, 0, 0); kamera.quaternion.copy(auge.quaternion); kamera.updateMatrixWorld();
+      const w = auge.rotation.y, n = auge.rotation.x, folgt = alle[zeigt].folgt;
+      wurzel.rotation.set(-n * folgt, w + Math.PI, 0, 'YXZ');
+      ruhe = Math.sin(zeit * 1.7) * 0.003;
+      const g = wackeln ? gang.schwung : 0, geste = greif < 0.3 ? Math.sin((greif / 0.3) * Math.PI) : 0;
+      wurzel.position.set(Math.cos(gang.takt) * -0.012 * g, ruhe - Math.abs(Math.sin(gang.takt)) * 0.012 * g - tief * tief * 0.42, 0).applyEuler(wurzel.rotation);
+      for (const a of Object.values(alle)) a.gruppe.position.set(0, -0.04 * geste, 0.09 * geste);
+
+      if (zeigt === 'werkzeug') {
+        // Am Haufen hebt man das Werkzeug an, unterwegs hängt es tiefer
+        amHaufen = THREE.MathUtils.damp(amHaufen, schlaegt ? 1 : 0, 12, dt);
+        werkzeuge.forEach((o, i) => { o.visible = i === stufe; });
+        const bohrt = stufe === 4, stuetze = werkzeuge[4].userData.stuetze;
+        stuetze.visible = !(last && menge && k.hol < 5) && !(k.hol > 1 && k.hol < 5);
+        // Der Schlag trifft sofort, das Ausholen kommt danach
+        const hin = schlag < 0.06 ? schlag / 0.06 : schlag < 0.1 ? 1 : Math.max(0, 1 - (schlag - 0.1) / 0.17), hieb = hin * hin * (3 - 2 * hin);
+        dreher.rotation.set(bohrt ? 0 : hieb * 0.72 - (1 - amHaufen) * 0.1, bohrt ? 0 : hieb * -0.12, 0);
+        dreher.position.copy(schulter);
+        dreher.position.y -= (1 - amHaufen) * (bohrt ? 0.05 : 0.075);
+        if (bohrt) { const zittert = schlag < 0.2 ? Math.sin(zeit * 95) * 0.006 : 0; dreher.position.z += hieb * 0.1 + zittert; dreher.position.y += zittert; }
+        const was = last ? art : haufen ?? 'erz';
+        for (const [a, je] of Object.entries(lasten)) for (const [kg, o] of Object.entries(je)) {
+          o.visible = a === was && +kg === k.hol;
+          if (o.visible) o.userData.menge(last ? menge : 0);
+        }
+      } else if (zeigt === 'karre') {
+        for (const [a, o] of Object.entries(karren)) { o.visible = a === (last ? art : 'erz'); if (o.visible && last) o.userData.menge(menge); }
+        kipp.rotation.z = Math.sin(gang.takt) * 0.02 * g;
+      } else if (zeigt === 'kelle') { if (menge) dinge.kelle.userData.menge(menge); }
+      else if (zeigt === 'block') {
+        const unten = Math.min(3, menge), breit = unten * 0.06 + 0.035;
+        if (menge) bloecke.forEach((o, i) => { o.visible = i < menge; o.position.set(i < 3 ? (i - (unten - 1) / 2) * 0.12 : (i - 3 - (menge - 4) / 2) * 0.12, i < 3 ? -0.265 : -0.192, 0.54); });
+        if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
+      } else if (zeigt === 'traeger') { if (menge) lang.forEach((o, i) => { o.visible = i < menge; }); }
+      else {
+        dreh += dt * 4;
+        const o = Math.cos(dreh) * 0.085, v = Math.sin(dreh) * 0.085;
+        griff.position.set(0, -0.18 + o, 0.5 + v);
+        hebel.position.set(-0.2, -0.18 + o, 0.5 + v); hebel.rotation.x = dreh;
+        setze(ur, y.set(-0.09, -0.18 + o, 0.5 + v).clone(), RECHTS, QUER);
+        setze(ul, y.set(0.09, -0.18 + o, 0.5 + v).clone(), LINKS, QUER);
+      }
+    },
+  };
+}
