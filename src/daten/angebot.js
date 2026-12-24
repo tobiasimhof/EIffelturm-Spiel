@@ -2,9 +2,9 @@
 //
 // braucht: was man vorher haben muss. wirkt: welche Werte aus werte.js (ANFANG) sich ändern.
 // spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js).
-// bringt: eine Baute, die man selbst hinstellt. baender: so viele Bandstücke sind dabei.
+// bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
 // Mit „hoechstens“ kann man etwas mehrmals kaufen, „anfangs“ ist die Grenze vor dem Automatisieren.
-// Der Preis steht dann als Liste da, oder jedes Stück nach „frei“ kostet „teurer“ mehr.
+// Der Preis steht dann als Liste da, oder jedes weitere Stück kostet „teurer“ mehr.
 // text, tipp und hilft (Arbeitsschritte) stehen in der Erklärung vor dem Kauf, „neu“ erscheint nach dem Kauf.
 
 export const HAENDLER = {
@@ -49,29 +49,27 @@ export const ANGEBOT = [
     text: 'In jeder Form kühlt ein Block ab. Mit mehr Formen kühlen mehr Blöcke gleichzeitig, und du wartest weniger.', tipp: 'Du stellst sie selbst hin und kannst sie jederzeit umstellen.' },
   { id: 'ruehrmaschine', bei: 'werkzeuge', name: 'Rührmaschine', preis: 65, hoechstens: 1, spaeter: true, braucht: ['plan-ruehren'], bringt: 'ruehrmaschine', hilft: ['schmelzen'],
     text: 'Startet den Ofen von allein, sobald Erz und Kohle darin liegen.', tipp: 'Sie gehört direkt neben den Ofen.' },
-  { id: 'walzmotor', bei: 'werkzeuge', name: 'Walzmotor', preis: 90, hoechstens: 1, spaeter: true, braucht: ['plan-walzen'], bringt: 'walzmotor', hilft: ['walzen'],
+  { id: 'walzmotor', bei: 'werkzeuge', name: 'Walzmotor', preis: 80, hoechstens: 1, spaeter: true, braucht: ['plan-walzen'], bringt: 'walzmotor', hilft: ['walzen'],
     text: 'Walzt alles, was auf dem Tisch liegt. Du legst die Blöcke nur noch hin und musst nicht mehr halten.', tipp: 'Er gehört direkt neben das Walzwerk.' },
-  { id: 'band', bei: 'werkzeuge', name: 'Förderband', preis: 10, hoechstens: 12, spaeter: true, braucht: ['transport-1'], baender: 10, hilft: ['holen', 'tragen'],
-    text: '10 Bandstücke zum Verlegen. Was auf dem Band liegt, fährt von allein bis zur Station am Ende.', tipp: 'Taste B, dann vom Anfang bis zum Ende ziehen. Umlegen kostet nichts.', neu: '10 Bandstücke: Taste B' },
-  { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 32, teurer: 4, frei: 1, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
-    text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form oder das Walzwerk und nimmt nur, was gebraucht wird.' },
+  { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
+    text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form oder das Walzwerk. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
 
   // Händler für Upgrades: der Techbaum
-  { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 15, wirkt: { ofen: 2 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2 }, hilft: ['schmelzen', 'giessen'],
     text: 'Der Ofen schmilzt zwei Blöcke auf einmal und braucht dafür genauso lange. Auch die Kelle wird größer und füllt zwei Formen.', tipp: 'Lohnt sich, sobald du eine zweite Form hast.', neu: 'Schmilzt und gießt 2 Blöcke auf einmal' },
-  { id: 'ofen-3', bei: 'upgrades', spalte: 'ofen', name: 'Zweiter Schornstein', preis: 22, braucht: ['ofen-2'], wirkt: { ofen: 3 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-3', bei: 'upgrades', spalte: 'ofen', name: 'Zweiter Schornstein', preis: 28, braucht: ['ofen-2'], wirkt: { ofen: 3 }, hilft: ['schmelzen', 'giessen'],
     text: 'Mehr Zug, mehr Hitze: drei Blöcke in einer Schmelze und in einer Kelle.', tipp: 'Lohnt sich ab drei Formen.', neu: 'Schmilzt und gießt 3 Blöcke auf einmal' },
-  { id: 'ofen-4', bei: 'upgrades', spalte: 'ofen', name: 'Großer Blasebalg', preis: 28, braucht: ['ofen-3'], wirkt: { ofen: 4 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-4', bei: 'upgrades', spalte: 'ofen', name: 'Großer Blasebalg', preis: 36, braucht: ['ofen-3'], wirkt: { ofen: 4 }, hilft: ['schmelzen', 'giessen'],
     text: 'Bläst kräftig Luft ins Feuer. Der Ofen schafft vier Blöcke auf einmal, die Kelle auch.', tipp: 'Lohnt sich ab vier Formen.', neu: 'Schmilzt und gießt 4 Blöcke auf einmal' },
-  { id: 'ofen-5', bei: 'upgrades', spalte: 'ofen', name: 'Riesenofen', preis: 36, braucht: ['ofen-4'], wirkt: { ofen: 5 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-5', bei: 'upgrades', spalte: 'ofen', name: 'Riesenofen', preis: 46, braucht: ['ofen-4'], wirkt: { ofen: 5 }, hilft: ['schmelzen', 'giessen'],
     text: 'Der größte Ofen der Baustelle: fünf Blöcke in einer Schmelze und in einer Kelle.', tipp: 'Lohnt sich ab fünf Formen.', neu: 'Schmilzt und gießt 5 Blöcke auf einmal' },
-  { id: 'walze-2', bei: 'upgrades', spalte: 'walze', name: 'Breitere Walze', preis: 18, wirkt: { walze: 2 }, hilft: ['walzen', 'tragen'],
+  { id: 'walze-2', bei: 'upgrades', spalte: 'walze', name: 'Breitere Walze', preis: 22, wirkt: { walze: 2 }, hilft: ['walzen', 'tragen'],
     text: 'Zwei Blöcke gehen nebeneinander durch, in der gleichen Zeit. Du trägst dann auch zwei Träger auf einmal zum Seilzug.', neu: 'Walzt 2 Blöcke auf einmal' },
-  { id: 'walze-3', bei: 'upgrades', spalte: 'walze', name: 'Stärkeres Gestell', preis: 26, braucht: ['walze-2'], wirkt: { walze: 3 }, hilft: ['walzen', 'tragen'],
+  { id: 'walze-3', bei: 'upgrades', spalte: 'walze', name: 'Stärkeres Gestell', preis: 30, braucht: ['walze-2'], wirkt: { walze: 3 }, hilft: ['walzen', 'tragen'],
     text: 'Hält mehr Druck aus: drei Blöcke auf einmal, drei Träger je Gang.', neu: 'Walzt 3 Blöcke auf einmal' },
-  { id: 'walze-4', bei: 'upgrades', spalte: 'walze', name: 'Schwungrad', preis: 34, braucht: ['walze-3'], wirkt: { walze: 4 }, hilft: ['walzen', 'tragen'],
+  { id: 'walze-4', bei: 'upgrades', spalte: 'walze', name: 'Schwungrad', preis: 40, braucht: ['walze-3'], wirkt: { walze: 4 }, hilft: ['walzen', 'tragen'],
     text: 'Einmal in Fahrt, zieht es vier Blöcke auf einmal durch. Das sind vier Träger je Gang.', neu: 'Walzt 4 Blöcke auf einmal' },
-  { id: 'walze-5', bei: 'upgrades', spalte: 'walze', name: 'Große Walzstraße', preis: 42, braucht: ['walze-4'], wirkt: { walze: 5 }, hilft: ['walzen', 'tragen'],
+  { id: 'walze-5', bei: 'upgrades', spalte: 'walze', name: 'Große Walzstraße', preis: 50, braucht: ['walze-4'], wirkt: { walze: 5 }, hilft: ['walzen', 'tragen'],
     text: 'Fünf Blöcke auf einmal, fünf Träger je Gang. Mehr geht von Hand nicht.', tipp: 'Wer zum ersten Mal 5 Träger auf einmal abgibt, darf automatisieren.', neu: 'Walzt 5 Blöcke auf einmal' },
   { id: 'kuehl-1', bei: 'upgrades', spalte: 'tempo', name: 'Feuchter Sand', preis: 55, spaeter: true, wirkt: { abkuehlen: 4 }, hilft: ['abkuehlen'],
     text: 'Feuchter Sand zieht die Hitze schneller heraus. Das gilt für alle deine Formen.', neu: 'Abkühlen dauert nur noch 4 Sekunden' },
@@ -83,10 +81,10 @@ export const ANGEBOT = [
     text: 'Mehr Hebel, weniger Mühe: Das Walzen geht noch schneller, später auch mit dem Walzmotor.', neu: 'Walzen dauert nur noch 2 Sekunden' },
   { id: 'plan-ruehren', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Rührmaschine', preis: 60, spaeter: true, hilft: ['schmelzen'],
     text: 'Der Bauplan für eine Maschine, die den Ofen von allein startet. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
-  { id: 'plan-walzen', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Walzmotor', preis: 85, spaeter: true, braucht: ['plan-ruehren'], hilft: ['walzen'],
+  { id: 'plan-walzen', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Walzmotor', preis: 80, spaeter: true, braucht: ['plan-ruehren'], hilft: ['walzen'],
     text: 'Der Bauplan für eine Maschine, die ohne dich walzt. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
-  { id: 'transport-1', bei: 'upgrades', spalte: 'transport', name: 'Förderband', preis: 65, spaeter: true, bringt: 'greifarm', baender: 10, hilft: ['holen', 'tragen'],
-    text: 'Dinge fahren von allein von einer Station zur nächsten. 10 Bandstücke und der erste Greifarm sind dabei.', tipp: 'Zum Beispiel vom Walzwerk zum Seilzug. Mehr davon gibt es danach beim Händler für Werkzeuge.' },
+  { id: 'transport-1', bei: 'upgrades', spalte: 'transport', name: 'Förderband', preis: 30, spaeter: true, hilft: ['holen', 'tragen'],
+    text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du ziehst das Band mit Taste B, wohin du willst. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-2', bei: 'upgrades', spalte: 'transport', name: 'Flinke Greifarme', preis: 80, spaeter: true, braucht: ['transport-1'], wirkt: { arm: 1 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Greifarme arbeiten doppelt so schnell.', neu: 'Alle Greifarme sind doppelt so schnell' },
 ];

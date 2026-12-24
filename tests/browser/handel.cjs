@@ -77,7 +77,7 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(await passt(), 'der Techbaum passt ganz ins Bild');
     await s(() => { window.__spiel.stand.geld = 5; });
     await seite.click('[data-ware="ofen-2"]');
-    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 15\. Dir fehlen noch 10/);
+    assert.match(await seite.textContent('#kaufen-nicht'), /Kostet 20\. Dir fehlen noch 15/);
     await t.foto('techbaum');
     await s(() => { window.__spiel.stand.geld = 37; });
     await seite.click('#handel-zu');
@@ -144,6 +144,26 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel');
     assert.deepEqual([await lage('plan-ruehren'), await lage('plan-walzen'), await lage('transport-1'), await lage('kuehl-2')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
+
+    // Freischalten und kaufen sind zwei Dinge: Beim Förderband ist nichts dabei, und die Meldung sagt, wo es weitergeht
+    await seite.click('[data-ware="transport-1"]');
+    assert.match(await seite.textContent('#handel-was'), /Jedes Stück kostet 1 Geld.*Greifarm \(bei Werkzeuge\)/s);
+    await seite.click('#kaufen');
+    await bis(() => window.__spiel.stand.gekauft.includes('transport-1'));
+    assert.deepEqual(await s(() => [window.__spiel.stand.lager.length, window.__spiel.stand.geld, window.__spiel.zustand]), [0, 45 + 5 + 34 - 30, 'handel']);
+    await seite.click('#handel-zu');
+    await bis(() => /Greifarme gibt es jetzt beim Händler für Werkzeuge/.test(document.getElementById('meldung').textContent));
+    assert.ok(await seite.isVisible('#band'));
+    await geheZuHaendler(6.4, 'werkzeuge');
+    await bis(() => window.__spiel.hier()?.schluessel === 'werkzeuge');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => window.__spiel.zustand === 'handel');
+    assert.deepEqual([await lage('greifarm'), await seite.$('[data-ware="band"]')], ['kaufbar', null]);
+    await seite.click('[data-ware="greifarm"]');
+    await seite.click('#kaufen');
+    await bis(() => window.__spiel.stand.bau?.baute.art === 'greifarm');
+    await geheZu(9.5, 5.6);
+    await bis(() => document.getElementById('tun-text').textContent === 'Hier gibt es nichts zu holen');
     assert.deepEqual(t.fehler, []);
     console.log('ok: Händler, Techbaum und Hinstellen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Händler', e); await t.foto('handel-fehler'); }

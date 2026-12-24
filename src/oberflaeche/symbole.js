@@ -27,7 +27,7 @@ const SYMBOLE = {
   'trag-2': l('M9 21C10 3 38 3 39 21', '#9a6a38', 3.4) + o('M6 20h36l-5 22H11z', '#c08a4e') + l('M8 27h32M10 34h28M16 21l2 20M24 21v20M32 21l-2 20', '#8f6233', 1.8) + o('M5 18h38v5H5z', '#9a6a38') + zahl(2),
   'trag-3': l('M10 17C12 2 36 2 38 17', E, 3) + o('M8 17h32l-4 25H12z', '#8f8da0') + o('M9 23h30l-1 4H10z', M) + `<ellipse cx="24" cy="17" rx="16" ry="4" fill="#2c2b33"/>` + zahl(3),
   'trag-4': o('M10 17c3-7 7-8 10-5 3-4 8-3 10 5z', '#a8543a') + o('M4 16h32l-6 15H12z', '#b8743f') + l('M4 16h32', '#8a5328', 3) + l('M30 28 45 20M13 31 9 41', H2, 3.4) + k(23, 36, 7, E2) + k(23, 36, 2.5, M) + zahl(5),
-  band: o('M10 17h11v7H10zM26 17h11v7H26z', '#b5603c') + bandstueck, 'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
+  'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
   greifarm: kran, 'transport-2': kran + l('M4 8h7M2 14h7M4 20h7', G, 3),
   form, ruehrmaschine: kessel('#c07a4f'), walzmotor: kessel('#5f7f6a'),
   'ofen-2': ofen + zahl(2), 'ofen-3': o('M33 4h7v20h-7z', '#a0573e') + o('M32 3h9v3h-9z', '#c9bda6') + ofen + zahl(3),

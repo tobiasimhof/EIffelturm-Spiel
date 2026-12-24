@@ -3,7 +3,7 @@
 
 import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SPALTEN, WARE, WERTE } from '../daten/angebot.js';
-import { alleBandstuecke, anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
+import { anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
 const el = (id) => document.getElementById(id);
@@ -64,7 +64,6 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
       zeile(name, mitEinheit(jetzt[k], einheit), mitEinheit(hat ? jetzt[k] : neu, einheit));
     }
     if (w.bringt === 'form' || w.bringt === 'greifarm') { const n = anzahl(stand, w.bringt); zeile(w.bringt === 'form' ? 'Deine Formen' : 'Deine Greifarme', n, hat ? n : n + 1); }
-    if (w.baender) { const n = alleBandstuecke(stand); zeile('Deine Bandstücke', n, hat ? n : n + w.baender); }
     return zeilen.join('');
   }
 
@@ -111,7 +110,7 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     schliesse() { offen = null; el('handel').hidden = true; },
     zeige() {
       if (!offen) return;
-      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.bandstuecke}|${stand.automatik}`;
+      const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.automatik}`;
       if (neu === alt) return;
       alt = neu;
       el('handel-geld').textContent = stand.geld.toLocaleString('de-DE');

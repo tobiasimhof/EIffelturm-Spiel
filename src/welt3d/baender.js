@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { BAND } from '../daten/werte.js';
+import { anschlussVon } from '../regeln/transport.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
@@ -10,12 +11,17 @@ import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 const Z = BAND.zelle, HOCH = 0.13, GUMMI = '#4b4038';
 const rand = (b, t, x, z) => ({ g: kasten(b, 0.13, t), f: HOLZ, p: [x, 0.075, z] });
 // Alle Stücke laufen nach rechts (+x). Ecken biegen nach vorn (+z) oder hinten (-z) ab.
-const STUECKE = {
-  gerade: () => [
+const gerade = (...raender) => [
+
     { g: kasten(Z, 0.05, 0.38), f: GUMMI, p: [0, 0.095, 0] }, { g: kasten(Z, 0.06, 0.3), f: HOLZ2, p: [0, 0.035, 0] },
-    rand(Z, 0.055, 0, 0.215), rand(Z, 0.055, 0, -0.215),
+    ...raender.map((z) => rand(Z, 0.055, 0, z)),
     { g: rolle(0.03, 0.47, 6), f: MESSING, r: [Math.PI / 2, 0, 0], p: [Z / 2 - 0.03, 0.085, 0] },
-  ],
+];
+const STUECKE = {
+  gerade: () => gerade(0.215, -0.215),
+  // Hier mündet von der Seite ein anderes Band ein: Der Rand ist dort offen
+  offenVorn: () => gerade(-0.215),
+  offenHinten: () => gerade(0.215),
   vorn: () => ecke(1),
   hinten: () => ecke(-1),
 };
@@ -76,13 +82,25 @@ export function baueBaender(waren) {
   const vorPfeile = schar(pfeilForm(), new THREE.MeshBasicMaterial({ color: '#ffffff' }), gruppe);
 
   let gebaut = null, umbau = -1, zeit = 0;
+  const bahn = new Map(); // je Band der ganze Weg, mit den Nachbarn davor und danach. ab: So viele Stücke kommen vorher
   function lege(s) {
     for (const st of Object.values(stuecke)) st.beginne();
-    for (const { zellen } of s.baender) zellen.forEach((c, i) => {
-      const a = zellen[i - 1] ?? [2 * c[0] - zellen[1][0], 2 * c[1] - zellen[1][1]], b = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
-      const dx = c[0] - a[0], dz = c[1] - a[1], seite = -dz * (b[0] - c[0]) + dx * (b[1] - c[1]);
-      stuecke[Math.abs(seite) < 1e-6 ? 'gerade' : seite > 0 ? 'vorn' : 'hinten'].setze(c[0], 0, c[1], winkel(dx, dz));
-    });
+    bahn.clear();
+    const offen = new Map(); // Stelle -> von hier mündet etwas ein
+    for (const b of s.baender) {
+      const { vor, nach, seitlich } = anschlussVon(s, b);
+      bahn.set(b, { zellen: [...(vor ? [vor] : []), ...b.zellen, ...(nach ? [nach] : [])], ab: vor ? 1 : 0, mehr: nach ? 1 : 0 });
+      if (seitlich) offen.set(`${nach}`, b.zellen.at(-1));
+    }
+    for (const b of s.baender) {
+      const { zellen, ab } = bahn.get(b);
+      for (let i = ab; i < ab + b.zellen.length; i++) {
+        const c = zellen[i], a = zellen[i - 1] ?? [2 * c[0] - zellen[i + 1][0], 2 * c[1] - zellen[i + 1][1]], n = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
+        const dx = c[0] - a[0], dz = c[1] - a[1], seite = (p) => -dz * (p[0] - c[0]) + dx * (p[1] - c[1]), eck = seite(n), rein = offen.get(`${c}`);
+        const art = eck > 1e-6 ? 'vorn' : eck < -1e-6 ? 'hinten' : !rein ? 'gerade' : seite(rein) > 1e-6 ? 'offenVorn' : seite(rein) < -1e-6 ? 'offenHinten' : 'gerade';
+        stuecke[art].setze(c[0], 0, c[1], winkel(dx, dz));
+      }
+    }
     for (const st of Object.values(stuecke)) st.fertig();
   }
 
@@ -96,8 +114,13 @@ export function baueBaender(waren) {
       pfeile.beginne();
       for (const f of Object.values(fracht)) f.beginne();
       for (const b of s.baender) {
-        for (let i = 0; i < b.zellen.length - 1; i++) { const l = lageAuf(b.zellen, i + weiter); pfeile.setze(l.x, HOCH - 0.006, l.z, l.w); }
-        for (const w of b.ware) { const l = lageAuf(b.zellen, w.ort); fracht[w.art].setze(l.x, HOCH, l.z, l.w); }
+        const { zellen, ab, mehr } = bahn.get(b);
+        for (let i = 0; i < b.zellen.length - 1 + mehr; i++) { const l = lageAuf(zellen, ab + i + weiter); pfeile.setze(l.x, HOCH - 0.006, l.z, l.w); }
+        for (const w of b.ware) {
+          const l = lageAuf(zellen, ab + w.ort), f = w.her ? w.ort - w.ab : 1;
+          if (f < 1) [l.x, l.z] = mische(w.her, [l.x, l.z], f); // kommt gerade von einem anderen Band herüber
+          fracht[w.art].setze(l.x, HOCH, l.z, l.w);
+        }
       }
       pfeile.fertig();
       for (const f of Object.values(fracht)) f.fertig();

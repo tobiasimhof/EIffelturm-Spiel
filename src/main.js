@@ -5,8 +5,8 @@ import { abstandZu, bewege } from './regeln/bewegung.js';
 import { imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
-import { alleStationen, alleHindernisse, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
-import { armBei, bandHier, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, stationAmEnde } from './regeln/transport.js';
+import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, hebeAuf, stelleHin, zielOrt } from './regeln/bauen.js';
+import { bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand } from './regeln/transport.js';
 import { WARE } from './daten/angebot.js';
 import { STATIONEN } from './daten/baustelle.js';
 import { FIGUR } from './daten/werte.js';
@@ -163,7 +163,8 @@ function bauOrt() {
   const frei = (w) => !hohe.some((o) => Math.abs(s.figur.x + x * w - o.x) < o.b / 2 && Math.abs(s.figur.z + z * w - o.z) < o.t / 2);
   let weit = 0.6;
   while (weit < max && frei(weit + 0.1)) weit += 0.1;
-  return zielOrt(s, s.figur.x + x * weit, s.figur.z + z * weit);
+  const ort = zielOrt(s, s.figur.x + x * weit, s.figur.z + z * weit);
+  return { ...ort, text: bauText(s, ort) };
 }
 
 // Förderband ziehen: drücken, wo es anfängt, bis zum Ziel ziehen, loslassen.
@@ -177,18 +178,15 @@ function ziehBand(e, haelt) {
   const p = kamera.boden(...(e.punkt ? imBild(e.punkt) : [0, 0]), BAND_WEIT, alleHindernisse(s));
   const zelle = bandZelle(s, ...p, !!b.von);
   if (klick && !b.von) { if (zelle) { b.von = zelle; klang.spiele('klick'); } else klang.spiele('nein'); }
-  const id = `${b.von}|${zelle}|${s.umbau}|${s.bandstuecke}`;
+  const id = `${b.von}|${zelle}|${s.umbau}|${s.geld}`;
   if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
-  bandZug.text = !b.von ? (!zelle ? 'Hier ist kein Platz' : armBei(s, zelle) ? 'Hier am Greifarm anfangen' : 'Hier anfangen') : {
-    kurz: 'Bis zum Ziel ziehen', weg: 'Hier ist kein Weg frei', stuecke: `Dafür brauchst du ${bandZug.zellen.length} Stück, du hast ${s.bandstuecke}`,
-  }[bandZug.grund] ?? `Bis ${ZUM[stationAmEnde(s, zelle)?.art] ?? 'hier'}: ${bandZug.zellen.length} von ${s.bandstuecke} Stück`;
+  bandZug.text = bandText(s, b.von, zelle, bandZug);
   // Losgelassen: verlegen, wenn es geht. Sonst bleibt der Anfang stehen, und man zieht einfach weiter
   if (b.von && !haelt && (hielt || klick)) {
     if (bandZug.geht) { legeBand(s, b.von, zelle); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
   }
   hielt = haelt;
 }
-const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', seilzug: 'zum Seilzug' };
 
 const imBild = (p) => [(p.x / innerWidth) * 2 - 1, 1 - (p.y / innerHeight) * 2]; // aus Pixeln
 
@@ -255,11 +253,14 @@ function meldeEreignisse() {
     if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
     if (x.typ === 'automatik') {
       klang.spiele('glocke');
-      anzeige.melde('5 Träger auf einmal!', ['Jetzt darfst du automatisieren. Bei den Händlern gibt es ab sofort Maschinen, Förderbänder und Greifarme.']);
+      anzeige.melde('5 Träger auf einmal!', ['Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.']);
     }
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
+    // Bandstücke kosten beim Ziehen und bringen beim Aufheben ihr Geld zurück
+    if (x.typ === 'aufgehoben') { klang.spiele('geld', { leiser: 0.7 }); speichereStand(s); }
+    if ((x.typ === 'hingestellt' || x.typ === 'aufgehoben') && x.geld) anzeige.geldPlus(x.geld);
     if (x.typ === 'abschnitt') {
       const a = x.abschnitt, weiterMit = abschnittVon(s);
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });

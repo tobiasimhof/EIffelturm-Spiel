@@ -41,6 +41,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Handgriffe:** Keine Geschicklichkeitsprüfung. Ein Klick löst genau einen Handgriff aus. Gedrückt halten muss man nur beim Walzen (am Anfang 4 Sekunden).
 - **Abkühlen:** läuft in der Form von allein, am Anfang 5 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz. Das Geld je Gang steigt also mit der Walze.
+- **Das Spiel sagt, was geht:** Unten links steht „1 von 5 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
 - **Tragen:** Blöcke und Träger trägt man so viele, wie fertig sind, höchstens 5. Stärke gibt es nicht. Träger gibt es nur in einer Sorte.
 - **Abgeben:** Am Seilzug vor dem Pfeiler gibt man alle Träger mit einem Klick ab und bekommt sofort Geld. Der Seilzug zieht sie hoch, man kann gleich weiterlaufen. Das nächste Bauteil leuchtet als Umriss am Turm.
 - **Geld** gibt es für platzierte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
@@ -55,9 +56,11 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet neben dem Ofen ein, der Walzmotor neben dem Walzwerk, Greifarme überall, wo es etwas zu holen gibt. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
-- **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei, kauft danach günstig Bandstücke und zieht das Band vom Anfang bis zum Ziel lang. Den Weg um Hindernisse herum findet es selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band. Man kann darüber laufen. Aufheben gibt alle Stücke zurück.
+- **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und zieht sie danach mit B vom Anfang bis zum Ziel lang. Jedes Bandstück kostet 1 Geld, bezahlt wird beim Ziehen, und der Preis steht dabei. Aufheben gibt das ganze Geld zurück. Den Weg um Hindernisse herum findet das Band selbst. Am Ende fällt alles in die Station daneben oder auf das nächste Band: Setzt man eines am Ende eines anderen an, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. Man kann darüber laufen.
 - **Greifarme** schlagen Erz und Kohle selbst los und heben sie auf ein Band, ebenso Blöcke und Träger. Steht das Ziel direkt daneben, legen sie es gleich dort ab, ganz ohne Band. Sie nehmen nur, was am Ziel gebraucht wird, deshalb staut sich nichts.
-- **Alles zusammen:** Mit beiden Maschinen, Bändern und genug Greifarmen bleibt nur noch das Gießen als Handarbeit.
+- **Freischalten und Kaufen sind getrennt.** Beim Freischalten ist nichts dabei, eine Meldung sagt, wo man die Maschine oder den Greifarm kauft.
+- **Wegweiser:** Zieht man ein Band oder stellt etwas hin, zeigen Pfeile am Boden, wo etwas hineingeht (grün) und wo es herauskommt (orange). Sie sind ein Vorschlag, es geht rund um jede Station. Beim Greifarm steht dabei, was er dort nimmt. Fehlt einem Band der Greifarm oder das Ziel, steht dort ein kleines Schild. Flüssiges Eisen kommt nur mit der Kelle in die Form.
+- **Alles zusammen:** Mit beiden
 - **Förderbänder nach oben zum Turm** *(später)*
 - **Mehr davon:** Am Anfang sind höchstens 5 Formen möglich, mit dem Automatisieren 8. Weitere Öfen und Walzwerke folgen.
 
@@ -69,7 +72,7 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 
 | Händler | Was es dort gibt | Stand |
 |---|---|---|
-| **Werkzeuge und Maschinen** | Werkzeug zum Losschlagen und Tragen, Formen, Maschinen, Förderbänder, Greifarme | im Spiel |
+| **Werkzeuge und Maschinen** | Werkzeug zum Losschlagen und Tragen, Formen, Maschinen, Greifarme | im Spiel |
 | **Upgrades** | der Techbaum: Hier schaltet man frei und verbessert | im Spiel |
 | **Arbeiter** | 3 Arbeiter im Angebot, das alle paar Minuten wechselt. Jeder hat andere Stärken, gute sind teurer. Einmaliger Preis, kein Lohn. | später |
 
@@ -86,11 +89,10 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 | Schubkarre, 5 kg | 32 | Eimer |
 | Weitere Form | 15, 22, 28, 36, dann 42, 50, 58 | nichts, ab der sechsten Form das Automatisieren |
 | Rührmaschine | 65 | Bauplan |
-| Walzmotor | 90 | Bauplan |
-| 10 Bandstücke | 10 | „Förderband“ |
-| Greifarm | 32, jeder weitere 4 mehr, höchstens 12 | „Förderband“ |
+| Walzmotor | 80 | Bauplan |
+| Greifarm | 28, jeder weitere 4 mehr, höchstens 12 | „Förderband“ |
 
-Rührmaschine, Walzmotor, Bandstücke und Greifarme gibt es erst mit dem Automatisieren.
+Rührmaschine, Walzmotor und Greifarme gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
 
 ## Techbaum
 
@@ -98,10 +100,10 @@ Fünf Spalten, von oben nach unten. Man entscheidet selbst, wofür man sein Geld
 
 | Ofen (Blöcke je Schmelze) | Walze (Blöcke auf einmal) | Tempo | Maschinen | Transport |
 |---|---|---|---|---|
-| Größerer Ofen (2), 15 | Breitere Walze (2), 18 | Feuchter Sand (Abkühlen 4 s), 55 | Bauplan Rührmaschine, 60 | Förderband (10 Stücke und ein Greifarm sind dabei), 65 |
-| Zweiter Schornstein (3), 22 | Stärkeres Gestell (3), 26 | Kühlwasser (Abkühlen 3 s), 95 | Bauplan Walzmotor, 85 | Flinke Greifarme (1 s), 80 |
-| Großer Blasebalg (4), 28 | Schwungrad (4), 34 | Geölte Walzen (Walzen 3 s), 45 | | |
-| Riesenofen (5), 36 | Große Walzstraße (5), 42 | Lange Kurbel (Walzen 2 s), 80 | | |
+| Größerer Ofen (2), 20 | Breitere Walze (2), 22 | Feuchter Sand (Abkühlen 4 s), 55 | Bauplan Rührmaschine, 60 | Förderband, 30 |
+| Zweiter Schornstein (3), 28 | Stärkeres Gestell (3), 30 | Kühlwasser (Abkühlen 3 s), 95 | Bauplan Walzmotor, 80 | Flinke Greifarme (1 s), 80 |
+| Großer Blasebalg (4), 36 | Schwungrad (4), 40 | Geölte Walzen (Walzen 3 s), 45 | | |
+| Riesenofen (5), 46 | Große Walzstraße (5), 50 | Lange Kurbel (Walzen 2 s), 80 | | |
 
 Mit dem Ofen wächst auch die Kelle. Jede Stufe von Ofen und Walze sieht man auf der Baustelle. Tempo, Maschinen und Transport gibt es erst mit dem Automatisieren.
 
@@ -183,8 +185,8 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.7.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, erste Prämie nach knapp 6, Automatisieren nach 44 Minuten mit 19 Käufen, Pfeiler fertig nach 2 Stunden, längste Pause zwischen zwei Käufen 4,9 Minuten. Ein Träger dauert am Anfang 26 Sekunden, am Ende 2. Ein Mensch braucht länger.
-- **Noch offen:** Nach gut anderthalb Stunden hat der Bot alles gekauft. Bis zum fertigen Pfeiler sammelt er dann fast 1.500 Geld, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
+- **Gemessen in v0.9.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt und immer das Günstigste kauft: erster Kauf nach 1,5 Minuten, Automatisieren nach 48 Minuten, der ganze Pfeiler nach 1,9 Stunden. Zwischen zwei Käufen liegen höchstens 5 Minuten. Alles zusammen kostet 1.938 Geld, der Pfeiler bringt mit allen Prämien 3.067.
+- **Noch offen:** Nach gut anderthalb Stunden hat der Bot alles gekauft. Bis zum fertigen Pfeiler sammelt er dann rund 1.000 Geld, für das es noch nichts gibt. Das füllen später Arbeiter, Poliermaschine und die anderen Pfeiler.
 
 ## Vergleichsspiele
 
