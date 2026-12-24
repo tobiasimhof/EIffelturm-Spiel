@@ -12,6 +12,19 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **v0.11.0 – Die Baustelle beleben:** Werkhallen, Kran, Wasserturm, Arbeiter im Hintergrund, Pausenplatz.
 
+## v0.9.1 – Alles festgehalten für den nächsten Chat (24.12.2026, nur Doku)
+
+**Was**
+- Bild zu v0.9.0 im Ordner `entwuerfe/` abgelegt.
+- Tipps für zuverlässige Browser-Tests in `tests/README.md`.
+- README: was Tobias als Nächstes ausprobiert und womit der nächste Chat beginnt.
+
+**Warum**
+- Tobias macht in einem neuen Chat weiter. Alles dafür Nötige soll im Repo stehen.
+
+**Geprüft**
+- Am Spiel wurde nichts geändert, nur die Versionsnummer. Test auf Dateien und Lizenzen grün.
+
 ## v0.9.0 – Verständlicher spielen und automatisieren (24.12.2026)
 
 **Plan (freigegeben):** Ofen und Walze kosten mehr, das Spiel erklärt das Tragen. Beim Automatisieren sind Freischalten und Kaufen getrennt, Bänder bezahlt man beim Ziehen, Pfeile zeigen Eingang und Ausgang, angesetzte Bänder verbinden sich sauber, und Hinweise sagen, was fehlt. Spielstände laufen weiter.
@@ -20,7 +33,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - **Preise:** Ofen 20, 28, 36, 46 (vorher 15, 22, 28, 36). Walze 22, 30, 40, 50 (vorher 18, 26, 34, 42).
 - **Tragen:** „1 von 5 Blöcken“ unten links, „Noch einen Block dazunehmen“ an der nächsten Form, „Tisch voll: 1 von 1“ am Walzwerk.
 
-**Was: Automatisieren**
+**Was: Automatisieren** ([Bild](entwuerfe/v0.9.0-automatisieren.jpg))
 - **Freischalten und Kaufen getrennt.** Das „Förderband“ im Techbaum kostet 30 statt 65, dafür ist nichts mehr dabei. Die Meldung danach sagt, wo es Greifarme gibt. Der erste Greifarm kostet 28, jeder weitere 4 mehr.
 - **Bandstücke** kosten 1 Geld, bezahlt wird beim Ziehen. Der Preis steht dabei, fehlt Geld, steht da wie viel. Aufheben gibt alles zurück. Die Pakete mit 10 Stück beim Händler entfallen.
 - **Pfeile am Boden** (`src/regeln/anschluss.js`, `src/welt3d/wegweiser.js`): grün für hinein, orange für heraus, mit kleinem Schild. Hat ein Greifarm noch kein Band, zeigt der Pfeil genau dorthin. Beim Ziehen bleibt nur das Ziel stehen, zu dem die Ware passt. Beim Hinstellen steht dabei, was der Greifarm dort nimmt.
