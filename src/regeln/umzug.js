@@ -3,7 +3,7 @@
 
 import { BAUARTEN, GRENZE, STATIONEN, VOR_DEM_TURM } from '../daten/baustelle.js';
 import { BAND } from '../daten/werte.js';
-import { anlage, anlagen } from './anlagen.js';
+import { anlage, anlagen, versetze } from './anlagen.js';
 import { darfBand } from './ausbau.js';
 import { ARM_NAH, GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
@@ -11,17 +11,33 @@ import { ARM_WEIT, NIMMT, bandWeg, wegeVonArm } from './transport.js';
 
 const ALTES_WALZWERK = { x: 2.3, z: -1.3, b: 1.7, t: 1.2 };
 
-// Nur Plätze übernehmen, die es geben kann. Sonst steht die Anlage wieder am Anfangsplatz
-export function liesAnlagen(roh) {
+// Nur Plätze übernehmen, die es geben kann. Sonst steht die Anlage wieder am Anfangsplatz.
+// neu: Anlagen, die dieser Spielstand noch nicht kennt. Für sie sucht neueGeraete() einen Platz
+export function liesAnlagen(roh, neu = []) {
   const aus = {};
   for (const id of Object.keys(STATIONEN)) {
     const o = roh?.[id];
     if (!Number.isFinite(o?.x) || !Number.isFinite(o?.z) || ![0, 1, 2, 3].includes(o.dreh)) continue;
     if (o.x > GRENZE.x1 && o.x < GRENZE.x2 && o.z > GRENZE.z1 && o.z < GRENZE.z2) aus[id] = { x: o.x, z: o.z, dreh: o.dreh };
   }
-  const alle = Object.values(anlagen({ anlagen: aus }));
+  const alle = Object.values(anlagen({ anlagen: aus })).filter((a) => !neu.includes(a.schluessel));
   const zuNah = (a, b) => Math.abs(a.x - b.x) < (a.r ?? a.b / 2) + (b.r ?? b.b / 2) - 0.3 && Math.abs(a.z - b.z) < (a.r ?? a.t / 2) + (b.r ?? b.t / 2) - 0.3;
   return alle.some((a, i) => alle.slice(i + 1).some((b) => zuNah(a, b))) ? {} : aus;
+}
+
+// Ist der Platz für ein neues Gerät schon belegt, kommt es an den nächsten freien. Umräumen muss deswegen niemand
+export function neueGeraete(s, neu) {
+  const { figur } = s;
+  s.figur = { ...figur, x: 99 }; // steht nicht im Weg
+  for (const id of neu) {
+    const { x, z } = STATIONEN[id], baute = { art: id, anlage: id }, orte = [];
+    s.bau = { baute, dreh: 0 };
+    for (let a = GRENZE.x1; a <= GRENZE.x2; a += 0.5) for (let b = GRENZE.z1; b <= GRENZE.z2; b += 0.5) orte.push({ x: a, z: b, d: Math.hypot(a - x, b - z) });
+    const ort = passt(s, baute, x, z, 0) ? null : orte.sort((p, q) => p.d - q.d).find((p) => passt(s, baute, p.x, p.z, 0));
+    s.bau = null;
+    if (ort) versetze(s, id, { x: ort.x, z: ort.z, dreh: 0 });
+  }
+  s.figur = figur;
 }
 
 export function insLager(s, b) {

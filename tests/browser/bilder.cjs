@@ -92,6 +92,12 @@ const BILDER = {
   'tisch-voll': { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, walzwerk: { bloecke: 1, traeger: 1 } },
   'noch-ein-block': { hin: [-0.9, 0.17, -1.2], figur: { x: -0.9, z: -0.3 }, bauten: [f(1, -0.9, -1.2, 'fertig')], hand: { art: 'block', menge: 1 } },
   park: { hin: [8.2, 0.7, 5.2], figur: { x: 7.7, z: 2.6 }, staerke: { stufe: 2, xp: 0 } },
+  'park-ganz': { hin: [10.6, 0.9, 5.2], figur: { x: 9.6, z: 0.9 } },
+  laufband: { hin: [10.7, 0.62, 5.2], figur: { x: 10.7, z: 3.95 }, tempo: { stufe: 2, xp: 40 }, uebt: { ort: 7.05, nr: 7, serie: 6, sperre: 0, takt: 0.53 } },
+  'laufband-treffer': { hin: [10.7, 0.62, 5.2], figur: { x: 10.7, z: 3.95 }, tempo: { stufe: 1, xp: 12 }, uebt: { ort: 7.95, nr: 8, serie: 6, sperre: 0, takt: 0.53 }, drueckt: true },
+  glocke: { hin: [12.9, 1, 5.2], figur: { x: 12.9, z: 4.1 }, sprung: { stufe: 2, xp: 40 }, uebt: { kraft: 0.42, mitte: 0.7, breit: 0.2, serie: 3, sperre: 0 }, haelt: true },
+  'glocke-sprung': { hin: [12.9, 1, 5.2], figur: { x: 12.9, z: 4.1 }, sprung: { stufe: 2, xp: 40 }, uebt: { kraft: 0.7, mitte: 0.7, breit: 0.2, serie: 3, sperre: 0 }, haelt: true, springt: true },
+  'glocke-hoch': { hin: [12.9, 1, 5.2], figur: { x: 12.9, z: 4.1 }, sprung: { stufe: 5, xp: 0 } },
   trainieren: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 2, xp: 18 } },
   stemmen: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 4, xp: 40 }, stemmt: 'treffer' },
   daneben: { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 1, xp: 4 }, stemmt: 'daneben' },
@@ -138,7 +144,7 @@ const BILDER = {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, uebt, drueckt, haelt, springt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -170,6 +176,15 @@ const BILDER = {
           await seite.waitForFunction(() => window.__spiel.stand.uebung?.erfolg !== null);
           await seite.evaluate(() => { window.__spiel.tempo = 0.02; });
         }
+        const { uebt, drueckt, haelt, springt } = BILDER[name];
+        if (uebt) {
+          await seite.waitForFunction(() => !!window.__spiel.stand.uebung);
+          if (haelt) await seite.keyboard.down('e');
+          await seite.waitForTimeout(100);
+          await seite.evaluate((w) => { window.__spiel.tempo = 0.001; Object.assign(window.__spiel.stand.uebung, w); }, uebt);
+          if (drueckt) { await seite.keyboard.press('e', { delay: 60 }); await seite.evaluate(() => { window.__spiel.tempo = 0.02; }); }
+          if (springt) { await seite.keyboard.up('e'); await seite.waitForFunction(() => !!window.__spiel.stand.figur.luft); await seite.evaluate(() => { window.__spiel.tempo = 0.25; }); await seite.waitForFunction(() => window.__spiel.stand.figur.y > 0.7); await seite.evaluate(() => { window.__spiel.tempo = 0.01; }); }
+        }
         // Normal schnell, bis der Träger oben ankommt
         if (abgeben) { await seite.evaluate(() => { const s = window.__spiel; s.zeichnen = true; s.tempo = 1; }); await seite.keyboard.press('e', { delay: 60 }); await seite.waitForFunction(() => window.__spiel.feiert(), null, { timeout: 9000 }); await seite.waitForTimeout(100); }
         if (BILDER[name].setzt) { await seite.keyboard.press('e', { delay: 60 }); await seite.evaluate(() => { window.__spiel.tempo = 1; }); await halteAn(seite, '.turm-plus'); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
@@ -178,6 +193,7 @@ const BILDER = {
         if (plus) await seite.evaluate((n) => { window.__spiel.stand.platziert += n; }, plus);
         await t.foto(`szene-${name}`);
         if (BILDER[name].zahlen) console.log(`${name}:`, await seite.evaluate(() => { const z = window.__spiel.zahlen; return `${z.calls} Zeichenaufrufe, ${z.triangles} Dreiecke`; }));
+        if (haelt) await seite.keyboard.up('e');
         if (taste || zieh) await seite.keyboard.up(taste ?? 'e');
       } catch (e) { process.exitCode = 1; console.error(`Bild ${name}:`, e.message); }
     }

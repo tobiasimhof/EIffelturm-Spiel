@@ -9,7 +9,7 @@ import { abschnittVon } from './regeln/turmbau.js';
 import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, stelleHin, zielOrt } from './regeln/bauen.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, nimmZurueck, setzeAnfang } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
-import { ausgelernt } from './regeln/training.js';
+import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
 import { BAUARTEN } from './daten/baustelle.js';
 import { FIGUR } from './daten/werte.js';
@@ -132,6 +132,12 @@ const TON = {
   giessen: 'werfen', 'block-nehmen': 'blech', auflegen: 'blech', walzen: 'blech', 'traeger-nehmen': 'blech',
 };
 const KLICK_GILT = 0.25; // Sekunden: Ein Klick kurz vor der Station zählt noch
+const komma = (w) => w.toLocaleString('de-DE');
+const GELERNT = {
+  staerke: (stufe) => [`Stärke ${stufe}!`, `Du trägst jetzt ${stufe} Blöcke oder Träger auf einmal.`],
+  tempo: (stufe) => [`Tempo ${stufe}!`, `Du läufst jetzt ${Math.round((schneller(s) - 1) * 100)} % schneller als am Anfang.`],
+  sprung: (stufe) => [`Sprungkraft ${stufe}!`, `Du springst jetzt ${komma(sprunghoehe(s))} m hoch.${stufe === 3 ? ' Damit kommst du am Turm auf die Bretter mit rotem Rand.' : ''}`],
+};
 const RUFE = ['Sacrebleu!', 'Zut alors!', 'Oh là là!', 'Mon Dieu!'];
 let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0, ruf = 0;
 
@@ -139,8 +145,9 @@ let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0,
 let tipp = null; // { x, y, rest }: Stelle im Bild von -1 bis 1
 const nah = () => alleStationen(s).filter((st) => abstandZu(st, s.figur.x, s.figur.z).d < 1);
 function gemeint(haelt) {
-  // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert
-  const st = haelt && s.arbeit && nah().find((x) => x.schluessel === s.arbeit.schluessel);
+  // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert. Bei der Sprungglocke auch, während man ausholt und springt
+  const springt = s.uebung?.uebt === 'sprung' && (s.uebung.kraft !== null || s.figur.luft);
+  const st = haelt && s.arbeit ? nah().find((x) => x.schluessel === s.arbeit.schluessel) : springt && nah().find((x) => x.uebt === 'sprung');
   return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
 }
 
@@ -254,7 +261,7 @@ function spielzug(dt) {
   meldeEreignisse();
 
   schrittTon -= dt;
-  if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt; klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt'); }
+  if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt / schneller(s); klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
   const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
@@ -281,18 +288,22 @@ function meldeEreignisse() {
       anzeige.melde('5 Träger auf dem Tisch!', ['Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.']);
     }
     // Jeder Treffer in Folge klingt etwas höher
-    if (x.typ === 'gestemmt') {
+    if (x.typ === 'geuebt') {
+      const hoeher = Math.min(10, x.serie) * 0.06;
       if (x.treffer) anzeige.xpPlus(x.xp);
-      if (x.treffer) klang.spiele('blech', { hoehe: 0.8 + Math.min(10, x.serie) * 0.06, leiser: 0.9 });
-      else { klang.spiele('hammer', { hoehe: 0.6, leiser: 0.45 }); kamera.ruck(0.02); }
+      if (!x.treffer) { klang.spiele('hammer', { hoehe: 0.6, leiser: 0.45 }); kamera.ruck(0.02); }
+      else if (x.uebt === 'staerke') klang.spiele('blech', { hoehe: 0.8 + hoeher, leiser: 0.9 });
+      else if (x.uebt === 'tempo') klang.spiele('schrittHolz', { hoehe: 0.85 + hoeher, leiser: 1.6 });
+      else klang.spiele('glocke', { hoehe: 1.3 + hoeher, leiser: 0.45 });
     }
-    if (x.typ === 'staerker') {
+    if (x.typ === 'gelernt') {
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
-      anzeige.melde(`Stärke ${x.stufe}!`, [`Du trägst jetzt ${x.stufe} Blöcke oder Träger auf einmal.${ausgelernt(s) ? ' Mehr geht nicht.' : ''}`], 'gold');
+      const [titel, text] = GELERNT[x.uebt](x.stufe);
+      anzeige.melde(titel, [`${text}${ausgelernt(s, x.uebt) ? ' Mehr geht nicht.' : ''}`], 'gold');
       speichereStand(s);
     }
-    if (x.typ === 'zu-schwer') anzeige.melde('Mehr kannst du noch nicht tragen', ['Im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.']);
+    if (x.typ === 'zu-schwer') anzeige.melde('Mehr kannst du noch nicht tragen', ['An der Hantel im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.']);
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
@@ -320,13 +331,15 @@ function meldeEreignisse() {
     }
     if (x.typ === 'ebene') {
       klang.spiele('hinstellen');
-      if (x.nr === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.']);
+      if (x.nr === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
       else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.nr}.`]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
   }
 }
 
+// Auf dem Laufband wippt der Blick im Takt der Schritte mit
+const laufschritt = ({ laeuft }) => (!laeuft && s.uebung?.uebt === 'tempo' && s.uebung.serie ? { laeuft: true, schnell: FIGUR.schritt / s.uebung.takt } : { laeuft, schnell: schneller(s) });
 let vorher = performance.now(), bilder = 0, tempo = 1, zeichnen = true; // die Tests spulen vor und zeichnen nur für Fotos
 function bild(jetzt) {
   requestAnimationFrame(bild);
@@ -345,7 +358,7 @@ function bild(jetzt) {
   const naechster = naechsterSchritt(s), ort = bauOrt();
   if (zustand !== 'pause') {
     if (zustand === 'start') kamera.ueberblick(dt);
-    else kamera.folge(s.figur, dt, { laeuft: zug.laeuft, hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln });
+    else kamera.folge(s.figur, dt, { ...laufschritt(zug), hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln });
     welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel), am: naechster.am ?? null });
     if (zeichnen) welt.zeichne(kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);

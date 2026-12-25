@@ -2,7 +2,7 @@
 
 import { ABSCHNITTE } from '../daten/turm.js';
 import { VERSION } from '../version.js';
-import { ausgelernt, brauchtXp } from '../regeln/training.js';
+import { KOENNEN, ausgelernt, brauchtXp } from '../regeln/training.js';
 
 const el = (id) => document.getElementById(id);
 const dauer = (sek) => {
@@ -48,7 +48,7 @@ export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
       sicher = false;
       el('neu').textContent = 'Von vorn beginnen'; el('neu').classList.remove('warnung');
       el('gespeichert').textContent = 'Speichert auch von allein';
-      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${ABSCHNITTE.filter((a) => a.bis <= s.platziert).length} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld, Stärke ${s.staerke.stufe}${ausgelernt(s) ? '' : ` (${s.staerke.xp} von ${brauchtXp(s)} XP)`}`;
+      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${ABSCHNITTE.filter((a) => a.bis <= s.platziert).length} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld, ${Object.entries(KOENNEN).map(([was, name]) => `${name} ${s[was].stufe}${ausgelernt(s, was) ? '' : ` (${s[was].xp} von ${brauchtXp(s, was)} XP)`}`).join(', ')}`;
       el('menue').hidden = false;
       el('weiter').focus({ preventScroll: true });
     },

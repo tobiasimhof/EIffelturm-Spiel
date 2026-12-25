@@ -33,8 +33,8 @@ export function baueKamera() {
     federe(kraft) { nick = Math.min(0.4, kraft); },
 
     // figur.x und figur.z ist, wo man steht. hoehe: worauf man steht, zum Beispiel auf einem Förderband.
-    // luft: Man springt oder fällt. liegt: wie sehr man nach einem Sturz am Boden liegt (0 bis 1)
-    folge(figur, dt, { laeuft = false, hoehe = 0, luft = false, liegt = 0, wackeln = true } = {}) {
+    // luft: Man springt oder fällt. liegt: wie sehr man nach einem Sturz am Boden liegt (0 bis 1). schnell: Schritte im Vergleich zum normalen Tempo
+    folge(figur, dt, { laeuft = false, hoehe = 0, luft = false, liegt = 0, wackeln = true, schnell = 1 } = {}) {
       // Stufen nimmt der Blick weich, beim Springen und Fallen geht er genau mit
       if (letzte !== null && !luft && Math.abs(hoehe - letzte) < 0.5) versatz -= hoehe - letzte;
       letzte = hoehe;
@@ -43,7 +43,7 @@ export function baueKamera() {
       liegen = THREE.MathUtils.damp(liegen, liegt, 9, dt);
       const hoch = hoehe + versatz - nick * 0.5 - liegen * 0.55;
       schwung = THREE.MathUtils.damp(schwung, laeuft && !luft ? 1 : 0, 9, dt);
-      if (laeuft && !luft) takt += (dt * Math.PI) / FIGUR.schritt;
+      if (laeuft && !luft) takt += (dt * Math.PI * schnell) / FIGUR.schritt;
       stoss = THREE.MathUtils.damp(stoss, 0, 16, dt);
       auge.set(figur.x, FIGUR.auge + hoch, figur.z);
       const w = wackeln ? schwung : 0;

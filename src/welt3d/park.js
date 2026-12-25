@@ -1,4 +1,4 @@
-// Der Trainingspark: Podest mit Kugelhantel, Regal mit kleinen Hanteln und Schild.
+// Der Trainingspark: Podest mit Kugelhantel, Regal mit kleinen Hanteln und Schild. Daneben Laufband und Sprungglocke (geraete.js).
 // Man kommt von der Baustelle, deshalb zeigt alles dorthin (-z).
 
 import * as THREE from 'three';
@@ -8,6 +8,7 @@ import { kasten, rolle, kugel, modell, stoffEisen } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 import { hantel } from './dinge.js';
+import { laufband, sprungglocke } from './geraete.js';
 import { schild } from './haendler.js';
 
 const QUER = [0, 0, Math.PI / 2];
@@ -56,11 +57,16 @@ export function baueTrainingspark() {
   const gross = hantel();
   gross.position.set(0, 0.55, 0.24);
   gruppe.add(modell(holz), modell(eisen, stoffEisen), modell(wimpel), brett, gross, standschatten([[0, 0, st.b, st.t]]));
+  const weitere = { laufband: laufband(), glocke: sprungglocke() }, gruppen = { hantel: park };
+  for (const [id, o] of Object.entries(weitere)) { o.gruppe.rotation.y = Math.PI; gruppen[id] = new THREE.Group().add(o.gruppe); }
+  const alle = new THREE.Group().add(...Object.values(gruppen));
   return {
-    gruppe: park,
-    zeige(s) {
+    gruppe: alle, gruppen,
+    laeute: weitere.glocke.treffer,
+    zeige(s, dt) {
       gross.userData.stufe(tragkraft(s));
-      gross.visible = !s.uebung; // dann hat man sie in den Händen (haende.js)
+      gross.visible = s.uebung?.uebt !== 'staerke'; // dann hat man sie in den Händen (haende.js)
+      for (const o of Object.values(weitere)) o.zeige(s, dt);
     },
   };
 }

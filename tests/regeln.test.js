@@ -15,7 +15,7 @@ import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '
 import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
 import { EBENEN, GERUEST, HEUHAUFEN } from '../src/daten/geruest.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
-import { FIGUR, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
+import { FIGUR, SPRUNG, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
 const form = (s, i = 0) => alsStation(formen(s)[i]);
@@ -829,7 +829,7 @@ test('Speichern und Laden: alles bleibt erhalten', () => {
   Object.assign(s, { staerke: { stufe: 3, xp: 12 }, parkBis: 0, uebung: { phase: 1 } });
   const t = entpacke(packe(s));
   assert.equal(t.uebung, null, 'mitten im Stemmen geht es nicht weiter');
-  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft', 'baender', 'automatik', 'los', 'staerke', 'parkBis', 'anlagen']) assert.deepEqual(t[k], s[k], k);
+  for (const k of ['geld', 'platziert', 'spielzeit', 'hand', 'ofen', 'gekauft', 'baender', 'automatik', 'los', 'staerke', 'tempo', 'sprung', 'parkBis', 'anlagen']) assert.deepEqual(t[k], s[k], k);
   assert.deepEqual(t.bauten.map((b) => [b.art, b.x, b.z, b.zustand, b.traeger]), s.bauten.map((b) => [b.art, b.x, b.z, b.zustand, b.traeger]));
   assert.equal(t.bauten.find((b) => b.art === 'sammel').traeger, 7);
   assert.deepEqual([t.bau, t.lager.length, t.arbeit, t.ereignisse], [null, 1, null, []], 'was man gerade hinstellt, kommt ins Lager');
@@ -1071,7 +1071,7 @@ test('Springen: ein kleiner Hüpfer, in der Luft kein zweiter, Seil und Steinsoc
   laufe(s, 0, 0, DT, hindernisse, true);
   assert.ok(s.figur.luft && s.ereignisse.some((e) => e.typ === 'gesprungen'));
   for (let i = 0; i < 200 && s.figur.luft; i++) { laufe(s, 0, 0, DT, hindernisse, true); hoch = Math.max(hoch, s.figur.y); }
-  assert.ok(Math.abs(hoch - FIGUR.sprung) < 0.03, `Sprunghöhe ${hoch}`);
+  assert.ok(Math.abs(hoch - SPRUNG.hoch[0]) < 0.03, `Sprunghöhe ${hoch}`);
   assert.equal(s.ereignisse.filter((e) => e.typ === 'gesprungen').length, 1);
   assert.equal(s.liegt, 0, 'davon fällt man nicht hin');
   // Auf den Steinsockel kommt man nur springend
@@ -1142,7 +1142,7 @@ test('Abkürzung: Über die Bretter springt man bis auf den ersten Steg, das hoh
   assert.equal(s.figur.y, GERUEST[1].y);
   for (const e of GERUEST) for (const b of e.bretter) {
     const sprung = b.y - GERUEST[e.nr - 1].y;
-    if (b.schwer) assert.ok(sprung > FIGUR.sprung + FIGUR.stufe && sprung < 1.4, 'dafür braucht man mehr Sprungkraft');
+    if (b.schwer) assert.ok(sprung > SPRUNG.hoch[0] + FIGUR.stufe && sprung < SPRUNG.hoch.at(-1) + FIGUR.stufe, 'dafür braucht man mehr Sprungkraft');
   }
 });
 

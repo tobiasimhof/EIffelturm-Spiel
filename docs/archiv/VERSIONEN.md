@@ -4,11 +4,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.16.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen. Tobias möchte die Schritte 1 und 2 in einem Zug.
+**Stand: v0.8.0 bis v0.17.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
 
-1. **v0.17.0 – Laufband und Sprungkraft** im Trainingspark. Die Bretter mit rotem Rand am Turm warten schon darauf.
-2. **v0.18.0 – Kran** von Lager zu Lager.
-3. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+1. **v0.18.0 – Kran** von Lager zu Lager.
+2. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.17.0 – Laufband und Sprungglocke (25.12.2026)
+
+**Plan (Entscheidungen Nr. 103, 109 und 124):** Zur Stärke kommen Tempo und Sprungkraft, jeder Wert mit eigenem Level und einem anderen kleinen Spiel. Beides war erst sinnvoll, seit man auf den Turm steigt.
+
+**Was** ([Bild](entwuerfe/v0.17.0-laufband-und-sprungglocke.jpg))
+- **Laufband:** Fußspuren kommen im Takt angelaufen, bei jedem Schritt drückt man. Mit jedem Treffer wird das Band schneller, die Uhr am Griff zeigt es. Jede Stufe läuft man überall 8 % schneller.
+- **Sprungglocke:** E halten, im grünen Bereich loslassen. Man springt wirklich hoch und schlägt mit der Faust die Glocke an. Mit jeder Stufe hängt sie höher, von 0,65 auf 1,3 Einheiten. Ab Stufe 3 kommt man am Turm auf die Bretter mit rotem Rand.
+- **Menü:** zeigt alle drei Werte mit XP.
+- **Alte Spielstände:** Steht am Platz der neuen Geräte schon etwas, bekommen sie den nächsten freien. Nichts anderes rückt.
+
+**Folge:** Der Pfeiler dauert beim Bot 2,8 statt 3,2 Stunden, am Ende 6,2 statt 8 Sekunden je Träger.
+
+**Geprüft:** 79 Regel-Tests, davon 7 neue (Takt, verpasste Schritte, Stift, Lauftempo, Sprunghöhe, rote Bretter auf jeder Ebene mit jeder Stufe, alte Spielstände). Alle zehn Browser-Läufe, der neue bedient beide Geräte mit Taste und Stift. Bilder angesehen. Wie sich der Takt anfühlt und anhört, kann Claude nicht beurteilen.
 
 ## v0.16.0 – Sammelstation statt Seilzug (24.12.2026)
 

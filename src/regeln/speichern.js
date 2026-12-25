@@ -2,8 +2,8 @@
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
-import { insLager, liesAnlagen, seilzugWeg, zieheUm } from './umzug.js';
-import { HOECHSTENS, brauchtXp } from './training.js';
+import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
+import { HOECHSTENS, KOENNEN, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
@@ -15,6 +15,7 @@ import { GRENZE, BAUARTEN } from '../daten/baustelle.js';
 
 const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
+const NEU_MIT_17 = ['laufband', 'glocke']; // diese Anlagen gab es in älteren Spielständen noch nicht
 
 export function packe(s) {
   const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, liegt, ...stand } = s;
@@ -71,7 +72,8 @@ export function entpacke(text) {
   // Bis v0.9.1 trug man ohne Training bis zu 5 Stück. Wer schon automatisieren darf, behält das
   if (roh.staerke) s.staerke = { stufe: Math.max(1, ganz(roh.staerke.stufe, HOECHSTENS)), xp: 0 };
   else if (s.automatik) s.staerke.stufe = HOECHSTENS;
-  s.staerke.xp = Math.min(ganz(roh.staerke?.xp), Math.max(0, brauchtXp(s) - 1));
+  for (const was of ['tempo', 'sprung']) if (roh[was]) s[was].stufe = Math.max(1, ganz(roh[was].stufe, HOECHSTENS)); // gibt es seit v0.17.0
+  for (const was of Object.keys(KOENNEN)) s[was].xp = Math.min(ganz(roh[was]?.xp), Math.max(0, brauchtXp(s, was) - 1));
   s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
@@ -91,11 +93,13 @@ export function entpacke(text) {
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
-  s.anlagen = liesAnlagen(roh.anlagen);
+  const neu = roh.fassung >= 17 ? [] : NEU_MIT_17;
+  s.anlagen = liesAnlagen(roh.anlagen, neu);
   rueckeMaschinen(s);
   if (!(roh.fassung >= 16)) seilzugWeg(s, roh.anlagen?.seilzug);
   // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage
   if (!roh.anlagen) zieheUm(s);
+  neueGeraete(s, neu);
   // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
   for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
   for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);

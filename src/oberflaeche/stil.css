@@ -87,7 +87,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #tun-schlag .balken { position: relative; height: 12px; }
 #tun-schlag .balken i { background: #8a5a48; transition: width .07s linear; }
 #tun-schlag .balken::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--felder) - 2px), var(--eisen) calc(100% / var(--felder) - 2px) calc(100% / var(--felder))); opacity: .55; }
-/* Trainingspark: Der Zeiger läuft hin und her, getroffen wird im grünen Bereich */
+/* Trainingspark: Getroffen wird im grünen Bereich */
 #tun-uebung { position: relative; width: min(380px, 60vw); }
 #skala { position: relative; height: 34px; margin: 8px 0 7px; border: 2px solid var(--eisen); border-radius: 6px; background: var(--papier2); overflow: hidden; }
 #skala-gut { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #6f9f49 0 7px, #82b45a 7px 14px); box-shadow: 0 0 0 2px #45661f; }
@@ -96,6 +96,17 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #skala.treffer { background: #dcebc2; border-color: #45661f; }
 #skala.daneben { background: #f0c4b6; border-color: #a93522; }
 #skala.daneben #skala-zeiger { background: #a93522; }
+/* Laufband: Fußspuren statt Zeiger. Sprungglocke: Der Balken füllt sich bis zum Zeiger */
+#skala.tempo #skala-zeiger, #skala:not(.sprung) #skala-fuellung, #skala:not(.tempo) .spur { display: none; }
+#skala-fuellung { position: absolute; top: 0; bottom: 0; left: 0; background: #d9a441; }
+#skala.sprung #skala-gut { opacity: .82; }
+#skala.tempo #skala-wert { place-items: end center; font-size: 13px; padding-bottom: 1px; }
+.spur { position: absolute; width: 11px; height: 14px; margin-left: -5px; border-radius: 50% 50% 46% 46%; background: var(--tinte); rotate: 90deg; }
+.spur::after { content: ""; position: absolute; left: 2px; top: 15px; width: 7px; height: 6px; border-radius: 40%; background: inherit; }
+.spur.links { top: 1px; }
+.spur.rechts { bottom: 1px; }
+.spur.gut { background: #fffdf4; box-shadow: 0 0 0 2px #45661f; }
+.spur.vorbei:not(.gut) { opacity: .25; }
 .xp-plus { position: absolute; top: -66px; transform: translateX(-50%); padding: 3px 11px 4px; border-radius: 14px; background: #52702f; color: #fff; font: 700 19px/1.1 var(--kopf); white-space: nowrap; pointer-events: none; animation: xp-steigt .8s ease-out forwards; }
 @keyframes xp-steigt { 0% { opacity: 0; margin-top: 14px; } 15% { opacity: 1; } 65% { opacity: 1; } 100% { opacity: 0; margin-top: -16px; } }
 #tun-uebung .zeile { display: flex; justify-content: space-between; font-size: 14px; color: var(--tinte2); }

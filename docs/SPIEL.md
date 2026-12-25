@@ -141,26 +141,33 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit Kugelhanteln, wie Kraftmenschen sie um 1890 stemmten. Hier zählt XP statt Geld. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
+Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten: **Hantel** für die Stärke, **Laufband** für das Tempo und **Sprungglocke** für die Sprungkraft. Hier zählt XP statt Geld, jeder Wert hat sein eigenes Level von 1 bis 5. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
 
-- **Hantel stemmen:** Man geht mit freien Händen an die Hantel. Ein Zeiger läuft auf einem Balken hin und her und bleibt nie stehen. Drückt man im grünen Bereich, gibt es XP: „+2 XP“ blitzt kurz auf, und der nächste grüne Bereich ist sofort da. Daneben gibt es nichts, es geht aber auch nichts verloren.
-- **Der grüne Bereich** wird mit jedem Treffer in Folge schmaler und bringt mehr: 2 XP für die ersten drei Treffer, dann 3, 3, 4, 4 und ab dem achten 5. Wie viel er gerade bringt, steht darin. Nach einem Fehler ist er wieder breit und bringt 2. Er springt an eine andere Stelle, aber nie direkt unter den Zeiger. Wer weggeht, fängt wieder mit dem breiten an, die XP bleiben.
-- **Wildes Drücken lohnt sich nicht:** Nach einem Fehler zählt gut eine halbe Sekunde lang kein Klick.
-- **Mit dem Stift** zählt der Moment, in dem er aufsetzt.
-- **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zum Park. Danach drängt es nicht weiter.
-- **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht von der Stärke ab.
+**Für alle drei gilt**
+- Man geht mit freien Händen an das Gerät, dann beginnt es von selbst. Nichts bleibt stehen.
+- Im grünen Bereich gibt es XP, „+2 XP“ blitzt kurz auf. Daneben gibt es nichts, es geht aber auch nichts verloren. Wie viel der nächste Treffer bringt, steht im grünen Bereich.
+- Mit jedem Treffer in Folge wird es schwerer und bringt mehr. Nach einem Fehler ist es wieder leicht. Wer weggeht, fängt wieder leicht an, die XP bleiben.
+- Wildes Drücken lohnt sich nicht: Nach einem Fehler zählt gut eine halbe Sekunde lang kein Klick.
+- Mit dem Stift zählt der Moment, in dem er aufsetzt.
+- Jedes Gerät lässt sich mit Q umstellen.
 
-| Stärke | trägt | XP dafür | so lange dauert es ungefähr |
+| Gerät | So geht es | Was schwerer wird | Was es bringt |
 |---|---|---|---|
-| 1 | 1 | am Anfang | |
-| 2 | 2 | 80 | 25 s |
-| 3 | 3 | 105 | 32 s |
-| 4 | 4 | 140 | 41 s |
-| 5 | 5 | 180 | 52 s |
+| **Hantel** | Ein Zeiger läuft auf einem Balken hin und her. Drücken, wenn er im grünen Bereich ist. | Der Bereich wird schmaler und springt an eine andere Stelle. | Jede Stufe trägt einen Block oder Träger mehr: 1 bis 5. |
+| **Laufband** | Fußspuren kommen im Takt angelaufen. Bei jedem Schritt drücken, wenn eine Spur im grünen Bereich ist. | Das Band wird schneller, bis gut zwei Schritte je Sekunde. Wer einen Schritt verpasst, läuft wieder langsam. | Jede Stufe läuft man 8 % schneller, auf Stufe 5 also 32 %. |
+| **Sprungglocke** | E halten, die Kraft steigt. Im grünen Bereich loslassen, dann springt man wirklich und schlägt die Glocke an. | Der Bereich wird schmaler. | Man springt 0,65, 0,8, 0,95, 1,1 und 1,3 Einheiten hoch. Ab Stufe 3 kommt man auf die Bretter mit rotem Rand. |
 
-Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe dauert rund 1,3-mal so lang wie die vorige.
+| Stufe | XP dafür | Hantel | Laufband | Sprungglocke |
+|---|---|---|---|---|
+| 2 | 80 | 11 s | 16 s | 19 s |
+| 3 | 105 | 12 s | 16 s | 19 s |
+| 4 | 140 | 16 s | 21 s | 24 s |
+| 5 | 180 | 21 s | 27 s | 35 s |
 
-**Als Nächstes für den Park (v0.17.0):** ein Laufband für das **Tempo** und für die **Sprungkraft** eine Stelle, an der man irgendwo hinüberspringen muss. Jeder Wert bekommt sein eigenes Level. Am Turm gibt es schon Bretter mit rotem Rand, die man erst mit mehr Sprungkraft erreicht.
+So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neun von zehn Mal trifft, braucht 25, 32, 41 und 52 Sekunden.
+
+- **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zur Hantel. Steht die erste Treppe, sagt es, wo man schneller und höher wird. Danach drängt es nicht weiter.
+- **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht vom Training ab.
 
 ## Streik
 
@@ -203,9 +210,9 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 
 ### Springen, Abkürzen, Stürzen
 
-- Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch. Von Ebene zu Ebene sind es gut 2,2.
+- Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch, mit voller Sprungkraft 1,3. Von Ebene zu Ebene sind es gut 2,2.
 - **Landen** kann man auf Treppe, Stegen, Brettern, Steinsockeln, Heuhaufen und auf den Trägern selbst. Ofen, Walzwerk, Formen und Händlerstände bleiben Hindernisse.
-- **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst mit mehr Sprungkraft (kommt mit v0.17.0).
+- **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst ab Sprungkraft 3.
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
 - In den drei **Heuhaufen** landet man ohne Pause, auch von ganz oben.
 
@@ -218,7 +225,7 @@ Die Zeiten gelten für jemanden, der etwa neun von zehn Mal trifft. Jede Stufe d
 3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler gibt es sie schon.
 4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
-6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal, gibt es schon).
+6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal). Alle drei trainiert man im Park.
 
 Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Was übernehmen später Arbeiter? Idee von Tobias: Wenn sich die vier Pfeiler verbinden, vielleicht ein **Aufzug in der Mitte**.
 
@@ -242,9 +249,9 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.16.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er trainiert, sobald die Walze mehr schafft, als er trägt: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später einmal 10. Der ganze Pfeiler steht nach 3,2 Stunden. Die Fabrik liefert genug, die Zeit geht jetzt ins Hochtragen: 5 bis 8 Sekunden je Träger. Ganz ohne Training dauern 400 Träger 96 Minuten. Alles zusammen kostet rund 3.570 Geld (mit einer Sammelstation), der Pfeiler bringt mit allen Prämien 4.456.
+- **Gemessen in v0.17.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später einmal gut 8. Der ganze Pfeiler steht nach 2,8 Stunden (ohne Laufband 3,2). Die Fabrik liefert genug, die Zeit geht jetzt ins Hochtragen: am Ende 6,2 Sekunden je Träger (ohne Laufband 8). Ganz ohne Training dauern 400 Träger 96 Minuten. Alles zusammen kostet rund 3.570 Geld (mit einer Sammelstation), der Pfeiler bringt mit allen Prämien 4.456.
 - **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2.
-- **Noch offen:** Seit es keinen Seilzug mehr gibt, ist das Tragen der Engpass. Tempo (v0.17.0) und Kran (v0.18.0) sollen das lösen.
+- **Noch offen:** Seit es keinen Seilzug mehr gibt, ist das Tragen der Engpass. Das Laufband hilft schon, der Kran (v0.18.0) soll den Rest lösen.
 
 ## Vergleichsspiele
 
@@ -285,7 +292,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Poliermaschine, Laufband und Sprungstrecke, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- **Fehlt noch:** Poliermaschine, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**

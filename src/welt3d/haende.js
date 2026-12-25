@@ -182,10 +182,15 @@ export function baueHaende(traegerGeo) {
   stange.scale.setScalar(0.8);
   hanteln.add(hl, hr, stange);
 
+  // Leere Fäuste: Auf dem Laufband schwingen sie mit, an der Sprungglocke holt man damit Schwung
+  const faeuste = neu('faeuste'), fl = arm(1), fr = arm(-1);
+  faeuste.add(fl, fr);
+
   // Eigene Stoffe: Dieselben in zwei Szenen mit verschiedenem Licht müsste die Grafikkarte jedes Mal umrechnen
   const eigene = new Map([[stoff, stoffHand], [stoffEisen, stoffHandEisen]]);
   szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
 
+  let kraft = 0, faustHoch = 0; // wie weit man zum Sprung ausholt, und wie hoch die Faust beim Sprung ist
   let hub = 9, geschafft = false, hoch = 0; // seit wann die Hantel hochgeht, ob ganz, und wie hoch sie gerade ist
   let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;
   const wechsel = (name) => { for (const [n, a] of Object.entries(alle)) a.gruppe.visible = n === name || (name === 'werkzeug' && n === 'behaelter'); zeigt = name; };
@@ -205,7 +210,7 @@ export function baueHaende(traegerGeo) {
       // Kurz woanders hinschauen heißt noch nicht, dass man mit dem Losschlagen aufhört
       haufenRest = haufen ? 0.4 : haufenRest - dt;
       const schlaegt = haufenRest > 0, last = art === 'erz' || art === 'kohle';
-      const soll = arbeitet ? 'kurbel' : s.uebung ? 'hantel' : art && !last ? art : last && k.hol === 5 && !schlaegt ? 'karre' : 'werkzeug';
+      const soll = arbeitet ? 'kurbel' : s.uebung ? (s.uebung.uebt === 'staerke' ? 'hantel' : 'faeuste') : art && !last ? art : last && k.hol === 5 && !schlaegt ? 'karre' : 'werkzeug';
       // Wechseln: Hände kurz nach unten aus dem Bild, dann mit dem Neuen wieder hoch
       if (zeigt === null) wechsel(soll);
       tief = zeigt === soll ? Math.max(0, tief - dt * 6.5) : Math.min(1, tief + dt * 9);
@@ -253,6 +258,15 @@ export function baueHaende(traegerGeo) {
         stange.position.set(0, hy, hz); stange.rotation.z = kippt;
         stange.userData.stufe(tragkraft(s));
         for (const [o, seite, ellbogen] of [[hl, 1, LINKS], [hr, -1, RECHTS]]) setze(o, y.set(seite * 0.104, hy + seite * kippt * 0.104, hz).clone(), z.copy(ellbogen).add(x.set(0, hoch * 0.6, 0)).clone(), QUER);
+      } else if (zeigt === 'faeuste') {
+        const u = s.uebung, rennt = u?.uebt === 'tempo' ? Math.min(1, 0.45 + u.serie * 0.08) : 0, takt = (u?.ort ?? 0) * Math.PI;
+        kraft = THREE.MathUtils.damp(kraft, u?.kraft ?? 0, u?.kraft == null ? 16 : 30, dt);
+        faustHoch = THREE.MathUtils.damp(faustHoch, u?.uebt === 'sprung' && u.erfolg && s.figur.luft ? 1 : 0, 11, dt);
+        for (const [o, seite, ellbogen] of [[fl, 1, LINKS], [fr, -1, RECHTS]]) {
+          const vor = Math.cos(takt) * seite * rennt, faust = seite < 0 ? faustHoch : 0;
+          y.set(seite * (0.31 - Math.max(0, vor) * 0.05 - faust * 0.2), -0.185 + vor * 0.075 - kraft * 0.13 + faust * 0.33, 0.43 + vor * 0.07 - kraft * 0.12 + faust * 0.1);
+          setze(o, y.clone(), z.copy(ellbogen).add(x.set(0, faust * 0.3, 0)).clone(), QUER);
+        }
       } else if (zeigt === 'traeger') { if (menge) lang.forEach((o, i) => { o.visible = i < menge; }); }
       else {
         dreh += dt * 4;

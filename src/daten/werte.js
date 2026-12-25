@@ -30,15 +30,40 @@ export const ANFANG = {
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
 export const TRAINING = {
-  staerke: [80, 105, 140, 180], // XP bis zur nächsten Stufe
-  treffer: [2, 2, 2, 3, 3, 4, 4, 5], // XP für den ersten, zweiten, dritten … Treffer in Folge, danach immer so viel wie der letzte. Daneben gibt es nichts.
+  xp: [80, 105, 140, 180], // XP bis zur nächsten Stufe, für Stärke, Tempo und Sprungkraft gleich
+  sperre: 0.6, // Sekunden nach einem Fehler, in denen kein Klick zählt. Es läuft weiter
+  anfang: 0.3, // Sekunden am Anfang, in denen noch kein Klick zählt
+};
+// treffer: XP für den ersten, zweiten, dritten … Treffer in Folge, danach immer so viel wie der letzte. Daneben gibt es nichts.
+// Hantel: Der Zeiger läuft hin und her, geklickt wird im grünen Bereich
+export const HANTEL = {
+  treffer: [2, 2, 2, 3, 3, 4, 4, 5],
   tempo: 0.85, // so viel der Skala schafft der Zeiger je Sekunde
   breit: 0.3, // Anteil der Skala, der am Anfang grün ist
   kleiner: 0.88, // so viel davon bleibt nach jedem Treffer
   schmal: 0.12, // schmaler wird er nicht
   voraus: [0.42, 0.7], // so weit läuft der Zeiger bis zur Mitte des nächsten grünen Bereichs
-  sperre: 0.6, // Sekunden nach einem Fehler, in denen kein Klick zählt. Der Zeiger läuft weiter.
-  anfang: 0.3, // Sekunden am Anfang, in denen noch kein Klick zählt
+};
+// Laufband: Fußspuren kommen im Takt angelaufen, geklickt wird, wenn eine im grünen Bereich ist
+export const LAUFBAND = {
+  treffer: [1, 1, 1, 1, 2, 2, 2, 2, 2, 3],
+  takt: 0.82, // Sekunden von Schritt zu Schritt
+  schneller: 0.93, // so viel davon bleibt nach jedem Treffer
+  kuerzester: 0.45, // schneller wird es nicht
+  breit: 0.2, // so weit vor und nach dem Schritt zählt der Klick, als Anteil des Takts
+  abstand: 0.32, // von Spur zu Spur, als Anteil der Skala
+  ziel: 0.2, // dort liegt der grüne Bereich
+  spaet: 0.2, // Sekunden: So lange kann der Stift den Klick noch nachreichen
+  bringt: 0.08, // so viel schneller läuft man mit jeder Stufe
+};
+// Sprungglocke: halten, die Kraft steigt, im grünen Bereich loslassen
+export const SPRUNG = {
+  treffer: [4, 4, 5, 5, 6, 7, 8, 9],
+  dauer: 1.15, // Sekunden bis zur vollen Kraft
+  breit: 0.24, kleiner: 0.9, schmal: 0.11, // wie bei der Hantel
+  mitte: [0.45, 0.86], // dazwischen liegt die Mitte des grünen Bereichs
+  daneben: 0.12, // so hoch hüpft man, wenn es nicht klappt
+  hoch: [0.65, 0.8, 0.95, 1.1, 1.3], // so hoch springt man auf jeder Stufe. Die Bretter mit rotem Rand liegen 1,1 hoch
 };
 
 // Förderbänder
@@ -61,12 +86,11 @@ export const GELD = {
 };
 
 export const FIGUR = {
-  tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß)
+  tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß). Auf dem Laufband wird es mehr
   radius: 0.24,
   auge: 0.84, // Augenhöhe
   schritt: 0.29, // Sekunden je Schritt, für Ton und Wippen
   reichweite: 0.75, // so nah muss man am Rand einer Station stehen
-  sprung: 0.65, // so hoch springt man
   schwere: 11, // so schnell fällt man (Einheiten je Sekunde, jede Sekunde mehr)
   fallHoechstens: 16,
   stufe: 0.22, // so hohe Stufen steigt man einfach hinauf

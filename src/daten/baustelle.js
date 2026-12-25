@@ -14,7 +14,10 @@ const AM_ANFANG = {
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  hantel: { art: 'hantel', name: 'Trainingspark', wen: 'den Trainingspark', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
+  // Der Trainingspark. uebt: was man dort trainiert
+  hantel: { art: 'geraet', uebt: 'staerke', name: 'Hantel', wen: 'die Hantel', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
+  laufband: { art: 'geraet', uebt: 'tempo', name: 'Laufband', wen: 'das Laufband', x: 10.7, z: 5.2, b: 1.1, t: 1.9, h: 1 },
+  glocke: { art: 'geraet', uebt: 'sprung', name: 'Sprungglocke', wen: 'die Sprungglocke', x: 12.9, z: 5.2, b: 1.6, t: 1.2, h: 1 },
 };
 
 // Um so viele Vierteldrehungen gedreht (gegen den Uhrzeigersinn, von oben gesehen)
