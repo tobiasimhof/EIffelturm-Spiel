@@ -8,7 +8,8 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `bauen.js`: Formen, Maschinen und ganze Anlagen hinstellen und umstellen
 - `abgeben.js`: ins Lager legen, verkaufen, im Lager wechseln
 - `einrasten.js`: in einer Linie, am Förderband und genau gegenüber, Hilfslinien
-- `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, reihum umladen
+- `netz.js`: welches Band, welcher Abzweig und welcher Greifarm wohin führt, dazu die Hinweise, was noch fehlt
+- `transport.js`: Förderbänder und Greifarme: verlegen, abzweigen, aufheben, fahren, gleichmäßig verteilen
 - `aufhaengen.js`: wo oben am Steg eine Sammelstation oder ein Kran hängen kann
 - `kran.js`: Kräne: welche Stationen sie verbinden, wo der Haken ist, heben
 - `rinne.js`: Gießrinne: wo sie anfängt, wie Äste zusammenhängen, welche Formen daneben stehen, wie das Eisen fließt

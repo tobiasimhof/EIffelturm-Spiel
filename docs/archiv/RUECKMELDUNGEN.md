@@ -2,6 +2,19 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.21.0 bis v0.23.0, erster Eindruck
+
+- **Bänder lassen sich nicht teilen:** Tobias will mit einer Fabrik beide Pfeiler beliefern, später alle vier. Ein neues Band verbindet sich aber nicht mit der Seite eines anderen. Auch ein Greifarm mit zwei Bändern geht nicht: Am zweiten steht „Hier fehlt ein Greifarm“, obwohl dort einer steht.
+- **Arbeiter:** Drei gekauft, zwei Kühler und einen Monteur. Dass am zweiten Pfeiler sofort von allein gebaut wird, macht direkt Spaß und ist ein großer Schub.
+
+**Nachgestellt:** Ein Greifarm kennt je Maschine nur ein Ziel, das nächste Band. Bänder können zusammenlaufen, aber nicht auseinander.
+
+**Zum Plan für v0.24.0:** Bänder sollen in drei Richtungen abzweigen, zum Beispiel nach Norden, Westen, Süden und Osten, damit alles gerade bleibt. Ein Greifarm je Walzwerk reicht Tobias. Dann lohnt sich ein zweites Walzwerk, statt den Ausstoß an einem zu erhöhen.
+
+**Ziel für den nächsten Schritt:** Arbeiter und Automatisieren bringen jetzt mehr Fortschritt. Mit vier Pfeilern, an denen man überall bauen kann, reicht der Ausstoß nicht mehr für alle. Dann braucht man mehr Öfen und Walzwerke.
+
+**Daraus wurde:** v0.24.0, Entscheidungen Nr. 185 bis 189. Das OK zum Bauen und Veröffentlichen lag vor.
+
 ## 25.12.2026 – zu v0.20.0 und Fragerunde zu Pfeiler 2 und Arbeitern
 
 - **v0.20.0:** Das Bauen läuft viel besser, und alles ist wieder flüssig. Ohne den Bohlenweg lassen sich die Bänder viel sauberer legen. Das Einrasten am Förderband war eine gute Entscheidung.

@@ -4,11 +4,29 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.23.0 sind fertig. Tobias testet jetzt v0.21.0 bis v0.23.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
+**Stand: v0.8.0 bis v0.24.0 sind fertig. Tobias testet jetzt v0.21.0 bis v0.24.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 189.
 
-1. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
+1. **v0.25.0 – Vier Pfeiler, mehr Fabrik (Plan kommt noch, dann OK von Tobias):** Die letzten zwei Pfeiler öffnen sich zusammen mit der ganzen Fläche dazwischen, gebaut wird an mehreren gleichzeitig. Eine Fabrik reicht dann nicht mehr für alle, deshalb kommen weitere Öfen und Walzwerke. Anhaltspunkte aus v0.24.0: Ein Greifarm am Walzwerk schafft ohne Arbeiter 30 Träger je Minute, mit dem besten Greifarmführer dreimal so viel, ein Band 142.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.24.0 – Bänder abzweigen (25.12.2026)
+
+**Plan:** Eine Fabrik soll beide Pfeiler beliefern können, später alle vier. Bisher konnten Bänder zusammenlaufen, aber nicht auseinander, und ein Greifarm kannte nur ein Band. Tobias' Vorgaben: bis zu drei Richtungen, immer gerade, und nur ein Greifarm je Walzwerk.
+
+**Was** ([Bild](entwuerfe/v0.24.0-abzweig.jpg))
+- **Abzweigen** mit B auf jedem Bandstück, auch mitten beim Legen, mit Maus, Tastatur und Stift. Am Abzweig geht der Rand auf, dort liegt eine Drehscheibe, und Pfeile zeigen in jede Richtung.
+- **Verteilen:** Jede Station bekommt gleich viel, auch bei mehreren Abzweigen hintereinander. Volle und unfertige Äste werden übersprungen.
+- **Greifarm:** belädt alle Bänder abwechselnd, die bei ihm anfangen. „Hier fehlt ein Greifarm“ steht dort nicht mehr zu Unrecht.
+- **Je Walzwerk nur ein Greifarm.** Beim Hinstellen steht dabei, warum es nicht geht. Ein zweiter aus einem älteren Spielstand hält an und erklärt es auf einem Schild.
+- **Ältere Spielstände:** Was dicht neben einem anderen Band anfängt und keinen Greifarm hat, wird beim Laden zum Abzweig.
+- **Genauer zeigen:** Bei Bändern zählt jetzt das Stück, das man sieht, und nicht mehr der Boden dahinter.
+- **Behoben:** Auf dem Weg zum zweiten Pfeiler war die grüne Vorschau beim Bandlegen unsichtbar.
+- **Aufbau:** Wer mit wem verbunden ist, steht jetzt in `src/regeln/netz.js`. Ein Ast ist ein eigenes Band und merkt sich, von welchem Stück er abgeht.
+
+**Gemessen** (ohne Arbeiter, Träger je Minute): ein Greifarm mit zwei Bändern 15 und 15 statt 30 und 0, ein Abzweig 15 und 15, 14 Stationen an einem Band je 2,1 bis 2,2. Den Weg für ein Band zu suchen geht etwa dreimal so schnell wie vorher.
+
+**Geprüft:** 137 Regel-Tests, neu `abzweig` (drei Richtungen, vier Stationen hintereinander, volle und lose Äste, Aufheben, Laden, 40 zufällige Netze ohne Verlust). 16 Browser-Läufe, neu `abzweig` mit Maus, Tastatur und Stift. Bilder angesehen. `band` zeigt jetzt auf die Oberseite des Bands statt auf den Boden darunter.
 
 ## v0.23.0 – Streik (25.12.2026)
 

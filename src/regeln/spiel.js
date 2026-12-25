@@ -11,10 +11,10 @@ import { BERUFE } from '../daten/arbeiter.js';
 import { anlage, offeneAnlagen } from './anlagen.js';
 import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
-import { GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
+import { EIN_ARM, GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
-import { laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
+import { armZuviel, laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
 import { ausgelernt, hoechstens, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
 import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
 import { ebeneVon } from './klettern.js';
@@ -58,7 +58,7 @@ export function neuesSpiel() {
     lager: [], // gekauft, aber noch nicht hingestellt
     freiBauen: false, // Formen rasten beim Hinstellen in einer Linie ein. true: ausgeschaltet
     bau: null, // was man gerade hinstellt: { baute, dreh, alt }
-    baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }], rinne: true bei einer Gießrinne }
+    baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }], ab: [x, z] bei einem Abzweig, rinne: true bei einer Gießrinne }
     bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null, band: das Band, das dort endet, rinne }
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
@@ -296,6 +296,7 @@ export function hinweisAn(s, st) {
   if (st.art === 'ruehrmaschine') return 'Startet den Ofen von allein';
   if (st.art === 'greifarm') {
     const wege = wegeVonArm(s, st.baute);
+    if (armZuviel(s, st.baute)) return `${EIN_ARM}. Zweig sein Band ab: Taste B`;
     if (!wege.length && ohneSammel(s, st.baute)) return 'Für Träger braucht er eine Sammelstation (Händler für Werkzeuge)';
     return wege.length ? `Greifarm: lädt ${nimmtWas(wege.map((w) => w.von.art))} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
   }
@@ -416,7 +417,7 @@ export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
   if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau vorn oder ${pfeilerBei(s.figur.x) ? 'rechts' : 'links'} über das Seil am Steg` };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
-  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an oder zweig von einer Rinne ab') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
+  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an oder zweig von einer Rinne ab') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : s.baender.some((b) => !b.rinne) ? 'Fang neu an oder zweig von einem Band ab' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
   if (fertig(s)) return { ziel: null, text: 'Beide Pfeiler stehen! Bald geht es weiter.' };
