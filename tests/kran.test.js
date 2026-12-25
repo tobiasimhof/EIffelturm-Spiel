@@ -10,7 +10,8 @@ import { bandZelle } from '../src/regeln/transport.js';
 import { kaufe } from '../src/regeln/ausbau.js';
 import { laufe } from '../src/regeln/klettern.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
-import { EBENEN, GERUEST } from '../src/daten/geruest.js';
+import { EBENEN, GERUEST, STEGE_JE, ebeneNr } from '../src/daten/geruest.js';
+import { TURMTEILE } from '../src/daten/turm.js';
 import { KRAN } from '../src/daten/werte.js';
 
 const UNTEN = { x: 2, z: -3.75, dreh: 0 }, MAST = { x: 2.85, z: -4.95, dreh: 0 };
@@ -100,8 +101,9 @@ test('Aufhängen: nur vorn und links am Steg, nur Sammelstation und Kran, und de
     for (const st of [vorn, links]) for (const b of GERUEST[e].bretter) { const o = alsStation({ ...sammel, ...st }); assert.ok(Math.abs(o.x - (b.x1 + b.x2) / 2) > (o.b + b.x2 - b.x1) / 2 || Math.abs(o.z - (b.z1 + b.z2) / 2) > (o.t + b.z2 - b.z1) / 2); }
   }
   assert.equal(warumNicht(s, { art: 'form' }, 2.1, -5.74, 0, 1), 'Das geht nur unten am Boden');
-  const hoch = stelleAmSteg(8, 'kran', 10, -14);
-  assert.equal(warumNicht(s, kran, hoch.x, hoch.z, 0, 8), 'Höher geht es nicht mehr');
+  const ganz = spiel(TURMTEILE.length), hoch = stelleAmSteg(ebeneNr(0, STEGE_JE), 'kran', 8, -21);
+  assert.equal(warumNicht(ganz, kran, hoch.x, hoch.z, hoch.dreh, hoch.ebene), 'Höher geht es nicht mehr');
+  assert.ok(passt(ganz, kran, stelleAmSteg(8, 'kran', 11, -13.5).x, stelleAmSteg(8, 'kran', 11, -13.5).z, 0, 8), 'auf Höhe der Etage schon');
   const noch = stelleAmSteg(5, 'sammel', 6.4, -10.7);
   assert.equal(warumNicht({ ...s, platziert: 700 }, sammel, noch.x, noch.z, 0, 5), 'So hoch reicht der Turm noch nicht');
   // Am Boden: nicht unter den Steg, und nicht unter eine hängende Station

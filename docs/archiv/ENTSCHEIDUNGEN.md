@@ -244,3 +244,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 238 | 25.12.2026 | Träger bekommen neue Nummern immer hinten angehängt, die alten bleiben gleich. Dasselbe gilt für neue Ebenen. | So passen alle Spielstände ohne Umrechnen. |
 | 239 | 25.12.2026 | Unter dem Boden der Etage darf kein Kran stehen, sein Mast hätte dort keinen Platz. Das gilt schon, bevor sie fertig ist. | Sonst würde ein Kran später vom Boden eingeschlossen. |
 | 240 | 25.12.2026 | Das Loch in der Mitte ist 10 × 10 Einheiten groß. | Dort soll der Aufzug mit zwei Kabinen hinein (Nr. 230). |
+| 241 | 25.12.2026 | Von der ersten zur zweiten Etage sind es je Pfeiler glatt 1.000 Träger in 16 Abschnitten, zusammen 2.000 Geld Prämie. | Dasselbe Verhältnis wie bisher, rund 3 Geld je Träger. |
+| 242 | 25.12.2026 | Über der ersten Etage stehen alle Treppen außen neben dem Steg. | Der Pfeiler ist dort steiler, über dem unteren Steg ist kein Platz mehr für eine Treppe. |
+| 243 | 25.12.2026 | Die Treppen über der Etage liegen so, dass links jede vierte Ebene ganz frei bleibt und auf Höhe der Etage alles hängen bleiben kann, was schon hängt. | Ein Kran hebt höchstens 4 Ebenen. So passen der nächste Kran und die nächste Sammelstation immer hin. |
+| 244 | 25.12.2026 | Bis zu 16 Kräne gibt es, sobald die erste Etage ganz steht, nicht schon vorher. | Vorher gibt es oben nichts zu heben, und so kommt mit der Etage etwas Neues. |
+| 245 | 25.12.2026 | Die zweite Etage selbst (der Boden, der die Pfeiler dort verbindet) ist noch nicht dabei. | v0.33.0 baut nur die Pfeiler bis auf ihre Höhe. Wie es dort weitergeht, gehört zu den Fragen zum Aufzug. |
+| 246 | 25.12.2026 | Träger am Turm werden 4 Meter früher vereinfacht gezeichnet. | Oben stehen vier Pfeiler dicht beisammen. So bleibt es am Tablet eher flüssig, und man sieht keinen Unterschied. |

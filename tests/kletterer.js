@@ -1,6 +1,6 @@
 // Wie der Test-Bot am Turm läuft: Treppen hinauf, auf den Stegen herum, mit einem Sprung wieder hinunter
 
-import { GERUEST } from '../src/daten/geruest.js';
+import { GERUEST, ersteEbene } from '../src/daten/geruest.js';
 import { SOCKEL, pfeilerBei } from '../src/daten/baustelle.js';
 import { alleHindernisse } from '../src/regeln/bauen.js';
 import { ebeneVon, stehtEbene } from '../src/regeln/klettern.js';
@@ -58,7 +58,7 @@ export function kletterpunkt(s, am, hindernisse) {
     return { x: f.x, z: f.z + 1, springt: true };
   }
   const { stufe } = GERUEST[am.ebene];
-  if (stufe > e.stufe) { const t = GERUEST[nr ? ueber : am.ebene - stufe + 1].treppe; return ueberTreppe(f, t.fuss, t.kopf, e.bahn, treppe, hindernisse); }
+  if (stufe > e.stufe) { const t = GERUEST[nr ? ueber : ersteEbene(GERUEST[am.ebene].pfeiler)].treppe; return ueberTreppe(f, t.fuss, t.kopf, e.bahn, treppe, hindernisse); }
   if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[ueber].treppe.fuss); // erst ganz hinunter
   if (stufe < e.stufe) return ueberTreppe(f, e.treppe.kopf, e.treppe.fuss, e.bahn, false, hindernisse);
   if (nr) return aufSteg(f, e.bahn, am);

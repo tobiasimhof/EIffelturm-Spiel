@@ -10,6 +10,7 @@ import { genauigkeit, teilLage, traegerEinfach, traegerFern, traegerWeit } from 
 
 const LEUCHTET = 2.6; // Sekunden
 const SCHEIBE = 3; // Meter
+const FRUEHER = 4; // Meter: Träger werden etwas früher einfach gezeichnet als das Gerüst. Oben stehen alle vier Pfeiler dicht beisammen
 
 function sockelSteine(x, z) {
   return [
@@ -108,7 +109,7 @@ export function baueTurm(traegerGeo) {
       stand = s;
       for (const o of scheiben) {
         const { center, radius } = o.boundingSphere;
-        o.geometry = formen[genauigkeit(center.distanceTo(p.copy(s.figur)) - radius, formen.indexOf(o.geometry))];
+        o.geometry = formen[genauigkeit(center.distanceTo(p.copy(s.figur)) - radius + FRUEHER, formen.indexOf(o.geometry))];
       }
       for (const f of fluege) {
         f.t += dt / 0.3;

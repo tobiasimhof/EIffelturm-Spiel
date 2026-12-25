@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { amPfeiler, istHinten, istRechts } from '../daten/baustelle.js';
-import { DICK, EBENEN, ETAGENBODEN, GERUEST, HEUHAUFEN, ersteEbene } from '../daten/geruest.js';
+import { DICK, ETAGENBODEN, ETAGENSTEG, GERUEST, HEUHAUFEN } from '../daten/geruest.js';
 import { ALLE_PFEILER, ETAGE, schnitt } from '../daten/turm.js';
 import { holz } from '../regeln/klettern.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
@@ -141,7 +141,7 @@ function bodenAlsModell(e_, stufe, z) {
 
 export function baueGeruest() {
   const gruppe = new THREE.Group(), z = zufallsquelle(44), heu = [190, 26, 0].map(heuhaufen), schatten = standschatten(HEU.map((h) => [h.x, h.z, h.r * 2, h.r * 2]));
-  const vorlagen = GERUEST.slice(1, EBENEN + 1).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
+  const vorlagen = GERUEST.filter((e_) => e_.nr && !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
   const boeden = ETAGENBODEN.filter((e_) => !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => bodenAlsModell(e_, stufe, z)));
   const zeigeStufe = (x, s, neu) => {
     const [mx, my, mz] = x.mitte;
@@ -161,8 +161,8 @@ export function baueGeruest() {
       return { o, e: e_, da: 0, genau: 0, halb: 4, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
     };
     const ebenen = [
-      ...GERUEST.slice(ersteEbene(p), ersteEbene(p) + EBENEN).map((e_, i) => neu(e_, vorlagen[i], e_.aussen)),
-      ...ETAGENBODEN.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, boeden[i], GERUEST[ersteEbene(p) + EBENEN - 1].aussen)),
+      ...GERUEST.filter((e_) => e_.nr && e_.pfeiler === p).map((e_, i) => neu(e_, vorlagen[i], e_.aussen)),
+      ...ETAGENBODEN.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, boeden[i], GERUEST[ETAGENSTEG(p)].aussen)),
     ];
     return { g, stroh, ebenen, offen: [() => true, zweiterOffen, alleOffen, alleOffen][p] };
   });

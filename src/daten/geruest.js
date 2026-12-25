@@ -4,12 +4,15 @@
 // Der Pfeiler neigt sich nach rechts hinten. Vorn und links liegt jeder Steg deshalb weiter innen als der darunter,
 // rechts und hinten weiter außen. Die Treppen laufen im Kreis: vorn, rechts, hinten, links und wieder vorn.
 //
-// Der oberste Steg liegt auf Höhe der ersten Etage. Ihr Boden schließt rechts und hinten daran an und wächst Feld für Feld (ETAGENBODEN).
+// Der achte Steg liegt auf Höhe der ersten Etage. Ihr Boden schließt rechts und hinten daran an und wächst Feld für Feld (ETAGENBODEN).
+// Darüber geht es genauso weiter bis zur zweiten Etage. Dort neigt sich der Pfeiler weniger, vorn und links stehen die Treppen deshalb
+// außen neben dem Steg, und man läuft dicht am Turm.
 
 import { PFEILERZAHL, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
 import { ABSCHNITTE, ETAGE, JE_PFEILER, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
 
-export const EBENEN = 8; // so viele Stege hat jeder Pfeiler
+export const EBENEN = 8; // so viele Stege hat jeder Pfeiler bis zur ersten Etage
+export const STEGE_JE = 16; // und so viele im Ganzen
 const BREIT = 1; // Breite der Stege
 const TREPPE = 0.62, TREPPE_AUSSEN = 0.9; // Breite der Treppen über einem Steg und außen daneben
 const STEIL = 0.745; // Höhe je Länge einer Treppe
@@ -40,39 +43,45 @@ function rahmen(nr) {
 
 function baue() {
   const ebenen = [{ nr: 0, y: 0, ab: 0, flaechen: [], seile: [], bretter: [], haengt: [], treppe: null }];
-  for (let nr = 1; nr <= EBENEN; nr++) ebenen.push({ ...rahmen(nr), ab: STUECK_AB[2 * nr], flaechen: [], seile: [], bretter: [], haengt: [], treppe: null });
+  for (let nr = 1; nr <= STEGE_JE; nr++) ebenen.push({ ...rahmen(nr), ab: STUECK_AB[2 * nr], flaechen: [], seile: [], bretter: [], haengt: [], treppe: null });
   const luecken = ebenen.map(() => [[], [], [], []]); // wo das Seil offen ist
+  const daneben = ebenen.map(() => [[], [], [], []]); // wo außen am Steg eine Treppe nach oben steht
 
-  for (let nr = 1; nr <= EBENEN; nr++) {
+  for (let nr = 1; nr <= STEGE_JE; nr++) {
     const e = ebenen[nr], unten = ebenen[nr - 1], { innen: a, aussen: b, y } = e;
     e.flaechen.push({ x1: b.x1, x2: b.x2, z1: a.z2, z2: b.z2, y }, { x1: b.x1, x2: b.x2, z1: b.z1, z2: a.z1, y }, { x1: b.x1, x2: a.x1, z1: a.z1, z2: a.z2, y }, { x1: a.x2, x2: b.x2, z1: a.z1, z2: a.z2, y });
 
     // Die Treppe von der Ebene darunter
-    const i = (nr - 1) % 4, n = aussenBei(b, i), ende = laengs(b, i)[1], oben = ende - PODEST, start = oben - (y - unten.y) / STEIL;
-    const breite = vorneOderLinks(i) ? TREPPE : TREPPE_AUSSEN;
-    e.treppe = { seite: i, ...flaeche(i, [n, n + breite], [start, oben], unten.y), y1: unten.y, y2: y, start: ort(i, 0, start), richtung: SEITEN[i].d, fuss: ort(i, n + breite / 2, start - 0.4), kopf: ort(i, n + breite / 2, oben + 0.4) };
-    e.flaechen.push(flaeche(i, [n, n + breite], [oben, ende], y, { podest: true }));
-    luecken[nr][i].push([oben - 0.42, ende]);
-    e.seile.push({ i, n: [n + breite, n + breite], d: [oben, ende], y }, { i, n: [n, n + breite], d: [ende, ende], y });
+    // Von der Etage geht es rechts weiter: Dort steht sie auf ihrem Boden, und vorn und links bleibt Platz für Kräne
+    const hoch2 = nr > EBENEN, i = (hoch2 ? nr : nr - 1) % 4, n = aussenBei(b, i), ende = laengs(b, i)[1], oben = ende - PODEST, start = oben - (y - unten.y) / STEIL;
+    // aussen: Sie steht neben dem unteren Steg, von n1 an. Liegt der obere Steg weiter innen, reicht sein Podest bis dorthin
+    const aussen = hoch2 || !vorneOderLinks(i), breite = aussen ? TREPPE_AUSSEN : TREPPE, rand = nr > 1 ? aussenBei(unten.aussen, i) : n, n1 = aussen ? Math.max(n, rand) : n;
+    e.treppe = { seite: i, ...flaeche(i, [n1, n1 + breite], [start, oben], unten.y), y1: unten.y, y2: y, start: ort(i, 0, start), richtung: SEITEN[i].d, fuss: ort(i, n1 + breite / 2, start - 0.4), kopf: ort(i, n1 + breite / 2, oben + 0.4) };
+    e.flaechen.push(flaeche(i, [n, n1 + breite], [oben, ende], y, { podest: true }));
+    luecken[nr][i].push([oben - 0.42, ende]); // schon von der letzten Stufe kommt man auf den Steg
+    e.seile.push({ i, n: [n1 + breite, n1 + breite], d: [oben, ende], y }, { i, n: [n, n1 + breite], d: [ende, ende], y });
+    if (n1 > n) { e.flaechen.push(flaeche(i, [n, n1], [oben - 0.42, oben], y, { podest: true })); e.seile.push({ i, n: [n, n1], d: [oben - 0.42, oben - 0.42], y }); }
+    if (hoch2) daneben[nr - 1][i].push([start - PODEST - 0.3, ende]);
     if (nr > 1) {
       const stufen = 6, hoch = (y - unten.y) / stufen, lang = (oben - start) / stufen;
       // Das Seil an der Treppe steigt in Stufen mit
       for (let k = 0; k < stufen; k++) {
         const d = [start + k * lang, start + (k + 1) * lang], h = unten.y + (k + 0.5) * hoch;
-        if (k < stufen - 1) e.seile.push({ i, n: [n, n], d, y: h, schraeg: hoch });
-        if (!vorneOderLinks(i)) e.seile.push({ i, n: [n + breite, n + breite], d, y: h, schraeg: hoch });
+        if (k < stufen - 1) e.seile.push({ i, n: [n1, n1], d, y: h, schraeg: hoch });
+        if (aussen) e.seile.push({ i, n: [n1 + breite, n1 + breite], d, y: h, schraeg: hoch });
       }
-      // Rechts und hinten liegt die Treppe außerhalb des unteren Stegs: ein Podest führt hinüber
-      if (!vorneOderLinks(i)) {
-        const rand = aussenBei(unten.aussen, i), d = [start - PODEST, start];
-        e.flaechen.push(flaeche(i, [rand, n + breite], d, unten.y, { podest: true }));
+      // Liegt die Treppe außerhalb des unteren Stegs, führt ein Podest hinüber. Auf der Etage ist dort schon Boden
+      if (aussen && nr !== EBENEN + 1) {
+        const d = [start - PODEST, start];
+        e.flaechen.push(flaeche(i, [rand, n1 + breite], d, unten.y, { podest: true }));
         luecken[nr - 1][i].push(d);
-        e.seile.push({ i, n: [n + breite, n + breite], d, y: unten.y }, { i, n: [rand, n + breite], d: [d[0], d[0]], y: unten.y }, { i, n: [rand, n], d: [start, start], y: unten.y });
+        e.seile.push({ i, n: [n1 + breite, n1 + breite], d, y: unten.y }, { i, n: [rand, n1 + breite], d: [d[0], d[0]], y: unten.y });
+        if (n1 > rand) e.seile.push({ i, n: [rand, n1], d: [start, start], y: unten.y });
       }
     }
 
     // Abkürzung vorn links: Bretter, über die man hinaufspringt. Von Ebene zu Ebene abwechselnd nach rechts und links
-    const vorn = aussenBei(b, 0), [links] = laengs(b, 0), hoch = y - unten.y, anzahl = Math.ceil(hoch / 0.62) - 1, hin = nr % 2 ? 1 : -1;
+    const vorn = aussenBei(b, 0), [links] = laengs(b, 0), hoch = y - unten.y, anzahl = Math.ceil(hoch / 0.62) - 1, hin = nr % 2 || (hoch2 && !i) ? 1 : -1; // das niedrigste nicht vor eine Treppe
     const erstes = links + (hin > 0 ? 0.45 : 0.45 + 0.62 * anzahl);
     for (let k = 1; k <= anzahl; k++) {
       if (nr === 1 && k === 1) continue; // hier springt man vom Steinsockel ab
@@ -82,7 +91,7 @@ function baue() {
     const letztes = erstes + hin * 0.62 * (anzahl - 1);
     luecken[nr][0].push([letztes - 0.5 + Math.min(0, hin * 0.4), letztes + 0.5 + Math.max(0, hin * 0.4)]);
     // Links eine schwierige: nur ein Brett, dafür so hoch, dass man mehr Sprungkraft braucht
-    if (nr % 2 && nr > 1 && nr - 1 !== 3 && nr - 1 !== 7) {
+    if (nr % 2 && nr > 1 && i !== 3) {
       const l = aussenBei(b, 3), d = laengs(b, 3)[1] - 2;
       e.bretter.push(flaeche(3, [l, l + 0.46], [d - 0.35, d + 0.35], unten.y + hoch / 2, { schwer: true }));
       luecken[nr][3].push([d - 0.5, d + 0.5]);
@@ -90,19 +99,19 @@ function baue() {
   }
 
   // Die Seile außen an den Stegen, unterbrochen an Treppen und Abkürzungen
-  for (let nr = 1; nr <= EBENEN; nr++) for (let i = 0; i < 4; i++) {
+  for (let nr = 1; nr <= STEGE_JE; nr++) for (let i = 0; i < 4; i++) {
     const e = ebenen[nr], n = aussenBei(e.aussen, i);
     let [d, bis] = laengs(e.aussen, i);
     for (const [v, b] of [...luecken[nr][i].sort((p, q) => p[0] - q[0]), [bis, bis]]) {
-      // Ganz oben geht es rechts und hinten auf der Etage weiter
-      if (v - d > 0.1 && (nr < EBENEN || vorneOderLinks(i))) e.seile.push({ i, n: [n, n], d: [d, v], y: e.y });
+      // Der achte geht rechts und hinten auf der Etage weiter
+      if (v - d > 0.1 && (nr !== EBENEN || vorneOderLinks(i))) e.seile.push({ i, n: [n, n], d: [d, v], y: e.y });
       d = Math.max(d, b);
     }
   }
   // Freie Strecken, an denen eine Sammelstation oder ein Kran außen am Steg hängen kann. Nur vorn und links:
   // Rechts und hinten ragt der nächste Steg darüber hinaus, dort käme kein Kranseil vorbei
-  for (let nr = 1; nr <= EBENEN; nr++) for (const [i, dreh] of [[0, 0], [3, 3]]) {
-    const e = ebenen[nr], belegt = [...luecken[nr][i], ...e.bretter.filter((b) => !!b.schwer === (i === 3)).map((b) => [laengs(b, i)[0] - 0.3, laengs(b, i)[1] + 0.3])];
+  for (let nr = 1; nr <= STEGE_JE; nr++) for (const [i, dreh] of [[0, 0], [3, 3]]) {
+    const e = ebenen[nr], belegt = [...luecken[nr][i], ...daneben[nr][i], ...e.bretter.filter((b) => !!b.schwer === (i === 3)).map((b) => [laengs(b, i)[0] - 0.3, laengs(b, i)[1] + 0.3])];
     let [d, bis] = laengs(e.aussen, i);
     if (e.treppe.seite === i) belegt.push([laengs(e.treppe, i)[0] - 0.3, bis]);
     for (const [v, b] of [...belegt.sort((p, q) => p[0] - q[0]), [bis, bis]]) {
@@ -112,10 +121,10 @@ function baue() {
   }
   for (const e of ebenen) e.seile = e.seile.map(({ i, n, d, y, schraeg = 0 }) => { const f = flaeche(i, n, d, y); return { ...f, von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg }; });
 
-  // Die Linie, auf der man rundherum läuft: an den Treppen außen vorbei
-  for (let nr = 1; nr <= EBENEN; nr++) {
+  // Die Linie, auf der man rundherum läuft: an den Treppen außen vorbei. Ab der Etage innen, unter dem nächsten Steg
+  for (let nr = 1; nr <= STEGE_JE; nr++) {
     const e = ebenen[nr], mitte = [0, 1, 2, 3].map((i) => aussenBei(e.aussen, i) - BREIT / 2);
-    if (nr < EBENEN) for (const i of [0, 3]) mitte[i] = (aussenBei(e.aussen, i) + aussenBei(ebenen[nr + 1].aussen, i) + TREPPE) / 2;
+    if (nr < STEGE_JE) for (const i of [0, 3]) mitte[i] = ((nr < EBENEN ? aussenBei(e.aussen, i) + TREPPE : aussenBei(e.innen, i)) + aussenBei(ebenen[nr + 1].aussen, i)) / 2;
     e.bahn = { x1: -mitte[3], x2: mitte[1], z1: -mitte[2], z2: mitte[0] };
     e.amTurm = { x1: e.innen.x1 - 0.3, x2: e.innen.x2 + 0.3, z1: e.innen.z1 - 0.3, z2: e.innen.z2 + 0.3 }; // dicht an der Innenkante, zum Einsetzen
   }
@@ -135,15 +144,16 @@ function gespiegelt(e, p) {
     treppe: { ...rechteck(t), start: punkt(t.start), richtung: [istRechts(p) ? -t.richtung[0] : t.richtung[0], istHinten(p) ? -t.richtung[1] : t.richtung[1]], fuss: punkt(t.fuss), kopf: punkt(t.kopf) },
   };
 }
-// Ebene 0 ist der Boden, 1 bis 8 sind die Stege am ersten Pfeiler, 9 bis 16 die am zweiten und so weiter.
+// Ebene 0 ist der Boden, 1 bis 8 sind die Stege am ersten Pfeiler bis zur ersten Etage, 9 bis 16 die am zweiten und so weiter.
+// Die über der Etage stehen dahinter: 33 bis 40 am ersten Pfeiler, 41 bis 48 am zweiten. So behält jede ihre Nummer, auch in alten Spielständen.
 // ab: steht, sobald an diesem Pfeiler so viele Teile sitzen. treppe, flaechen, seile und bretter kommen mit ihr dazu.
 // haengt: freie Strecken außen am Steg (von und bis entlang der Seite i, n: die Kante)
 // pfeiler: 0 bis 3. stufe: der wievielte Steg an diesem Pfeiler. unter: die Ebene darunter, ueber: die darüber (null: keine)
 const [BODEN, ...STEGE] = baue();
-export const GERUEST = [BODEN, ...Array.from({ length: PFEILERZAHL }, (_, p) => STEGE.map((e) => ({ ...gespiegelt(e, p), pfeiler: p }))).flat()]
-  .map((e, nr) => (nr ? { ...e, stufe: (nr - 1) % EBENEN + 1, unter: nr % EBENEN === 1 ? 0 : nr - 1, ueber: nr % EBENEN ? nr + 1 : null } : { ...e, stufe: 0 }));
-GERUEST.forEach((e, nr) => { e.nr = nr; });
-export const ebeneNr = (p, stufe) => (stufe ? p * EBENEN + stufe : 0); // der wievielte Steg an diesem Pfeiler → Nummer der Ebene
+// der wievielte Steg an diesem Pfeiler → Nummer der Ebene
+export const ebeneNr = (p, stufe) => (!stufe ? 0 : stufe <= EBENEN ? p * EBENEN + stufe : PFEILERZAHL * EBENEN + p * (STEGE_JE - EBENEN) + stufe - EBENEN);
+export const GERUEST = [{ ...BODEN, stufe: 0 }];
+for (let p = 0; p < PFEILERZAHL; p++) for (const e of STEGE) { const stufe = e.nr, nr = ebeneNr(p, stufe); GERUEST[nr] = { ...gespiegelt(e, p), nr, pfeiler: p, stufe, unter: ebeneNr(p, stufe - 1), ueber: stufe < STEGE_JE ? ebeneNr(p, stufe + 1) : null }; }
 export const ersteEbene = (p) => ebeneNr(p, 1);
 export const ETAGENSTEG = (p) => ebeneNr(p, EBENEN); // dieser Steg gehört zur ersten Etage
 // Welche Ebene kommt über dieser? Vom Boden aus hängt das davon ab, an welchem Pfeiler man ist
@@ -169,13 +179,13 @@ export const FREIHALTEN = [...Array.from({ length: PFEILERZAHL }, (_, p) => erst
 export const nachbarVon = (p, arm) => (arm ? p ^ 2 : p ^ 1); // Arm 0 führt nach rechts oder links hinüber, Arm 1 nach hinten oder vorn
 const FELD_VOLL = ABSCHNITTE.filter((a) => !a.pfeiler && a.davor >= JE_PFEILER && a.voll <= JE_PFEILER + 250).map((a) => a.voll);
 function etagenboden(p) {
-  const { innen, aussen, bahn, y } = GERUEST[EBENEN], { x, z } = schnitt(y), L = ETAGE.lang / ETAGE.felder, aus = [], VOLL = FELD_VOLL.at(-1);
+  const { innen, aussen, y } = GERUEST[EBENEN], { x, z } = schnitt(y), L = ETAGE.lang / ETAGE.felder, aus = [], VOLL = FELD_VOLL.at(-1);
   // Wie weit der Boden quer reicht (außen, zur Mitte hin), und wo er am Steg anfängt
   const quer = [-(aussen.z2 - z), z - aussen.z1], start = aussen.x2 - x - ETAGE.halb;
   const kasten = (arm, l, q, h) => { const [xa, za] = amArm(arm, l[0], q[0]), [xb, zb] = amArm(arm, l[1], q[1]); return { x1: Math.min(xa, xb), x2: Math.max(xa, xb), z1: Math.min(za, zb), z2: Math.max(za, zb), y: h }; };
   const seil = (arm, l, q) => ({ ...kasten(arm, l, q, y), von: amArm(arm, l[0], q[0]), bis: amArm(arm, l[1], q[1]), schraeg: 0 });
   const neu = (ab, bis, teil) => aus.push({ pfeiler: p, ab, bis, y, flaechen: [], seile: [], bretter: [], treppe: null, ...teil });
-  const beide = (f) => [0, 1].flatMap(f), mitte = z - (bahn.z1 + bahn.z2) / 2, bohle = [mitte - 0.6, mitte + 0.6];
+  const beide = (f) => [0, 1].flatMap(f), mitte = z - (aussen.z1 + aussen.z2) / 2, bohle = [mitte - 0.6, mitte + 0.6];
   // Ein Seil schließt den Rand ab, bis das nächste Feld fertig ist. Kommt vom Nachbarn schon ein Bohlensteg herüber, ist es dort offen
   const rand = (ab, bis, l) => {
     neu(ab, bis, { seile: beide((arm) => [seil(arm, [l, l], [quer[0], bohle[0]]), seil(arm, [l, l], [bohle[1], quer[1]])]) });

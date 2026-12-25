@@ -72,7 +72,7 @@ export const ANGEBOT = [
     text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Er reicht rundum und leert alle Formen in seinem Kreis der Reihe nach. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd. Aus jedem Walzwerk nimmt nur einer.', tipp: 'Beim Hinstellen siehst du den Kreis am Boden. Stell ihn zwischen zwei Formen, dann bedient er gleich beide. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
   { id: 'sammel', bei: 'werkzeuge', name: 'Sammelstation', preis: 25, teurer: 5, hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'sammel', hilft: ['tragen'],
     text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Mit einem Kran kannst du sie auch oben an einen Steg hängen.' },
-  { id: 'kran', bei: 'werkzeuge', name: 'Kran', preis: 90, teurer: 20, mitPfeiler: [3, 4], hoechstens: 8, spaeter: true, braucht: ['plan-kran'], bringt: 'kran', hilft: ['tragen'],
+  { id: 'kran', bei: 'werkzeuge', name: 'Kran', preis: 90, teurer: 20, mitPfeiler: [3, 4, 8, 8, 8], hoechstens: 16, spaeter: true, braucht: ['plan-kran'], bringt: 'kran', hilft: ['tragen'],
     text: 'Hebt Träger von einer Sammelstation zu einer anderen, die höher am Turm hängt. Oben nimmst du sie dir und läufst nicht mehr jedes Mal hinunter.', tipp: 'Stell ihn außen an einen Pfeiler, neben eine Sammelstation. Dann häng eine zweite darüber an den Steg: hinaufgehen, Taste Q.' },
 
   // Händler für Upgrades: der Techbaum
@@ -121,7 +121,7 @@ export const ANGEBOT = [
   { id: 'kran-2', bei: 'upgrades', spalte: 'kran', name: 'Hoher Mast', preis: 100, spaeter: true, braucht: ['plan-kran'], wirkt: { hebt: 3 }, hilft: ['tragen'],
     text: 'Der Mast wächst, sobald weiter oben eine Sammelstation hängt. Das gilt für alle deine Kräne.', neu: 'Kräne heben 3 Ebenen hoch' },
   { id: 'kran-3', bei: 'upgrades', spalte: 'kran', name: 'Riesenmast', preis: 140, spaeter: true, braucht: ['kran-2'], wirkt: { hebt: 4 }, hilft: ['tragen'],
-    text: 'Noch höher trägt ein Mast sich nicht. Für die obersten Ebenen hängst du einen zweiten Kran an den Steg, der dort weiterhebt.', neu: 'Kräne heben 4 Ebenen hoch' },
+    text: 'Noch höher trägt ein Mast sich nicht. Weiter oben hängst du den nächsten Kran an den Steg, der dort weiterhebt.', neu: 'Kräne heben 4 Ebenen hoch' },
   { id: 'winde', bei: 'upgrades', spalte: 'kran', name: 'Dampfwinde', preis: 120, spaeter: true, braucht: ['plan-kran'], wirkt: { last: 20 }, hilft: ['tragen'],
     text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel auf einmal.', neu: 'Kräne heben 20 Träger auf einmal' },
   { id: 'lehre-2', bei: 'upgrades', spalte: 'lehre', name: 'Zweiter Lehrplatz', preis: 250, arbeiter: true, wirkt: { lehre: 2 }, hilft: [],

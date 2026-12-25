@@ -126,7 +126,7 @@ Auf der Baustelle stehen drei Händler. Den für Arbeiter gibt es erst, wenn 500
 | Weiteres Walzwerk | 400, 700, 1.000 | der erste fertige Pfeiler, für das dritte und vierte der zweite |
 | Greifarm | 28, jeder weitere 4 mehr. Höchstens 30, siehe oben | „Förderband“ |
 | Sammelstation | 25, jede weitere 5 mehr, höchstens 30 | „Förderband“ |
-| Kran | 90, jeder weitere 20 mehr. Höchstens 3, mit dem ersten fertigen Pfeiler 4, mit dem zweiten 8 | Bauplan |
+| Kran | 90, jeder weitere 20 mehr. Höchstens 3, mit dem ersten fertigen Pfeiler 4, mit dem zweiten 8, mit der ersten Etage 16 | Bauplan |
 
 Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
 
@@ -262,10 +262,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel sind alle vier Pfeiler und die erste Etage**, zusammen 7.000 Träger: 1.500 je Pfeiler vom Boden bis zur Etage und 250 je Pfeiler für seinen Teil der Etage. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etage liegt gut 18 Einheiten hoch) und steht an seinem endgültigen Platz.
-- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter.
+- **Im Spiel sind alle vier Pfeiler bis auf Höhe der zweiten Etage und die erste Etage**, zusammen 11.000 Träger. Je Pfeiler sind das 1.500 vom Boden bis zur ersten Etage, 250 für seinen Teil der Etage und 1.000 weiter hinauf. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etagen liegen gut 18 und 37 Einheiten hoch) und steht an seinem endgültigen Platz.
+- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter: erst mit der Etage, dann hinauf bis zur zweiten.
 - **Man baut an dem Pfeiler, bei dem man steht.** Wechseln darf man jederzeit. Jeder Pfeiler hat seinen eigenen Bauabschnitt und seine eigenen Prämien. **Monteure** bauen an dem Pfeiler, an dem ihre Sammelstation steht.
-- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld, und bis zur zweiten Etage 16, zusammen 3.000 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 
 ### Die erste Etage
@@ -276,6 +276,13 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - In der Mitte bleibt ein Loch, 10 × 10 Einheiten groß. Dort ist Platz für den Aufzug.
 - Unter dem Etagenboden hat kein Kranmast Platz. Kräne und Sammelstationen hängen weiter außen an den Stegen.
 
+### Weiter bis zur zweiten Etage
+
+- Sobald die erste Etage ganz steht, wachsen **alle vier Pfeiler gleichzeitig** weiter: je 1.000 Träger, schlanker gebaut als unten, mit einem großen Kreuz auf jeder Seite.
+- Die Treppen gehen vom Boden der Etage aus hinauf, **8 weitere Ebenen** je Pfeiler. Oben stehen die Pfeiler nur noch gut 6 Einheiten auseinander. Die Mitte bleibt frei.
+- **Kräne auf Kräne:** Auf Höhe der Etage hängt man die nächsten außen an den Steg. Mit dem höchsten Mast reicht einer von dort 4 Ebenen hinauf, der nächste bis ganz nach oben. Dafür darf man jetzt 16 haben. Links ist auf jeder vierten Ebene durchgehend Platz.
+- Von unten zu bauen lohnt sich oben nicht: Ein Monteur schafft mit einer Station 4 Ebenen tiefer weniger als halb so viel wie mit einer in der Nähe.
+
 ### Träger einsetzen
 
 - Man schaut mit einem Träger in der Hand irgendwo in die **weiße Struktur** und klickt. Der Träger rastet an der nächsten passenden Stelle ein, genaues Zielen ist nicht nötig. Die Stelle leuchtet vorher orange.
@@ -285,9 +292,9 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ### Treppe und Stege
 
-- Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
+- Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen bis zur ersten Etage und 8 darüber, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
 - Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
-- Der oberste Steg liegt auf Höhe der ersten Etage und geht in ihren Boden über.
+- Der achte Steg liegt auf Höhe der ersten Etage und geht in ihren Boden über.
 - Ist der Pfeiler fertig, bleibt die Treppe stehen. Die Pfeiler sind Spiegelbilder voneinander, Treppe und Bretter also auch. Aufhängen kann man immer an den beiden Seiten, die nach außen zeigen: bei den vorderen vorn und an der Seite, bei den hinteren zur Seine hin und an der Seite.
 
 ### Springen, Abkürzen, Stürzen
@@ -315,9 +322,8 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Bis zur zweiten Etage:** alle vier gleichzeitig weiter hinauf (4 × 1.000 Träger, 8 neue Ebenen, bis zu 16 Kräne).
-2. **Aufzug in der Mitte** (v0.34.0, noch in Klärung): eine Kabine für die Figur ab dem Boden, eine für Träger ab der ersten Etage. Dort laufen Bänder von allen vier Pfeilern zusammen, oben auf der Baustelle wieder auseinander. Freischaltbar, sobald alle vier Pfeiler fertig sind. Bauplan 500, kaufen 1.000.
-3. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
+1. **Aufzug in der Mitte** (v0.34.0, noch in Klärung): eine Kabine für die Figur ab dem Boden, eine für Träger ab der ersten Etage. Dort laufen Bänder von allen vier Pfeilern zusammen, oben auf der Baustelle wieder auseinander. Freischaltbar, sobald alle vier Pfeiler fertig sind. Bauplan 500, kaufen 1.000.
+2. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
 
 ## Balance
 
@@ -334,6 +340,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Drittes Feld, 4 Abschnitte | 70 bis 100 | 125 bis 130 |
 | Viertes Feld, 4 Abschnitte | 52 bis 96 | 130, 130, 150 und zum Schluss 250 |
 | Erste Etage, 5 Felder | je 50 | 90, 95, 95, 100, 120 |
+| Bis zur zweiten Etage, 16 Abschnitte | 26 bis 96 | 100 bis 140 und zum Schluss 250 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.
