@@ -10,7 +10,7 @@ import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
-import { abschnittVon } from '../regeln/turmbau.js';
+import { abschnittVon, alleOffen, gebautBis, jePfeiler, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -116,14 +116,18 @@ export function baueAnzeige() {
     // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
-      const a = abschnittVon(s), p = a?.pfeiler ?? PFEILERNAME.length - 1;
+      const a = abschnittVon(s), p = a?.pfeiler ?? PFEILERNAME.length - 1, bis = gebautBis(s, p);
       setze('pfeiler', `Pfeiler ${p + 1}:`);
-      setze('traeger', `${ZAHL(s.platziert - p * JE_PFEILER)} / ${ZAHL(JE_PFEILER)}`);
+      setze('traeger', `${ZAHL(jePfeiler(s)[p])} / ${ZAHL(JE_PFEILER)}`);
       setze('abschnitt', a ? a.name : 'Alle Abschnitte');
-      setze('abschnitt-zahl', a ? `${s.platziert - a.von} / ${a.bis - a.von}` : 'fertig');
+      setze('abschnitt-zahl', a ? `${bis - a.von} / ${a.bis - a.von}` : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
-      const b = `${a ? ((s.platziert - a.von) / (a.bis - a.von)) * 100 : 100}%`;
+      // Hinten baut man an zwei Pfeilern zugleich: darunter klein, wie weit der andere ist
+      const andere = alleOffen(s) && a && wirdGebaut(s, 5 - p) ? 5 - p : null;
+      zeige('anderer', andere !== null);
+      if (andere !== null) { setze('anderer-rest', `Noch ${abschnittVon(s, andere).bis - gebautBis(s, andere)} zur Prämie`); setze('anderer-zahl', `Pfeiler ${andere + 1}: ${ZAHL(jePfeiler(s)[andere])}`); }
+      const b = `${a ? ((bis - a.von) / (a.bis - a.von)) * 100 : 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);
       setze('ziel', schritt.text);

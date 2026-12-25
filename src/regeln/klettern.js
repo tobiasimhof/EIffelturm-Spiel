@@ -8,7 +8,7 @@ import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
-import { bauplatz, istGesetzt } from './turmbau.js';
+import { bauplatz, gebautBis, istGesetzt } from './turmbau.js';
 
 const KOPF = 1; // so viel Platz braucht man über den Füßen
 const RAND = 0.1; // so weit darf man über einer Kante stehen
@@ -33,7 +33,7 @@ TURMTEILE.forEach(({ von: a, bis: b }, nr) => {
   }
 });
 
-export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && s.platziert >= GERUEST[nr].ab;
+export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && gebautBis(s, GERUEST[nr].pfeiler) >= GERUEST[nr].ab;
 const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
 function aufTreppe(t, x, z) {
   if (!darin(t, x, z, 0)) return null;
@@ -119,7 +119,7 @@ function lande(s, heu) {
 // Auf welcher Ebene ist man? 0 ist der Boden. ueber: die nächste darüber. treppe: Man steht gerade auf der Treppe dorthin
 export function ebeneVon(s) {
   const { x, z, y = 0 } = s.figur;
-  let nr = 0, ueber = darueber(0, x);
+  let nr = 0, ueber = darueber(0, x, z);
   while (stehtEbene(s, ueber) && GERUEST[ueber].y <= y + 0.05) { nr = ueber; ueber = darueber(nr); }
   const h = stehtEbene(s, ueber) ? aufTreppe(GERUEST[ueber].treppe, x, z) : null;
   return { nr, ueber, treppe: h !== null && Math.abs(h - y) < 0.4 };

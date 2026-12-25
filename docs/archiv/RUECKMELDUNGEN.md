@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.21.0 bis v0.24.0, und OK für v0.25.0
+
+- **v0.21.0 bis v0.24.0** liefen gut.
+- **Kräne:** Am zweiten Pfeiler war bei drei Kränen Schluss. Tobias hat einen vom ersten Pfeiler umgestellt, um weiter nach oben zu kommen. Wunsch: vier, sobald der zweite Pfeiler aufgeht.
+- **Bänder abzweigen** war anfangs unklar: dass man das liegende Band selbst anklicken muss, kam nicht rüber.
+- **Pfeiler 3 und 4** gleichzeitig: ja. Dem Plan für v0.25.0 stimmt Tobias zu.
+- **Neues nicht vorher zeigen:** Tobias will es live erleben wie ein Spieler. Also kein Test-Link, und beim Berichten nicht zu viel verraten.
+
+**Daraus wurde:** v0.25.0, Entscheidungen Nr. 192 bis 197.
+
 ## 25.12.2026 – zu v0.24.0, Antworten für den nächsten Schritt
 
 - Neue Öfen nur auf dem ersten Bauplatz, Walzwerke überall: passt.

@@ -25,7 +25,7 @@ export const offeneAnlagen = (s) => Object.values(anlagen(s)).filter((st) => gib
 export function versetze(s, id, { x, z, dreh }) { s.anlagen = { ...s.anlagen, [id]: { x, z, dreh } }; }
 
 // Unter den Pfeilern und ihren Stegen ist kein Platz für etwas Großes
-const UNTEN = GERUEST.filter((e) => e.stufe === 1).map(({ aussen: a, treppe: t }) => ({ x1: Math.min(a.x1, t.x1), x2: Math.max(a.x2, t.x2), z1: a.z1, z2: t.z2 }));
+const UNTEN = GERUEST.filter((e) => e.stufe === 1).map(({ aussen: a, treppe: t }) => ({ x1: Math.min(a.x1, t.x1), x2: Math.max(a.x2, t.x2), z1: Math.min(a.z1, t.z1), z2: Math.max(a.z2, t.z2) }));
 export const unterTurm = (a) => { const b = a.r ?? a.b / 2, t = a.r ?? a.t / 2; return UNTEN.some((u) => a.x + b > u.x1 && a.x - b < u.x2 && a.z + t > u.z1 && a.z - t < u.z2); };
 
 // Die Plätze rund um eine Stelle, bei denen die Eingänge genau im Raster der Förderbänder liegen. Die nächsten zuerst.

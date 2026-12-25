@@ -109,7 +109,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen-preis').textContent = preis;
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) < w.hoechstens ? 'Mehr gibt es erst, wenn du automatisieren darfst' : 'Mehr geht nicht'}</span>`
+      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler ? 'Mehr gibt es, sobald der nächste Pfeiler steht' : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
         : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich mit den Arbeitern, sobald der erste Pfeiler steht.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`

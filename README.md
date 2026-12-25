@@ -8,22 +8,23 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.24.1 vom 25.12.2026 |
-| **Letzter Schritt** | v0.24.1: Plan für vier Pfeiler und mehr Fabrik festgehalten (nur Doku). Letzte Änderung am Spiel ist v0.24.0: Förderbänder zweigen in bis zu drei Richtungen ab, je Walzwerk nur ein Greifarm. |
-| **Nächster Schritt** | Rückmeldung von Tobias zu v0.21.0 bis v0.24.0 abfragen. Dann den Plan ab v0.25.0 (letzte zwei Pfeiler, weitere Öfen und Walzwerke) besprechen: Er steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), **drei Fragen sind offen, das OK zum Bauen fehlt noch.** |
+| **Aktuelle Version** | v0.25.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.25.0: Die letzten zwei Pfeiler, an beiden baut man gleichzeitig. Dazu mehr Kräne (3, dann 4, dann 8) und ein klarer Hinweis zum Abzweigen von Bändern. |
+| **Nächster Schritt** | Rückmeldung von Tobias zu v0.25.0 abfragen. Dann den Plan für v0.26.0 (weitere Öfen und Walzwerke) besprechen: Er steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), **eine Frage ist offen, das OK zum Bauen fehlt noch.** |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, auf einem Bandstück zweigt man ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
-3. **Vier Pfeiler und mehr Fabrik (ab v0.25.0):** Woran baut man gleichzeitig, wie werden weitere Öfen wirklich nötig, eine Version oder zwei? Einzelheiten und Empfehlungen im Plan.
-4. **Kran:** Er gefällt und bleibt. Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben?
-5. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
-6. **Name** des Spiels
-7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+3. **Vier Pfeiler (v0.25.0):** Bleibt es am Tablet flüssig? Findet man sich an zwei Pfeilern gleichzeitig zurecht?
+4. **Weitere Öfen (v0.26.0):** Wie werden sie wirklich nötig? Empfehlung im Plan.
+5. **Kran:** Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben? Sind 4 und später 8 Kräne genug?
+6. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
+7. **Name** des Spiels
+8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

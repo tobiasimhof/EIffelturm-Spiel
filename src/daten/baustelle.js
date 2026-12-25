@@ -4,9 +4,13 @@
 export const MASSSTAB = 0.32; // 1 Meter = 0,32 Einheiten
 export const PFEILER = { x: 2.6, z: -10.6, halb: 4 }; // Mitte und halbe Breite des ersten Pfeilers am Boden
 export const TURM_MITTE = { x: PFEILER.x + 50 * MASSSTAB, z: PFEILER.z - 50 * MASSSTAB };
-// Der zweite Pfeiler steht rechts gegenüber und ist das Spiegelbild des ersten
-export const spiegle = (x) => 2 * TURM_MITTE.x - x;
-export const pfeilerBei = (x) => (x < TURM_MITTE.x ? 0 : 1); // zu welchem gehört diese Stelle?
+// Vier Pfeiler: 0 vorn links, 1 vorn rechts, 2 hinten links, 3 hinten rechts. Alle sind Spiegelbilder des ersten
+export const PFEILERZAHL = 4;
+export const spiegle = (x) => 2 * TURM_MITTE.x - x, spiegleZ = (z) => 2 * TURM_MITTE.z - z;
+export const istRechts = (p) => p % 2 === 1, istHinten = (p) => p > 1;
+// Eine Stelle am ersten Pfeiler, übertragen auf Pfeiler p. Beim ersten bleibt sie, wo sie ist
+export const amPfeiler = (p, x, z) => [istRechts(p) ? spiegle(x) : x, istHinten(p) ? spiegleZ(z) : z];
+export const pfeilerBei = (x, z) => (x < TURM_MITTE.x ? 0 : 1) + (z < TURM_MITTE.z ? 2 : 0); // zu welchem gehört diese Stelle?
 
 // Die großen Anlagen mit ihrem Platz am Anfang. Man kann sie verschieben und drehen, dann steht der neue Platz im Spielstand.
 // rein: Bandstücke, von denen aus ein Förderband hineinführt, raus: wo etwas herauskommt,
@@ -49,7 +53,7 @@ export function mitSeiten({ rein = [], raus = [], rinne = [], ...st }, { x, z, d
 export const STATIONEN = Object.fromEntries(Object.entries(AM_ANFANG).map(([id, st]) => [id, aufgestellt(id, st)]));
 
 // Die vier Steinsockel jedes Pfeilers sind nur im Weg, dazwischen kann man durchlaufen
-export const SOCKEL = [PFEILER.x, spiegle(PFEILER.x)].flatMap((x) => [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [x + a * (PFEILER.halb - 0.45), PFEILER.z + b * (PFEILER.halb - 0.45)]))
+export const SOCKEL = Array.from({ length: PFEILERZAHL }, (_, p) => amPfeiler(p, PFEILER.x, PFEILER.z)).flatMap(([x, z]) => [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [x + a * (PFEILER.halb - 0.45), z + b * (PFEILER.halb - 0.45)]))
   .map(([x, z], i) => ({ schluessel: `sockel-${i}`, art: 'stein', x, z, b: 1.7, t: 1.7, h: 0.6 }));
 
 // Was man kauft und selbst hinstellt. an: gehört fest zu dieser Anlage und wandert mit ihr.
@@ -75,3 +79,5 @@ export const START = { x: -0.8, y: 0, z: 4.6, blick: Math.PI }; // y: so hoch st
 export const GRENZE = { x1: -10, x2: 15, z1: -23, z2: 6.5 };
 // So weit reicht der Bauplatz, sobald der erste Pfeiler steht: der ganze Streifen bis hinter den zweiten (turmbau.js, bauplatz)
 export const GRENZE_ZWEI = { ...GRENZE, x2: spiegle(GRENZE.x1) };
+// Und das ist alles, sobald auch der zweite steht. Hinten ist kurz vor den Bäumen am Ufer Schluss, dahinter fließt die Seine
+export const GRENZE_ALLE = { ...GRENZE_ZWEI, z1: -51.5 };

@@ -10,9 +10,9 @@ import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { haengeAn, hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
-import { bauplatz, gesetzte, zweiterOffen } from './turmbau.js';
+import { bauplatz, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
 import { GERUEST } from '../daten/geruest.js';
-import { TURMTEILE } from '../daten/turm.js';
+import { ALLE_PFEILER, JE_PFEILER, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
@@ -103,6 +103,10 @@ export function entpacke(text) {
   const s = neuesSpiel();
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
+  // Die hinteren Pfeiler gibt es erst, wenn die vorderen stehen. Sonst (und bis v0.24.1) sitzt alles der Reihe nach
+  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], JE_PFEILER));
+  if (je[0] === JE_PFEILER && je[1] === JE_PFEILER) s.jePfeiler = je;
+  jePfeiler(s);
   s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
   gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);

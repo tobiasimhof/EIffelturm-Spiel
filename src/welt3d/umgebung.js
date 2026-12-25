@@ -1,11 +1,12 @@
 // Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun.
 // Steht der erste Pfeiler, verschwindet rechts der Zaun samt Bäumen, und der Bauplatz reicht bis hinter den zweiten.
+// Steht auch der, fällt der Zaun hinten, und der Platz reicht unter dem ganzen Turm hindurch bis kurz vor die Seine.
 
 import * as THREE from 'three';
-import { GRENZE, GRENZE_ZWEI, STATIONEN, TURM_MITTE, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
+import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, STATIONEN, TURM_MITTE, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
 import { JE_PFEILER } from '../daten/turm.js';
-import { zweiterOffen } from '../regeln/turmbau.js';
-import { baufeld, baufeldZwei, FELD, FELD_ZWEI } from './baufeld.js';
+import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
+import { baufeld, baufeldNeu, FELD, FELD_HINTEN, FELD_ZWEI } from './baufeld.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
 
@@ -191,19 +192,21 @@ export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
   const wolkenGruppe = wolken();
   gruppe.add(himmel(), wolkenGruppe, ...boden(), schutt(GRENZE, 150, 53), ...haeuser(), ...seine());
-  // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht
-  const vorher = new THREE.Group(), nachher = new THREE.Group();
-  gruppe.add(vorher, nachher);
+  // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
+  // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
+  const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
+  gruppe.add(vorher, nachher, hinterm, dazwischen, ganz);
 
   const z = zufallsquelle(12), R = 0.9;
-  const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R }, x3 = GRENZE_ZWEI.x2 + R;
+  const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R }, x3 = GRENZE_ZWEI.x2 + R, z3 = GRENZE_ALLE.z1 - R;
   const imNeuen = ({ x, z: zz }, mehr = 2) => x > x2 - 0.5 && x < x3 + mehr && zz > z1 - mehr && zz < z2 + mehr;
+  const imHinteren = ({ x, z: zz }) => x > x1 - 2 && x < x3 + 2 && zz > z3 + 0.6 && zz < z1 + 1; // die Allee am Ufer bleibt
   // Zaun rundum, vorn mit einer Lücke für die Zufahrt
-  const zaun = [], rechts = [], neuer = [], hoch = [1, 1.7, 1];
+  const zaun = [], rechts = [], neuer = [], hinten = [], hintenNeu = [], ganzHinten = [], hoch = [1, 1.7, 1];
   const nx = Math.round(x2 - x1), nz = Math.round(z2 - z1);
   for (let i = 0; i < nx; i++) {
     const x = x1 + (i + 0.5) * ((x2 - x1) / nx);
-    zaun.push({ x, z: z1 + 0.48, s: hoch });
+    hinten.push({ x, z: z1 + 0.48, s: hoch });
     if (Math.abs(x) > 2.6) zaun.push({ x, z: z2 + 0.48, s: hoch });
   }
   for (let i = 0; i < nz; i++) {
@@ -212,10 +215,15 @@ export function baueUmgebung(szene, modelle) {
     rechts.push({ x: x2 + 0.48, z: y, w: Math.PI / 2, s: hoch });
     neuer.push({ x: x3 + 0.48, z: y, w: Math.PI / 2, s: hoch });
   }
-  for (let i = 0, n = Math.round(x3 - x2); i < n; i++) for (const zz of [z1, z2]) neuer.push({ x: x2 + (i + 0.5) * ((x3 - x2) / n), z: zz + 0.48, s: hoch });
+  for (let i = 0, n = Math.round(x3 - x2); i < n; i++) for (const [zz, reihe] of [[z1, hintenNeu], [z2, neuer]]) reihe.push({ x: x2 + (i + 0.5) * ((x3 - x2) / n), z: zz + 0.48, s: hoch });
+  for (let i = 0, n = Math.round(z1 - z3); i < n; i++) for (const x of [x1, x3]) ganzHinten.push({ x: x + 0.48, z: z3 + (i + 0.5) * ((z1 - z3) / n), w: Math.PI / 2, s: hoch });
+  for (let i = 0, n = Math.round(x3 - x1); i < n; i++) ganzHinten.push({ x: x1 + (i + 0.5) * ((x3 - x1) / n), z: z3 + 0.48, s: hoch });
   gruppe.add(...vieleVon(modelle.fence_planks, zaun, true));
   vorher.add(...vieleVon(modelle.fence_planks, rechts, true));
   nachher.add(...vieleVon(modelle.fence_planks, neuer, true));
+  hinterm.add(...vieleVon(modelle.fence_planks, hinten, true));
+  dazwischen.add(...vieleVon(modelle.fence_planks, hintenNeu, true));
+  ganz.add(...vieleVon(modelle.fence_planks, ganzHinten, true));
 
   // Bäume: Allee am Ufer, lockere Gruppen an den Seiten
   const sorten = { tree_default: [], tree_oak: [], tree_fat: [] };
@@ -226,11 +234,10 @@ export function baueUmgebung(szene, modelle) {
     const x = i % 2 ? x2 + 3 + z() * 42 : x1 - 3 - z() * 16, y = -50 + z() * 74, s = 1.9 + z() * 1.2;
     if (!imTurm(x, y)) setze(x, y, s);
   }
-  // Jede Sorte in zwei Rutschen: was stehen bleibt und was im neuen Bauplatz steht
+  // Jede Sorte in drei Rutschen: was stehen bleibt und was in einem der neuen Bauplätze steht
   const verteile = (vorlage, orte) => {
-    const weg = orte.filter((p) => imNeuen(p)), bleibt = orte.filter((p) => !imNeuen(p));
-    if (bleibt.length) gruppe.add(...vieleVon(vorlage, bleibt, false));
-    if (weg.length) vorher.add(...vieleVon(vorlage, weg, false));
+    const wohin = (p) => (imNeuen(p) ? vorher : imHinteren(p) ? hinterm : gruppe);
+    for (const g of [vorher, hinterm, gruppe]) { const hier = orte.filter((p) => wohin(p) === g); if (hier.length) g.add(...vieleVon(vorlage, hier, false)); }
   };
   for (const [n, orte] of Object.entries(sorten)) verteile(modelle[n], orte);
 
@@ -247,11 +254,15 @@ export function baueUmgebung(szene, modelle) {
   gruppe.add(...vieleVon(modelle.log_stack, [{ x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
   vorher.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }], true));
   // Am neuen Zaun wächst auch wieder etwas
-  const mehrGras = Array.from({ length: 60 }, () => (z() < 0.4 ? { x: x3 + 0.8 + z() * 4, z: z1 + z() * (z2 - z1) } : { x: x2 + z() * (x3 - x2), z: z() < 0.5 ? z2 + 0.9 + z() * 4 : z1 - 0.7 - z() * 3 })).map((p) => ({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 }));
-  nachher.add(...vieleVon(modelle.grass_large, mehrGras, false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
+  const wuchs = (p) => ({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
+  const mehrGras = Array.from({ length: 60 }, () => (z() < 0.4 ? { x: x3 + 0.8 + z() * 4, z: z1 + z() * (z2 - z1) } : { x: x2 + z() * (x3 - x2), z: z() < 0.5 ? z2 + 0.9 + z() * 4 : z1 - 0.7 - z() * 3 })).map(wuchs);
+  nachher.add(...vieleVon(modelle.grass_large, mehrGras.filter((p) => !imHinteren(p)), false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
+  dazwischen.add(...vieleVon(modelle.grass_large, mehrGras.filter((p) => imHinteren(p)), false));
+  const grasHinten = Array.from({ length: 70 }, () => wuchs(z() < 0.5 ? { x: z() < 0.5 ? x1 - 0.8 - z() * 4 : x3 + 0.8 + z() * 4, z: z3 + z() * (z1 - z3) } : { x: x1 + z() * (x3 - x1), z: z3 - 0.3 - z() * 1.6 }));
+  ganz.add(...vieleVon(modelle.grass_large, grasHinten, false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.6, z: -33, w: 1.4, s: 2 }, { x: x1 - 2.4, z: -40, w: 1.7, s: 2 }], true), schutt({ ...GRENZE_ALLE, z2: GRENZE.z1 }, 220, 55));
 
   // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
-  const kram = (kisten, faesser) => {
+  const kram = (kisten, faesser = []) => {
     const teile = [];
     for (const [x, zz, w] of kisten) teile.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
     for (const [x, zz] of faesser) teile.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
@@ -261,34 +272,44 @@ export function baueUmgebung(szene, modelle) {
   vorher.add(...kram([[15.55, 3.5, 0.1], [15.52, 2.7, 0]], [[15.5, -6.3], [15.52, -5.7]]));
   nachher.add(...kram([[x3 - 0.4, 3.5, 0.1], [x3 - 0.4, 2.7, 0], [28.4, z1 + 0.3, 0.2]], [[x3 - 0.4, -6.3], [x3 - 0.4, -5.7], [27.7, z1 + 0.35]]));
 
-  // Der neue Boden liegt hauchdünn über dem alten. Gemalt wird er kurz bevor man ihn braucht
-  let neuerBoden = null;
-  function maleBoden() {
-    const bild = new THREE.CanvasTexture(baufeldZwei()), f = FELD_ZWEI, mat = bodenStoff(bild);
+  ganz.add(...kram([[17.6, z3 + 0.4, 0.1], [18.4, z3 + 0.4, -0.05], [x3 - 0.4, -34, 0], [x1 + 0.4, -31, 0.1]], [[19.2, z3 + 0.4], [x3 - 0.4, -34.7], [x1 + 0.4, -31.7]]));
+
+  // Neuer Boden liegt hauchdünn über dem alten. Gemalt wird er kurz bevor man ihn braucht
+  function maleBoden(f, lage) {
+    const bild = new THREE.CanvasTexture(baufeldNeu(f)), mat = bodenStoff(bild);
     bild.colorSpace = THREE.SRGBColorSpace; bild.anisotropy = 4;
-    Object.assign(mat, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    neuerBoden = new THREE.Mesh(new THREE.PlaneGeometry(f.l, f.t).rotateX(-Math.PI / 2), mat);
-    neuerBoden.position.set(f.x + f.l / 2, 0.003, f.z + f.t / 2);
-    neuerBoden.receiveShadow = true;
-    neuerBoden.visible = false;
-    gruppe.add(neuerBoden);
+    Object.assign(mat, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -lage, polygonOffsetUnits: -lage });
+    const o = new THREE.Mesh(new THREE.PlaneGeometry(f.l, f.t).rotateX(-Math.PI / 2), mat);
+    o.position.set(f.x + f.l / 2, 0.003 * lage, f.z + f.t / 2);
+    o.renderOrder = lage - 3; // vor allem anderen, was durchsichtig ist, und der hintere über dem rechten
+    o.receiveShadow = true;
+    o.visible = false;
+    gruppe.add(o);
+    return o;
   }
   szene.add(gruppe);
-  let stand = null, da = 0; // 0: Zaun zu, 1: offen
+  // Zwei Schritte, erst rechts, dann hinten. da: 0 heißt Zaun zu, 1 offen. Der Boden wird gemalt, kurz bevor es so weit ist
+  const schritte = [{ offen: zweiterOffen, ab: JE_PFEILER, feld: FELD_ZWEI }, { offen: alleOffen, ab: 2 * JE_PFEILER, feld: FELD_HINTEN }].map((x) => ({ ...x, da: 0, boden: null }));
+  const [rechtsAuf, hintenAuf] = schritte, immer = { da: 1 }, nie = { da: 0 };
+  const gruppen = [[vorher, immer, rechtsAuf], [nachher, rechtsAuf, nie], [hinterm, immer, hintenAuf], [dazwischen, rechtsAuf, hintenAuf], [ganz, hintenAuf, nie]]; // womit es kommt und womit es wieder geht
+  let stand = null;
   return {
-    // Wo gerade der Zaun fällt, für den Staub
-    zaunorte: rechts.filter((_, i) => i % 2).map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)),
+    // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
+    zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
     zeige(dt, s) {
       wolkenGruppe.rotation.y += dt * 0.003;
-      if (!neuerBoden && s.platziert > JE_PFEILER - 60) maleBoden();
-      const offen = zweiterOffen(s), vor = da;
-      da = !offen ? 0 : stand !== s ? 1 : Math.min(1, da + dt / 3); // gerade geladen: ohne Bewegung
-      if (da === vor && stand === s) return;
+      const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;
-      vorher.visible = da < 1; nachher.visible = da > 0;
-      vorher.position.y = -7 * da * da; // Zaun und Bäume verschwinden im Boden
-      nachher.position.y = -2.2 * (1 - da) ** 2;
-      if (neuerBoden) { neuerBoden.visible = da > 0; neuerBoden.material.opacity = Math.min(1, da * 1.6); }
+      let anders = neu;
+      schritte.forEach((x, i) => {
+        if (!x.boden && s.platziert > x.ab - 60) { x.boden = maleBoden(x.feld, i + 1); anders = true; }
+        const vor = x.da;
+        x.da = !x.offen(s) ? 0 : neu ? 1 : Math.min(1, x.da + dt / 3);
+        anders ||= x.da !== vor;
+        if (anders && x.boden) { x.boden.visible = x.da > 0; x.boden.material.opacity = Math.min(1, x.da * 1.6); }
+      });
+      // Neues wächst aus dem Boden, Altes verschwindet darin
+      if (anders) for (const [g, kommt, geht] of gruppen) { g.visible = kommt.da > 0 && geht.da < 1; g.position.y = -2.2 * (1 - kommt.da) ** 2 - 7 * geht.da ** 2; }
     },
   };
 }

@@ -10,7 +10,7 @@ import { TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
 import { bisZurBaustelle, platzVor, punktAuf, standplaetze, stelleAuf, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
-import { fertig, istGesetzt, offeneTeile, setzeEin } from './turmbau.js';
+import { fertig, istGesetzt, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
 const SEITLICH = 0.22; // so weit geht er an etwas Hohem vorbei
@@ -70,7 +70,7 @@ export function laufweg(s, von, nach) {
     nr = unter;
   }
   while (nr !== nach.ebene) {
-    const naechste = darueber(nr, ziel.innen.x1), { treppe: t } = GERUEST[naechste];
+    const naechste = darueber(nr, ziel.innen.x1, ziel.innen.z1), { treppe: t } = GERUEST[naechste];
     gehe(...t.fuss); zu(t.fuss[0], t.y1, t.fuss[1]); zu(t.kopf[0], t.y2, t.kopf[1]);
     nr = naechste;
   }
@@ -88,10 +88,11 @@ function stelleBei(weg, l) {
 }
 
 // Die nächste Stelle, zu der noch keiner unterwegs ist. In jedem Strang der Reihe nach. von: { ebene, x, z }
-function sucheStelle(s, von) {
+// Er bleibt an dem Pfeiler, an dem seine Station steht. Ist der fertig, hilft er am nächstgelegenen
+function sucheStelle(s, von, lager) {
   const vergeben = new Set(s.arbeiter.map((a) => a.gang?.teil)), straenge = new Set(), hier = { nr: von.ebene, treppe: false };
   let gut = null;
-  for (const teil of offeneTeile(s)) {
+  for (const teil of offeneTeile(s, pfeilerFuer(s, lager))) {
     if (vergeben.has(teil) || straenge.has(TURMTEILE[teil].strang)) continue;
     straenge.add(TURMTEILE[teil].strang);
     for (const p of standplaetze(teil)) {
@@ -112,7 +113,7 @@ function arbeite(s, a, dt) {
   const start = platzVor(lager), ruhe = ortVon(s, { ...a, gang: null });
   if (!a.gang) {
     if (!lager.traeger || fertig(s)) return;
-    const hin = sucheStelle(s, start);
+    const hin = sucheStelle(s, start, lager);
     if (!hin) return;
     lager.traeger -= 1;
     a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
@@ -125,7 +126,7 @@ function arbeite(s, a, dt) {
     else if (g.phase === 'hin') {
       if (istGesetzt(s, g.teil) || fertig(s)) { // jemand war schneller: gleich die nächste Stelle
         g.teil = null;
-        const neu = fertig(s) ? null : sucheStelle(s, g.nach);
+        const neu = fertig(s) ? null : sucheStelle(s, g.nach, lager);
         if (neu) { g.teil = neu.teil; gehe(s, g, 'hin', g.nach, neu.p); } else gehe(s, g, 'zurueck', g.nach, zuhause);
       } else phase(g, 'setzt', MONTEUR.griff);
     } else if (g.phase === 'setzt') {

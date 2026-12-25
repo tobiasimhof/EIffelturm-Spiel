@@ -215,6 +215,12 @@ const BILDER = {
   'zweiter-steg': { hin: [27.5, 5.5, -8], figur: { x: 33, y: 5.06, z: -8.2 }, platziert: 1930, gekauft: KRAN, bauten: [sammel(9, 35, -3.75, 23), kran(10, 34.35, -4.95, { nach: 12, t: 6.7 }), oben(11, 9, 35.1, 4), oben(12, 10, 34.2, 7)], hand: { art: 'traeger', menge: 3 } },
   'zweiter-kran': { hin: [34.6, 4.2, -6], figur: { x: 37.6, z: 2.6 }, platziert: 1930, gekauft: KRAN, bauten: [sammel(9, 35, -3.75, 23), kran(10, 34.35, -4.95, { nach: 12, t: 5.6 }), oben(11, 9, 35.1, 4), oben(12, 10, 34.2, 7)] },
   zurueck: { hin: [4, 6, -12], figur: { x: 40, z: 3 }, platziert: 2900, bauten: VIELE, zahlen: true },
+  // Die letzten zwei Pfeiler: der Zaun hinten, der freie Platz, beide im Bau, aufgehängt zur Seine hin, und alle vier von hinten
+  'hinten-zu': { hin: [18.6, 1.5, -40], figur: { x: 18.6, z: -14 }, platziert: 2990, bauten: VIELE },
+  'hinten-frei': { hin: [18.6, 1.5, -40], figur: { x: 18.6, z: -17 }, platziert: 3000, bauten: VIELE },
+  hinten: { hin: [19.5, 4, -42], figur: { x: 18.6, z: -21 }, platziert: 4500, jePfeiler: [1500, 1500, 1100, 400], bauten: VIELE, zahlen: true, hand: { art: 'traeger', menge: 3 } },
+  'hinten-steg': { hin: [34.4, 4.9, -47.2], figur: { x: 31.2, y: 5.06, z: -45.2 }, platziert: 3430, jePfeiler: [1500, 1500, 0, 430], gekauft: KRAN, bauten: [sammel(9, 35.2, -49.45, 23), kran(10, 34.35, -48.25, { nach: 12, t: 6.7 }), { ...sammel(12, 34.2, -46.72, 7), dreh: 2, ebene: 26 }] },
+  vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 
 (async () => {

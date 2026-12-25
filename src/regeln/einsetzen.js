@@ -1,11 +1,11 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
-import { TURMTEILE } from '../daten/turm.js';
+import { TURMTEILE, pfeilerVon } from '../daten/turm.js';
 import { pfeilerBei } from '../daten/baustelle.js';
-import { EBENEN, GERUEST, darueber } from '../daten/geruest.js';
+import { EBENEN, GERUEST, darueber, ersteEbene } from '../daten/geruest.js';
 import { REICHT } from '../daten/werte.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
-import { naechsteTeile, offeneTeile } from './turmbau.js';
+import { naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
 
 const UNGEFAEHR = 0.6; // so weit (etwa 34 Grad) darf man daran vorbeischauen
 const SPIEL = 0.35; // so viel näher als nötig führt der Pfeil heran
@@ -102,7 +102,7 @@ const TREPPEN = GERUEST.map((e) => {
 export function wegBis(f, hier, p) {
   const { treppe } = hier, an = hier.nr || treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = p.ebene ? GERUEST[p.ebene].pfeiler : an ?? 0;
   if (an !== null && an !== dort) { // am anderen Pfeiler: erst ganz hinunter, dann hinüber
-    const [x, z] = TREPPEN[an * EBENEN + 1].fuss;
+    const [x, z] = TREPPEN[ersteEbene(an)].fuss;
     return wegBis(f, hier, { ebene: 0, x, z }) + wegBis({ x, z }, { nr: 0, treppe: false }, p);
   }
   // Ab hier zählen die Ebenen nur an diesem Pfeiler: 0 ist der Boden, dann 1 bis 8
@@ -124,12 +124,12 @@ export function wegBis(f, hier, p) {
   return d + T[ziel + 1].lang + ABSATZ + letztes(ziel, T[ziel + 1].fussU, T[ziel + 1].fuss);
 }
 
-// Die nächste freie Stelle. ebene, x, z: dort stellt man sich hin. punkt: Darüber steht der Pfeil, bei anderen Ebenen erst an der Treppe
+// Die nächste freie Stelle an dem Pfeiler, bei dem man gerade ist. ebene, x, z: dort stellt man sich hin. punkt: Darüber steht der Pfeil, bei anderen Ebenen erst an der Treppe
 const zuletzt = new WeakMap(); // Spiel → Nummer des Teils: So springt der Pfeil nicht hin und her
 export function zielAmTurm(s) {
   const f = s.figur, hier = ebeneVon(s);
   let ziel = null;
-  for (const teil of naechsteTeile(s).values()) for (const p of standplaetze(teil)) {
+  for (const teil of naechsteTeile(s, pfeilerHier(s)).values()) for (const p of standplaetze(teil)) {
     if (p.ebene && !stehtEbene(s, p.ebene)) continue;
     const wert = wegBis(f, hier, p) - (zuletzt.get(s) === teil ? 1 : 0);
     if (!ziel || wert < ziel.wert) ziel = { ...p, teil, wert };
@@ -137,12 +137,12 @@ export function zielAmTurm(s) {
   if (!ziel) return null;
   zuletzt.set(s, ziel.teil);
   const [x, y, z] = mitte(TURMTEILE[ziel.teil]);
-  return { ...ziel, ...zeigeWeg(hier, ziel.ebene, { x, y: y + 0.35, z }) };
+  return { ...ziel, pfeiler: pfeilerVon(ziel.teil), ...zeigeWeg(hier, ziel.ebene, { x, y: y + 0.35, z }) };
 }
-// Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin. drueben: Es ist am anderen Pfeiler
+// Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin. drueben: Es ist an einem anderen Pfeiler
 function zeigeWeg(hier, ebene, punkt) {
-  const drueben = !!hier.nr && pfeilerBei(punkt.x) !== GERUEST[hier.nr].pfeiler, hinauf = drueben ? -1 : Math.sign(GERUEST[ebene].stufe - GERUEST[hier.nr].stufe);
-  if (hinauf > 0) { const nr = hier.nr ? hier.ueber : darueber(0, punkt.x), { treppe: t } = GERUEST[nr], drauf = hier.treppe && nr === hier.ueber, [px, pz] = drauf ? t.kopf : t.fuss; punkt = { x: px, y: (drauf ? t.y2 : t.y1) + 1, z: pz }; }
+  const drueben = !!hier.nr && pfeilerBei(punkt.x, punkt.z) !== GERUEST[hier.nr].pfeiler, hinauf = drueben ? -1 : Math.sign(GERUEST[ebene].stufe - GERUEST[hier.nr].stufe);
+  if (hinauf > 0) { const nr = hier.nr ? hier.ueber : darueber(0, punkt.x, punkt.z), { treppe: t } = GERUEST[nr], drauf = hier.treppe && nr === hier.ueber, [px, pz] = drauf ? t.kopf : t.fuss; punkt = { x: px, y: (drauf ? t.y2 : t.y1) + 1, z: pz }; }
   if (hinauf < 0) { const { treppe: t } = GERUEST[hier.nr], [px, pz] = t.kopf; punkt = { x: px, y: t.y2 + 1, z: pz }; }
   return { punkt, hinauf, drueben };
 }
@@ -153,14 +153,14 @@ function zeigeWeg(hier, ebene, punkt) {
 export function platzVor({ x, z, dreh, ebene = 0 }) {
   if (!ebene) return { ebene, x, z };
   const a = GERUEST[ebene].aussen;
-  return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : dreh === 1 ? { ebene, x: a.x2 - 0.3, z } : { ebene, x, z: a.z2 - 0.3 };
+  return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : dreh === 1 ? { ebene, x: a.x2 - 0.3, z } : { ebene, x, z: dreh === 2 ? a.z1 + 0.3 : a.z2 - 0.3 };
 }
 // Der Weg zu einer Station oben am Turm, in derselben Form wie zielAmTurm
 export function wegZu(s, baute) {
   const p = platzVor(baute);
   return { ...p, teil: null, ...zeigeWeg(ebeneVon(s), p.ebene, { x: baute.x, y: GERUEST[p.ebene].y + 1.6, z: baute.z }) };
 }
-// Von dort bis zur nächsten freien Stelle am Turm. Ändert sich nur, wenn etwas eingesetzt oder umgestellt wird
+// Von dort bis zur nächsten freien Stelle, an ihrem eigenen Pfeiler, solange dort gebaut wird. Ändert sich nur, wenn etwas eingesetzt oder umgestellt wird
 const vonDort = new WeakMap();
 export function bisZurBaustelle(s, baute) {
   const id = `${s.platziert}|${s.gesetzt.length}|${s.umbau}`;
@@ -169,7 +169,7 @@ export function bisZurBaustelle(s, baute) {
   if (!alt.wege.has(baute)) {
     const p = platzVor(baute), hier = { nr: p.ebene, treppe: false };
     let kurz = Infinity;
-    for (const teil of naechsteTeile(s).values()) for (const q of standplaetze(teil)) if (!q.ebene || stehtEbene(s, q.ebene)) kurz = Math.min(kurz, wegBis(p, hier, q));
+    for (const teil of naechsteTeile(s, pfeilerFuer(s, baute)).values()) for (const q of standplaetze(teil)) if (!q.ebene || stehtEbene(s, q.ebene)) kurz = Math.min(kurz, wegBis(p, hier, q));
     alt.wege.set(baute, kurz);
   }
   return alt.wege.get(baute);
