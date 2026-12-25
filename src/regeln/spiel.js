@@ -8,12 +8,14 @@ import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
 import { anlage, anlagen } from './anlagen.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
-import { GIBT, alleStationen, hatBaute, quellenBei } from './bauen.js';
+import { GIBT, hatBaute, quellenBei, stationenUeberall } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
 import { HOECHSTENS, ausgelernt, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
-import { turmstelle, zielAmTurm } from './einsetzen.js';
+import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
+import { ebeneVon } from './klettern.js';
+import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
 import { fertig, setzeEin } from './turmbau.js';
 
 export { fertig };
@@ -206,12 +208,12 @@ export function aktionAn(s, st) {
 // Die Station, die man gerade bedient: die, auf die man schaut (strahl, siehe blick.js).
 // Schaut man nur ungefähr hin, zählt zuerst, wo man etwas tun kann. Ohne Blick gilt die nächste.
 export function stationHier(s, strahl = null) {
-  const gesehen = strahl && imBlick(s.figur, alleStationen(s), strahl);
+  const da = stationenUeberall(s), gesehen = strahl && imBlick(s.figur, da, strahl);
   // Mit einem Träger in der Hand geht der Turm vor, außer man schaut genau auf eine Station, an der noch mehr liegen
   const turm = turmstelle(s, strahl), genau = gesehen?.[0]?.w === 0 ? aktionAn(s, gesehen[0].station) : null;
   if (turm?.teil != null && (!genau || genau.id === 'ablegen')) return turm;
   if (gesehen?.[0]?.w === 0) return gesehen[0].station;
-  const nah = gesehen ? gesehen.map((e) => e.station) : stationenInReichweite(s.figur, alleStationen(s));
+  const nah = gesehen ? gesehen.map((e) => e.station) : stationenInReichweite(s.figur, da);
   return nah.find((st) => aktionAn(s, st)) ?? nah[0] ?? turm;
 }
 
@@ -242,6 +244,7 @@ export function hinweisAn(s, st) {
     const voll = `${st.baute.traeger ?? 0} von ${koennen(s).platz} Trägern`;
     return s.hand && s.hand.art !== 'traeger' ? `Hier liegen nur Träger (${voll})` : platzIn(s, st.baute) ? `Sammelstation: ${voll}` : `Voll: ${voll}`;
   }
+  if (st.art === 'kran') return kranHinweis(s, st.baute);
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
     if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s${vorrat(s)}`;
@@ -258,6 +261,12 @@ export function hinweisAn(s, st) {
     return wege.length ? `Greifarm: lädt ${wege.map((w) => HOLT[w.art]).filter((w, i, a) => a.indexOf(w) === i).join(' und ')} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
   }
   return null;
+}
+function kranHinweis(s, kran) {
+  const { von, nach, fehlt } = verbindung(s, kran), ziel = kran.hub && nach.find((b) => b.id === kran.hub.nach);
+  if (fehlt) return `Kran: ${fehlt}`;
+  if (ziel && kran.hand) return `Kran: hebt ${mehrere(kran.menge, '1 Träger', 'Träger')} auf Ebene ${ziel.ebene}`;
+  return nach.every((b) => !platzIn(s, b)) ? 'Kran: oben ist alles voll' : von.traeger ? 'Kran: wartet, bis genug Träger da sind' : 'Kran: unten liegen keine Träger';
 }
 // Ein Greifarm nimmt Träger, aber es gibt noch keine Sammelstation, zu der er sie bringen könnte
 const ohneSammel = (s, arm) => GIBT[quellenBei(s, arm.x, arm.z)[0]?.art] === 'traeger' && !hatBaute(s, 'sammel');
@@ -289,6 +298,7 @@ export function laufenLassen(s, dt) {
     }
   }
   laufeTransport(s, dt);
+  laufeKraene(s, dt);
   if (motor(s) && s.walzwerk.bloecke > 0 && s.walzwerk.traeger < MENGEN.tisch) {
     s.walzwerk.lauf += dt;
     if (s.walzwerk.lauf >= k.walzen) {
@@ -335,7 +345,7 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
 
 const PLATZ = {
   form: 'Such einen Platz für die Form', ruehrmaschine: 'Stell sie vorn an den Ofen', walzmotor: 'Stell ihn hinten auf das Walzwerk',
-  greifarm: 'Stell ihn neben einen Haufen, eine Form oder den Ausgang der Walze', sammel: 'Such einen Platz nah am Turm. R\u00a0dreht',
+  greifarm: 'Stell ihn neben einen Haufen, eine Form oder den Ausgang der Walze', sammel: 'Such einen Platz nah am Turm. R\u00a0dreht', kran: 'Stell ihn vor den Turm, neben eine Sammelstation',
 };
 const BAND_REICHT = 6; // so viele Stücke braucht ein kurzes Band höchstens. Vorher rät der Hinweis nicht dazu
 const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
@@ -346,6 +356,7 @@ const amHaufen = (s, art) => stationenInReichweite(s.figur, [anlage(s, art)]).le
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
+  if (s.bau && s.figur.y > 1) return { ziel: null, text: 'Schau vorn oder links über das Seil am Steg' };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? 'Führ die Rinne dicht an den Formen vorbei' : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
   if (fertig(s)) return { ziel: null, text: 'Der erste Pfeiler steht! Bald geht es weiter.' };
@@ -375,7 +386,10 @@ export function naechsterSchritt(s) {
   const nimmMit = { ziel: 'walzwerk', text: s.walzwerk.traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' };
   // In einer Sammelstation liegt genug für einen Gang
   const lager = s.bauten.filter((b) => b.art === 'sammel' && b.traeger > 0), volle = lager.filter((b) => b.traeger >= tragkraft(s));
-  const ausDemLager = (liste) => ({ ziel: zuForm(naechste(s, liste)), text: 'Hol Träger aus der Sammelstation' });
+  const ausDemLager = (liste) => { const b = bestesLager(s, liste); return { ziel: zuForm(b), text: b.ebene ? `Hol Träger auf Ebene\u00a0${b.ebene}` : 'Hol Träger aus der Sammelstation', ...(b.ebene ? { am: wegZu(s, b) } : {}) }; };
+  // Oben lohnt es sich, auf den Kran zu warten
+  const kommt = ebeneVon(s).nr > 0 && !volle.some((b) => b.ebene) && bringtHinauf(s)[0];
+  if (kommt) return { ziel: zuForm(kommt), text: 'Warte auf den Kran', am: wegZu(s, kommt) };
   if (volle.length) return ausDemLager(volle);
   // Liegen noch Träger im Weg, passt nur ein Teil der Blöcke durch die Walze: erst Platz machen
   const imWeg = !motor(s) && s.walzwerk.traeger && walzbar(s, k) < Math.min(k.walze, s.walzwerk.bloecke);

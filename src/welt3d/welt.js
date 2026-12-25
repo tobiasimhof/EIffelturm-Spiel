@@ -197,7 +197,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       effekte.zeige(dt);
       // Der Pfeil steht über dem Ziel. Kommt man näher, rückt er davor auf Augenhöhe. Schaut man es an, ist er weg
-      pfeil.visible = am ? !(station?.art === 'turm' && station.teil !== null) : !!ziel && !(ich && station?.schluessel === ziel.schluessel);
+      pfeil.visible = am ? !(am.teil === null ? station?.schluessel === ziel?.schluessel : station?.art === 'turm' && station.teil !== null) : !!ziel && !(ich && station?.schluessel === ziel.schluessel);
       if (am) {
         const { x, y, z } = am.punkt;
         pfeil.position.set(x, y + Math.sin(zeit * 4) * 0.06, z);

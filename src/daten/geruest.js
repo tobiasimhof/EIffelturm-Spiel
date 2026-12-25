@@ -35,8 +35,8 @@ function rahmen(nr) {
 }
 
 function baue() {
-  const ebenen = [{ nr: 0, y: 0, ab: 0, flaechen: [], seile: [], bretter: [], treppe: null }];
-  for (let nr = 1; nr <= EBENEN; nr++) ebenen.push({ ...rahmen(nr), ab: STUECK_AB[2 * nr], flaechen: [], seile: [], bretter: [], treppe: null });
+  const ebenen = [{ nr: 0, y: 0, ab: 0, flaechen: [], seile: [], bretter: [], haengt: [], treppe: null }];
+  for (let nr = 1; nr <= EBENEN; nr++) ebenen.push({ ...rahmen(nr), ab: STUECK_AB[2 * nr], flaechen: [], seile: [], bretter: [], haengt: [], treppe: null });
   const luecken = ebenen.map(() => [[], [], [], []]); // wo das Seil offen ist
 
   for (let nr = 1; nr <= EBENEN; nr++) {
@@ -94,6 +94,17 @@ function baue() {
       d = Math.max(d, b);
     }
   }
+  // Freie Strecken, an denen eine Sammelstation oder ein Kran außen am Steg hängen kann. Nur vorn und links:
+  // Rechts und hinten ragt der nächste Steg darüber hinaus, dort käme kein Kranseil vorbei
+  for (let nr = 1; nr <= EBENEN; nr++) for (const [i, dreh] of [[0, 0], [3, 3]]) {
+    const e = ebenen[nr], belegt = [...luecken[nr][i], ...e.bretter.filter((b) => !!b.schwer === (i === 3)).map((b) => [laengs(b, i)[0] - 0.3, laengs(b, i)[1] + 0.3])];
+    let [d, bis] = laengs(e.aussen, i);
+    if (e.treppe.seite === i) belegt.push([laengs(e.treppe, i)[0] - 0.3, bis]);
+    for (const [v, b] of [...belegt.sort((p, q) => p[0] - q[0]), [bis, bis]]) {
+      if (v - d > 0.9) e.haengt.push({ i, dreh, von: d, bis: v, n: aussenBei(e.aussen, i) });
+      d = Math.max(d, b);
+    }
+  }
   for (const e of ebenen) e.seile = e.seile.map(({ i, n, d, y, schraeg = 0 }) => { const f = flaeche(i, n, d, y); return { ...f, von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg }; });
 
   // Die Linie, auf der man rundherum läuft: an den Treppen außen vorbei
@@ -106,7 +117,8 @@ function baue() {
   return ebenen;
 }
 
-// Ebene 0 ist der Boden. ab: nach so vielen Trägern steht sie. treppe, flaechen, seile und bretter kommen mit ihr dazu
+// Ebene 0 ist der Boden. ab: nach so vielen Trägern steht sie. treppe, flaechen, seile und bretter kommen mit ihr dazu.
+// haengt: freie Strecken außen am Steg (von und bis entlang der Seite i, n: die Kante)
 export const GERUEST = baue();
 
 // Hier landet man weich: links, vorn rechts und unter der höchsten Ebene

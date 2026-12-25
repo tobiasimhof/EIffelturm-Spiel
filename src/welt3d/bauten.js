@@ -1,12 +1,15 @@
 // Was man selbst hinstellt: Formen und Maschinen. Dazu der Umriss beim Hinstellen.
 
 import * as THREE from 'three';
-import { BAUARTEN } from '../daten/baustelle.js';
+import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
+import { GERUEST } from '../daten/geruest.js';
 import { koennen } from '../regeln/ausbau.js';
+import { hakenVon } from '../regeln/kran.js';
 import { wegeVonArm } from '../regeln/transport.js';
 import { greifarm } from './baender.js';
 import { kasten, modell } from './formen.js';
+import { buehne, kran } from './kran.js';
 import { ruehrmaschine, walzmotor } from './maschinen.js';
 import { sammelstation } from './lager.js';
 import { glut, hof, schein, standschatten } from './stoffe.js';
@@ -81,7 +84,9 @@ export function weltBalken() {
 // anlagen: die Modelle der Anlagen. Maschinen hängen an ihrer und wandern so mit
 export function baueBauten(waren, anlagen) {
   const gruppe = new THREE.Group(), steht = new Map();
-  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger) };
+  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger), kran: () => kran(waren.traeger) };
+  // Was ein Modell außer der Baute noch wissen muss
+  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? wegeVonArm(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : undefined);
   // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
   const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
@@ -93,12 +98,16 @@ export function baueBauten(waren, anlagen) {
     const huelle = new THREE.Group(), m = BAUARTEN[art];
     const platte = new THREE.Mesh(new THREE.PlaneGeometry(m.b + 0.1, m.t + 0.1).rotateX(-Math.PI / 2), gut);
     platte.position.y = 0.03;
+    const unten = AM_STEG.includes(art) ? buehne(m.b, m.t) : null;
+    if (unten) o.gruppe.add(unten);
     huelle.add(o.gruppe, platte);
+    huelle.userData = { o, unten };
     huelle.visible = false;
     gruppe.add(huelle);
     return [art, huelle];
   }));
   const rauchOrt = new THREE.Vector3();
+  let stand = null;
   // Hilfslinien am Boden: woran sich eine Form beim Hinstellen ausrichtet
   const linien = [0, 1].map(() => { const l = new THREE.Mesh(new THREE.BoxGeometry(1, 0.012, 1), new THREE.MeshBasicMaterial({ color: '#fffdf5' })); l.visible = false; gruppe.add(l); return l; });
 
@@ -118,13 +127,16 @@ export function baueBauten(waren, anlagen) {
         }
         const { an: fest, plaetze } = BAUARTEN[b.art];
         if (fest) { const [x, z] = plaetze[b.nr ?? 0]; m.gruppe.position.set(x, 0, z); m.gruppe.scale.x = spiegel(b.nr); }
-        else { m.gruppe.position.set(b.x, 0, b.z); m.gruppe.rotation.y = (b.dreh ?? 0) * Math.PI / 2; }
-        const an = !!laeuft[b.art];
-        m.zeige(b, an, dt, b.art === 'greifarm' ? wegeVonArm(s, b) : b.art === 'sammel' ? koennen(s).platz : undefined);
-        if (an && m.rauch) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
+        else { m.gruppe.position.set(b.x, b.ebene ? GERUEST[b.ebene].y : 0, b.z); m.gruppe.rotation.y = (b.dreh ?? 0) * Math.PI / 2; }
+        if (b.ebene && !m.unten) m.gruppe.add(m.unten = buehne(BAUARTEN[b.art].b, BAUARTEN[b.art].t));
+        if (m.unten) m.unten.visible = !!b.ebene;
+        const an = b.art === 'kran' ? !!b.hub : !!laeuft[b.art];
+        m.zeige(b, an, dt, zusatz(s, b, stand !== s));
+        if (an && m.rauch && (b.art !== 'kran' || koennen(s).last > ANFANG.last)) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
         m.balken.gruppe.position.set(b.x, 0.62, b.z);
         m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? ANFANG.abkuehlen) + 0.001 : 0, kamera);
       }
+      stand = s;
       linien.forEach((l, i) => {
         const linie = ort?.linien?.[i];
         l.visible = !!linie;
@@ -136,11 +148,17 @@ export function baueBauten(waren, anlagen) {
       for (const [art, o] of Object.entries(umrisse)) {
         o.visible = !!ort && s.bau?.baute.art === art;
         if (!o.visible) continue;
-        o.position.set(ort.x, 0, ort.z);
+        o.position.set(ort.x, ort.y ?? 0, ort.z);
         o.rotation.y = (ort.dreh ?? 0) * Math.PI / 2;
+        if (o.userData.unten) o.userData.unten.visible = !!ort.ebene;
+        // Der Kran zeigt schon beim Hinstellen, wie hoch er wird und wohin er reicht
+        if (art === 'kran') {
+          const w = hakenVon(s, { art, x: ort.x, z: ort.z, dreh: ort.dreh, ebene: ort.ebene }), y = ort.y ?? 0, dreh = o.rotation.y;
+          o.userData.o.zeige({}, false, 0, { w: { ...w, oben: w.oben - y, y: w.y - y, winkel: w.winkel - dreh, last: 0 }, sofort: true });
+        }
         o.scale.x = spiegel(ort.nr);
         const stoff = ort.passt ? gut : schlecht;
-        o.traverse((k) => { if (k.isInstancedMesh) k.visible = false; else if (k.isMesh) { k.material = stoff; k.castShadow = false; } });
+        o.traverse((k) => { if (k.isInstancedMesh && !k.userData.umriss) k.visible = false; else if (k.isMesh) { k.material = stoff; k.castShadow = false; } });
       }
     },
   };

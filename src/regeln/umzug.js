@@ -42,7 +42,7 @@ export function neueGeraete(s, neu) {
 
 export function insLager(s, b) {
   s.bauten.splice(s.bauten.indexOf(b), 1);
-  delete b.x; delete b.z; delete b.nr;
+  delete b.x; delete b.z; delete b.nr; delete b.ebene;
   s.lager.push(b);
   s.umbau++;
 }

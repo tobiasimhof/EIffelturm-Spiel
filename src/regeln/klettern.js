@@ -68,9 +68,9 @@ function stoesstAn(s, x, z, y) {
   const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
   return GERUEST.some((e) => stehtEbene(s, e.nr) && (e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || zu(aufTreppe(e.treppe, x, z) ?? NaN)));
 }
-// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile
+// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt
 function imWeg(s, y, hindernisse) {
-  const aus = y < 1.8 ? hindernisse.filter((o) => o.art !== 'stein' || y < 0.08) : [];
+  const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && (o.art !== 'stein' || y < 0.08)));
   for (const e of GERUEST) if (stehtEbene(s, e.nr)) for (const o of SEILE[e.nr]) if (y > o.y - 0.3 && y < o.y + SEIL) aus.push(o);
   return aus;
 }

@@ -15,6 +15,10 @@ const HAND = [...bis('schlag', 5), ...bis('trag', 4), ...bis('ofen', 5), ...bis(
 const ALLES = [...HAND, 'tempo-1', 'tempo-2', 'kuehl-1', 'plan-ruehren', 'plan-walzen', 'transport-1'];
 const NEUES = [...ALLES, 'rinne'];
 const RINNE = { ...band(20, [-3, 0], [-2, 0]), rinne: true }; RINNE.zellen.push(...[0.5, 1, 1.5, 2, 2.5].map((d) => [-2, -d])); RINNE.ware = [{ art: 'eisen', ort: 5.4, ziel: 3 }, { art: 'eisen', ort: 2.6, ziel: 1 }];
+const KRAN = [...ALLES, 'plan-kran', 'platz-1'];
+const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -14.25]; // Vorderkante der Stege
+const oben = (id, ebene, x, traeger = 0) => ({ ...sammel(id, x, AUSSEN[ebene] + 0.48, traeger), ebene });
+const kran = (id, x, z, hub = null) => ({ id, art: 'kran', x, z, dreh: 0, wartet: 0, hand: hub ? 'traeger' : null, menge: hub ? 10 : 0, hub: hub && { zurueck: false, ...hub } });
 const reihe = (n, zustand = 'fertig') => Array.from({ length: n }, (_, i) => f(i + 1, i < 3 ? -0.9 : 0.5, -1.2 - (i % 3), zustand, zustand === 'kuehlt' ? 3 : 0));
 // Am Erzhaufen, von vorn gesehen. taste: so lange klicken, bis das Bild gemacht ist
 const amErz = (schlag, trag, menge) => ({ figur: { x: -5.6, z: 1.7 }, los: { erz: 0.4, kohle: 0 }, hand: menge ? { art: 'erz', menge } : null, gekauft: [...bis('schlag', schlag), ...bis('trag', trag)], klopfe: true, hin: [-6.9, 0.45, 1.3] });
@@ -115,6 +119,17 @@ const BILDER = {
   hochofen: { hin: [-3.5, 2.3, -1.4], figur: { x: -5.2, z: 1.6 }, gekauft: [...NEUES, 'ofen-6', 'wind-1', 'wind-2', 'lager-1', 'lager-2'], ofen: { erz: 70, kohle: 40, schmilzt: 8, rest: 2 } },
   'ofen-lager': { hin: [-3.05, 1.3, -1.25], figur: { x: -1.6, z: 0.6 }, gekauft: [...NEUES, 'wind-1', 'lager-1'], ofen: { erz: 25, kohle: 12, schmilzt: 3, rest: 2 } },
   'techbaum-fabrik': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: ALLES, taste: 'e', ware: 'rinne' },
+  // Kran: am Boden, oben am Steg, über vier Ebenen, als Kette, beim Hinstellen und bei den Händlern
+  kran: { hin: [2.4, 4.2, -6], figur: { x: 0.2, z: 3.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 12, t: 5.6 }), oben(11, 1, 2.1, 4), oben(12, 2, 3, 7)] },
+  'kran-oben': { hin: [2.8, 6, -7], figur: { x: 5, y: 5.06, z: -8.2 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 12, t: 6.7 }), oben(11, 1, 2.1, 4), oben(12, 2, 3, 7)] },
+  'kran-nah': { hin: [2.6, 0.7, -4.6], figur: { x: 0.9, z: -2 }, gekauft: [...KRAN, 'winde'], platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 12, t: 0.5 }), oben(12, 2, 3, 7)] },
+  'kran-vier': { hin: [4, 5.6, -8], figur: { x: -4, z: 4 }, gekauft: [...KRAN, 'kran-2', 'kran-3', 'winde'], platziert: 700, zahlen: true, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 14, t: 7 }), oben(11, 1, 2.1, 10), oben(12, 2, 3, 9), oben(13, 3, 4, 8), oben(14, 4, 5.2, 4)] },
+  'kran-kette': { hin: [5, 8, -9], figur: { x: -5.4, z: 4.5 }, gekauft: [...KRAN, 'kran-2', 'kran-3', 'winde'], platziert: 1400, zahlen: true, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 14, t: 7 }), oben(14, 4, 5.2, 24), { ...kran(15, 7.4, -9.15, { nach: 18, t: 6 }), ebene: 4 }, oben(18, 8, 9.8, 6)] },
+  'kran-stellen': { hin: [3, 0, -4.9], figur: { x: 5.4, z: -2.2 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), oben(12, 2, 3, 7)], lager: [{ id: 10, art: 'kran' }], bau: true },
+  'kran-haengen': { hin: [3, 5.3, -6.9], figur: { x: 4.4, y: 5.06, z: -7.9 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95)], lager: [{ id: 12, art: 'sammel' }], bau: true },
+  'kran-fehlt': { hin: [2.85, 1.2, -4.95], figur: { x: 1.6, z: -1.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95)] },
+  'techbaum-kran': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', seite: 'turm', ware: 'kran-2' },
+  'kran-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', ware: 'kran' },
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
   halb: { hin: [2.6, 5, -10.6], figur: { x: -4, z: 5 }, platziert: 800 },
   fertig: { hin: [2.6, 6.5, -10.6], figur: { x: -7, z: 5.5 }, platziert: 1500, geld: 640, gekauft: ALLES, bauten: VIELE, zahlen: true },

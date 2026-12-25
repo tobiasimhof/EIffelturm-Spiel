@@ -3,10 +3,11 @@
 import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
 import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
-import { imBlick } from './regeln/blick.js';
+import { bodenpunkt, imBlick } from './regeln/blick.js';
 import { kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
-import { alleStationen, alleHindernisse, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, stelleHin, zielOrt } from './regeln/bauen.js';
+import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
+import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, nimmZurueck, setzeAnfang } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
@@ -143,7 +144,7 @@ let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0,
 
 // Bedient wird, worauf man schaut. Mit dem Stift gilt kurz auch das, was man angetippt hat
 let tipp = null; // { x, y, rest }: Stelle im Bild von -1 bis 1
-const nah = () => alleStationen(s).filter((st) => abstandZu(st, s.figur.x, s.figur.z).d < 1);
+const nah = () => stationenUeberall(s).filter((st) => Math.abs((st.y ?? 0) - s.figur.y) < 1.5 && abstandZu(st, s.figur.x, s.figur.z).d < 1);
 function gemeint(haelt) {
   // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert. Bei der Sprungglocke auch, während man ausholt und springt
   const springt = s.uebung?.uebt === 'sprung' && (s.uebung.kraft !== null || s.figur.luft);
@@ -155,11 +156,11 @@ function gemeint(haelt) {
 function umstellbar() {
   if (s.bandbau) return { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' };
   if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
-  if (s.figur.y > 1) return null; // oben am Turm gibt es nichts umzustellen
-  if (s.lager.length) return { art: 'aufstellen', text: `${BAUARTEN[s.lager[0].art].name} aufstellen` };
-  const strahl = kamera.strahl(), alle = imBlick(s.figur, alleStationen(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
+  const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
+  if (wartet) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
+  const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
-  const b = genau ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  const b = genau || oben ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
   if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
@@ -180,14 +181,17 @@ function stelleUm() {
 // Hinter Hohem wie dem Ofen oder einem Stand verschwindet er nicht, sondern bleibt davor
 function bauOrt() {
   if (!s.bau) return null;
+  if (s.figur.y > 1) {
+    const strahl = kamera.strahl(), dort = zielOrtOben(s, ...bodenpunkt({ ...strahl, y: strahl.y - s.figur.y }, 2.6));
+    return { ...dort, text: aufstellText(s, dort) };
+  }
   const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, s.bau.baute.anlage ? 4.6 : 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
   const hohe = alleHindernisse(s).filter((o) => o.h >= 1);
   const frei = (w) => !hohe.some((o) => Math.abs(s.figur.x + x * w - o.x) < o.b / 2 && Math.abs(s.figur.z + z * w - o.z) < o.t / 2);
   let weit = 0.6;
   while (weit < max && frei(weit + 0.1)) weit += 0.1;
   const ort = zielOrt(s, s.figur.x + x * weit, s.figur.z + z * weit);
-  if (s.figur.y > 1) return { ...ort, passt: false, text: 'Das geht nur unten am Boden' };
-  return { ...ort, text: bauText(s, ort) };
+  return { ...ort, text: aufstellText(s, ort) };
 }
 
 // Förderband legen: Jeder Klick legt es bis dorthin, wohin man zeigt, und am Ende geht es gleich weiter.
@@ -234,7 +238,8 @@ function spielzug(dt) {
   klickRest = e.klicks.has('tun') && !s.bandbau ? KLICK_GILT : klickRest - dt;
   if (s.bau && klickRest > 0) {
     klickRest = 0;
-    if (s.figur.y > 1 || !stelleHin(s, bauOrt())) klang.spiele('nein');
+    const dort = bauOrt();
+    if (!dort.passt || !stelleHin(s, dort)) klang.spiele('nein');
   }
 
   // Kurz vor der Landung gedrückt zählt noch
@@ -245,7 +250,7 @@ function spielzug(dt) {
   if (e.tipp) { const [x, y] = imBild(e.tipp); tipp = { x, y, rest: KLICK_GILT }; } else if (tipp && !haelt && (tipp.rest -= dt) <= 0) tipp = null;
   const richtung = kamera.laufrichtung(tasten('vor', 'zurueck'), tasten('rechts', 'links'));
   let laeuft = false, arbeitet = false, station = null;
-  const hindernisse = alleHindernisse(s);
+  const hindernisse = hindernisseUeberall(s);
   // Bei wenigen Bildern pro Sekunde in kleinen Schritten rechnen, damit nichts in Zeitlupe läuft
   const schritte = Math.ceil(dt / 0.05);
   for (let i = 0; i < schritte; i++) {
@@ -321,6 +326,8 @@ function meldeEreignisse() {
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
+    // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
+    if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert') { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
     if (x.typ === 'gelandet') {
@@ -359,7 +366,7 @@ function bild(jetzt) {
   if (zustand !== 'pause') {
     if (zustand === 'start') kamera.ueberblick(dt);
     else kamera.folge(s.figur, dt, { ...laufschritt(zug), hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln });
-    welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: alleStationen(s).find((st) => st.schluessel === naechster.ziel), am: naechster.am ?? null });
+    welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: stationenUeberall(s).find((st) => st.schluessel === naechster.ziel), am: naechster.am ?? null });
     if (zeichnen) welt.zeichne(kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);
   }
@@ -381,7 +388,7 @@ requestAnimationFrame(bild);
 window.__spiel = {
   get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
-  feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => alleStationen(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
+  feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => stationenUeberall(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };
 
 // Alles bereit

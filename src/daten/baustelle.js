@@ -52,7 +52,9 @@ export const BAUARTEN = {
   walzmotor: { name: 'Walzmotor', b: 0.36, t: 0.36, h: 1, an: 'walzwerk', plaetze: [[0.66, -0.4]], drin: true },
   greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
   sammel: { name: 'Sammelstation', b: 1.3, t: 0.9, h: 0.9, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] }, // von allen vier Seiten. Steht im Raster der Bänder
+  kran: { name: 'Kran', b: 0.9, t: 0.9, h: 1.3 }, // hebt von einer Sammelstation zu einer höheren (kran.js)
 };
+export const AM_STEG = ['sammel', 'kran']; // das kann man auch oben außen an einen Steg hängen (aufhaengen.js)
 
 export const ERSTE_FORM = { art: 'form', x: -0.9, z: -1.2, dreh: 0 };
 

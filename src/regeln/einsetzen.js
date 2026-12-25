@@ -130,8 +130,45 @@ export function zielAmTurm(s) {
   if (!ziel) return null;
   zuletzt.set(s, ziel.teil);
   const [x, y, z] = mitte(TURMTEILE[ziel.teil]);
-  let punkt = { x, y: y + 0.35, z };
-  if (ziel.ebene > hier.nr) { const { treppe: t } = GERUEST[hier.nr + 1], [px, pz] = hier.treppe ? t.kopf : t.fuss; punkt = { x: px, y: (hier.treppe ? t.y2 : t.y1) + 1, z: pz }; }
-  if (ziel.ebene < hier.nr) { const { treppe: t } = GERUEST[hier.nr], [px, pz] = t.kopf; punkt = { x: px, y: t.y2 + 1, z: pz }; }
-  return { ...ziel, punkt, hinauf: Math.sign(ziel.ebene - hier.nr) };
+  return { ...ziel, ...zeigeWeg(hier, ziel.ebene, { x, y: y + 0.35, z }) };
+}
+// Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin
+function zeigeWeg(hier, ebene, punkt) {
+  if (ebene > hier.nr) { const { treppe: t } = GERUEST[hier.nr + 1], [px, pz] = hier.treppe ? t.kopf : t.fuss; punkt = { x: px, y: (hier.treppe ? t.y2 : t.y1) + 1, z: pz }; }
+  if (ebene < hier.nr) { const { treppe: t } = GERUEST[hier.nr], [px, pz] = t.kopf; punkt = { x: px, y: t.y2 + 1, z: pz }; }
+  return { punkt, hinauf: Math.sign(ebene - hier.nr) };
+}
+
+// ---------- Welche Sammelstation liegt am günstigsten? ----------
+
+// Hier steht man, um sie zu bedienen. Oben auf dem Steg dicht am Seil
+function platzVor({ x, z, dreh, ebene = 0 }) {
+  if (!ebene) return { ebene, x, z };
+  const a = GERUEST[ebene].aussen;
+  return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : { ebene, x, z: a.z2 - 0.3 };
+}
+// Der Weg zu einer Station oben am Turm, in derselben Form wie zielAmTurm
+export function wegZu(s, baute) {
+  const p = platzVor(baute);
+  return { ...p, teil: null, ...zeigeWeg(ebeneVon(s), p.ebene, { x: baute.x, y: GERUEST[p.ebene].y + 1.6, z: baute.z }) };
+}
+// Von dort bis zur nächsten freien Stelle am Turm. Ändert sich nur, wenn etwas eingesetzt oder umgestellt wird
+const vonDort = new WeakMap();
+function bisZurBaustelle(s, baute) {
+  const id = `${s.platziert}|${s.gesetzt.length}|${s.umbau}`;
+  let alt = vonDort.get(s);
+  if (alt?.id !== id) vonDort.set(s, alt = { id, wege: new Map() });
+  if (!alt.wege.has(baute)) {
+    const p = platzVor(baute), hier = { nr: p.ebene, treppe: false };
+    let kurz = Infinity;
+    for (const teil of naechsteTeile(s).values()) for (const q of plaetzeFuer(teil)) if (!q.ebene || stehtEbene(s, q.ebene)) kurz = Math.min(kurz, wegBis(p, hier, q));
+    alt.wege.set(baute, kurz);
+  }
+  return alt.wege.get(baute);
+}
+// Es zählt der ganze Weg: hin und von dort weiter zur Baustelle
+export function bestesLager(s, liste) {
+  if (liste.length < 2) return liste[0] ?? null;
+  const hier = ebeneVon(s), wert = new Map(liste.map((b) => [b, wegBis(s.figur, hier, platzVor(b)) + bisZurBaustelle(s, b)]));
+  return liste.reduce((a, b) => (wert.get(b) < wert.get(a) ? b : a));
 }

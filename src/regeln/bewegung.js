@@ -38,10 +38,10 @@ export function schiebeHeraus(figur, hindernisse) {
   figur.z = klemme(figur.z, GRENZE.z1, GRENZE.z2);
 }
 
-// Alle Stationen in Reichweite, die nächste zuerst. Vom Turm herunter erreicht man keine
+// Alle Stationen in Reichweite, die nächste zuerst. y: So hoch steht sie, nur auf derselben Höhe kommt man heran
 export function stationenInReichweite(figur, stationen) {
-  if (figur.y > 1) return [];
   return stationen
+    .filter((station) => Math.abs((figur.y ?? 0) - (station.y ?? 0)) <= 1)
     .map((station) => ({ station, d: abstandZu(station, figur.x, figur.z).d }))
     .filter((e) => e.d <= FIGUR.reichweite)
     .sort((a, b) => a.d - b.d)

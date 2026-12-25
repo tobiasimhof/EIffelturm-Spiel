@@ -16,7 +16,7 @@ export const HAENDLER = {
 export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', tempo: 'Walze', maschinen: 'Maschinen', transport: 'Transport' } },
-  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation' } },
+  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran' } },
 };
 
 // Der Weg vom Erz zum Turm. Die Erklärung zeigt, wo ein Kauf hilft.
@@ -36,6 +36,9 @@ export const WERTE = {
   greift: ['Stücke auf einmal', ''],
   platz: ['Träger je Sammelstation', ''],
   band: ['Bandstücke je Sekunde', ''],
+  hebt: ['Ebenen nach oben', ''],
+  last: ['Träger auf einmal heben', ''],
+  winde: ['Meter je Sekunde hinauf', ''],
 };
 
 export const ANGEBOT = [
@@ -63,7 +66,9 @@ export const ANGEBOT = [
   { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
     text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Steht das Ziel direkt daneben, legt er alles gleich dort ab.', tipp: 'Er gehört neben einen Haufen, eine Form, das Walzwerk oder eine Sammelstation. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
   { id: 'sammel', bei: 'werkzeuge', name: 'Sammelstation', preis: 25, teurer: 5, hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'sammel', hilft: ['tragen'],
-    text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Dann sind deine Wege kurz.' },
+    text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Mit einem Kran kannst du sie auch oben an einen Steg hängen.' },
+  { id: 'kran', bei: 'werkzeuge', name: 'Kran', preis: 90, teurer: 20, hoechstens: 3, spaeter: true, braucht: ['plan-kran'], bringt: 'kran', hilft: ['tragen'],
+    text: 'Hebt Träger von einer Sammelstation zu einer anderen, die höher am Turm hängt. Oben nimmst du sie dir und läufst nicht mehr jedes Mal hinunter.', tipp: 'Stell ihn vor oder links neben den Turm, neben eine Sammelstation. Dann häng eine zweite darüber an den Steg: hinaufgehen, Taste Q.' },
 
   // Händler für Upgrades: der Techbaum
   { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2 }, hilft: ['schmelzen', 'giessen'],
@@ -120,6 +125,14 @@ export const ANGEBOT = [
     text: 'Holme aus Eisen halten auch einen großen Stapel. Während du oben baust, arbeitet unten die Fabrik weiter.', neu: 'Jede Sammelstation fasst 50 Träger' },
   { id: 'platz-3', bei: 'upgrades', spalte: 'sammeln', name: 'Trägerlager', preis: 150, spaeter: true, braucht: ['platz-2'], wirkt: { platz: 100 }, hilft: ['tragen'],
     text: 'Ein Stapel, der höher ist als du. 100 Träger reichen für einen ganzen Bauabschnitt.', neu: 'Jede Sammelstation fasst 100 Träger' },
+  { id: 'plan-kran', bei: 'upgrades', spalte: 'kran', name: 'Bauplan Kran', preis: 60, spaeter: true, braucht: ['transport-1'], hilft: ['tragen'],
+    text: 'Der Bauplan für einen Kran, der Träger bis zu zwei Ebenen hoch hebt. Er braucht unten eine Sammelstation und oben am Steg noch eine. Den Kran selbst kaufst du danach beim Händler für Werkzeuge.', tipp: 'Lohnt sich, sobald die erste Treppe steht.', neu: 'Den Kran gibt es jetzt beim Händler für Werkzeuge' },
+  { id: 'kran-2', bei: 'upgrades', spalte: 'kran', name: 'Hoher Mast', preis: 100, spaeter: true, braucht: ['plan-kran'], wirkt: { hebt: 3 }, hilft: ['tragen'],
+    text: 'Der Mast wächst, sobald weiter oben eine Sammelstation hängt. Das gilt für alle deine Kräne.', neu: 'Kräne heben 3 Ebenen hoch' },
+  { id: 'kran-3', bei: 'upgrades', spalte: 'kran', name: 'Riesenmast', preis: 140, spaeter: true, braucht: ['kran-2'], wirkt: { hebt: 4 }, hilft: ['tragen'],
+    text: 'Noch höher trägt ein Mast sich nicht. Für die obersten Ebenen hängst du einen zweiten Kran an den Steg, der dort weiterhebt.', neu: 'Kräne heben 4 Ebenen hoch' },
+  { id: 'winde', bei: 'upgrades', spalte: 'kran', name: 'Dampfwinde', preis: 120, spaeter: true, braucht: ['plan-kran'], wirkt: { last: 20, winde: 1.8 }, hilft: ['tragen'],
+    text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel, und das schneller.', neu: 'Kräne heben 20 Träger auf einmal, und schneller' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));
