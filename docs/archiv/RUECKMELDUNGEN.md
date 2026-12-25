@@ -2,6 +2,18 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.19.0
+
+- Stand: 1.366 von 1.500 Trägern, 926 Geld, fast alles ausgebaut. 6 Formen, 2 Kräne und 3 Sammelstationen, die immer voll sind. Die Arbeit besteht fast nur noch aus dem Einsetzen oben.
+- **Geld:** Es gibt nichts mehr, wofür man es ausgeben kann.
+- **Weg am Anfang:** Er stört, und Formen lassen sich nicht richtig ausrichten. Deshalb war ein zweites Förderband in der Mitte nötig.
+- **Greifarme:** Man kann sie weder verkaufen noch weglegen. Durch den größeren Kreis ist jetzt einer übrig.
+- **Ruckeln:** Oben am Turm ruckelt es manchmal ein wenig.
+- **Stärke:** steht auf 5. Mehr wäre ein Weg, schneller zu bauen.
+- **Idee:** Jetzt den Händler mit den Arbeitern freischalten. Arbeiter steuern das Tempo der Maschinen, der Techbaum die Mengen.
+
+**Nachgeprüft und geplant:** siehe v0.19.1 in `VERSIONEN.md`.
+
 ## 25.12.2026 – zu v0.18.1 (Plan)
 
 - **Greifer:** Sie sollen von Anfang an in einem bestimmten Umkreis nehmen können. Mit zwei Formen und einem Greifer am Anfang ist das befriedigender. Upgrades sollen sie nur schneller machen.
