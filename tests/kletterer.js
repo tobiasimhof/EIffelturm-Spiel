@@ -55,8 +55,8 @@ export function kletterpunkt(s, am, hindernisse) {
     return { x: f.x, z: f.z + 1, springt: true };
   }
   if (am.ebene > nr) { const t = GERUEST[nr + 1].treppe; return ueberTreppe(f, t.fuss, t.kopf, e.bahn, treppe, hindernisse); }
+  if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[nr + 1].treppe.fuss); // erst ganz hinunter
   if (am.ebene < nr) return ueberTreppe(f, e.treppe.kopf, e.treppe.fuss, e.bahn, false, hindernisse);
-  if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[nr + 1].treppe.fuss);
   if (nr) return aufSteg(f, e.bahn, am);
   // Steckt die Stelle in einem Sockel, geht er nah heran
   const sockel = SOCKEL.find((o) => Math.abs(o.x - am.x) < o.b / 2 + 0.4 && Math.abs(o.z - am.z) < o.t / 2 + 0.4);

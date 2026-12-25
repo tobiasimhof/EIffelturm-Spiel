@@ -7,10 +7,13 @@ import { laufe } from '../src/regeln/klettern.js';
 import { imWeg, kletterpunkt } from './kletterer.js';
 import { darfBand, darfRinne, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
 import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
-import { alleStationen, alleHindernisse, beginneBau, brichBauAb, passt, stelleHin, zielOrt } from '../src/regeln/bauen.js';
+import { beginneBau, brichBauAb, hindernisseUeberall, passt, stationenUeberall, stelleHin, zielOrt } from '../src/regeln/bauen.js';
 import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
 import { anlage } from '../src/regeln/anlagen.js';
+import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
+import { stehtEbene } from '../src/regeln/klettern.js';
 import { BAUARTEN, GRENZE } from '../src/daten/baustelle.js';
+import { GERUEST } from '../src/daten/geruest.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
 const KLICK = 0.35; // Sekunden zwischen zwei Klicks, wie bei einem Menschen, der zügig klickt
@@ -70,7 +73,7 @@ export const PLAETZE = [[-0.9, 0.5], [-0.9, -2.5], [-0.9, -3.8], [-0.9, 1.9], [2
 
 // So baut der Bot seine Bänder, der Reihe nach: erst Sammelstation und Greifarm, dann das Band vom Arm bis zum Ziel
 export const BANDPLAN = [
-  { sammel: [0.5, -4.75] }, { arm: [4, -1.5] }, { von: [4, -2], bis: [1.4, -4.8] }, // Träger vom Ausgang der Walze in eine Sammelstation am Turm
+  { sammel: [2, -3.75] }, { arm: [4, -1.5] }, { von: [4, -2], bis: [2.9, -3.9] }, // Träger vom Ausgang der Walze in eine Sammelstation am Turm
   { arm: [0.2, -1.8] }, { von: [1, -3.5], bis: [1.7, -1.5] }, { arm: [0.2, -3.2] }, // Blöcke auf ein Band, das ins Walzwerk führt
   { arm: [0.2, 0.5] }, { von: [1, 0.5], bis: [1, -1] }, // und die vorderen Formen darauf
   { arm: [-5.6, 0.6] }, { von: [-5, 0], bis: [-4.3, -1.3] }, // Erz zum Ofen
@@ -79,12 +82,32 @@ export const BANDPLAN = [
 // Zwei Gießrinnen vom Ofen: hinten an den Formen vorbei und vorn
 export const RINNEN = [{ von: [-3, 0], bis: [-2, -4] }, { von: [-3.5, 0], bis: [-2, 2] }];
 const offenerPlan = (s) => BANDPLAN.slice(s.planNr ?? 0);
+// Danach die Kräne: einer am Boden, einer auf Ebene 4, und an jedem Steg eine Sammelstation, sobald er steht und ein Kran hinkommt
+export const KRANPLAN = [
+  { art: 'kran', x: 2.85, z: -4.95 }, { art: 'sammel', ebene: 1, x: 2.1 }, { art: 'sammel', ebene: 2, x: 3 }, { art: 'sammel', ebene: 3, x: 4, hebt: 3 }, { art: 'sammel', ebene: 4, x: 5.2, hebt: 4 },
+  { art: 'kran', ebene: 4, x: 7.4 }, { art: 'sammel', ebene: 5, x: 6.4 }, { art: 'sammel', ebene: 6, x: 7.6 }, { art: 'sammel', ebene: 7, x: 8.4, hebt: 3 }, { art: 'sammel', ebene: 8, x: 9.8, hebt: 4 },
+];
+function naechsterKranschritt(s) {
+  const p = offenerPlan(s).length ? null : KRANPLAN[s.kranNr ?? 0];
+  return p && (!p.ebene || stehtEbene(s, p.ebene)) && koennen(s).hebt >= (p.hebt ?? 0) ? p : null;
+}
+function baueKran(s) {
+  for (let p; (p = naechsterKranschritt(s));) {
+    const i = s.lager.findIndex((b) => b.art === p.art);
+    if (i < 0) return;
+    s.lager.unshift(...s.lager.splice(i, 1));
+    beginneBau(s);
+    const ort = p.ebene ? stelleAmSteg(p.ebene, p.art, p.x, GERUEST[p.ebene].aussen.z2) : { x: p.x, z: p.z, dreh: 0 };
+    if (!stelleHin(s, ort)) { brichBauAb(s); return; }
+    s.kranNr = (s.kranNr ?? 0) + 1;
+  }
+}
 const nachPlan = (p) => (p.arm ? 'greifarm' : p.sammel ? 'sammel' : null);
 
 // Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
 export function stelleAllesAuf(s) {
   for (let n = s.lager.length; n > 0; n--) {
-    if (['greifarm', 'sammel'].includes(s.lager[0].art)) { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
+    if (['greifarm', 'sammel', 'kran'].includes(s.lager[0].art)) { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
     const { baute } = s.bau, { an } = BAUARTEN[baute.art];
     const orte = an ? [zielOrt(s, anlage(s, an).x - 0.5, anlage(s, an).z)] : PLAETZE.map(([x, z]) => ({ x, z }));
@@ -117,10 +140,11 @@ export function stelleAllesAuf(s) {
     s.geldBeimZiehen = null;
     s.planNr = (s.planNr ?? 0) + 1;
   }
+  baueKran(s);
 }
-// Greifarme und Sammelstationen kauft er nur, solange sein Plan noch welche braucht
+// Greifarme, Sammelstationen und Kräne kauft er nur, solange sein Plan noch welche braucht
 function willKaufen(s) {
-  const fehlt = (art) => offenerPlan(s).some((p) => nachPlan(p) === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel') };
+  const fehlt = (art) => (offenerPlan(s).some((p) => nachPlan(p) === art) || naechsterKranschritt(s)?.art === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel'), kran: fehlt('kran') };
   return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 
@@ -144,7 +168,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
     if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
     const weiter = naechsterSchritt(s), id = will?.bei ?? (willTrainieren() ?? weiter.ziel);
-    const soll = alleStationen(s).find((st) => st.schluessel === id);
+    const soll = stationenUeberall(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
     if (dort && will) {
       kaeufe.push({ name: will.name, preis: preisVon(s, will), min: s.spielzeit / 60, traeger: s.platziert });
@@ -154,15 +178,15 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
       will = null;
       continue;
     }
-    const oben = s.figur.y > 0.5 || s.figur.luft, amTurm = id === 'turm';
-    const sitztGleich = amTurm && hier?.schluessel === 'turm' && hier.teil !== null;
+    const oben = s.figur.y > 0.5 || s.figur.luft, amTurm = id === 'turm' || (id === weiter.ziel && !!weiter.am);
+    const sitztGleich = id === 'turm' && hier?.schluessel === 'turm' && hier.teil !== null;
     if (amTurm || oben) {
-      if (sitztGleich) punkt = null;
+      if (sitztGleich || (dort && amTurm)) punkt = null;
       // Auf langen Wegen am Boden reicht es, ab und zu neu zu überlegen
       else if (oben || !punkt || s.spielzeit >= neuBei || Math.hypot(punkt.x - s.figur.x, punkt.z - s.figur.z) < 1.5) { punkt = kletterpunkt(s, amTurm ? weiter.am : null, imWeg(s)); neuBei = s.spielzeit + 0.4; }
     }
     else if (soll && !dort) { if (s.spielzeit >= neuBei) { punkt = wegpunkt(s.figur, soll, imWeg(s)); neuBei = s.spielzeit + 0.4; } } else punkt = null;
-    laufe(s, punkt ? punkt.x - s.figur.x : 0, punkt ? punkt.z - s.figur.z : 0, dt, alleHindernisse(s), !!punkt?.springt);
+    laufe(s, punkt ? punkt.x - s.figur.x : 0, punkt ? punkt.z - s.figur.z : 0, dt, hindernisseUeberall(s), !!punkt?.springt);
     if (sitztGleich) {
       if (schritt(s, dt, hier, { klick: s.spielzeit >= klickBei })) klickBei = s.spielzeit + KLICK;
       s.ereignisse.length = 0;

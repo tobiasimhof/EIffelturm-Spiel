@@ -21,7 +21,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
 | **B** | Förderband oder Gießrinne legen (vorn am Ofen beginnt eine Rinne): Anfang anklicken, dann legt jeder Klick das Band bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Am Ziel ist es von selbst fertig, vorher beendet man es mit B. Der Stift zeichnet direkt auf den Boden. |
-| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme und Sammelstationen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen |
+| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
 | **F** | beim Hinstellen einer Form: in einer Linie einrasten oder frei bauen |
 | **Esc**, P oder der Knopf oben rechts | Menü: Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
@@ -61,6 +61,8 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Alles umbauen:** Von Anfang an lässt sich jede Anlage mit Q aufnehmen, mit R drehen und woanders hinstellen, mit Inhalt und Maschinen. Das geht nur mit freien Händen, kostet nichts, und „Doch nicht“ stellt sie zurück. Beim Hinstellen sieht man das echte Modell, dazu Pfeile für Eingang und Ausgang. Anlagen stehen im selben Raster wie die Bänder, damit immer alles aneinanderpasst. Kein Platz ist unter dem Turm, auf einem Band und auf etwas anderem.
 - **Eingang und Ausgang:** Der Ofen hat zwei Öffnungen für Erz und Kohle (links und hinten), das Walzwerk einen Eingang links und den Ausgang rechts. In eine Sammelstation geht es von allen vier Seiten. Sobald es Förderbänder gibt, liegen dort Holztafeln mit Pfeil: grün hinein, orange heraus.
 - **Sammelstation:** ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, am Turm nimmt man sich dort, was man braucht, und setzt es selbst ein. Mit E nimmt man, solange die Hand Platz hat, danach legt E ab. Mit einem Träger in der Hand geht der Turm vor. Es gibt sie, sobald man Förderbänder hat, so viele man will (bis 30). Jede fasst 10 Träger, mit Verbesserungen 25, 50 und 100. Die Tafel daran zeigt, wie viele es sind. Ist sie voll, hält das Band an. Ein Greifarm kann sie auch wieder leeren und Träger zur nächsten bringen, aber nie im Kreis.
+- **Kran:** hebt Träger senkrecht von einer Sammelstation zu einer anderen, die höher am Turm hängt. Er steht vorn oder links vor dem Turm, höchstens 3 Meter neben seiner Sammelstation. Anfangs hebt er 10 Träger auf einmal über 2 Ebenen (gut 9 Sekunden hinauf, danach leer zurück), ausgebaut 20 Träger über höchstens 4 Ebenen. Hängen mehrere Stationen über ihm, füllt er immer die leerste. Liegen unten weniger als 10, wartet er 8 Sekunden und bringt dann, was da ist. Der Mast wächst von allein so hoch, wie er gebraucht wird. Fehlt etwas, steht es auf einem Schild am Kran.
+- **Oben aufhängen:** Mit einer Sammelstation oder einem Kran im Lager geht man auf den Steg, drückt Q und schaut vorn oder links über das Seil. Dort hängt sie auf einer kleinen Bühne außen am Steg. Rechts und hinten geht es nicht, weil der nächste Steg darüber hinausragt. Für die Ebenen 5 bis 8 hängt man einen zweiten Kran an den Steg, der dort weiterhebt. Weit zur Seite reicht kein Kran, dafür gibt es Förderbänder.
 - **Volle Tische:** Liegen 20 fertige Träger auf dem Walztisch, wartet der Walzmotor, bis wieder Platz ist.
 - **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
@@ -102,8 +104,9 @@ Auf der Baustelle stehen am Ende drei Händler. Spricht man sie an, öffnet sich
 | Walzmotor | 80 | Bauplan |
 | Greifarm | 28, jeder weitere 4 mehr, höchstens 12 | „Förderband“ |
 | Sammelstation | 25, jede weitere 5 mehr, höchstens 30 | „Förderband“ |
+| Kran | 90, 110, 130, höchstens 3 | Bauplan |
 
-Rührmaschine, Walzmotor, Greifarme und Sammelstationen gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
+Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
 
 ## Techbaum
 
@@ -129,11 +132,12 @@ Drei Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze)
 
 **Baustelle**
 
-| Sammelstation |
-|---|
-| Höhere Rungen (25 Träger je Station), 60 |
-| Eisenrungen (50), 100 |
-| Trägerlager (100), 150 |
+| Sammelstation | Kran |
+|---|---|
+| Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 |
+| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 |
+| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 |
+| | Dampfwinde (20 Träger, schneller), 120, braucht nur den Bauplan |
 
 Mit dem Ofen wächst auch die Kelle, aber nur bis 5 Blöcke. Alles darüber läuft durch die Rinne. Jede Stufe von Ofen und Walze sieht man auf der Baustelle, ebenso Lager und Wind.
 
@@ -223,7 +227,7 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
 2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
 3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler gibt es sie schon.
-4. Ein **Kran** zieht sie auf die gewünschte Höhe zu einer zweiten Sammelstation.
+4. Ein **Kran** hebt sie auf die gewünschte Höhe zu einer zweiten Sammelstation. Am ersten Pfeiler gibt es ihn schon.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
 6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal). Alle drei trainiert man im Park.
 
@@ -249,9 +253,9 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.17.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später einmal gut 8. Der ganze Pfeiler steht nach 2,8 Stunden (ohne Laufband 3,2). Die Fabrik liefert genug, die Zeit geht jetzt ins Hochtragen: am Ende 6,2 Sekunden je Träger (ohne Laufband 8). Ganz ohne Training dauern 400 Träger 96 Minuten. Alles zusammen kostet rund 3.570 Geld (mit einer Sammelstation), der Pfeiler bringt mit allen Prämien 4.456.
+- **Gemessen in v0.18.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später höchstens 6. Der ganze Pfeiler steht nach 2,2 Stunden (ohne Kran 2,8), am Ende braucht ein Träger 2,2 Sekunden (ohne Kran 6,2). Ganz ohne Training dauern 400 Träger 95 Minuten. Alles zusammen kostet rund 4.320 Geld (mit einer Sammelstation und drei Kränen), der Pfeiler bringt mit allen Prämien 4.456.
 - **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2.
-- **Noch offen:** Seit es keinen Seilzug mehr gibt, ist das Tragen der Engpass. Das Laufband hilft schon, der Kran (v0.18.0) soll den Rest lösen.
+- **Noch offen:** Mit dem Kran ist das Tragen kein Engpass mehr. Ob es oben jetzt sogar zu schnell geht, zeigt erst das Spielen.
 
 ## Vergleichsspiele
 
@@ -288,7 +292,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Modelle von Kenney (CC0). Sie dürfen zerlegt und neu zusammengesetzt werden.
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
-- Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
+- Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.

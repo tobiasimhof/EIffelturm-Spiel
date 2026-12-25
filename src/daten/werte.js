@@ -26,6 +26,9 @@ export const ANFANG = {
   greift: 1, // so viele Stücke nimmt ein Greifarm auf einmal
   platz: 10, // so viele Träger fasst eine Sammelstation
   band: 2.4, // Bandstücke je Sekunde, so schnell fahren die Förderbänder
+  hebt: 2, // über so viele Ebenen hebt ein Kran
+  last: 10, // so viele Träger hebt er auf einmal
+  winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
 };
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
@@ -77,6 +80,15 @@ export const RINNE = {
   preis: 2, // Geld je Stück, beim Aufheben gibt es alles zurück
   tempo: 3, // so viele Stücke fließt das Eisen je Sekunde
   nah: 0.6, // so weit von der Mitte eines Stücks darf die Form liegen
+};
+
+export const KRAN = {
+  weit: 6, // so weit reicht der Ausleger zur Seite. Für mehr gibt es Förderbänder
+  nah: 3, // so nah muss die untere Sammelstation stehen
+  schwenk: 2.4, // Sekunden, um den Ausleger zu drehen
+  halt: 0.7, // Sekunden zum Anhängen und Abladen
+  leer: 1.6, // so viel schneller geht es ohne Last zurück
+  geduld: 8, // Sekunden, die er auf eine volle Last wartet
 };
 
 export const GELD = {

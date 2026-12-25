@@ -43,7 +43,8 @@ export function anschluesse(s, ort = null) {
     const st = alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh });
     return [...eingaengeVon(st).map((p) => hinein(p, NIMMT[st.art])), ...(st.raus.length ? [heraus(ausgangVon(st), GIBT[st.art] ? `${waren([GIBT[st.art]])} heraus` : 'Hier arbeitest du')] : [])];
   }
-  if (s.bau?.baute.art === 'sammel') return ort ? eingaengeVon(alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh })).map((p) => ({ ...hinein(p, ['traeger']), text: '' })) : [];
+  if (s.bau?.baute.art === 'kran') return [];
+  if (s.bau?.baute.art === 'sammel') return ort && !ort.y ? eingaengeVon(alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh })).map((p) => ({ ...hinein(p, ['traeger']), text: '' })) : [];
   if (!darfBand(s) || (!s.bau && !s.bandbau)) return [];
   const alle = alleStationen(s), aus = [], frei = (p) => zelleFrei(s, p.x, p.z);
   const eingaenge = (arten) => {

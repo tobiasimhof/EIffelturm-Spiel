@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { anschluesse, tafeln } from '../regeln/anschluss.js';
+import { kranHinweise } from '../regeln/kran.js';
 import { bandHinweise } from '../regeln/transport.js';
 import { kasten, modell } from './formen.js';
 
@@ -74,10 +75,10 @@ export function baueWegweiser() {
     // ort: wohin man gerade etwas stellt
     zeige(s, dt, kamera, ort) {
       zeit += dt;
-      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}`;
+      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}|${s.platziert}`;
       if (jetzt !== id || stand !== s) {
         id = jetzt; stand = s;
-        zeigt = [...anschluesse(s, ort), ...bandHinweise(s).map((h) => ({ ...h, fehlt: true }))];
+        zeigt = [...anschluesse(s, ort), ...[...bandHinweise(s), ...kranHinweise(s)].map((h) => ({ ...h, fehlt: true }))];
         legeTafeln(tafeln(s));
         while (liste.length < zeigt.length) liste.push(neu());
         liste.forEach((o, i) => {
@@ -85,10 +86,11 @@ export function baueWegweiser() {
           o.g.visible = !!a;
           if (!a) return;
           const art = a.fehlt ? 'fehlt' : a.rein ? 'rein' : 'raus', b = schildBild(a.text, FARBE[art]);
-          o.g.position.set(a.x, 0, a.z);
+          o.g.position.set(a.x, a.y ?? 0, a.z);
           o.dreht.visible = !a.fehlt;
           if (!a.fehlt) o.dreht.rotation.y = Math.atan2(-a.dx, -a.dz);
           o.p.material = stoff[art];
+          o.schild.material.depthTest = !a.y; // vor dem Mast des Krans
           o.schild.material.map = b.t; o.schild.material.needsUpdate = true;
           o.schild.userData.seite = b.seite;
         });
@@ -96,7 +98,7 @@ export function baueWegweiser() {
       // Die Pfeile wandern leicht in ihre Richtung. Schilder bleiben aus jeder Entfernung lesbar, ohne riesig zu werden
       const schub = (Math.sin(zeit * 4) + 1) * 0.05 - 0.05;
       zeigt.forEach((a, i) => {
-        const o = liste[i], weit = Math.hypot(a.x - kamera.position.x, a.z - kamera.position.z), h = 0.052 * Math.min(9, Math.max(1.6, weit));
+        const o = liste[i], weit = Math.hypot(a.x - kamera.position.x, a.y ? a.y - kamera.position.y : 0, a.z - kamera.position.z), h = 0.052 * Math.min(9, Math.max(1.6, weit));
         if (!a.fehlt) o.dreht.position.set(a.dx * schub, 0.135, a.dz * schub);
         o.schild.position.set(0, (a.fehlt ? 0.42 : 0.34) + h / 2, 0);
         o.schild.scale.set(h * o.schild.userData.seite, h, 1);

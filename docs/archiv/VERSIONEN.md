@@ -4,10 +4,26 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.17.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
+**Stand: v0.8.0 bis v0.18.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
 
-1. **v0.18.0 – Kran** von Lager zu Lager.
-2. **Später:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+Damit ist alles umgesetzt, was in den Fragerunden geplant war. Was als Nächstes kommt, entscheidet Tobias.
+
+**Zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.18.0 – Kran (25.12.2026)
+
+**Plan (Entscheidungen Nr. 90, 118 und 146):** Oben am Turm kostet das Hochtragen die meiste Zeit. Ein Kran hebt Träger von einer Sammelstation am Boden zu einer zweiten oben am Steg. Ursprünglich sollte Tobias vorher ein Bild sehen. Tobias hat dann um alle Schritte am Stück gebeten, das Bild gibt es deshalb erst mit der fertigen Version.
+
+**Was** ([Bild](entwuerfe/v0.18.0-kran.jpg))
+- **Kran** (Bauplan 60 bei den Upgrades, dann 90, 110 und 130 bei den Werkzeugen, höchstens drei): Gittermast aus Holz, drehbarer Ausleger, Laufkatze, Haken. Er hebt 10 Träger über 2 Ebenen, schwenkt, legt ab und fährt leer zurück. Alles ist zu sehen, auch die Last am Haken.
+- **Sammelstationen oben:** auf den Steg gehen, Q, vorn oder links über das Seil schauen, E. Sie hängt dort auf einer kleinen Bühne und lässt sich jederzeit umhängen.
+- **Kette:** Auch der Kran selbst kann oben am Steg hängen und dort weiterheben. So kommen Träger bis auf Ebene 8.
+- **Verbesserungen** (Techbaum, Seite „Baustelle“): 3 Ebenen, 4 Ebenen, Dampfwinde mit 20 Trägern und mehr Tempo.
+- **Hilfen:** Beim Hinstellen steht dabei, auf welche Ebene er hebt. Fehlt etwas, hängt ein Schild am Kran. Der Pfeil führt zu der Sammelstation, von der aus der ganze Weg am kürzesten ist, auch nach oben.
+
+**Folge:** Der Pfeiler dauert beim Bot 2,2 statt 2,8 Stunden, am Ende 2,2 statt 6,2 Sekunden je Träger. Alles zusammen kostet jetzt fast so viel, wie ein Pfeiler einbringt. So gibt es bis zum Schluss etwas zu kaufen.
+
+**Geprüft:** 86 Regel-Tests, davon 7 neue (heben ohne Verlust, volle Stationen, Höhen, Ketten, Plätze an allen acht Stegen, umbauen und speichern mitten im Heben, Weg des Pfeils). Alle elf Browser-Läufe, der neue kauft, stellt auf, hängt oben auf und hängt mit dem Stift um. Bilder aus zehn Blickwinkeln angesehen. Die Töne hat Claude nicht gehört.
 
 ## v0.17.0 – Laufband und Sprungglocke (25.12.2026)
 

@@ -6,7 +6,7 @@ import { stationenInReichweite } from './bewegung.js';
 
 const DANEBEN = 0.6; // so weit (etwa 34 Grad) darf man an einer Station vorbeischauen
 
-const kanten = (o) => [[o.x, o.r ?? o.b / 2], [o.h / 2, o.h / 2], [o.z, o.r ?? o.t / 2]]; // Mitte und halbe Größe
+const kanten = (o) => [[o.x, o.r ?? o.b / 2], [(o.y ?? 0) + o.h / 2, o.h / 2], [o.z, o.r ?? o.t / 2]]; // Mitte und halbe Größe
 
 // Wie weit ist es bis zu diesem Hindernis? Infinity, wenn der Blick daran vorbeigeht
 export function trifft(strahl, o) {

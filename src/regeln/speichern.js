@@ -2,12 +2,15 @@
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
+import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
+import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
 import { HOECHSTENS, KOENNEN, brauchtXp } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
 import { gesetzte } from './turmbau.js';
+import { EBENEN } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { WARE } from '../daten/angebot.js';
 import { BAND } from '../daten/werte.js';
@@ -47,6 +50,12 @@ function lesBaute(b, id) {
   const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
   if (b.art === 'sammel') aus.traeger = ganz(b.traeger, 1000);
+  if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) });
+  // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
+  if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene <= EBENEN) {
+    const p = stelleAmSteg(b.ebene, b.art, aus.x, aus.z);
+    Object.assign(aus, p?.d < 0.05 ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
+  }
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
   if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 });
   return aus;
@@ -85,6 +94,7 @@ export function entpacke(text) {
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
     s.lager = alle.filter((b) => !steht(b));
+    for (const b of s.lager) delete b.ebene;
     s.naechsteId = id;
   }
   s.baender = liste(roh.baender).slice(0, 60).map((b) => lesBand(b, id++)).filter(Boolean);
@@ -103,6 +113,8 @@ export function entpacke(text) {
   // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
   for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
   for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
+  // Was gerade am Kran hing, liegt wieder unten
+  for (const b of kraene(s)) leereHaken(s, b);
   s.ereignisse.length = 0;
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
