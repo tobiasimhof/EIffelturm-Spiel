@@ -4,11 +4,60 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.24.0 sind fertig. Tobias testet jetzt v0.21.0 bis v0.24.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 189.
+**Stand: v0.8.0 bis v0.24.0 sind fertig. Tobias testet v0.21.0 bis v0.24.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 191.
 
-1. **v0.25.0 – Vier Pfeiler, mehr Fabrik (Plan kommt noch, dann OK von Tobias):** Die letzten zwei Pfeiler öffnen sich zusammen mit der ganzen Fläche dazwischen, gebaut wird an mehreren gleichzeitig. Eine Fabrik reicht dann nicht mehr für alle, deshalb kommen weitere Öfen und Walzwerke. Anhaltspunkte aus v0.24.0: Ein Greifarm am Walzwerk schafft ohne Arbeiter 30 Träger je Minute, mit dem besten Greifarmführer dreimal so viel, ein Band 142.
+### Plan: vier Pfeiler und mehr Fabrik (ab v0.25.0)
+
+**Ziel von Tobias (Nr. 189):** Arbeiter und Automatisieren bringen erst Tempo. Dann baut man an mehreren Pfeilern gleichzeitig, eine Fabrik reicht nicht mehr, und man braucht mehr Öfen und Walzwerke.
+
+**Status:** Zwei Fragen sind entschieden (Nr. 190 und 191). Der Rest ist ein Vorschlag von Claude. **Vor dem Programmieren die offenen Fragen unten klären und das OK abwarten.**
+
+**Vorschlag: zwei Versionen direkt hintereinander,** damit sich jede einzeln zurücknehmen lässt.
+
+**v0.25.0 – Die letzten zwei Pfeiler**
+- Steht der zweite Pfeiler, öffnet sich nach hinten die ganze Fläche zwischen allen vier Pfeilern. Zaun, Boden, Wege, Bäume und Heuhaufen ziehen mit.
+- Pfeiler 3 und 4 sind Spiegelbilder der ersten beiden, mit Gerüst, Treppen, Prämien, Sammelstationen, Kränen und Monteuren wie bisher.
+- **An beiden gleichzeitig bauen:** Man setzt dort ein, wo man steht. Jeder Pfeiler hat seinen eigenen Bauabschnitt. Die Anzeige oben links zeigt den, bei dem man gerade ist, dazu klein den Stand der anderen.
+- Alte Spielstände laufen weiter.
+
+**v0.26.0 – Weitere Öfen und Walzwerke**
+- Kaufen kann man sie bei „Werkzeuge und Maschinen“, sobald der zweite Pfeiler steht. Bis zu vier Öfen und vier Walzwerke, jedes teurer als das davor.
+- Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Umstellen mit Q wie alles andere.
+- Rührmaschine und Walzmotor sind bei den neuen schon eingebaut. Verbesserungen aus dem Techbaum gelten für alle.
+- Jeder Ofen und jedes Walzwerk hat einen eigenen Platz für einen Arbeiter und einen eigenen Vorrat. An jedes Walzwerk passt ein Greifarm (Nr. 188).
+- Die Grenzen steigen mit: Formen von 12 auf 24, Greifarme von 12 auf 30, Kräne von 3 auf 8.
+- **Preise als Startwert,** danach mit dem Bot messen: Walzwerk 400, 700 und 1.000, Ofen 500, 900 und 1.400. Zusammen 4.900, etwas mehr als ein ganzer Pfeiler einbringt (rund 4.450 mit allen Prämien).
+
+**Gemessen für diesen Plan** (Stücke je Minute, ohne Arbeiter)
+
+| | ohne Verbesserung | ganz ausgebaut |
+|---|---|---|
+| Ofen mit Rührmaschine | 12 | 58, als Hochofen 93 |
+| Walzwerk mit Walzmotor | 15 | 74 |
+| Greifarm | 30 | 30, mit dem besten Greifarmführer gerechnet 90 |
+| Förderband | 142 | mehr mit „Flotte Bänder“ |
+
+- **Folge:** Eng wird es zuerst am Greifarm hinter dem Walzwerk. Ein zweites Walzwerk verdoppelt also wirklich.
+- **Ein Hochofen reicht aber für drei Walzwerke.** Der zweite Ofen lohnt sich erst ab dem vierten Walzwerk, der dritte und vierte kaum. Das passt noch nicht zum Ziel, siehe Frage 2.
+- Gerechnet: Für je 30 Träger braucht man ohne Arbeiter vier Greifarme (Erz, Kohle, Formen, Walzwerk). Für 120 sind es 16, deshalb die höhere Grenze.
+
+**Offene Fragen an Tobias**
+1. **Woran baut man gleichzeitig?** Wenn Pfeiler 3 und 4 aufgehen, sind 1 und 2 bis zur ersten Etage fertig, gebaut wird also an zweien. An allen vieren gleichzeitig geht es erst, wenn der Turm darüber weitergeht (Nr. 167: nach 6.000 Trägern). *Empfehlung:* erst 3 und 4 gleichzeitig, danach als eigene Version das nächste Stück nach oben an allen vieren.
+2. **Wie werden weitere Öfen nötig?** *Empfehlung:* Ein Ofen kann höchstens zwei Walzwerke versorgen, dann braucht man für vier Walzwerke zwei Öfen, mit guten Arbeitern mehr. Dafür schmilzt der Hochofen etwas weniger als heute. *Andere Möglichkeit:* Es bleibt, wie es ist, und Öfen drei und vier sind Luxus.
+3. **Zwei Versionen** wie oben, oder alles in einer?
+
+**Technik, für Claude**
+- **Fortschritt am Turm:** `s.platziert` ist ein einziger Zähler, der erst Pfeiler 1 und dann 2 durchläuft (`src/regeln/turmbau.js`). Für gleichzeitiges Bauen braucht jeder Pfeiler einen eigenen Stand. Betroffen sind auch `einsetzen.js`, `monteur.js`, `klettern.js` (`stehtEbene`), `kran.js`, `welt3d/turm.js`, `anzeige.js`, `menue.js` und `speichern.js`.
+- **Spiegeln:** `spiegle` und `pfeilerBei` in `daten/baustelle.js` kennen nur links und rechts. Dazu kommt vorn und hinten, ebenso für `GRENZE_ZWEI`, `daten/geruest.js` (Ebenen 17 bis 32), `umgebung.js` und `baufeld.js`.
+- **Mehrere Öfen und Walzwerke:** `s.ofen` und `s.walzwerk` gibt es bisher genau einmal, am häufigsten in `spiel.js` (62 Stellen) und `welt3d/stationen.js` (18). Jede Station braucht ihren eigenen Zustand. Zuerst nur umbauen, ohne dass sich im Spiel etwas ändert, und alle Tests laufen lassen. Kennungen wie `ofen-2` sind schon Karten im Techbaum, neue Stationen brauchen andere Namen.
+- **Zeichnen ist das größte Risiko:** Mit zwei fast fertigen Pfeilern sind es rund 257.000 Dreiecke je Bild. Zuerst messen, was vier Pfeiler kosten, und weit entfernte noch einfacher zeichnen. Ob es am Tablet flüssig bleibt, kann nur Tobias sagen.
+- **Prüfen:** Der Bot spielt bisher einen Pfeiler. Für Preise und Tempo muss er weiterspielen können, mindestens in einem fertig aufgebauten Spielstand.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.24.1 – Plan für vier Pfeiler und mehr Fabrik (25.12.2026, nur Doku)
+
+**Was:** Zwei Antworten von Tobias zu weiteren Öfen und Walzwerken festgehalten (Entscheidungen Nr. 190 und 191) und den Plan ab v0.25.0 ausgearbeitet, damit ein neuer Chat damit weitermachen kann. Er steht oben im Ausblick, mit Messwerten und offenen Fragen. Am Spiel ändert sich nichts.
 
 ## v0.24.0 – Bänder abzweigen (25.12.2026)
 

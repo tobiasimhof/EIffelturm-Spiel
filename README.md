@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.24.0 vom 25.12.2026 |
-| **Letzter Schritt** | v0.24.0: Förderbänder zweigen in bis zu drei Richtungen ab, ein Greifarm belädt mehrere Bänder, je Walzwerk nur ein Greifarm. |
-| **Nächster Schritt** | Tobias testet v0.21.0 bis v0.24.0. Danach v0.25.0: die letzten zwei Pfeiler, an mehreren gleichzeitig bauen, weitere Öfen und Walzwerke. **Erst Plan vorlegen und OK abwarten.** Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.24.1 vom 25.12.2026 |
+| **Letzter Schritt** | v0.24.1: Plan für vier Pfeiler und mehr Fabrik festgehalten (nur Doku). Letzte Änderung am Spiel ist v0.24.0: Förderbänder zweigen in bis zu drei Richtungen ab, je Walzwerk nur ein Greifarm. |
+| **Nächster Schritt** | Rückmeldung von Tobias zu v0.21.0 bis v0.24.0 abfragen. Dann den Plan ab v0.25.0 (letzte zwei Pfeiler, weitere Öfen und Walzwerke) besprechen: Er steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), **drei Fragen sind offen, das OK zum Bauen fehlt noch.** |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, auf einem Bandstück zweigt man ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -19,7 +19,7 @@
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
-3. **Weitere Öfen und Walzwerke (v0.25.0):** Was kosten sie, wie viele, und wo dürfen sie stehen? Bisher bleibt der Ofen auf dem ersten Bauplatz.
+3. **Vier Pfeiler und mehr Fabrik (ab v0.25.0):** Woran baut man gleichzeitig, wie werden weitere Öfen wirklich nötig, eine Version oder zwei? Einzelheiten und Empfehlungen im Plan.
 4. **Kran:** Er gefällt und bleibt. Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben?
 5. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 6. **Name** des Spiels

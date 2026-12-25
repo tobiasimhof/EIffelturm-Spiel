@@ -193,3 +193,5 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 187 | 25.12.2026 | Ein Greifarm belädt alle Bänder abwechselnd, die bei ihm anfangen. | So hatte Tobias es gebaut, und so erwartet man es. |
 | 188 | 25.12.2026 | Aus jedem Walzwerk nimmt nur ein Greifarm. | Vorgabe von Tobias: Mehr Ausstoß soll ein zweites Walzwerk bringen und nicht mehr Arme am ersten. |
 | 189 | 25.12.2026 | Mit den letzten zwei Pfeilern baut man an mehreren gleichzeitig, und eine Fabrik reicht dafür nicht mehr. Mehr schafft man mit weiteren Öfen und Walzwerken. Ergänzt Nr. 167 bis 177. | Ziel von Tobias: Arbeiter und Automatisieren bringen erst Tempo, danach soll die ganze Produktion wachsen. |
+| 190 | 25.12.2026 | Weitere Öfen stehen nur auf dem ersten Bauplatz, weitere Walzwerke überall. Bestätigt Nr. 168. | Dort liegen Erz und Kohle, und Förderbänder behalten ihre Aufgabe. |
+| 191 | 25.12.2026 | Es gibt bis zu vier Öfen und vier Walzwerke, jedes teurer als das davor. Präzisiert Nr. 31 und 189. | So hat das Geld nach dem zweiten Pfeiler ein Ziel, und die Fabrik wächst Schritt für Schritt. |
