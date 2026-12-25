@@ -272,7 +272,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant für v0.24.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177).
+**Geplant für v0.25.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177).
 
 1. Ist auch der zweite Pfeiler fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
 2. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.

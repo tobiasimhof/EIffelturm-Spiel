@@ -10,7 +10,7 @@
 |---|---|
 | **Aktuelle Version** | v0.23.0 vom 25.12.2026 |
 | **Letzter Schritt** | v0.23.0: Streik mit Löschwagen, Schlauch und Kantine. Damit sind zweiter Pfeiler, Arbeiter und Streik zusammen spielbar. |
-| **Nächster Schritt** | Tobias testet v0.21.0 bis v0.23.0. Danach v0.24.0: die letzten zwei Pfeiler. Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | v0.24.0: Bänder abzweigen, **OK von Tobias fehlt noch**. Danach v0.25.0: die letzten zwei Pfeiler. Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.

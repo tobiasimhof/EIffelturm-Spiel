@@ -6,7 +6,8 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Stand: v0.8.0 bis v0.23.0 sind fertig. Tobias testet jetzt v0.21.0 bis v0.23.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
 
-1. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
+1. **v0.24.0 – Bänder abzweigen (Vorschlag, OK von Tobias fehlt noch):** Wie bei der Gießrinne auf ein Bandstück zeigen und in eine andere Richtung weiterlegen, bis zu drei Richtungen je Stück. Die Waren gehen reihum in alle Äste. Ist einer voll oder noch nicht fertig, bekommen die anderen alles. Ein Greifarm bedient auch mehrere Bänder reihum, wenn sie bei ihm anfangen. Gemessen: Ein Band schafft 142 Träger je Minute, ein Greifarm ohne Arbeiter 30. Ein Band reicht also für vier Pfeiler, eng wird es am Greifarm.
+2. **v0.25.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
 
