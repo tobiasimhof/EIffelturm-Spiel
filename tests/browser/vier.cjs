@@ -60,9 +60,9 @@ const { starte } = require('./hilfe.cjs');
       await bis(() => !window.__spiel.stand.hand);
     };
     await baue(2);
-    await steht('pfeiler', 'Pfeiler 3:'); await steht('traeger', '1 / 1.500'); await steht('anderer-zahl', 'Pfeiler 4: 0');
+    await steht('pfeiler', 'Pfeiler 3:'); await steht('traeger', '1 / 1.500'); await steht('anderer-zahl-0', 'Pfeiler 4: 0');
     await baue(3);
-    await steht('pfeiler', 'Pfeiler 4:'); await steht('traeger', '1 / 1.500'); await steht('anderer-zahl', 'Pfeiler 3: 1'); await steht('anderer-rest', 'Noch 15 zur Prämie');
+    await steht('pfeiler', 'Pfeiler 4:'); await steht('traeger', '1 / 1.500'); await steht('anderer-zahl-0', 'Pfeiler 3: 1'); await steht('anderer-rest-0', 'Noch 15 zur Prämie');
     assert.deepEqual(await s(() => window.__spiel.stand.jePfeiler), [1500, 1500, 1, 1]);
     await t.foto('vier-beide');
 

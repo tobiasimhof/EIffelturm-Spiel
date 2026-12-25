@@ -221,7 +221,7 @@ test('Monteur: ausgebildet schneller, je näher desto besser, mehrere kommen sic
   assert.ok(erst >= 8 && erst <= 15 && voll >= 16 && voll <= 24 && mythisch >= 25 && mythisch <= 36, `${erst} ${voll} ${mythisch}`);
   assert.ok(weit < erst * 0.8 && zwei > erst * 1.6);
   // Hoch oben: vom Boden dauert es lange, von einer Station am Steg nicht
-  const hoch = GERUEST[11].ab + 20, unten = lauf(-5, [['standard', 1]], hoch), oben = lauf(0, [['standard', 1]], hoch, 11);
+  const hoch = JE_PFEILER + GERUEST[11].ab + 20, unten = lauf(-5, [['standard', 1]], hoch), oben = lauf(0, [['standard', 1]], hoch, 11);
   console.log(`   auf Steg 3: vom Boden aus ${unten}, von der Station am Steg ${oben}`);
   assert.ok(oben > unten * 2 && unten >= 1);
 });

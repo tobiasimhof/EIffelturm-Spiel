@@ -238,3 +238,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 232 | 25.12.2026 | Die Träger laufen erst auf der ersten Etage zusammen, nicht am Boden: von der obersten Zwischenstation jedes Pfeilers per Förderband zum Aufzug in der Mitte. Die Figur steigt weiterhin schon am Boden ein (Nr. 226). | Tobias: Sonst wären Kräne und Wege an den Pfeilern umsonst gebaut. |
 | 233 | 25.12.2026 | Oben, an der obersten Haltestelle, laufen die Träger wieder auseinander: möglichst mit Förderbändern zu einer Zwischenstation je Pfeiler, an der Monteure arbeiten. Man kann sie aufteilen. | Wunsch von Tobias. |
 | 234 | 25.12.2026 | Die oberste Haltestelle wächst mit dem Turm mit, kostenlos. | Von Tobias bestätigt. |
+| 235 | 25.12.2026 | Die Etage besteht je Pfeiler aus 5 Feldern mit je 50 Trägern. Der Boden wächst nach jedem Feld mit. | So steht man immer auf etwas Fertigem und erreicht jeden Träger, und alle 50 gibt es eine Prämie. |
+| 236 | 25.12.2026 | Zusammen bringt die Etage je Pfeiler 500 Geld Prämie, dazu 250 für die Träger. | Dasselbe Verhältnis wie bisher, rund 3 Geld je Träger. |
+| 237 | 25.12.2026 | Ist der erste von zwei Nachbarn fertig, führt ein schmaler Bohlensteg zum anderen hinüber. | Sonst müssten Figur und Monteure bis zum Boden hinunter und drüben wieder hinauf, um dort zu helfen. |
+| 238 | 25.12.2026 | Träger bekommen neue Nummern immer hinten angehängt, die alten bleiben gleich. Dasselbe gilt für neue Ebenen. | So passen alle Spielstände ohne Umrechnen. |
+| 239 | 25.12.2026 | Unter dem Boden der Etage darf kein Kran stehen, sein Mast hätte dort keinen Platz. Das gilt schon, bevor sie fertig ist. | Sonst würde ein Kran später vom Boden eingeschlossen. |
+| 240 | 25.12.2026 | Das Loch in der Mitte ist 10 × 10 Einheiten groß. | Dort soll der Aufzug mit zwei Kabinen hinein (Nr. 230). |

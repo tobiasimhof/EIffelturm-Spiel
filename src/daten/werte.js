@@ -104,7 +104,7 @@ export const KRAN = {
 export const GELD = {
   jeTraeger: 1, // immer gleich, egal wie hoch
   // Prämie für jeden fertigen Bauabschnitt (turm.js, ABSCHNITTE), auf einen Schlag
-  praemien: [28, 34, 44, 115, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 125, 125, 125, 130, 130, 130, 130, 150, 250],
+  praemien: [28, 34, 44, 115, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 125, 125, 125, 130, 130, 130, 130, 150, 250, /* die erste Etage */ 90, 95, 95, 100, 120],
 };
 
 export const FIGUR = {

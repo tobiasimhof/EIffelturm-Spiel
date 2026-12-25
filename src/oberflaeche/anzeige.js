@@ -1,16 +1,16 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { JE_PFEILER, PFEILERNAME } from '../daten/turm.js';
+import { ALLE_PFEILER, GANZ, JE_PFEILER } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
 import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
-import { BAUARTEN } from '../daten/baustelle.js';
+import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
-import { abschnittVon, alleOffen, gebautBis, jePfeiler, wirdGebaut } from '../regeln/turmbau.js';
+import { abschnittVon, alleOffen, drinIn, jePfeiler, offenBis, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -116,18 +116,21 @@ export function baueAnzeige() {
     // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
-      const a = abschnittVon(s), p = a?.pfeiler ?? PFEILERNAME.length - 1, bis = gebautBis(s, p);
+      const a = abschnittVon(s), je = jePfeiler(s), p = a?.pfeiler ?? pfeilerBei(s.figur.x, s.figur.z), alle = a ? a.voll - a.davor : 1, drin = a ? drinIn(s, a) : 1;
       setze('pfeiler', `Pfeiler ${p + 1}:`);
-      setze('traeger', `${ZAHL(jePfeiler(s)[p])} / ${ZAHL(JE_PFEILER)}`);
+      setze('traeger', `${ZAHL(je[p])} / ${ZAHL(a ? offenBis(s, p) : GANZ)}`);
       setze('abschnitt', a ? a.name : 'Alle Abschnitte');
-      setze('abschnitt-zahl', a ? `${bis - a.von} / ${a.bis - a.von}` : 'fertig');
+      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
-      // Hinten baut man an zwei Pfeilern zugleich: darunter klein, wie weit der andere ist
-      const andere = alleOffen(s) && a && wirdGebaut(s, 5 - p) ? 5 - p : null;
-      zeige('anderer', andere !== null);
-      if (andere !== null) { setze('anderer-rest', `Noch ${abschnittVon(s, andere).bis - gebautBis(s, andere)} zur Prämie`); setze('anderer-zahl', `Pfeiler ${andere + 1}: ${ZAHL(jePfeiler(s)[andere])}`); }
-      const b = `${a ? ((bis - a.von) / (a.bis - a.von)) * 100 : 100}%`;
+      // Man baut an mehreren Pfeilern zugleich: darunter klein, wie weit die anderen sind
+      const oben = Math.min(...je) >= JE_PFEILER, andere = alleOffen(s) && a ? ALLE_PFEILER.filter((q) => q !== p && (oben || wirdGebaut(s, q))) : [];
+      for (let i = 0; i < 3; i++) {
+        const q = andere[i], b = q === undefined ? null : abschnittVon(s, q);
+        zeige(`anderer-${i}`, q !== undefined);
+        if (q !== undefined) { setze(`anderer-rest-${i}`, b ? `Noch ${b.voll - je[q]} zur Prämie` : 'Fertig'); setze(`anderer-zahl-${i}`, `Pfeiler ${q + 1}: ${ZAHL(je[q])}`); }
+      }
+      const b = `${(drin / alle) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);
       setze('ziel', schritt.text);

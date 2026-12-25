@@ -6,7 +6,7 @@ import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
 import { lagereEin, tauscheImLager, verkaufe } from './regeln/abgeben.js';
 import { darfRinne, kaufe } from './regeln/ausbau.js';
-import { abschnittVon, fertig } from './regeln/turmbau.js';
+import { abschnittVon, jePfeiler } from './regeln/turmbau.js';
 import { alleHindernisse, alleVon, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
@@ -19,7 +19,7 @@ import { WARE } from './daten/angebot.js';
 import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { haengeSeiten } from './daten/geruest.js';
-import { PFEILERNAME } from './daten/turm.js';
+import { JE_PFEILER, PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
@@ -393,7 +393,7 @@ function meldeEreignisse() {
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
       anzeige.praemie(x.praemie);
-      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes ${a.pfeiler > 1 ? `an Pfeiler ${a.pfeiler + 1}` : 'am Turm'}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} steht!`]], 'gold');
+      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes ${a.pfeiler > 1 || a.davor >= JE_PFEILER ? `an Pfeiler ${a.pfeiler + 1}` : 'am Turm'}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} ${a.voll > JE_PFEILER ? 'ist mit seinem Teil fertig' : 'steht'}!`]], 'gold');
     }
     if (x.typ === 'arbeiter-da') {
       klang.spiele('glocke', { hoehe: 1.1 });
@@ -405,6 +405,12 @@ function meldeEreignisse() {
       if (x.pfeiler < 2) klang.spiele('hinstellen', { hoehe: 0.6 }); // der Zaun fällt
       anzeige.melde(`Der ${['erste', 'zweite', 'dritte', 'vierte'][x.pfeiler]} Pfeiler steht!`, pfeilerText(x.pfeiler), 'gold');
     }
+    if (x.typ === 'schritt-fertig') {
+      klang.spiele('glocke', { hoehe: 0.8 });
+      anzeige.melde('Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen.', 'Bald geht es weiter nach oben.'], 'gold');
+      speichereStand(s);
+    }
+    if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', ETAGE_BEGINNT, 'gold'); }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
@@ -434,11 +440,12 @@ function meldeEreignisse() {
 
 // Neues von den Arbeitern. Beim Einsetzen steht nur beim ersten Mal je Beruf eine Meldung da
 const eingearbeitet = new Set();
+const ETAGE_BEGINNT = ['Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.', 'Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.'];
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
   if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
   if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben, Öfen und Walzwerke je vier.'];
-  return fertig(s) ? ['Alle vier Pfeiler reichen bis zur ersten Etage. Bald geht es weiter nach oben.'] : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
+  return Math.min(...jePfeiler(s)) >= JE_PFEILER ? ETAGE_BEGINNT : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
 }
 function meldeArbeiter(x) {
   const a = x.wer ? arbeiterNr(s, x.wer) : null, b = a && BERUFE[a.beruf];

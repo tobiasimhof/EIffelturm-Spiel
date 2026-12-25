@@ -13,7 +13,7 @@ import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
 import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, neuerAnfang, nimmZurueck, rinneVon, setzeAnfang, unterwegs, wechsleBand, wegeVonArm } from '../src/regeln/transport.js';
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL, VOR_DEM_TURM } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
-import { ABSCHNITTE, JE_PFEILER, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
+import { ABSCHNITTE, GANZ, JE_PFEILER, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
 import { EBENEN, GERUEST, HEUHAUFEN } from '../src/daten/geruest.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
 import { FIGUR, SPRUNG, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
@@ -1083,7 +1083,7 @@ test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien we
   const einer = ABSCHNITTE.filter((a) => !a.pfeiler), von = (p) => ABSCHNITTE.filter((a) => a.pfeiler === p);
   assert.equal(einer.length, GELD.praemien.length, 'jeder Abschnitt hat eine Prämie');
   assert.equal(new Set(einer.map((a) => a.name)).size, einer.length, 'jeder hat einen eigenen Namen');
-  for (const p of [1, 2, 3]) assert.deepEqual(von(p).map((a) => [a.nr, a.von - p * JE_PFEILER, a.praemie]), einer.map((a) => [a.nr, a.von, a.praemie]), 'jeder Pfeiler bringt genauso viel');
+  for (const p of [1, 2, 3]) assert.deepEqual(von(p).map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), einer.map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), 'jeder Pfeiler bringt genauso viel');
   assert.deepEqual(von(1).map((a) => a.name), einer.map((a) => a.name));
   // Hinten sind vorn und hinten vertauscht. Der Name stimmt mit dem überein, was man sieht
   assert.deepEqual([1, 2, 6].map((i) => [einer[i].name, von(3)[i].name]), [['Vordere Eckstiele', 'Hintere Eckstiele'], ['Hintere Eckstiele', 'Vordere Eckstiele'], ['Erste Kreuze, vorn', 'Erste Kreuze, hinten']]);
@@ -1092,12 +1092,16 @@ test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien we
   ABSCHNITTE.forEach((a, i) => {
     assert.equal(a.von, i ? ABSCHNITTE[i - 1].bis : 0);
     assert.ok(a.bis - a.von >= 16, a.name);
-    if (a.nr > 1) assert.ok(a.praemie >= ABSCHNITTE[i - 1].praemie, a.name);
+    assert.equal(a.bis - a.von, a.voll - a.davor);
+    // Mit jedem Schritt fängt es wieder kleiner an: Die Abschnitte an der Etage sind kürzer
+    if (a.nr > 1 && a.davor !== JE_PFEILER) assert.ok(a.praemie >= ABSCHNITTE[i - 1].praemie, a.name);
   });
   assert.equal(ABSCHNITTE.at(-1).bis, TURMTEILE.length);
   // Die erste Prämie reicht für das nächste Werkzeug und noch etwas dazu
   assert.ok(ABSCHNITTE[0].praemie >= WARE['schlag-3'].preis + WARE['trag-2'].preis);
   // Ab 112 Trägern reicht jede bis zum Automatisieren für zwei Käufe (der Reihe nach das Günstigste)
+  const etage = einer.filter((a) => a.davor >= JE_PFEILER), jeTeil = etage.reduce((n, a) => n + a.praemie, 0) / (GANZ - JE_PFEILER);
+  assert.ok(jeTeil > 1.9 && jeTeil < 2.1, 'die Etage bringt so viel je Träger wie der Pfeiler');
   for (const a of ABSCHNITTE.filter((x) => x.bis >= 112 && x.bis <= 208)) assert.ok(a.praemie >= WARE['walze-3'].preis + WARE['trag-4'].preis, a.name);
 });
 
@@ -1125,12 +1129,12 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   assert.equal(alles.platziert, TURMTEILE.length);
 });
 
-test('Bauplan: 1.500 Teile je Pfeiler, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
-  assert.deepEqual([JE_PFEILER, TURMTEILE.length], [1500, 6000]);
+test('Bauplan: 1.500 Teile je Pfeiler, 250 je Etage, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
+  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 1750, 7000]);
   const schon = new Set();
   let hoechstes = 0;
   for (const [nr, t] of TURMTEILE.entries()) {
-    if (nr % JE_PFEILER === 0) hoechstes = 0; // jeder fängt wieder unten an
+    if (nr < 4 * JE_PFEILER && nr % JE_PFEILER === 0) hoechstes = 0; // jeder fängt wieder unten an
     const l = Math.hypot(...t.bis.map((w, i) => w - t.von[i]));
     assert.ok(l > 0.3 && l < 2.2, `Länge ${l}`);
     assert.ok(Math.min(t.von[1], t.bis[1]) >= SOCKEL_HOEHE - 0.2);
@@ -1199,7 +1203,7 @@ test('jedes Teil ist erreichbar: bis zur ersten Treppe vom Boden, danach von ein
   for (let n = 0; n < TURMTEILE.length; n++) {
     const z = zielAmTurm(s);
     assert.ok(z, `Teil ${n}: kein Platz`);
-    if (n % JE_PFEILER < GERUEST[1].ab) assert.equal(z.ebene, 0, `Teil ${n} vom Boden aus`);
+    if (n < 4 * JE_PFEILER && n % JE_PFEILER < GERUEST[1].ab) assert.equal(z.ebene, 0, `Teil ${n} vom Boden aus`);
     assert.ok(!z.ebene || stehtEbene(s, z.ebene));
     Object.assign(s.figur, { x: z.x, z: z.z, y: GERUEST[z.ebene].y });
     assert.ok(erreicht(s.figur, z.teil), `Teil ${z.teil} von Ebene ${z.ebene}`);

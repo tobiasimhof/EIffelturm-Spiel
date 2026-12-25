@@ -4,17 +4,11 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.31.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 234.
+**Stand: v0.8.0 bis v0.32.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 240.
 
-### Als Nächstes: an allen vier Pfeilern gleichzeitig (v0.32.0 und v0.33.0, OK ist da)
+### Als Nächstes: weiter an allen vier Pfeilern gleichzeitig (v0.33.0, OK ist da)
 
-Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet auf diesen Schritt, bevor er weiterspielt. [Bild vom Entwurf](entwuerfe/v0.32.0-plan-vier-pfeiler.jpg)
-
-**v0.32.0 – Die erste Etage (4 × 250 Träger, danach 7.000)**
-- Sobald 6.000 Träger sitzen, sind **alle vier Pfeiler zugleich** offen. In Tobias' Spielstand geht es sofort weiter.
-- Jeder Pfeiler baut seinen Teil der Etage bis zur Mitte zum Nachbarn: außen und innen ein hoher Gitterträger, dazwischen Balken.
-- Ist sie fertig, liegt ein **Boden** darauf. Man läuft oben von Pfeiler zu Pfeiler und muss nicht mehr hinunter. In der Mitte bleibt ein Loch, dort passt später der Aufzug hin.
-- Man baut weiter an dem Pfeiler, bei dem man steht, Monteure an dem ihrer Station. Oben links stehen dieser Pfeiler groß und die anderen drei klein.
+[Bild vom Entwurf](entwuerfe/v0.32.0-plan-vier-pfeiler.jpg)
 
 **v0.33.0 – Bis zur zweiten Etage (4 × 1.000 Träger, danach 11.000)**
 - Alle vier Pfeiler wachsen gleichzeitig von 18 auf 37 Einheiten Höhe, mit 8 neuen Ebenen, Treppen und Brettern je Pfeiler.
@@ -30,24 +24,33 @@ Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet au
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120. Vier Pfeiler und die Fabrik passen also zusammen: Die 5.000 neuen Träger dauern so rund 80 oder 40 Minuten.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Grob entworfen kommen von allein 210 Teile je Pfeiler für die Etage und 936 bis zur zweiten Etage heraus, 250 und 1.000 sind also machbar. Oben bleiben zwischen den Pfeilern 6,4 Einheiten, die Stege passen hin.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten`): heute 562.000 und 323.000 Dreiecke. Mehr soll es am Ende nicht sein.
+- Grob entworfen kommen von allein 936 Teile je Pfeiler bis zur zweiten Etage heraus, 1.000 sind also machbar. Oben bleiben zwischen den Pfeilern 6,4 Einheiten, die Stege passen hin.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten`): vor der Etage 562.000 und 323.000 Dreiecke, mit v0.32.0 570.000 und 324.000. Deutlich mehr soll es am Ende nicht sein.
 
 **Technik für Claude**
 - Der grobe Entwurf mit allen Maßen liegt als [Skript](entwuerfe/v0.32.0-turmplan.mjs) bereit.
-- `src/daten/turm.js`: `pfeiler()` endet bei der ersten Etage. Den Bauplan dort verlängern, das Spiegeln bringt ihn an alle vier. `schnitt()` und `stueckOben()` kennen nur Höhen bis t = 1.
-- `JE_PFEILER` bedeutet heute zweierlei und muss getrennt werden: „erste Etage erreicht“ (1.500, für Zäune, `mitPfeiler`, `ab`, `zweiterOffen`, `alleOffen`, `pfeilerFertig`) und „Bauplan dieses Pfeilers zu Ende“ (`steht`, `fertig`, Nummern in `TURMTEILE`).
-- `imBau` und `wirdGebaut`: Über 1.500 geht es erst, wenn alle vier so weit sind (Nr. 192), dann an allen zugleich.
-- **Spielstände:** Die Nummern in `gesetzt` und `arbeiter.gang.teil` verschieben sich, wenn ein Pfeiler mehr Teile hat, also beim Laden umrechnen. Stände ohne `jePfeiler` (bis v0.24.1) weiter mit 1.500 verteilen.
-- `src/daten/geruest.js`: `EBENEN` 8 → 16. Auch die Nummern in `ebene` von Bauten verschieben sich. Der Steg auf Ebene 8 wird vorn und links 0,45 breiter, was dort hängt, muss beim Laden an die neue Kante rücken. Der Boden der Etage sind weitere `flaechen`.
-- `src/oberflaeche/anzeige.js` zeigt mit `5 - p` nur den einen anderen Pfeiler. Texte zu „fertig“: `spiel.js` (Zeile um 440) und `main.js` (um 441).
-- `src/regeln/monteur.js` `laufweg` geht zwischen Pfeilern über den Boden. Mit der Etage gibt es oben einen kürzeren Weg.
+- `src/daten/turm.js`: Der nächste Schritt hängt hinten an `SCHRITTE` an (`davor` 1.750, `je` 1.000). So bleiben alle Nummern in den Spielständen gleich. `schnitt()` und `hoehe()` reichen schon bis zur zweiten Etage.
+- `src/daten/geruest.js`: 8 neue Ebenen je Pfeiler, ihre Nummern ebenfalls hinten anhängen (ab 33), damit `ebene` in den Spielständen stimmt. `ebeneNr(p, stufe)` ist dafür die eine Stelle.
+- Prüfen: `figur.y` in `speichern.js` (Grenze 30), Kräne in `angebot.js`, Texte zu „fertig“ in `spiel.js` und `main.js`.
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
-**Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+**Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.32.0 – Die erste Etage (25.12.2026)
+
+**Plan:** Sobald alle vier Pfeiler stehen, baut man an allen zugleich weiter: 4 × 250 Träger für den Boden, der sie verbindet, danach sind es 7.000. Oben läuft man dann von Pfeiler zu Pfeiler. In der Mitte bleibt Platz für den Aufzug. [Bild](entwuerfe/v0.32.0-erste-etage.jpg)
+
+**Was**
+- **5 Felder je Pfeiler** mit je 50 Trägern und eigener Prämie (90 bis 120). Nach jedem Feld wächst der Holzboden mit, von seinem Rand erreicht man das nächste.
+- **Bohlensteg:** Ist der erste von zwei Nachbarn fertig, führt ein schmaler Steg hinüber zum anderen. Das war im Plan nicht vorgesehen. Ohne ihn hätten Monteure eines fertigen Pfeilers bis ganz hinunter und drüben wieder hinauf gehen müssen, fünfmal so weit.
+- **Anzeige:** oben links der Pfeiler, bei dem man steht, darunter klein die anderen drei.
+- **Hinweis und Pfeil** führen oben hinüber, wenn das der kürzere Weg ist. Monteure laufen genauso.
+- **Spielstände:** Die Nummern der alten Träger bleiben gleich, es wird nichts umgerechnet. Der oberste Steg ist vorn und an der Seite 0,45 breiter, was dort hängt, rückt beim Laden mit. Wer alle vier Pfeiler fertig hat, bekommt eine Nachricht und baut sofort weiter.
+
+**Geprüft:** 184 Regel-Tests, davon acht neue in `tests/etage.test.js`: Jeder der 1.000 Träger ist vom Boden aus erreichbar, der schon liegt, und die geprüften Laufwege haben überall Boden unter den Füßen. Neuer Browser-Test `etage.cjs` mit Maus und Tastatur, alle 22 Durchläufe grün, Bilder angesehen. Rechenaufwand fast unverändert: 570.000 statt 562.000 Dreiecke.
 
 ## v0.31.0 – Brücke sofort (25.12.2026)
 

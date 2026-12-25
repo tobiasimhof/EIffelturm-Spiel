@@ -262,11 +262,19 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel sind alle vier Pfeiler**, jeder mit 1.500 Trägern, vom Boden bis zur ersten Etage, zusammen 6.000. Sie haben schon ihre endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und stehen an ihrem endgültigen Platz.
-- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig.
+- **Im Spiel sind alle vier Pfeiler und die erste Etage**, zusammen 7.000 Träger: 1.500 je Pfeiler vom Boden bis zur Etage und 250 je Pfeiler für seinen Teil der Etage. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etage liegt gut 18 Einheiten hoch) und steht an seinem endgültigen Platz.
+- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter.
 - **Man baut an dem Pfeiler, bei dem man steht.** Wechseln darf man jederzeit. Jeder Pfeiler hat seinen eigenen Bauabschnitt und seine eigenen Prämien. **Monteure** bauen an dem Pfeiler, an dem ihre Sammelstation steht.
-- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Hinten steht darunter klein der andere Pfeiler: wie weit er ist und wie viele Träger dort bis zur Prämie fehlen.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
+
+### Die erste Etage
+
+- Jeder Pfeiler streckt sich zu seinen beiden Nachbarn, bis sie sich in der Mitte treffen: außen und innen ein hoher Gitterträger, dazwischen Balken. Das sind **5 Felder mit je 50 Trägern**, 25 zu jeder Seite.
+- Nach jedem fertigen Feld **wächst der Holzboden mit**. Von seinem Rand erreicht man das nächste Feld, ein Seil hält vor dem Abgrund.
+- Ist der erste von zwei Nachbarn fertig, liegt ein schmaler **Bohlensteg** hinüber zum anderen. Sind beide fertig, ist dort überall Boden. So kommt man oben von Pfeiler zu Pfeiler, ohne hinunterzugehen. Monteure nehmen denselben Weg, wenn er kürzer ist.
+- In der Mitte bleibt ein Loch, 10 × 10 Einheiten groß. Dort ist Platz für den Aufzug.
+- Unter dem Etagenboden hat kein Kranmast Platz. Kräne und Sammelstationen hängen weiter außen an den Stegen.
 
 ### Träger einsetzen
 
@@ -279,6 +287,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 - Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
 - Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
+- Der oberste Steg liegt auf Höhe der ersten Etage und geht in ihren Boden über.
 - Ist der Pfeiler fertig, bleibt die Treppe stehen. Die Pfeiler sind Spiegelbilder voneinander, Treppe und Bretter also auch. Aufhängen kann man immer an den beiden Seiten, die nach außen zeigen: bei den vorderen vorn und an der Seite, bei den hinteren zur Seine hin und an der Seite.
 
 ### Springen, Abkürzen, Stürzen
@@ -306,10 +315,9 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Die erste Etage:** Nach 6.000 Trägern baut man an allen vier Pfeilern gleichzeitig, zuerst den Boden, der sie verbindet (4 × 250 Träger). Danach läuft man oben von Pfeiler zu Pfeiler.
-2. **Bis zur zweiten Etage:** alle vier gleichzeitig weiter hinauf (4 × 1.000 Träger, 8 neue Ebenen, bis zu 16 Kräne).
-3. **Aufzug in der Mitte** (v0.34.0, noch in Klärung): eine Kabine für die Figur ab dem Boden, eine für Träger ab der ersten Etage. Dort laufen Bänder von allen vier Pfeilern zusammen, oben auf der Baustelle wieder auseinander. Freischaltbar, sobald alle vier Pfeiler fertig sind. Bauplan 500, kaufen 1.000.
-4. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
+1. **Bis zur zweiten Etage:** alle vier gleichzeitig weiter hinauf (4 × 1.000 Träger, 8 neue Ebenen, bis zu 16 Kräne).
+2. **Aufzug in der Mitte** (v0.34.0, noch in Klärung): eine Kabine für die Figur ab dem Boden, eine für Träger ab der ersten Etage. Dort laufen Bänder von allen vier Pfeilern zusammen, oben auf der Baustelle wieder auseinander. Freischaltbar, sobald alle vier Pfeiler fertig sind. Bauplan 500, kaufen 1.000.
+3. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
 
 ## Balance
 
@@ -325,6 +333,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Zweites Feld, 7 Abschnitte | 48 bis 72 | 120 bis 125 |
 | Drittes Feld, 4 Abschnitte | 70 bis 100 | 125 bis 130 |
 | Viertes Feld, 4 Abschnitte | 52 bis 96 | 130, 130, 150 und zum Schluss 250 |
+| Erste Etage, 5 Felder | je 50 | 90, 95, 95, 100, 120 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.
