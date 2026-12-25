@@ -284,13 +284,14 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant ab v0.26.0, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177 und 189 bis 193). Der ausgearbeitete Plan mit einer offenen Frage steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant ab v0.26.0, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 189 bis 193 und 198 bis 200). Der ausgearbeitete Plan steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**, bis zu vier von jedem und jedes teurer als das davor. Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Darum gibt es je Walzwerk nur einen Greifarm.
+1. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**, bis zu vier von jedem und jedes teurer als das davor. Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Darum gibt es je Walzwerk nur einen Greifarm. Damit sich auch der vierte Ofen lohnt, schafft ein Ofen künftig weniger.
 2. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 
+- **Bogen über das ganze Spiel (Ziel von Tobias, Entscheidung Nr. 198):** Am Anfang und in der Mitte baut man ständig aus und holt immer mehr aus der Fabrik heraus. Jede neue Maschine soll man am Ausstoß merken. Irgendwann ist alles ausgereizt, und dann baut man nur noch den Rest zu Ende. Dieser letzte Teil soll kurz sein.
 - **Prämien geben den Takt vor:** Ein fertiger Bauabschnitt bringt auf einen Schlag so viel, dass man sich sofort etwas Neues leisten kann. Ab 112 Trägern reicht jede für zwei neue Sachen. So geht es bis zum Automatisieren schneller voran.
 
 | Bauabschnitte | Träger je Abschnitt | Prämie |
@@ -364,7 +365,21 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
 3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
-Alles, was viel Rechenleistung braucht, muss sich fürs Tablet abschalten lassen.
+### Grafik für die fertige Fassung (fest eingeplant, vor v1.0.0)
+
+Wenn das Spiel inhaltlich steht, bekommt es einen eigenen Grafik-Block, ausgerichtet auf den PC (Entscheidung Nr. 200). Bis dahin geht der Inhalt vor. Vor dem Bauen gibt es Vergleichsbilder. Alles, was viel Rechenleistung braucht, lässt sich im Menü abschalten, auch fürs Tablet.
+
+| Reihenfolge | Was | Heute | Ziel |
+|---|---|---|---|
+| 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | Eisen, Ofen und Formen leuchten schon, das Strahlen ist mit Lichtflecken nachgeahmt | Flüssiges Eisen, Ofen und Funken glühen richtig |
+| 2 | **Bewegtes Wasser** (animated normals) | Die Seine ist eine glatte blaue Fläche | Kleine Wellen, die fließen und glitzern |
+| 3 | **Weiche Schatten** | überall gleich scharf | je weiter weg vom Gegenstand, desto weicher |
+| 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | schlichte, eckige Körper | dichter und lebendiger, passend zum übrigen Stil |
+| 5 | **Spiegelung im Wasser** (planar reflection) | keine | Turm und Häuser spiegeln sich in der Seine. Teuer, weil fast alles doppelt gezeichnet wird |
+| 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | ausprobieren, ob man es bei diesem Stil sieht |
+| 7 | **Lichtstrahlen im Dunst** (volumetric fog) | einfacher Dunst in der Ferne | ausprobieren, zum Beispiel im Rauch am Ofen. Es bleibt ein klarer, sonniger Tag |
+
+Zwei Techniken aus derselben Liste sind schon im Spiel: von der Grafikkarte berechnete Oberflächen (procedural textures) und das schnelle Zeichnen vieler gleicher Teile (instancing). Eine nächtliche Beleuchtung des Turms gibt es auch dann nicht.
 
 ## Geschichte dahinter
 
