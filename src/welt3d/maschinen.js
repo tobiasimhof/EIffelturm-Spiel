@@ -98,7 +98,7 @@ export function ruehrwerk() {
   g.add(rad, stange);
   let w = 0;
   return {
-    gruppe: g,
+    gruppe: g, rauch: new THREE.Vector3(X, Y + 1.06 * klein, 0.06),
     zeige(_, laeuft, dt) {
       if (laeuft) w += dt * 5;
       rad.rotation.z = -w;

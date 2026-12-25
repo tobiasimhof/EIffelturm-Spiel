@@ -2,6 +2,22 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – OK für v0.31.0 bis v0.33.0, erste Runde zum Aufzug
+
+- **v0.31.0 bis v0.33.0** dürfen gebaut werden.
+- **Aufzug (v0.34.0):** Eine fertige Vorstellung gibt es noch nicht. Schön wäre nach der ersten Etage ein Aufzug, der weiter nach oben führt, für einen selbst und für die Ware.
+- **Ein großer Weg** nach oben ist lieber als vier einzelne. Mit Zwischenstationen sollen sich die Arbeiter wieder auf die Pfeiler verteilen.
+- **Strecke:** vom Boden bis zur ersten Etage, ab da immer bis zu der Höhe, auf der gebaut wird.
+- **Kaufen statt selbst bauen:** Bauplan für 500, dann als eigenes Teil bei den Werkzeugen für 1.000.
+
+**Zweite Runde zum Aufzug, am selben Tag**
+
+- **Zwei Kabinen** in einem Kauf gefallen. Freischalten soll man ihn, sobald alle vier Pfeiler fertig sind.
+- **Oben braucht es noch einen Weg** vom Aufzug zu den Pfeilern, am liebsten mit Förderbändern und Zwischenstationen für die Arbeiter. Die Träger soll man aufteilen können.
+- **Zusammenlaufen erst auf der ersten Etage,** nicht am Boden. Sonst wären die Kräne und der ganze Weg an den Pfeilern umsonst gebaut. Von der letzten Zwischenstation jedes Pfeilers führt ein Band zum Aufzug, oben laufen die Träger wieder auseinander.
+
+**Daraus wurde:** v0.31.0, Nr. 224 bis 234. Offene Punkte stehen im Ausblick in `VERSIONEN.md`.
+
 ## 25.12.2026 – alle vier Pfeiler fertig
 
 - **Stand im Spiel:** alle vier Pfeiler fertig, zwei Öfen, viele Arbeiter. Fünf Monteure auf Stufe 5, alle mindestens Premium, einer davon mythisch.

@@ -2,10 +2,11 @@
 //
 // band.hoch sind die Stücke, die oben liegen (das wievielte), zum Beispiel [4, 5]. Das Stück davor steigt hinauf, das danach führt hinunter.
 // Hinauf, darüber und hinunter geht es immer geradeaus. Darunter läuft alles weiter wie bisher, auch das nur geradeaus.
+// Schon das erste Stück eines Bands darf die Auffahrt sein.
 // Auf einer Brücke zweigt nichts ab, und von der Seite kommt nichts dazu. Rinnen führen nie hinüber, nur darunter durch:
 // Liegt dort schon ein Band am Boden, wird es über der Rinne angehoben.
 
-import { BRUECKE } from '../daten/werte.js';
+import { BAND, BRUECKE } from '../daten/werte.js';
 import { nr } from './raster.js';
 
 // Was ist dieses Stück? 'oben', 'hinauf', 'hinunter' oder null, wenn es ganz normal am Boden liegt
@@ -57,6 +58,25 @@ export function uebergaenge(s, n, rinne) {
     // Darf das letzte Stück dieses Bands zur Auffahrt werden?
     auffahrt: (band) => kannSteigen(band, band.zellen.length - 1),
     lang: BRUECKE.lang,
+    // Warum führt auf dem geraden Weg dorthin keine Brücke hinüber? Zum ersten Band im Weg, null: Es liegt keins da. frei(c): Ist dort Platz?
+    warumNicht(von, bis, frei) {
+      const dx = bis[0] - von[0], dz = bis[1] - von[1], x = [[Math.sign(dx), 0], Math.abs(dx)], z = [[0, Math.sign(dz)], Math.abs(dz)];
+      let c = von, reihe = 0, amAnfang = false; // amAnfang: Es liegt gleich neben „von“
+      for (const [r, lang] of Math.abs(dx) >= Math.abs(dz) ? [x, z] : [z, x]) for (let weg = BAND.zelle; weg <= lang + 1e-6; weg += BAND.zelle) {
+        c = [c[0] + r[0] * BAND.zelle, c[1] + r[1] * BAND.zelle];
+        const hier = alle.get(nr(c));
+        if (!hier) { if (reihe) return amAnfang && !frei(von) ? 'davor fehlt ein freies Stück' : 'dahinter fehlt ein freies Stück'; continue; }
+        const { band, i } = hier.oben ?? hier.unten;
+        if (hier.oben || teil(band, i)) return 'über eine Brücke führt keine zweite';
+        if (abzweig(band, i)) return 'über einen Abzweig führt keine Brücke';
+        if (!i || i === band.zellen.length - 1) return 'über das Ende eines Bands führt keine Brücke';
+        if (!gerade(band.zellen[i - 1], band.zellen[i], band.zellen[i + 1])) return 'über eine Kurve führt keine Brücke';
+        if (!laeuftQuer(band.zellen, i, r)) return 'das andere Band läuft in dieselbe Richtung';
+        if (!reihe && Math.abs(c[0] - von[0]) + Math.abs(c[1] - von[1]) < BAND.zelle + 1e-6) amAnfang = true;
+        if (++reihe > BRUECKE.lang) return `eine Brücke führt über höchstens ${BRUECKE.lang} Bänder`;
+      }
+      return reihe ? 'dahinter fehlt ein freies Stück' : null;
+    },
   };
 }
 

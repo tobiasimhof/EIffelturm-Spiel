@@ -4,7 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { laufenLassen, neuesSpiel } from '../src/regeln/spiel.js';
 import { anschlussVon, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, nimmZurueck, setzeAnfang, unterwegs, wegeVonArm } from '../src/regeln/transport.js';
-import { lagen, teil } from '../src/regeln/bruecke.js';
+import { lagen, teil, uebergaenge } from '../src/regeln/bruecke.js';
+import { netz } from '../src/regeln/netz.js';
+import { zellenPruefer } from '../src/regeln/bauen.js';
 import { inhaltVon, werke } from '../src/regeln/werke.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { BRUECKE } from '../src/daten/werte.js';
@@ -255,4 +257,56 @@ test('Spielstände bis v0.13.0: Auch nach dem Umzug liegen nie zwei Bänder am B
     pruefe(neu);
   }
   assert.ok(baender > 300, `${baender}`);
+});
+
+test('Direkt neben dem anderen Band anfangen: Schon das erste Stück ist die Auffahrt', () => {
+  const oben = { id: 3, art: 'sammel', x: 6.5, z: -1.75, dreh: 0, traeger: 5 }, unten = lager(6.5, 1.25), s = spiel([arm(6.5, -1.05), oben, unten]);
+  zieh(s, [3, 0], [9, 0]);
+  const quer = weg(s, [6.5, -0.5], [6.5, 0.5]);
+  assert.deepEqual([quer.geht, quer.zellen, quer.hoch, quer.preis], [true, [[6.5, -0.5], [6.5, 0], [6.5, 0.5]], [1], 3]);
+  const band = zieh(s, [6.5, -0.5], [6.5, 0.5]);
+  assert.deepEqual([band.hoch, teil(band, 0), teil(band, 1), teil(band, 2)], [[1], 'hinauf', 'oben', 'hinunter']);
+  pruefe(s);
+  // Der Greifarm legt gleich auf die Auffahrt, und es kommt drüben an
+  lauf(s, 40);
+  assert.deepEqual([oben.traeger, unten.traeger], [0, 5]);
+  assert.deepEqual(entpacke(packe(s)).baender[1].hoch, [1], 'gespeichert bleibt es so');
+  // Ein Abzweig steigt nicht auf dem Band an, von dem er abgeht, sondern mit seinem ersten eigenen Stück. Dafür muss dort Platz sein
+  const t = spiel();
+  zieh(t, [3, 0], [9, 0]); zieh(t, [3, 1], [9, 1]);
+  assert.deepEqual(weg(t, [6, 0], [6, 2]).hoch, [2]);
+  assert.deepEqual(zieh(t, [6, 0], [6, 2]).hoch, [1]);
+  pruefe(t);
+});
+
+test('Fängt ein Band mit der Auffahrt an, schließt davor nur geradeaus eins an', () => {
+  const s = spiel([lager(6.5, 2.25)]);
+  zieh(s, [3, 0], [9, 0]);
+  const quer = zieh(s, [6.5, -0.5], [6.5, 1.5]);
+  assert.deepEqual(quer.hoch, [1]);
+  const seite = zieh(s, [3, -0.5], [6, -0.5]);
+  assert.deepEqual([seite.zellen.at(-1), anschlussVon(s, seite).nach], [[6, -0.5], [6, 0]], 'von der Seite nur auf das Band darunter');
+  hebeBandAuf(s, seite);
+  const davor = zieh(s, [6.5, -3], [6.5, -1]);
+  assert.deepEqual([anschlussVon(s, davor).nach, anschlussVon(s, quer).vor], [[6.5, -0.5], [6.5, -1]]);
+  davor.ware = [{ art: 'traeger', ort: 0 }];
+  lauf(s, 10);
+  assert.equal(s.bauten[0].traeger, 1);
+  pruefe(s);
+});
+
+test('Geht keine Brücke, steht der Grund da', () => {
+  const s = spiel(), warum = (von, bis) => uebergaenge(s, netz(s), false).warumNicht(von, bis, zellenPruefer(s));
+  zieh(s, [3, 0], [9, 0]); zieh(s, [6, 0], [6, 2], [8, 2]); zieh(s, [4, -2], [4, 2]);
+  for (const [von, bis, grund] of [
+    [[6, -1], [6, 1], 'über einen Abzweig führt keine Brücke'], [[6.5, 1], [7.5, 1], null], [[3, -1], [3, 1], 'über das Ende eines Bands führt keine Brücke'],
+    [[5, 2], [7, 2], 'über eine Kurve führt keine Brücke'], [[2, 0], [2, 1], null], [[4.5, 2], [3.5, 2], 'über das Ende eines Bands führt keine Brücke'],
+    [[3.5, -0.5], [5, -0.5], 'über eine Brücke führt keine zweite'], [[5.5, 1], [6, 1], 'dahinter fehlt ein freies Stück'], [[6, -0.5], [6, 1.5], 'über einen Abzweig führt keine Brücke'],
+  ]) assert.equal(warum(von, bis), grund, `${von} nach ${bis}`);
+  // Fünf Bänder nebeneinander sind zu breit. Das Band läuft außen herum, und dabei steht, warum
+  const breit = spiel();
+  for (let i = 0; i <= BRUECKE.lang; i++) zieh(breit, [3, i / 2], [9, i / 2]);
+  beginneBand(breit); setzeAnfang(breit, bandAnfang(breit, 6, -2));
+  assert.match(bandText(breit, [6, 4], bandWeg(breit, breit.bandbau.von, [6, 4])), /^Bis hier: kostet \d+\. Außen herum: Eine Brücke führt über höchstens 4 Bänder$/);
+  assert.match(bandText(breit, [6, 1], { zellen: [], geht: false, grund: 'weg', darum: 'über eine Kurve führt keine Brücke' }), /^Hier ist kein Weg frei: Über eine Kurve führt keine Brücke$/);
 });

@@ -266,7 +266,7 @@ export function neuerAnfang(s, x, z) {
 // band: das Band, das dabei länger wird. Dann ist „von“ sein letztes Stück und schon bezahlt.
 // geht: Es kann verlegt werden. preis: was es kostet. grund: warum es nicht geht (weg, geld, kurz).
 // rein: Es endet an einem Eingang, das ist dort die Richtung nach außen. hoch: So viele Stücke nach „von“ liegen auf einer Brücke, eine Liste.
-// heben: Bänder, die dafür über eine Gießrinne hinauf müssen, [{ band, i }]
+// heben: Bänder, die dafür über eine Gießrinne hinauf müssen, [{ band, i }]. darum: warum es keine Brücke gibt, wenn man sie erwarten würde
 export function bandWeg(s, von, bis, band = null, rinne = !!band?.rinne) {
   if (!von || !bis) return { zellen: von ? [von] : [], geht: false, grund: 'weg' };
   const liegt = !!band || !!stueckAuf(s, von, rinne); // das erste Stück gibt es schon
@@ -277,10 +277,13 @@ export function bandWeg(s, von, bis, band = null, rinne = !!band?.rinne) {
   // Gerade hinein ist schöner, aber keine große Schleife wert
   const hin = hinein >= 0 && !gleich(von, bis) ? sucheWeg(s, von, bis, start, hinein, mehr) : null, kurz = hin && !hin.hoch.length ? null : gleich(von, bis) ? { zellen: [von], hoch: [], heben: [] } : sucheWeg(s, von, bis, start, -1, mehr);
   const weg = hin && (!kurz || hin.kosten <= kurz.kosten + SCHLEIFE) ? hin : kurz;
-  if (!weg) return { zellen: [von, bis], geht: false, grund: 'weg' };
+  // Geht es nicht oder nur weit außen herum, soll man wissen, warum dort keine Brücke entsteht
+  const direkt = Math.round((Math.abs(von[0] - bis[0]) + Math.abs(von[1] - bis[1])) / Z) + 1, umweg = !weg || (!weg.hoch.length && weg.zellen.length > direkt + BRUECKE.umweg);
+  const darum = umweg && !rinne ? uebergaenge(s, netz(s), rinne).warumNicht(von, bis, zellenPruefer(s)) : null;
+  if (!weg) return { zellen: [von, bis], geht: false, grund: 'weg', darum };
   const { zellen, hoch, heben } = weg;
   const preis = (zellen.length - (liegt ? 1 : 0)) * stueckPreis(rinne), geht = preis <= s.geld;
-  return { zellen, preis, geht, grund: geht ? null : 'geld', rein: rein?.n ?? null, hoch, heben };
+  return { zellen, preis, geht, grund: geht ? null : 'geld', rein: rein?.n ?? null, hoch, heben, darum };
 }
 // start: Richtung, in der das Band schon läuft. hinein: In dieser Richtung muss es ankommen (sonst -1).
 // Liegt etwas im Weg, das quer läuft, geht es mit einer Brücke darüber oder unter einer durch (bruecke.js).
@@ -291,7 +294,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
   const istFrei = (c) => { const k = nr(c); if (!frei.has(k)) frei.set(k, pruefe(c)); return frei.get(k); };
   // fest: Hier endet eine Brücke, es geht also nur geradeaus weiter. steil: Hier darf keine anfangen
   const amEnde = band && teil(band, band.zellen.length - 1) === 'hinunter';
-  const faecher = [[{ c: von, r: start, vor: null, fest: amEnde, steil: !!band && !ueber.auffahrt(band) }]], fertig = new Set();
+  const faecher = [[{ c: von, r: start, vor: null, fest: amEnde, steil: band ? !ueber.auffahrt(band) : !istFrei(von) }]], fertig = new Set();
   // Hinüber: Danach kommt sofort wieder freier Boden. Dazwischen darf auch einmal eine Lücke sein
   const hinueber = (k, r) => {
     for (let n = 1, zuletzt = false; n <= ueber.lang + 1; n++) {
@@ -332,7 +335,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
         const c = neben(k.c, r, 1);
         if (istFrei(c)) { lege(k, c, r, 1); return; }
         if (!ueber.liegt(c)) return;
-        if (k.r === r && !k.steil) hinueber(k, r);
+        if ((k.r === r || k.r < 0) && !k.steil) hinueber(k, r); // auch gleich vom ersten Stück aus
         darunter(k, r);
       });
     }
@@ -380,7 +383,8 @@ export function haengeAn(s) {
   for (const b of s.baender) {
     const n = netz(s), [a, c] = b.zellen;
     if (b.rinne || n.vor.has(b) || n.faehrt.has(b) || armBei(s, a)) continue;
-    const zu = n.wegAb(b, 0), neben = [...(c ? [[2 * a[0] - c[0], 2 * a[1] - c[1]]] : []), ...RICHTUNGEN.map(([dx, dz]) => [a[0] + dx * Z, a[1] + dz * Z])]; // am liebsten geradeaus
+    // Am liebsten geradeaus. Fängt es mit der Auffahrt an, geht es nur so
+    const zu = n.wegAb(b, 0), neben = [...(c ? [[2 * a[0] - c[0], 2 * a[1] - c[1]]] : []), ...(teil(b, 0) ? [] : RICHTUNGEN.map(([dx, dz]) => [a[0] + dx * Z, a[1] + dz * Z]))];
     const an = neben.map((o) => stueckAuf(s, o)).find((o) => o && o.band !== b && !teil(o.band, o.i) && n.faehrt.has(o.band) && zu.some((st) => NIMMT[st.art].includes(n.faehrt.get(o.band))) && !(o.i === o.band.zellen.length - 1 && n.enden.get(o.band).rein?.st.rampe));
     if (!an) continue;
     b.ab = [...an.band.zellen[an.i]];
@@ -440,7 +444,7 @@ export function bandText(s, zelle, weg) {
   }
   if (weg.neu) return !stueckAuf(s, zelle, rinne) ? 'Hier noch eine Gießrinne anfangen' : loseBaender(s).some((b) => gleich(b.zellen.at(-1), zelle)) && !rinne ? 'Hier das Band verlängern' : 'Hier abzweigen';
   if (weg.grund === 'kurz') return 'Klick aufs nächste Stück';
-  if (weg.grund === 'weg') return !rinne && s.baender.length ? 'Hier ist kein Weg frei. Eine Brücke braucht davor und dahinter ein freies Stück' : 'Hier ist kein Weg frei';
+  if (weg.grund === 'weg') return `Hier ist kein Weg frei${weg.darum ? `: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : ''}`;
   if (weg.grund === 'geld') return `Kostet ${weg.preis}. Dir fehlen noch ${weg.preis - s.geld}`;
   if (rinne) {
     const n = formenAn(s, [...(band?.zellen.slice(0, -1) ?? []), ...weg.zellen]).length;
@@ -449,5 +453,5 @@ export function bandText(s, zelle, weg) {
   const rein = eingangBei(alleStationen(s), zelle), anderes = !rein && s.baender.find((b) => b !== band && !b.rinne && b.zellen.some((c, i) => nebeneinander(c, zelle) && !teil(b, i)));
   // Erz darf auf das Band mit der Kohle und umgekehrt. Das errät man nicht
   const dort = anderes && netz(s).faehrt.get(anderes), hier = artenBeimZiehen(s), gemischt = NIMMT.ofen.includes(dort) && hier?.some((art) => art !== dort && NIMMT.ofen.includes(art));
-  return `Bis ${ZUM[rein?.st.art] ?? (anderes ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}${gemischt ? '. Erz und Kohle dürfen auf dasselbe Band' : ''}${weg.hoch?.length ? ', mit Brücke' : anderes && !gemischt ? '. Zeig dahinter, dann gibt es eine Brücke' : ''}`;
+  return `Bis ${ZUM[rein?.st.art] ?? (anderes ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}${gemischt ? '. Erz und Kohle dürfen auf dasselbe Band' : ''}${weg.hoch?.length ? ', mit Brücke' : weg.darum ? `. Außen herum: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : anderes && !gemischt ? '. Zeig dahinter, dann gibt es eine Brücke' : ''}`;
 }

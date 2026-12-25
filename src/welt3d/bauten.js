@@ -154,6 +154,8 @@ export function baueBauten(waren, anlagen, traegerGeo) {
         if (m.modell) {
           m.gruppe.updateMatrixWorld(); // von hier steigen Rauch und Funken auf
           if (b.art === 'ofen') rauch(m.modell.schornstein, b.id, !!(b.schmilzt || b.fluessig));
+          const maschine = m.modell.raucht(b);
+          if (maschine) rauch(maschine, `${b.id}-maschine`);
           m.gruppe.localToWorld(m.balken.gruppe.position.set(0, 1.15, 0.95));
           m.balken.zeige(b.schmilzt ? 1 - b.rest / b.dauer + 0.001 : 0, kamera, 2.9);
           continue;
