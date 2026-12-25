@@ -4,11 +4,11 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.29.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 213.
+**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 216.
 
-### Als Nächstes: Bandbrücken (v0.30.0, OK liegt vor)
+### Als Nächstes
 
-Zieht man ein Band über ein anderes oder über eine Gießrinne, baut das Spiel dort von selbst eine kleine Brücke. Kein neues Werkzeug, auch mit dem Stift. Unten fährt alles weiter wie bisher.
+Es gibt noch keinen Plan mit OK. Zuerst Tobias' Rückmeldung zu v0.28.0 bis v0.30.0 abwarten.
 
 **Später:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
@@ -17,6 +17,23 @@ Zieht man ein Band über ein anderes oder über eine Gießrinne, baut das Spiel 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.30.0 – Bandbrücken (25.12.2026)
+
+**Plan:** Bänder sollen sich kreuzen können, damit man alles miteinander verbinden kann (Wunsch von Tobias, Nr. 210 und 211). Kein neues Werkzeug: Man zieht das Band einfach über das andere hinweg.
+
+**Was** ([Bild](entwuerfe/v0.30.0-bandbruecken.jpg))
+- **Brücke von selbst:** Führt der Weg quer über ein Band oder eine Gießrinne, steigt das neue Band davor an, führt hinüber und dahinter wieder hinunter. Beim Ziehen sieht man sie schon in der Vorschau, und der Text sagt „mit Brücke“. Zeigt man genau auf das fremde Band, steht dort, dass man dahinter zeigen muss.
+- **Gleicher Preis,** 1 Geld je Stück. Höchstens 4 Stücke liegen oben.
+- **Gießrinne unter einem Band:** Liegt das Band schon, hebt es sich über der neuen Rinne an.
+- **Aufheben:** Q nimmt immer die ganze Brücke. Zeigt man auf die Brücke, ist sie gemeint und nicht das Band darunter.
+- **Keine großen Schleifen mehr:** Bisher lief ein Band notfalls weit herum, nur um gerade in eine Station zu führen. Jetzt biegt es dann lieber am Eingang ab.
+- **Aufbau:** `src/regeln/bruecke.js` (neu) weiß, wo es hinüber und darunter durch geht, `band.hoch` im Spielstand merkt sich die Stücke oben. Rasterhilfen liegen jetzt in `src/regeln/raster.js`. Die Zahlen stehen als `BRUECKE` in `src/daten/werte.js`.
+- **Nebenbei berichtigt:** In Spielständen bis v0.13.0 konnte beim Umzug ein Band auf einem anderen anfangen.
+
+**Gemessen im Modell:** vier Öfen, Erz und Kohle auf eigenen Bändern, zusammen 84 Stück und vier Brücken. Alle vier schmelzen gleich viel (je 14 bis 16 Blöcke in der Minute mit vier Greifarmen ohne Arbeiter). Die Wegsuche dauert im Schnitt 19 statt 15 Millisekunden.
+
+**Geprüft:** 173 Regel-Tests, davon zehn neue in `tests/bruecke.test.js`, auch mit zufälligen Netzen: Es geht keine Ware und kein Geld verloren, und nie liegen zwei Bänder am Boden übereinander. Ein alter Test verlangte „nicht über ein anderes Band“ und prüft jetzt die Brücke. Neuer Browser-Test `bruecke.cjs` mit Maus und Stift, dazu die ganze Browser-Reihe in einem Lauf grün. Bilder von Brücken an vier Öfen, über einer Gießrinne und beim Ziehen angesehen.
 
 ## v0.29.0 – Ein Band für alle Öfen (25.12.2026)
 

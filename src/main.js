@@ -172,11 +172,13 @@ function gemeint(haelt) {
 
 // Auf welche Gießrinne oder welches Förderband zeigt man? Sie sind so hoch, dass man den Boden dahinter nicht sieht: Es zählt das erste Stück,
 // das der Blick von oben nach unten trifft
-const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0], BAND_HOEHEN = [0.13, 0.07, 0];
+const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0], BAND_HOEHEN = [0.49, 0.42, 0.31, 0.2, 0.13, 0.07, 0];
+// So weit oben liegen nur Brücken, etwas tiefer auch ihre Auffahrten
+const brueckenTeile = (hoch) => (hoch > 0.4 ? ['oben'] : hoch > 0.15 ? ['oben', 'hinauf', 'hinunter'] : null);
 function stueckBei(rinne, x, y, weit, hindernisse) {
   if (!s.baender.some((b) => !!b.rinne === rinne)) return null;
   for (const hoch of rinne ? RINNE_HOEHEN : BAND_HOEHEN) {
-    const ort = kamera.boden(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0);
+    const ort = kamera.boden(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0, rinne ? null : brueckenTeile(hoch));
     if (hier && !!hier.band.rinne === rinne) return { ...hier, ort };
   }
   return null;

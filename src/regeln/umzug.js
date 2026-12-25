@@ -104,22 +104,22 @@ export function zieheUm(s) {
     const erreicht = !arm || reicht(arm, band);
     const heil = !liegtImWeg(s, band) && band.zellen.every((c) => zelleFrei(s, ...c));
     const arme = (z) => s.bauten.filter((b) => b.art === 'greifarm' && reicht(b, { zellen: z })).length;
-    let zellen = null;
-    if (!ziel) zellen = heil && erreicht ? band.zellen : null;
+    let weg = null; // { zellen, hoch }: hoch sind Brücken, die dabei entstehen (bruecke.js)
+    if (!ziel) weg = heil && erreicht ? { zellen: band.zellen } : null;
     else {
-      if (heil && erreicht) { s.baender.push(band); zellen = verlaengert(s, band, ziel); s.baender.pop(); }
-      const neu = neuerWeg(s, arm ? naheZellen(s, arm) : [band.zellen[0]], ziel);
-      if (!zellen || (neu && zellen.length > neu.length + 2 && arme(neu) >= arme(zellen))) zellen = neu; // kein Umweg, nur um altes Band zu behalten
+      if (heil && erreicht) { s.baender.push(band); weg = verlaengert(s, band, ziel); s.baender.pop(); }
+      const neu = neuerWeg(s, arm ? naheZellen(s, arm) : [band.zellen[0]].filter((c) => zelleFrei(s, ...c)), ziel);
+      if (!weg || (neu && weg.zellen.length > neu.zellen.length + 2 && arme(neu.zellen) >= arme(weg.zellen))) weg = neu; // kein Umweg, nur um altes Band zu behalten
     }
-    if (!zellen) { geld += band.zellen.length * BAND.preis; for (const w of band.ware) rette(s, w.art); continue; }
-    s.baender.push({ ...band, zellen, ware: band.ware.filter((w) => w.ort <= zellen.length - 1) });
+    if (!weg) { geld += band.zellen.length * BAND.preis; for (const w of band.ware) rette(s, w.art); continue; }
+    s.baender.push({ ...band, ...liegen(weg), ware: band.ware.filter((w) => w.ort <= weg.zellen.length - 1) });
     s.umbau++;
   }
   // Wer Blöcke ohne Band direkt aufs Walzwerk legte, bekommt eins bis zum Eingang
   for (const [b, ort] of alt) {
     if (!s.bauten.includes(b) || abstandZu(ALTES_WALZWERK, ...ort).d > ALT_WEIT || wegeVonArm(s, b).length || !quellenBei(s, b.x, b.z).some((q) => q.art === 'form')) continue;
-    const zellen = neuerWeg(s, naheZellen(s, b), anlage(s, 'walzwerk'));
-    if (zellen?.length < 10) { s.baender.push({ id: s.naechsteId++, zellen, ware: [] }); s.umbau++; }
+    const weg = neuerWeg(s, naheZellen(s, b), anlage(s, 'walzwerk'));
+    if (weg?.zellen.length < 10) { s.baender.push({ id: s.naechsteId++, ...liegen(weg), ware: [] }); s.umbau++; }
   }
   Object.assign(s, { figur, geld });
   s.umbau++;
@@ -128,13 +128,14 @@ export function zieheUm(s) {
 const reicht = (arm, band) => band.zellen.some((c) => Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ALT_WEIT);
 // Wohin führte dieses Band? Die Station, neben der es aufhörte
 const zielVon = (s, band) => alleStationen(s).filter((st) => NIMMT[st.art]).map((st) => ({ st, d: abstandZu(st, ...band.zellen.at(-1)).d })).filter((e) => e.d < 1.4).sort((a, b) => a.d - b.d)[0]?.st ?? null;
-const kuerzester = (wege) => wege.filter((w) => w.geht).map((w) => w.zellen).sort((a, b) => a.length - b.length)[0] ?? null;
+const kuerzester = (wege) => wege.filter((w) => w.geht).sort((a, b) => a.zellen.length - b.zellen.length)[0] ?? null;
+const liegen = ({ zellen, hoch }) => ({ zellen, ...(hoch?.length ? { hoch } : {}) });
 const eingaenge = (s, ziel) => ziel.rein.map((e) => e.zelle).filter((c) => zelleFrei(s, ...c));
 function verlaengert(s, band, ziel) {
   const ende = band.zellen.at(-1);
-  if (ziel.rein.some((e) => Math.hypot(e.zelle[0] - ende[0], e.zelle[1] - ende[1]) < 1e-6)) return band.zellen;
+  if (ziel.rein.some((e) => Math.hypot(e.zelle[0] - ende[0], e.zelle[1] - ende[1]) < 1e-6)) return band;
   const mehr = kuerzester(eingaenge(s, ziel).map((c) => bandWeg(s, ende, c, band)));
-  return mehr && mehr.length < 10 ? [...band.zellen, ...mehr.slice(1)] : null;
+  return mehr && mehr.zellen.length < 10 ? { zellen: [...band.zellen, ...mehr.zellen.slice(1)], hoch: [...(band.hoch ?? []), ...mehr.hoch.map((i) => i + band.zellen.length - 1)] } : null;
 }
 const neuerWeg = (s, von, ziel) => kuerzester(von.flatMap((a) => eingaenge(s, ziel).map((c) => bandWeg(s, a, c))));
 function naheZellen(s, arm) {
