@@ -29,7 +29,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 20;
+export const FASSUNG = 21;
 
 export function neuesSpiel() {
   return {
@@ -437,7 +437,7 @@ export function naechsterSchritt(s) {
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? `Klick Stück für Stück oder zieh bis zum Ziel${s.baender.some((b) => b !== s.bandbau.band) ? '. Über andere Bänder führt eine Brücke' : ''}` : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
-  if (fertig(s)) return { ziel: null, text: 'Die erste Etage steht! Bald geht es weiter nach oben.' };
+  if (fertig(s)) return { ziel: null, text: 'Alle vier Pfeiler reichen bis zur zweiten Etage! Bald geht es weiter.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);
@@ -458,7 +458,7 @@ export function naechsterSchritt(s) {
     case 'traeger': {
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
       if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
-      if (z.drueben) return { ziel: 'turm', am: z, text: `Hier ist alles dran: Geh ${!z.etage ? 'hinunter und' : z.hinauf > 0 ? 'hinauf und oben' : 'oben'} hinüber zum ${ZUM[z.pfeiler]} Pfeiler` };
+      if (z.drueben) return { ziel: 'turm', am: z, text: `Hier ist alles dran: Geh ${!z.etage ? 'hinunter und' : z.hinauf > 0 ? 'hinauf und oben' : z.hinauf < 0 ? 'hinunter zur Etage und' : 'oben'} hinüber zum ${ZUM[z.pfeiler]} Pfeiler` };
       if (pfeilerBei(s.figur.x, s.figur.z) !== z.pfeiler) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum ${ZUM[z.pfeiler]} Pfeiler` };
       return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die Treppe hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
     }

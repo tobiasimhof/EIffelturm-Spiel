@@ -1,7 +1,7 @@
 // Startet alle Browser-Tests, höchstens drei gleichzeitig (mehr macht sie nur langsamer). Aufruf: npm run test:browser
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-const offen = [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['steuerung'], ['stift'], ['handel'], ['band'], ['umbau'], ['park'], ['rinne'], ['geraete'], ['kran'], ['abgeben'], ['zweiter'], ['vier'], ['etage'], ['werke'], ['arbeiter'], ['streik'], ['abzweig'], ['bruecke']];
+const offen = [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['steuerung'], ['stift'], ['handel'], ['band'], ['umbau'], ['park'], ['rinne'], ['geraete'], ['kran'], ['abgeben'], ['zweiter'], ['vier'], ['etage'], ['hinauf'], ['werke'], ['arbeiter'], ['streik'], ['abzweig'], ['bruecke']];
 function naechster() {
   if (!offen.length) return;
   const [name, ...mehr] = offen.shift();

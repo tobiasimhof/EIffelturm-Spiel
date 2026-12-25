@@ -4,40 +4,46 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.32.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 240.
+**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 246.
 
-### Als Nächstes: weiter an allen vier Pfeilern gleichzeitig (v0.33.0, OK ist da)
+### Als Nächstes: Aufzug in der Mitte (v0.34.0, „Grill Me“ läuft)
 
-[Bild vom Entwurf](entwuerfe/v0.32.0-plan-vier-pfeiler.jpg)
+- **Entschieden (Nr. 225 bis 234):** ein Kauf, zwei Kabinen, eine für die Figur (ab dem Boden) und eine für Träger (ab der ersten Etage). Freischaltbar, sobald alle vier Pfeiler die erste Etage tragen. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben: Von der obersten Zwischenstation jedes Pfeilers führt ein Förderband über die Etage zum Aufzug. Oben, wo gerade gebaut wird, laufen die Träger wieder zu vier Zwischenstationen auseinander, an denen Monteure arbeiten.
+- **Noch offen:** ob man die Bänder oben selbst zieht, wie man die Aufteilung oben einstellt, Tempo und Lademenge, was über der zweiten Etage kommt, und was am Ende mit dem Aufzug passiert.
+- **Danach:** Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
 
-**v0.33.0 – Bis zur zweiten Etage (4 × 1.000 Träger, danach 11.000)**
-- Alle vier Pfeiler wachsen gleichzeitig von 18 auf 37 Einheiten Höhe, mit 8 neuen Ebenen, Treppen und Brettern je Pfeiler.
-- **Kräne: 16 statt 8.** Ein Kran hebt höchstens 4 Ebenen, je Pfeiler braucht es also zwei weitere. Das ist zugleich ein Ziel fürs Geld (Nr. 9 bis 16 kosten 250 bis 390).
-- Neue Bauabschnitte mit Prämien im selben Verhältnis wie bisher, rund 3 Geld je Träger samt Prämie.
-
-**Danach**
-- **v0.34.0 Aufzug in der Mitte** (Idee von Tobias, „Grill Me“ läuft). Entschieden (Nr. 225 bis 234): ein Kauf, zwei Kabinen, eine für die Figur (ab dem Boden) und eine für Träger (ab der ersten Etage). Freischaltbar, sobald alle vier Pfeiler die erste Etage tragen. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben: Von der obersten Zwischenstation jedes Pfeilers führt ein Förderband über die Etage zum Aufzug. Oben, wo gerade gebaut wird, laufen die Träger wieder zu vier Zwischenstationen auseinander, an denen Monteure arbeiten. Der Etagenboden aus v0.32.0 braucht dafür Platz.
-- **Noch offen dazu:** ob man die Bänder oben selbst zieht, wie man die Aufteilung oben einstellt, Tempo und Lademenge, und was über der zweiten Etage kommt.
-- Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
-
-**Gemessen für den Plan (v0.30.0)**
+**Gemessen**
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
-- Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120. Vier Pfeiler und die Fabrik passen also zusammen: Die 5.000 neuen Träger dauern so rund 80 oder 40 Minuten.
+- Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Grob entworfen kommen von allein 936 Teile je Pfeiler bis zur zweiten Etage heraus, 1.000 sind also machbar. Oben bleiben zwischen den Pfeilern 6,4 Einheiten, die Stege passen hin.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten`): vor der Etage 562.000 und 323.000 Dreiecke, mit v0.32.0 570.000 und 324.000. Deutlich mehr soll es am Ende nicht sein.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe`): 457.000, 261.000 und 625.000 Dreiecke. Die letzte Zahl ist die höchste gemessene. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
-- Der grobe Entwurf mit allen Maßen liegt als [Skript](entwuerfe/v0.32.0-turmplan.mjs) bereit.
-- `src/daten/turm.js`: Der nächste Schritt hängt hinten an `SCHRITTE` an (`davor` 1.750, `je` 1.000). So bleiben alle Nummern in den Spielständen gleich. `schnitt()` und `hoehe()` reichen schon bis zur zweiten Etage.
-- `src/daten/geruest.js`: 8 neue Ebenen je Pfeiler, ihre Nummern ebenfalls hinten anhängen (ab 33), damit `ebene` in den Spielständen stimmt. `ebeneNr(p, stufe)` ist dafür die eine Stelle.
-- Prüfen: `figur.y` in `speichern.js` (Grenze 30), Kräne in `angebot.js`, Texte zu „fertig“ in `spiel.js` und `main.js`.
+- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.750). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
+- `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler.
+- Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.33.0 – Bis zur zweiten Etage (25.12.2026)
+
+**Plan:** Von der ersten Etage an wachsen alle vier Pfeiler gleichzeitig weiter bis auf Höhe der zweiten: 4 × 1.000 Träger, danach sind es 11.000. Dazu 8 neue Ebenen je Pfeiler und 16 statt 8 Kräne. [Bild](entwuerfe/v0.33.0-zweite-etage.jpg)
+
+**Was**
+- **16 neue Bauabschnitte je Pfeiler** mit Prämien von 100 bis 250. Mit der Prämie bringt jeder Träger rund 3 Geld, wie bisher.
+- **8 neue Ebenen je Pfeiler** mit Treppen, Stegen und Brettern. Der Pfeiler steht hier steiler, die Treppen haben deshalb alle außen neben dem Steg Platz bekommen.
+- **Kräne:** 16, sobald die erste Etage steht. Nr. 9 bis 16 kosten 250 bis 390.
+- **Richtungspfeil:** Er lag links über der Liste mit den Pfeilern, jetzt bleibt er darunter.
+- **Zeichnen:** Träger am Turm werden schon 4 Meter früher vereinfacht. Zu sehen ist davon nichts, unten am Turm ist es ein Fünftel weniger Arbeit für die Grafik.
+- **Spielstände:** Nichts wird umgerechnet. Wer die erste Etage schon fertig hat, bekommt eine Nachricht und baut sofort weiter.
+
+**Beim Prüfen gefunden:** Ging man oben an einer neuen Treppe gleich zur Seite, hielt einen das Seil auf. Das Podest ist dort jetzt länger.
+
+**Geprüft:** 194 Regel-Tests, davon zehn neue in `tests/hinauf.test.js`: Auf jedem neuen Steg kommt man zu Fuß ganz herum, die geprüften Laufwege haben überall Boden, Kräne bringen Träger an jedem Pfeiler bis nach oben, und die Mitte bleibt frei. Jeder der 11.000 Träger ist erreichbar. Neuer Browser-Test `hinauf.cjs` mit Maus und Tastatur, alle 23 Durchläufe grün, Bilder angesehen. Dreiecke: unten am Turm 457.000 statt 570.000, oben höchstens 625.000.
 
 ## v0.32.0 – Die erste Etage (25.12.2026)
 

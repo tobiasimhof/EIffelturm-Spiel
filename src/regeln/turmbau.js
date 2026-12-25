@@ -18,6 +18,7 @@ export function jePfeiler(s) {
 const steht = (s, p) => jePfeiler(s)[p] >= JE_PFEILER; // bis zur ersten Etage
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
 export const pfeilerFertig = (s) => jePfeiler(s).filter((n) => n >= JE_PFEILER).length; // so viele stehen ganz
+export const etageFertig = (s) => jePfeiler(s).every((n) => n >= SCHRITTE[2].davor);
 // Steht der erste Pfeiler, ist der Zaun rechts weg, und man baut und läuft bis hinter den zweiten. Danach fällt auch der Zaun hinten
 export const zweiterOffen = (s) => steht(s, 0);
 export const alleOffen = (s) => steht(s, 0) && steht(s, 1);
@@ -102,7 +103,7 @@ export function setzeEin(s, teil, von = null) {
   const ebene = GERUEST.find((e) => e.nr && e.pfeiler === p && e.ab === bis);
   if (ebene) s.ereignisse.push({ typ: 'ebene', stufe: ebene.stufe, pfeiler: p });
   if (bis === JE_PFEILER) s.ereignisse.push({ typ: 'pfeiler-fertig', pfeiler: p });
-  // Alle vier sind mit einem Schritt fertig. Den ersten meldet schon der letzte Pfeiler
+  // Alle vier sind mit einem Schritt fertig. Beim ersten sagt es schon die Meldung vom letzten Pfeiler
   const nr = SCHRITTE.findIndex((x) => bis === x.davor + x.je);
   if (nr > 0 && jePfeiler(s).every((n) => n >= bis)) s.ereignisse.push({ typ: 'schritt-fertig', nr });
   return true;

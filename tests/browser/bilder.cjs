@@ -275,6 +275,12 @@ const BILDER = {
   'etage-fertig': { hin: [27, 18, -34], figur: { x: 8, y: 18.43, z: -15 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
   'etage-unten': { hin: [18.6, 16, -26], figur: { x: 18.6, z: -4 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
   'etage-weit': { hin: [18.6, 9, -26], figur: { x: 20, z: 6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
+  'zwei-anfang': { hin: [13.5, 20, -17.5], figur: { x: 8, y: 18.43, z: -14.9 }, platziert: 7040, jePfeiler: [1790, 1750, 1750, 1750], bauten: VIELE, hand: { art: 'traeger', menge: 4 }, zahlen: true },
+  'zwei-treppe': { hin: [14.7, 19.6, -21], figur: { x: 13, y: 18.43, z: -16 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], bauten: VIELE, zahlen: true },
+  'zwei-oben': { hin: [18.6, 26, -26], figur: { x: 11, y: 27.73, z: -17.1 }, platziert: 9400, jePfeiler: [2350, 2350, 2350, 2350], bauten: VIELE, hand: { art: 'traeger', menge: 4 }, zahlen: true },
+  'zwei-spitze': { hin: [24, 32, -34], figur: { x: 13, y: 37.02, z: -18.8 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
+  'zwei-weit': { hin: [18.6, 17, -26], figur: { x: 12, z: 9 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
+  'zwei-etage': { hin: [20, 26, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 

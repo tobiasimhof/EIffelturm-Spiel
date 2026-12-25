@@ -175,12 +175,13 @@ export function entpacke(text) {
   s.ereignisse.length = 0;
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   // Bis v0.31.0 war hier Schluss
-  if (!(roh.fassung >= 20) && jePfeiler(s).every((n) => n === JE_PFEILER)) s.ereignisse.push({ typ: 'neu-oben' });
+  const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= 19 + i) && jePfeiler(s).every((n) => n === x.davor)); // seit Fassung 20 gibt es die Etage, seit 21 geht es darüber weiter
+  if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),
     z: zahl(roh.figur?.z, platz.z1, platz.z2, s.figur.z),
-    y: zahl(roh.figur?.y, 0, 30, 0),
+    y: zahl(roh.figur?.y, 0, 50, 0),
     blick: zahl(roh.figur?.blick, -10, 10, s.figur.blick),
   };
   // Oben am Turm steht man wieder dort. Wer gerade sprang oder fiel, steht auf dem, was darunter ist

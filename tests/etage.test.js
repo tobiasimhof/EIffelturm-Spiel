@@ -9,12 +9,13 @@ import { ebeneVon, grund, holz, laufe, stehtEbene } from '../src/regeln/klettern
 import { bisZurBaustelle, erreicht, obenHerum, platzVor, standplaetze, wegBis, zielAmTurm } from '../src/regeln/einsetzen.js';
 import { laufweg } from '../src/regeln/monteur.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
-import { abschnittVon, fertig, fertigeAbschnitte, imBau, istGesetzt, jePfeiler, naechsteTeile, offenBis, offeneTeile, pfeilerFertig, pfeilerHier, setzeEin } from '../src/regeln/turmbau.js';
+import { abschnittVon, fertigeAbschnitte, imBau, istGesetzt, jePfeiler, naechsteTeile, offenBis, offeneTeile, pfeilerFertig, pfeilerHier, setzeEin } from '../src/regeln/turmbau.js';
 import { TURM_MITTE, pfeilerBei, spiegle } from '../src/daten/baustelle.js';
 import { ARME, EBENEN, ETAGENBODEN, ETAGENSTEG, ETAGE_AB, GERUEST } from '../src/daten/geruest.js';
 import { ABSCHNITTE, ALLE_PFEILER, ETAGE, JE_PFEILER, TURMTEILE, pfeilerVon } from '../src/daten/turm.js';
 
 const DT = 1 / 60, FELD = 50, FERTIG = JE_PFEILER + 250;
+const fertig = (s) => jePfeiler(s).every((n) => n === FERTIG); // die Etage steht, mehr noch nicht
 const spiel = (je = [0, 0, 0, 0], mehr = {}) => { const alle = je.map((n) => JE_PFEILER + n); return Object.assign(neuesSpiel(), { platziert: alle.reduce((a, b) => a + b), jePfeiler: alle, automatik: true, gekauft: ['transport-1', 'plan-kran'], geld: 5000, warBeimHaendler: true, kenntArbeiter: true, streik: { an: false, anteil: 0, wahl: 0, naechster: 20 }, ...mehr }); };
 const oben = (s, x, z) => Object.assign(s.figur, { x, z, y: ETAGE.y });
 const Y = ETAGE.y, M = TURM_MITTE;
@@ -40,11 +41,10 @@ test('Reichen alle vier Pfeiler bis zur ersten Etage, geht es an allen zugleich 
   for (let i = 0; i < 250; i++) assert.ok(setzeEin(s, offeneTeile(s, 1).at(-1)));
   assert.deepEqual([jePfeiler(s), imBau(s), offeneTeile(s, 1), fertigeAbschnitte(s)], [[1500, FERTIG, 1500, 1500], [0, 2, 3], [], 105]);
   assert.deepEqual(s.ereignisse.filter((e) => e.typ === 'abschnitt').slice(-5).map((e) => [e.abschnitt.nr, e.praemie]), [[26, 90], [27, 95], [28, 95], [29, 100], [30, 120]]);
-  for (const p of [0, 2, 3]) while (offeneTeile(s, p).length) setzeEin(s, offeneTeile(s, p)[0]);
-  assert.deepEqual([fertig(s), imBau(s), abschnittVon(s), pfeilerHier(s)], [true, [], null, null]);
+  for (const p of [0, 2, 3]) while (jePfeiler(s)[p] < FERTIG) setzeEin(s, offeneTeile(s, p)[0]);
+  assert.ok(fertig(s));
   assert.deepEqual(s.ereignisse.filter((e) => e.typ === 'schritt-fertig').map((e) => e.nr), [1], 'genau einmal, wenn alle fertig sind');
-  assert.match(naechsterSchritt(s).text, /Die erste Etage steht/);
-  assert.equal(ABSCHNITTE.length, 120);
+  assert.equal(ABSCHNITTE.filter((a) => a.voll <= FERTIG).length, 120);
 });
 
 test('Der Boden wächst Feld für Feld mit, am Ende hält ein Seil. In der Mitte bleibt das Loch für den Aufzug', () => {
@@ -155,7 +155,7 @@ test('Alte Spielstände: Wer mit allen vier fertig war, baut gleich weiter, und 
   assert.deepEqual([neu.platziert, jePfeiler(neu), imBau(neu), neu.gesetzt], [6000, [1500, 1500, 1500, 1500], [0, 1, 2, 3], []]);
   const da = neu.bauten.find((x) => x.art === 'sammel' && x.ebene);
   assert.ok(da && Math.abs(da.z - lager.z) < 1e-9 && Math.abs(da.x - lager.x) < 1e-9 && da.traeger === 12, JSON.stringify(neu.lager));
-  assert.deepEqual(neu.ereignisse.map((e) => e.typ), ['neu-oben']);
+  assert.deepEqual(neu.ereignisse, [{ typ: 'neu-oben', nr: 1 }]);
   assert.deepEqual(entpacke(packe(neu)).ereignisse, [], 'die Nachricht kommt nur einmal');
   assert.ok(istGesetzt(neu, 5999) && !istGesetzt(neu, 6000));
   // Mitten drin: jeder Pfeiler behält seinen Stand

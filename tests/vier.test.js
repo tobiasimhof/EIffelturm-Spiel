@@ -140,8 +140,8 @@ test('Zwei Kräne bringen Träger auch hinten bis zum obersten Steg: Aufhängen 
   for (const [p, dreh] of [[2, 3], [3, 1]]) { const steg = GERUEST[p * EBENEN + 2], a = steg.aussen, st = stelleAmSteg(steg.nr, 'sammel', p === 2 ? a.x1 : a.x2, (a.z1 + a.z2) / 2); assert.ok(st?.dreh === dreh && (p === 2 ? st.x < a.x1 : st.x > a.x2), JSON.stringify(st)); }
 });
 
-test('Kräne: drei am ersten Pfeiler, ein vierter mit dem zweiten, danach bis zu acht', () => {
-  for (const [platziert, viele] of [[0, 3], [JE_PFEILER - 1, 3], [JE_PFEILER, 4], [VORN - 1, 4], [VORN, 8], [TURMTEILE.length, 8]]) {
+test('Kräne: drei am ersten Pfeiler, ein vierter mit dem zweiten, danach bis zu acht, über der Etage bis zu 16', () => {
+  for (const [platziert, viele] of [[0, 3], [JE_PFEILER - 1, 3], [JE_PFEILER, 4], [VORN - 1, 4], [VORN, 8], [4 * JE_PFEILER, 8], [6999, 8], [7000, 16], [TURMTEILE.length, 16]]) {
     const s = Object.assign(neuesSpiel(), { platziert, automatik: true, gekauft: ['plan-kran'], geld: 1e5 });
     let n = 0;
     while (kaufe(s, 'kran')) n++;

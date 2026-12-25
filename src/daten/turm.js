@@ -1,7 +1,7 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
 //
-// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler vom Boden bis zur ersten Etage (57,6 m) und die Etage selbst.
-// Gebaut wird in Schritten: erst die Pfeiler, dann die Etage. Einen neuen Schritt fängt man an, sobald alle vier Pfeiler mit dem alten fertig sind.
+// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler vom Boden bis zur ersten Etage (57,6 m), die Etage selbst und die Pfeiler
+// weiter bis auf Höhe der zweiten Etage (115,7 m). Gebaut wird in Schritten: erst die Pfeiler, dann die Etage, dann weiter hinauf. Einen neuen Schritt fängt man an, sobald alle vier Pfeiler mit dem alten fertig sind.
 // Die Pfeiler sind Spiegelbilder des ersten. In der Liste stehen je Schritt erst alle Teile von Pfeiler 1, dann von 2, 3 und 4.
 // Neue Schritte kommen immer hinten dazu: So behält jedes Teil seine Nummer, auch in alten Spielständen.
 
@@ -40,7 +40,8 @@ export function schnitt(y) {
   const h = y - SOCKEL_HOEHE, t = h > HOEHE ? Math.min(2, 1 + (h - HOEHE) / HOEHE_ZWEI) : Math.max(0, h / HOEHE), weg = neigung(t);
   return { x: PFEILER.x + weg, z: PFEILER.z - weg, halb: mitteHalb(t), stiel: kastenHalb(t) };
 }
-export const stueckOben = (k) => SOCKEL_HOEHE + (HOEHE * k) / (FELDER * STUFEN); // Oberkante des k-ten Stücks der Eckstiele
+const STUECKE = FELDER * STUFEN; // so viele Stücke hat jeder Eckstiel bis zur ersten Etage, und noch einmal so viele bis zur zweiten
+export const stueckOben = (k) => hoehe(k / STUECKE); // Oberkante des k-ten Stücks der Eckstiele
 
 // Eine lange Strecke in Trägerlängen teilen
 function stuecke(von, bis, art, n = Math.max(1, Math.round(laenge(von, bis) / 1.35))) {
@@ -48,7 +49,12 @@ function stuecke(von, bis, art, n = Math.max(1, Math.round(laenge(von, bis) / 1.
 }
 
 // Für die Namen der Bauabschnitte
-const ZAHL = ['Erst', 'Zweit', 'Dritt', 'Viert'];
+const ZAHL = ['Erst', 'Zweit', 'Dritt', 'Viert', 'Fünft', 'Sechst', 'Siebt', 'Acht'];
+
+// Ein Stück eines Eckstiels: vier Kanten, vier Streben und oben ein Ring
+const eckstiel = (e, u, o, st) => [0, 1, 2, 3].map((k) => ({ art: 'kante', von: kante(e, k, u), bis: kante(e, k, o), strang: e }))
+  .concat([0, 1, 2, 3].map((k) => ({ art: 'strebe', von: kante(e, (k + st) % 4, u), bis: kante(e, (k + st + 1) % 4, o), strang: e })))
+  .concat([0, 1, 2, 3].map((k) => ({ art: 'ring', von: kante(e, k, o), bis: kante(e, (k + 1) % 4, o), strang: e })));
 
 // Gibt alle Teile zurück und dazu, wo jeder Bauabschnitt endet und nach wie vielen Teilen jedes Stück der Eckstiele steht.
 // strang: Teile desselben Strangs setzt man der Reihe nach ein, zum Beispiel an einem Eckstiel von unten nach oben. Mit welchem Strang man anfängt, ist frei
@@ -63,9 +69,7 @@ function pfeiler() {
     for (let st = 0; st < STUFEN; st++) {
       const u = (feld + st / STUFEN) / FELDER, o = (feld + (st + 1) / STUFEN) / FELDER;
       for (let e = 0; e < 4; e++) {
-        for (let k = 0; k < 4; k++) teile.push({ art: 'kante', von: kante(e, k, u), bis: kante(e, k, o), strang: e });
-        for (let k = 0; k < 4; k++) teile.push({ art: 'strebe', von: kante(e, (k + st) % 4, u), bis: kante(e, (k + st + 1) % 4, o), strang: e });
-        for (let k = 0; k < 4; k++) teile.push({ art: 'ring', von: kante(e, k, o), bis: kante(e, (k + 1) % 4, o), strang: e });
+        teile.push(...eckstiel(e, u, o, st));
         // Ganz am Anfang sind die Abschnitte klein, damit die erste Prämie schnell kommt
         if (!feld && !st && e % 2) ende(e === 1 ? 'Vordere Eckstiele' : 'Hintere Eckstiele');
       }
@@ -149,12 +153,47 @@ function etage() {
   return { teile, abschnitte };
 }
 
+// Von der ersten bis zur zweiten Etage: dieselbe Bauart, aber schlanker und leichter. Glatt 1.000 Teile je Pfeiler
+function hinauf() {
+  const teile = [], abschnitte = [], hoehen = [];
+  const ende = (name) => abschnitte.push({ name, von: abschnitte.at(-1)?.bis ?? 0, bis: teile.length });
+  for (let feld = 0; feld < FELDER; feld++) {
+    for (let st = 0; st < STUFEN; st++) {
+      const nr = feld * STUFEN + st + 1;
+      for (let e = 0; e < 4; e++) teile.push(...eckstiel(e, 1 + (nr - 1) / STUECKE, 1 + nr / STUECKE, st));
+      hoehen[nr] = teile.length;
+      if (st % 2) ende(`Eckstiele, Stück ${STUECKE + nr - 1}–${STUECKE + nr}`);
+    }
+    const u = 1 + feld / FELDER, o = 1 + (feld + 1) / FELDER, halb = mitteHalb(o);
+    // Auf jeder Seite ein großes Kreuz. Die zweite Strebe läuft knapp außen an der ersten vorbei
+    for (let e = 0; e < 4; e++) {
+      const f = (e + 1) % 4;
+      for (const [a, b] of [[e, f], [f, e]]) {
+        const weit = a === e ? 0 : 0.09, plus = ([x, y, z]) => [x + weit * (ECKEN[e][0] + ECKEN[f][0]), y, z + weit * (ECKEN[e][1] + ECKEN[f][1])];
+        teile.push(...stuecke(plus(ecke(a, u, mitteHalb(u))), plus(ecke(b, o - 0.045, halb)), 'kreuz', 4).map((t) => ({ ...t, strang: e * 2 + (a === e ? 0 : 1) })));
+      }
+    }
+    ende(`${ZAHL[FELDER + feld]}e Kreuze`);
+    // Darüber rundherum zwei Träger übereinander, in der Mitte verbunden, und innen ein Kreuz
+    for (let e = 0; e < 4; e++) {
+      const f = (e + 1) % 4, [oben, unten] = [o, o - 0.04].map((t) => stuecke(ecke(e, t, halb), ecke(f, t, halb), 'riegel', 2));
+      teile.push(...[unten[0], oben[0], { art: 'steg', von: unten[0].bis, bis: oben[0].bis }, unten[1], oben[1]].map((t) => ({ ...t, strang: e })));
+    }
+    for (const [a, b] of [[0, 2], [1, 3]]) {
+      const griff = [ecke(a, o, halb), ecke(b, o, halb)];
+      teile.push(...stuecke(...griff, 'riegel', 3).map((t) => ({ ...t, strang: 4 + a, griff })));
+    }
+    ende(`${ZAHL[FELDER + feld]}er Kranz`);
+  }
+  return { teile, abschnitte, stuecke: hoehen };
+}
+
 const PLAN = pfeiler();
 export const JE_PFEILER = PLAN.teile.length; // so viele Teile hat ein Pfeiler bis zur ersten Etage
 export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler', 'Dritter Pfeiler', 'Vierter Pfeiler'];
 export const ALLE_PFEILER = PFEILERNAME.map((_, p) => p);
 // Die Schritte. je: Teile an jedem Pfeiler, davor: so viele sitzen dort, wenn es losgeht, ab: ab dieser Nummer stehen sie in TURMTEILE
-export const SCHRITTE = [PLAN, etage()].reduce((aus, plan) => { const v = aus.at(-1); return [...aus, { ...plan, je: plan.teile.length, davor: v ? v.davor + v.je : 0, ab: v ? v.ab + v.je * PFEILERNAME.length : 0 }]; }, []);
+export const SCHRITTE = [PLAN, etage(), hinauf()].reduce((aus, plan) => { const v = aus.at(-1); return [...aus, { ...plan, je: plan.teile.length, davor: v ? v.davor + v.je : 0, ab: v ? v.ab + v.je * PFEILERNAME.length : 0 }]; }, []);
 export const GANZ = SCHRITTE.at(-1).davor + SCHRITTE.at(-1).je; // so viele hat jeder Pfeiler, wenn alles steht, was es bisher gibt
 const schrittVon = (teil) => SCHRITTE.findLast((x) => teil >= x.ab) ?? SCHRITTE[0];
 export const pfeilerVon = (teil) => { const x = schrittVon(teil); return Math.floor((teil - x.ab) / x.je); }; // an welchem Pfeiler sitzt das Teil mit dieser Nummer?
@@ -167,7 +206,8 @@ function gespiegelt(t, p) {
 }
 if (PFEILERNAME.length !== PFEILERZAHL) throw new Error('Jeder Pfeiler braucht einen Namen');
 export const TURMTEILE = SCHRITTE.flatMap((x) => ALLE_PFEILER.flatMap((p) => x.teile.map((t) => gespiegelt(t, p))));
-export const STUECK_AB = PLAN.stuecke; // nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele
+// Nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele. Über der Etage zählen die Stücke weiter
+export const STUECK_AB = SCHRITTE.filter((x) => x.stuecke).reduce((aus, x, i) => { x.stuecke.forEach((n, k) => { aus[i * STUECKE + k] = x.davor + n; }); return aus; }, []);
 // Bauabschnitte: { nr, name, pfeiler, von, bis, davor, voll, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“.
 // davor und voll: so viele Teile sitzen an diesem Pfeiler, wenn der Abschnitt anfängt und wenn er fertig ist
 const NUMMER = SCHRITTE.map((_, i) => SCHRITTE.slice(0, i).reduce((n, x) => n + x.abschnitte.length, 0));

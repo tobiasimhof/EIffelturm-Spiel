@@ -13,8 +13,8 @@ import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
 import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, neuerAnfang, nimmZurueck, rinneVon, setzeAnfang, unterwegs, wechsleBand, wegeVonArm } from '../src/regeln/transport.js';
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL, VOR_DEM_TURM } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
-import { ABSCHNITTE, GANZ, JE_PFEILER, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
-import { EBENEN, GERUEST, HEUHAUFEN } from '../src/daten/geruest.js';
+import { ABSCHNITTE, ETAGE, GANZ, JE_PFEILER, SCHRITTE as BAUSCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../src/daten/turm.js';
+import { GERUEST, HEUHAUFEN, STEGE_JE, ebeneNr } from '../src/daten/geruest.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
 import { FIGUR, SPRUNG, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
@@ -210,7 +210,7 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
   for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
   // Die Lehrplätze gehören noch zum ersten Pfeiler. Die Kantine und alles, was es dann mehr gibt, bezahlt man vom Geld des zweiten
-  const summe = 1e6 - s.geld + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
+  const summe = 1e6 - s.geld + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + ABSCHNITTE.filter((a) => a.voll <= JE_PFEILER && !a.pfeiler).reduce((n, a) => n + a.praemie, 0);
   s.platziert = JE_PFEILER;
   for (const id of ['noch-ein-ofen', 'noch-ein-walzwerk']) assert.equal(lageVon(s, WARE[id]), 'kaufbar', `${id}: eins davon nach dem ersten Pfeiler`);
   alles();
@@ -1094,14 +1094,13 @@ test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien we
     assert.ok(a.bis - a.von >= 16, a.name);
     assert.equal(a.bis - a.von, a.voll - a.davor);
     // Mit jedem Schritt fängt es wieder kleiner an: Die Abschnitte an der Etage sind kürzer
-    if (a.nr > 1 && a.davor !== JE_PFEILER) assert.ok(a.praemie >= ABSCHNITTE[i - 1].praemie, a.name);
+    if (a.nr > 1 && !BAUSCHRITTE.some((x) => x.davor === a.davor)) assert.ok(a.praemie >= ABSCHNITTE[i - 1].praemie, a.name);
   });
   assert.equal(ABSCHNITTE.at(-1).bis, TURMTEILE.length);
   // Die erste Prämie reicht für das nächste Werkzeug und noch etwas dazu
   assert.ok(ABSCHNITTE[0].praemie >= WARE['schlag-3'].preis + WARE['trag-2'].preis);
   // Ab 112 Trägern reicht jede bis zum Automatisieren für zwei Käufe (der Reihe nach das Günstigste)
-  const etage = einer.filter((a) => a.davor >= JE_PFEILER), jeTeil = etage.reduce((n, a) => n + a.praemie, 0) / (GANZ - JE_PFEILER);
-  assert.ok(jeTeil > 1.9 && jeTeil < 2.1, 'die Etage bringt so viel je Träger wie der Pfeiler');
+  for (const x of BAUSCHRITTE) { const jeTeil = einer.filter((a) => a.davor >= x.davor && a.voll <= x.davor + x.je).reduce((n, a) => n + a.praemie, 0) / x.je; assert.ok(jeTeil > 1.9 && jeTeil < 2.1, `jeder Schritt bringt gleich viel je Träger: ${jeTeil}`); }
   for (const a of ABSCHNITTE.filter((x) => x.bis >= 112 && x.bis <= 208)) assert.ok(a.praemie >= WARE['walze-3'].preis + WARE['trag-4'].preis, a.name);
 });
 
@@ -1129,12 +1128,13 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   assert.equal(alles.platziert, TURMTEILE.length);
 });
 
-test('Bauplan: 1.500 Teile je Pfeiler, 250 je Etage, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
-  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 1750, 7000]);
+test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage und 1.000 bis zur zweiten, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
+  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 2750, 11000]);
   const schon = new Set();
   let hoechstes = 0;
   for (const [nr, t] of TURMTEILE.entries()) {
     if (nr < 4 * JE_PFEILER && nr % JE_PFEILER === 0) hoechstes = 0; // jeder fängt wieder unten an
+    if (nr === BAUSCHRITTE[2].ab + pfeilerVon(nr) * BAUSCHRITTE[2].je) hoechstes = ETAGE.y; // und über der Etage noch einmal
     const l = Math.hypot(...t.bis.map((w, i) => w - t.von[i]));
     assert.ok(l > 0.3 && l < 2.2, `Länge ${l}`);
     assert.ok(Math.min(t.von[1], t.bis[1]) >= SOCKEL_HOEHE - 0.2);
@@ -1263,12 +1263,12 @@ test('Treppe und Steg: hinauf bis ganz oben, das Seil hält beim Laufen, springe
   assert.equal(stehtEbene(amTurm(111, 0, 0), 1), false);
   assert.ok(stehtEbene(amTurm(112, 0, 0), 1));
   // Jede Treppe zu Fuß hinauf
-  for (const { nr, stufe, unter, ueber, treppe: { fuss, kopf } } of GERUEST.slice(1)) {
+  for (const { nr, pfeiler, stufe, unter, ueber, treppe: { fuss, kopf } } of GERUEST.slice(1)) {
     const s = amTurm(TURMTEILE.length, ...fuss, GERUEST[unter].y);
     assert.ok(geh(s, ...kopf), `Treppe ${nr}`);
     assert.ok(Math.abs(s.figur.y - GERUEST[nr].y) < 0.01, `Ebene ${nr}: ${s.figur.y}`);
-    assert.deepEqual(ebeneVon(s), { nr, ueber: stufe < EBENEN ? nr + 1 : null, treppe: false });
-    assert.equal(ueber, stufe < EBENEN ? nr + 1 : null);
+    assert.deepEqual(ebeneVon(s), { nr, ueber, treppe: false });
+    assert.equal(ueber, stufe < STEGE_JE ? ebeneNr(pfeiler, stufe + 1) : null);
     // und wieder hinunter
     assert.ok(geh(s, ...fuss), `Treppe ${nr} hinunter`);
     assert.ok(Math.abs(s.figur.y - GERUEST[unter].y) < 0.01);

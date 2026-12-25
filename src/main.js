@@ -407,10 +407,10 @@ function meldeEreignisse() {
     }
     if (x.typ === 'schritt-fertig') {
       klang.spiele('glocke', { hoehe: 0.8 });
-      anzeige.melde('Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen.', 'Bald geht es weiter nach oben.'], 'gold');
+      anzeige.melde(...(x.nr === 1 ? ['Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen.', ...WEITER_HINAUF]] : ['Die zweite Etage ist erreicht!', ['Alle vier Pfeiler sind jetzt gleich hoch, mehr als doppelt so hoch wie die erste Etage.', 'Bald geht es weiter.']]), 'gold');
       speichereStand(s);
     }
-    if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', ETAGE_BEGINNT, 'gold'); }
+    if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
@@ -441,6 +441,7 @@ function meldeEreignisse() {
 // Neues von den Arbeitern. Beim Einsetzen steht nur beim ersten Mal je Beruf eine Meldung da
 const eingearbeitet = new Set();
 const ETAGE_BEGINNT = ['Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.', 'Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.'];
+const WEITER_HINAUF = ['Alle vier Pfeiler wachsen jetzt gleichzeitig weiter, bis zur zweiten Etage. Die Treppen gehen von der ersten Etage aus hinauf.', 'Kräne darfst du jetzt bis zu 16 haben. Häng sie auf Höhe der Etage außen an den Steg, dort heben sie weiter.'];
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
   if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];

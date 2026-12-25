@@ -79,8 +79,10 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const { left, right, top, bottom } = sonne.shadow.camera, punktB = (right - left) / 2048, punktH = (top - bottom) / 2048;
   function schattenBei(s) {
     const w = zweiterOffen(s) ? THREE.MathUtils.clamp((s.figur.x - 8) / 21, 0, 1) : 0, h = alleOffen(s) ? THREE.MathUtils.clamp((-14 - s.figur.z) / 22, 0, 1) : 0, z = sonne.target.position.copy(sonneAuf);
-    if (w || h) {
-      z.x += w * 36; z.z -= h * 30;
+    // Über der ersten Etage auch nach oben
+    const hoch = Math.max(0, s.figur.y - 18);
+    if (w || h || hoch) {
+      z.x += w * 36; z.z -= h * 30; z.y += hoch;
       const a = z.dot(quer) - sonneAuf.dot(quer), b = z.dot(hochkant) - sonneAuf.dot(hochkant);
       z.addScaledVector(quer, Math.round(a / punktB) * punktB - a).addScaledVector(hochkant, Math.round(b / punktH) * punktH - b);
     }

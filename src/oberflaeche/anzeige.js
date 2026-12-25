@@ -107,7 +107,7 @@ export function baueAnzeige() {
       const weg = !!p && (p.hinten || Math.abs(p.x) > 1);
       zeige('richtung', weg);
       if (!weg) return;
-      const rechts = p.seite >= 0, y = p.hinten ? 0 : Math.max(-0.5, Math.min(0.5, p.y));
+      const rechts = p.seite >= 0, y = p.hinten ? 0 : Math.max(-0.5, Math.min(rechts ? 0.5 : 0.1, p.y)); // links oben steht, wie weit die Pfeiler sind
       const o = el('richtung');
       o.style.left = rechts ? 'calc(100% - 44px)' : '44px';
       o.style.top = `${(1 - y) * 50}%`;

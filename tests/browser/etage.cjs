@@ -74,7 +74,7 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(28, -36, ETAGE.y);
     await setzeEin(3, () => taste('e'));
     await meldung('Die erste Etage steht!');
-    await steht('abschnitt', 'Alle Abschnitte'); await steht('ziel', 'Die erste Etage steht! Bald geht es weiter nach oben.');
+    await steht('abschnitt', 'Eckstiele, Stück 17–18'); // gleich geht es weiter
     await geheZu(26, -35.4, ETAGE.y);
     await laufe([5, ETAGE.y, -35.4], () => window.__spiel.stand.figur.x < 13);
     assert.ok(Math.abs((await ort()).y - ETAGE.y) < 0.1);
