@@ -120,7 +120,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.evaluate(() => { const s = window.__spiel; s.stand.geld = 20; s.stand.gekauft.push('transport-1'); Object.assign(s.stand.figur, { x: 5, z: 4 }); s.kamera.schaue(0, 0.45); });
     await seite.waitForTimeout(600);
     await tippe('#band');
-    await bis(() => !!window.__spiel.stand.bandbau && document.getElementById('band-text').textContent === 'Band fertig');
+    await bis(() => !!window.__spiel.stand.bandbau && !document.getElementById('fertig').closest('[hidden]'));
     b = await hole();
     await stift('mousePressed', 480, 320);
     await bis(() => !!window.__spiel.stand.bandbau?.von);
@@ -130,7 +130,7 @@ const { starte } = require('./hilfe.cjs');
     await stift('mouseReleased', 930, 320);
     await bis(() => window.__spiel.stand.baender.length === 1 && !!window.__spiel.stand.bandbau?.band);
     assert.equal((await hole()).w, b.w, 'beim Zeichnen dreht sich nichts');
-    // Danach geht es am Ende weiter: Antippen legt das nächste Stück, Q nimmt es zurück, „Band fertig“ hört auf
+    // Danach geht es am Ende weiter: Antippen legt das nächste Stück, Q nimmt es zurück, „Fertig“ hört auf
     const lang = () => seite.evaluate(() => window.__spiel.stand.baender[0].zellen.length), vorher = await lang();
     const naechstes = await seite.evaluate(() => { const [x, z] = window.__spiel.stand.baender[0].zellen.at(-1); return [x, z - 0.5]; });
     const dort = await stelle(naechstes[0], 0, naechstes[1]);
@@ -139,8 +139,34 @@ const { starte } = require('./hilfe.cjs');
     assert.equal(await seite.textContent('#umstellen-text'), 'Letztes Stück zurück');
     await tippe('#umstellen');
     await bis((n) => window.__spiel.stand.baender[0].zellen.length === n, vorher);
+    await tippe('#fertig');
+    await bis(() => !window.__spiel.stand.bandbau && !document.getElementById('band').hidden);
+    // Mit der Gießrinne tippt man an, was man legen will
+    await seite.evaluate(() => { const { stand } = window.__spiel; stand.gekauft.push('rinne'); stand.geld = 60; Object.assign(stand.figur, { x: -1.4, z: 3 }); });
+    await t.blicke([-3, 0, 0.8]);
     await tippe('#band');
-    await bis(() => !window.__spiel.stand.bandbau && document.getElementById('band-text').textContent === 'Förderband ziehen');
+    const gewaehlt = (w) => bis((x) => document.querySelector('#wahl .an')?.textContent === x && window.__spiel.stand.bandbau?.rinne === (x === 'Gießrinne'), w);
+    await gewaehlt('Gießrinne');
+    await tippe('#wahl-band'); await gewaehlt('Förderband');
+    await tippe('#wahl-rinne'); await gewaehlt('Gießrinne');
+    // Vom Ofen aus nach vorn zeichnen, dann mitten auf der Rinne ansetzen und zur Seite zeichnen
+    const zeichne = async (von, nach) => {
+      const a = await stelle(...von), z = await stelle(...nach);
+      await stift('mousePressed', ...a);
+      for (let i = 1; i <= 6; i++) { await stift('mouseMoved', a[0] + (z[0] - a[0]) * i / 6, a[1] + (z[1] - a[1]) * i / 6); await seite.waitForTimeout(60); }
+      await seite.waitForTimeout(120);
+      await stift('mouseReleased', ...z);
+    };
+    await zeichne([-3, 0, 0.1], [-3, 0, 1.5]);
+    await bis(() => window.__spiel.stand.baender.filter((b) => b.rinne).length === 1);
+    await zeichne([-3, 0.28, 1], [-1.5, 0, 1]);
+    await bis(() => window.__spiel.stand.baender.filter((b) => b.rinne).length === 2);
+    const [stamm, ast] = await seite.evaluate(() => window.__spiel.stand.baender.filter((b) => b.rinne).map((b) => b.zellen));
+    assert.deepEqual([stamm.map(String), ast.map(String)], [['-3,0', '-3,0.5', '-3,1', '-3,1.5'], ['-2.5,1', '-2,1', '-1.5,1']]);
+    await t.foto('rinne-stift');
+    await tippe('#fertig');
+    await bis(() => !window.__spiel.stand.bandbau);
+    await seite.evaluate(() => { const { stand } = window.__spiel; stand.baender = stand.baender.filter((b) => !b.rinne); stand.umbau++; });
     // Den ganzen Ofen umstellen: antippen, drehen, woanders hinschauen, hinstellen
     await seite.evaluate(() => { Object.assign(window.__spiel.stand.figur, { x: -3.2, z: 0 }); });
     await t.blicke('ofen');

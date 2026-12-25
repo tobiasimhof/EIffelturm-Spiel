@@ -5,10 +5,11 @@ import { BAUARTEN, GRENZE, STATIONEN, VOR_DEM_TURM } from '../daten/baustelle.js
 import { BAND } from '../daten/werte.js';
 import { anlage, anlagen, versetze } from './anlagen.js';
 import { darfBand } from './ausbau.js';
-import { ARM_NAH, GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
+import { GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
-import { ARM_WEIT, NIMMT, bandWeg, wegeVonArm } from './transport.js';
+import { NIMMT, bandWeg, wegeVonArm } from './transport.js';
 
+const ALT_NAH = 0.7, ALT_WEIT = 1; // so weit reichten die Greifarme damals
 const ALTES_WALZWERK = { x: 2.3, z: -1.3, b: 1.7, t: 1.2 };
 
 // Nur Plätze übernehmen, die es geben kann. Sonst steht die Anlage wieder am Anfangsplatz.
@@ -72,7 +73,7 @@ export function zieheUm(s) {
   // Greifarme am Walzwerk nehmen jetzt am Ausgang
   for (const b of alt.keys()) {
     const [x, z] = [b.x, b.z], quellen = quellenBei(s, x, z);
-    const zumTurm = abstandZu(ALTES_WALZWERK, x, z).d <= ARM_NAH && baender.some(({ band, ziel }) => ziel?.art === 'sammel' && reicht(b, band));
+    const zumTurm = abstandZu(ALTES_WALZWERK, x, z).d <= ALT_NAH && baender.some(({ band, ziel }) => ziel?.art === 'sammel' && reicht(b, band));
     if ((zumTurm ? quellen.some((q) => q.art === 'walzwerk') : quellen.length) && !stehtImWeg(s, b)) continue;
     s.bauten.splice(s.bauten.indexOf(b), 1);
     const ort = stellenFuerArm(s, x, z).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).filter((p) => p.d < 4 && passt(s, b, p.x, p.z, 0) && (!zumTurm || quellenBei(s, p.x, p.z).some((q) => q.art === 'walzwerk'))).sort((p, q) => p.d - q.d)[0];
@@ -98,7 +99,7 @@ export function zieheUm(s) {
   }
   // Wer Blöcke ohne Band direkt aufs Walzwerk legte, bekommt eins bis zum Eingang
   for (const [b, ort] of alt) {
-    if (!s.bauten.includes(b) || abstandZu(ALTES_WALZWERK, ...ort).d > ARM_WEIT || wegeVonArm(s, b).length || !quellenBei(s, b.x, b.z).some((q) => q.art === 'form')) continue;
+    if (!s.bauten.includes(b) || abstandZu(ALTES_WALZWERK, ...ort).d > ALT_WEIT || wegeVonArm(s, b).length || !quellenBei(s, b.x, b.z).some((q) => q.art === 'form')) continue;
     const zellen = neuerWeg(s, naheZellen(s, b), anlage(s, 'walzwerk'));
     if (zellen?.length < 10) { s.baender.push({ id: s.naechsteId++, zellen, ware: [] }); s.umbau++; }
   }
@@ -106,7 +107,7 @@ export function zieheUm(s) {
   s.umbau++;
 }
 
-const reicht = (arm, band) => band.zellen.some((c) => Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ARM_WEIT);
+const reicht = (arm, band) => band.zellen.some((c) => Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ALT_WEIT);
 // Wohin führte dieses Band? Die Station, neben der es aufhörte
 const zielVon = (s, band) => alleStationen(s).filter((st) => NIMMT[st.art]).map((st) => ({ st, d: abstandZu(st, ...band.zellen.at(-1)).d })).filter((e) => e.d < 1.4).sort((a, b) => a.d - b.d)[0]?.st ?? null;
 const kuerzester = (wege) => wege.filter((w) => w.geht).map((w) => w.zellen).sort((a, b) => a.length - b.length)[0] ?? null;
@@ -120,6 +121,6 @@ function verlaengert(s, band, ziel) {
 const neuerWeg = (s, von, ziel) => kuerzester(von.flatMap((a) => eingaenge(s, ziel).map((c) => bandWeg(s, a, c))));
 function naheZellen(s, arm) {
   const aus = [], m = [Math.round(arm.x * 2) / 2, Math.round(arm.z * 2) / 2];
-  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = [m[0] + i / 2, m[1] + j / 2]; if (Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ARM_WEIT && zelleFrei(s, ...c)) aus.push(c); }
+  for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) { const c = [m[0] + i / 2, m[1] + j / 2]; if (Math.hypot(c[0] - arm.x, c[1] - arm.z) <= ALT_WEIT && zelleFrei(s, ...c)) aus.push(c); }
   return aus;
 }

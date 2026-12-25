@@ -3,7 +3,7 @@
 
 import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
 import { abstandZu } from '../src/regeln/bewegung.js';
-import { laufe } from '../src/regeln/klettern.js';
+import { grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
 import { imWeg, kletterpunkt } from './kletterer.js';
 import { darfBand, darfRinne, kaufbarBei, kaufe, koennen, preisVon } from '../src/regeln/ausbau.js';
 import { ausgelernt, imGruenen, tragkraft } from '../src/regeln/training.js';
@@ -11,7 +11,6 @@ import { beginneBau, brichBauAb, hindernisseUeberall, passt, stationenUeberall, 
 import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
 import { anlage } from '../src/regeln/anlagen.js';
 import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
-import { stehtEbene } from '../src/regeln/klettern.js';
 import { BAUARTEN, GRENZE } from '../src/daten/baustelle.js';
 import { GERUEST } from '../src/daten/geruest.js';
 
@@ -116,7 +115,7 @@ export function stelleAllesAuf(s) {
     stelleHin(s, ort);
   }
   for (const p of RINNEN.slice(s.baender.filter((b) => b.rinne).length)) {
-    if (s.lager.some((b) => b.art === 'form') || !darfRinne(s) || s.geld < 26 || !beginneBand(s)) break;
+    if (s.lager.some((b) => b.art === 'form') || !darfRinne(s) || s.geld < 26 || !beginneBand(s, true)) break;
     setzeAnfang(s, bandAnfang(s, ...p.von));
     legeBand(s, s.bandbau.von, bandZelle(s, ...p.bis, true));
     s.bandbau = null;
@@ -178,7 +177,8 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
       will = null;
       continue;
     }
-    const oben = s.figur.y > 0.5 || s.figur.luft, amTurm = id === 'turm' || (id === weiter.ziel && !!weiter.am);
+    const aufHeu = grund(s, s.figur.x, s.figur.z, s.figur.y + 0.01).heu; // einfach darüber weiterlaufen
+    const oben = (s.figur.y > 0.5 && !aufHeu) || s.figur.luft, amTurm = id === 'turm' || (id === weiter.ziel && !!weiter.am);
     const sitztGleich = id === 'turm' && hier?.schluessel === 'turm' && hier.teil !== null;
     if (amTurm || oben) {
       if (sitztGleich || (dort && amTurm)) punkt = null;

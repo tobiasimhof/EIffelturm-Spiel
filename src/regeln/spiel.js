@@ -8,7 +8,7 @@ import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
 import { anlage, anlagen } from './anlagen.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
-import { GIBT, hatBaute, quellenBei, stationenUeberall } from './bauen.js';
+import { GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
@@ -231,7 +231,6 @@ const UEBT = {
 const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraft(s)} ${viele}` : `1 ${einer}`} kannst du nicht tragen${ausgelernt(s) ? '' : '. Training macht dich stärker'}`;
 
 // Warum geht an dieser Station gerade nichts?
-const HOLT = { erz: 'Erz', kohle: 'Kohle', block: 'Blöcke', traeger: 'Träger' };
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
   if (st.art === 'turm') return ZU_WEIT[st.grund] ?? null;
@@ -258,7 +257,7 @@ export function hinweisAn(s, st) {
   if (st.art === 'greifarm') {
     const wege = wegeVonArm(s, st.baute);
     if (!wege.length && ohneSammel(s, st.baute)) return 'Für Träger braucht er eine Sammelstation (Händler für Werkzeuge)';
-    return wege.length ? `Greifarm: lädt ${wege.map((w) => HOLT[w.art]).filter((w, i, a) => a.indexOf(w) === i).join(' und ')} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
+    return wege.length ? `Greifarm: lädt ${nimmtWas(wege.map((w) => w.von.art))} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
   }
   return null;
 }
@@ -358,7 +357,7 @@ export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
   if (s.bau && s.figur.y > 1) return { ziel: null, text: 'Schau vorn oder links über das Seil am Steg' };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
-  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? 'Führ die Rinne dicht an den Formen vorbei' : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
+  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an oder zweig von einer Rinne ab') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
   if (fertig(s)) return { ziel: null, text: 'Der erste Pfeiler steht! Bald geht es weiter.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');

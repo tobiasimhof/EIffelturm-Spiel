@@ -8,7 +8,7 @@ import * as THREE from 'three';
 const NUMMER = { glatt: 0, holz: 1, ziegel: 2, eisen: 3, stein: 4, sand: 5, leder: 6, messing: 7, seil: 8, walzeisen: 9 };
 const ARTEN = {
   holz: ['#a9764c', '#8a5d3b', '#9a6a38', '#c08a4e', '#dcae6c', '#b8743f', '#a5642f', '#8a5a34', '#b0835a', '#8d6446', '#96694a'],
-  ziegel: ['#b8664b', '#a35540', '#c97a5b', '#94503c'],
+  ziegel: ['#b8664b', '#a35540', '#c97a5b', '#94503c', '#b0604a'],
   eisen: ['#565467', '#444254', '#4b4a55', '#5d5b68', '#5f7f6a', '#c07a4f', '#8c8a9e', '#8f8da0', '#c9c7d6', '#d5d9e4', '#7c6a5c', '#b5532f', '#8f4027', '#6f6d7c'],
   walzeisen: ['#8a5a48', '#6f4638', '#a87460'],
   messing: ['#d9a441'],

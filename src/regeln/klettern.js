@@ -3,7 +3,7 @@
 // figur.y ist, wie hoch man steht. figur.luft gibt es nur in der Luft: { vy: Tempo nach oben, ab: dort sprang man ab }
 
 import { GERUEST, HEUHAUFEN } from '../daten/geruest.js';
-import { SOCKEL } from '../daten/baustelle.js';
+import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
 import { schiebeHeraus } from './bewegung.js';
@@ -12,8 +12,10 @@ import { istGesetzt } from './turmbau.js';
 
 const KOPF = 1; // so viel Platz braucht man über den Füßen
 const RAND = 0.1; // so weit darf man über einer Kante stehen
+const FORM_RAND = FIGUR.radius - 0.02; // an einer Form weiter, sonst schöbe sie einen beim Herunterlaufen weg
 const SEIL = 0.42; // so hoch hängen die Seile. Darüber kann man springen
 const BREIT = 0.17, DICK = 0.07; // Träger, auf denen man balanciert
+const FUSS_HOCH = 0.08; // so hoch müssen die Füße sein, um auf etwas Niedriges hinaufzukommen: Sockel und Formen
 
 // Der Steinsockel hat drei Stufen
 const STUFEN = SOCKEL.flatMap((s) => [[1.7, 0.3], [1.45, 0.48], [1.2, 0.6]].map(([b, y]) => ({ x1: s.x - b / 2, x2: s.x + b / 2, z1: s.z - b / 2, z2: s.z + b / 2, y })));
@@ -43,6 +45,7 @@ function aufTreppe(t, x, z) {
 function jedeHoehe(s, x, z, ruf) {
   ruf(0);
   for (const f of STUFEN) if (darin(f, x, z)) ruf(f.y);
+  for (const b of s.bauten) if (b.art === 'form') { const { b: lang, t: kurz, h } = BAUARTEN.form, quer = b.dreh % 2; if (Math.abs(x - b.x) < (quer ? kurz : lang) / 2 + FORM_RAND && Math.abs(z - b.z) < (quer ? lang : kurz) / 2 + FORM_RAND) ruf(h); }
   for (const h of HEUHAUFEN) { const d = Math.hypot(x - h.x, z - h.z) / h.r; if (d < 1) ruf(h.h * (1 - d * d), true); }
   for (const e of GERUEST) {
     if (!stehtEbene(s, e.nr)) continue;
@@ -68,9 +71,9 @@ function stoesstAn(s, x, z, y) {
   const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
   return GERUEST.some((e) => stehtEbene(s, e.nr) && (e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || zu(aufTreppe(e.treppe, x, z) ?? NaN)));
 }
-// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt
+// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen
 function imWeg(s, y, hindernisse) {
-  const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && (o.art !== 'stein' || y < 0.08)));
+  const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && ((o.art !== 'stein' && o.art !== 'form') || y < FUSS_HOCH)));
   for (const e of GERUEST) if (stehtEbene(s, e.nr)) for (const o of SEILE[e.nr]) if (y > o.y - 0.3 && y < o.y + SEIL) aus.push(o);
   return aus;
 }

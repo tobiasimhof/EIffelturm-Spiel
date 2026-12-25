@@ -97,7 +97,7 @@ export function entpacke(text) {
     for (const b of s.lager) delete b.ebene;
     s.naechsteId = id;
   }
-  s.baender = liste(roh.baender).slice(0, 60).map((b) => lesBand(b, id++)).filter(Boolean);
+  s.baender = liste(roh.baender).slice(0, 400).map((b) => lesBand(b, id++)).filter(Boolean);
   // Was gerade durch eine Gießrinne floss, ist wieder im Ofen
   for (const b of s.baender) if (b.rinne) { s.ofen.fluessig += b.fluessig; delete b.fluessig; }
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.

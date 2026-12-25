@@ -2,7 +2,7 @@
 
 import { BAUARTEN, GRENZE, SOCKEL, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
 import { FREIHALTEN, GERUEST } from '../daten/geruest.js';
-import { FIGUR, BAND } from '../daten/werte.js';
+import { BAND, FIGUR, GREIFARM } from '../daten/werte.js';
 import { darfRinne } from './ausbau.js';
 import { anlage, anlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
 import { kannHaengen, mastGeht, stegHier, stelleAmSteg, warumNichtOben } from './aufhaengen.js';
@@ -13,8 +13,6 @@ const LUECKE = 0.1;
 
 // Von hier kann ein Greifarm etwas nehmen, und zwar das
 export const GIBT = { erz: 'erz', kohle: 'kohle', form: 'block', walzwerk: 'traeger', sammel: 'traeger' };
-export const ARM_NAH = 0.7; // so nah muss er dafür stehen
-const AUSGANG_NAH = 1; // so weit reicht er zu einem festen Ausgang, von der Stelle gemessen, wo die Ware liegt
 
 // Eine Baute so, wie die anderen Regeln eine Station sehen. Auch eine Anlage, die man gerade umstellt
 export function alsStation(b) {
@@ -56,10 +54,10 @@ const draussen = (a) => { const b = a.r ?? a.b / 2, t = a.r ?? a.t / 2; return a
 // Passt an diese Stelle ein Bandstück? Bänder dürfen dicht an allem vorbei, die Figur läuft darüber.
 export const zelleFrei = (s, x, z) => { const a = alsZelle([x, z]); return !draussen(a) && !imWegVon(s, a) && !aufBand(s, a, -0.02); };
 
-// Alles, wovon ein Greifarm an dieser Stelle nehmen könnte, das Nächste zuerst
-const zurQuelle = (st, x, z) => (st.raus?.length ? Math.hypot(x - st.raus[0].ort[0], z - st.raus[0].ort[1]) - (AUSGANG_NAH - ARM_NAH) : abstandZu(st, x, z).d);
+// Alles, wovon ein Greifarm an dieser Stelle nehmen könnte, das Nächste zuerst. Am Ausgang zählt die Stelle, wo die Ware liegt
+const zurQuelle = (st, x, z) => (st.raus?.length ? Math.hypot(x - st.raus[0].ort[0], z - st.raus[0].ort[1]) : abstandZu(st, x, z).d);
 export const quellenBei = (s, x, z) => alleStationen(s).filter((st) => GIBT[st.art])
-  .map((st) => ({ st, d: zurQuelle(st, x, z) })).filter((e) => e.d <= ARM_NAH).sort((a, b) => a.d - b.d).map((e) => e.st);
+  .map((st) => ({ st, d: zurQuelle(st, x, z) })).filter((e) => e.d <= GREIFARM.weit).sort((a, b) => a.d - b.d).map((e) => e.st);
 
 // Warum passt es hier nicht? null, wenn es passt. ebene: oben an diesem Steg
 export function warumNicht(s, baute, x, z, dreh, ebene = 0) {
@@ -127,7 +125,9 @@ export function zielOrt(s, x, z) {
   if (an || baute.art === 'greifarm') {
     const nah = (an ? plaetzeAn(s, baute.art) : stellenFuerArm(s, x, z)).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).sort((a, b) => a.d - b.d);
     const gut = nah.find((p) => passt(s, baute, p.x, p.z, p.dreh ?? dreh)) ?? nah[0];
-    if (gut.d < (an ? 3 : 1.3)) return fertig(gut);
+    // Ein Greifarm rastet neben etwas ein. Zeigt man weiter weg, steht er frei, solange er dort etwas erreicht
+    const ganzNah = gut.d < (an ? 3 : 0.7);
+    if (ganzNah || (gut.d < 1.3 && !passt(s, baute, aufRaster(x), aufRaster(z), dreh))) return fertig(gut);
   } else if (!s.freiBauen) {
     const andere = s.bauten.filter((b) => b.art === baute.art).map(alsStation), a = alsStation({ ...baute, x, z, dreh });
     const gut = stellenInLinie(andere, a, x, z).find((p) => passt(s, baute, p.x, p.z, dreh));
@@ -138,12 +138,17 @@ export function zielOrt(s, x, z) {
 
 // Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
 const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger', sammel: 'Träger' };
+// „Erz und Blöcke aus 3 Formen“
+export function nimmtWas(arten) {
+  const formen = arten.filter((art) => art === 'form').length;
+  return [...new Set(arten.map((art) => (art === 'form' && formen > 1 ? `Blöcke aus ${formen} Formen` : NIMMT_ARM[art])))].join(' und ');
+}
 // Flüssiges Eisen kommt weder auf ein Band noch an einen Greifarm. Dann sagen, was stattdessen geht
-export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen: Taste B, vorn am Ofen anfangen' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
+export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen nimm die Gießrinne: Taste B' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
 export const anOfen = (s, x, z, weit) => abstandZu(anlage(s, 'ofen'), x, z).d < weit;
 export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
-  return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${[...new Set(quellenBei(s, ort.x, ort.z).map((st) => NIMMT_ARM[st.art]))].join(' und ')})` : 'Hier hinstellen';
+  return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).map((st) => st.art))})` : 'Hier hinstellen';
 }
 // Oben am Turm: die nächste freie Stelle außen an dem Steg, auf dem man steht
 export function zielOrtOben(s, x, z) {

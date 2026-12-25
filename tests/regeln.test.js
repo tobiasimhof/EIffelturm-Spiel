@@ -9,7 +9,7 @@ import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.
 import { alsStation, alleHindernisse, alleStationen, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, passt, quellenBei, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
 import { anlage } from '../src/regeln/anlagen.js';
 import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
-import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, nimmZurueck, rinneVon, setzeAnfang, unterwegs, wegeVonArm } from '../src/regeln/transport.js';
+import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, neuerAnfang, nimmZurueck, rinneVon, setzeAnfang, unterwegs, wechsleBand, wegeVonArm } from '../src/regeln/transport.js';
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL, VOR_DEM_TURM } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE } from '../src/daten/turm.js';
@@ -496,11 +496,13 @@ test('Bänder führen auf andere Bänder, ein volles Band wartet', () => {
 });
 
 // Zieht eine Gießrinne vom Ofen über diese Stellen
-function rinne(s, ...punkte) {
-  assert.ok(beginneBand(s));
-  const o = anlage(s, 'ofen'), [{ ort }] = o.raus, anfang = bandAnfang(s, ...ort);
+const rinne = (s, ...punkte) => rinneAb(s, anlage(s, 'ofen').raus[0].ort, ...punkte);
+// Oder ab einer Stelle, an der schon eine liegt
+function rinneAb(s, ort, ...punkte) {
+  assert.ok(beginneBand(s, true));
+  const anfang = bandAnfang(s, ...ort);
+  assert.ok(anfang?.rinne, 'hier kann eine Rinne anfangen');
   setzeAnfang(s, anfang);
-  assert.ok(s.bandbau.rinne, 'vorn am Ofen beginnt eine Rinne');
   for (const p of punkte) assert.ok(legeBand(s, s.bandbau.von, bandZelle(s, ...p, true)), `${p}`);
   s.bandbau = null;
   return s.baender.at(-1);
@@ -513,6 +515,7 @@ test('Gießrinne: Das Eisen läuft vom Ofen von allein in die Formen daneben, ni
   beginneBand(ohne);
   assert.match(bandText(ohne, bandAnfang(ohne, -3, -0.2).zelle), /brauchst du die Gießrinne/);
   assert.ok(!bandAnfang(ohne, -3, -0.2).rinne);
+  assert.ok(!wechsleBand(ohne) && !ohne.bandbau.rinne, 'auswählen kann man sie auch nicht');
 
   const s = mitRinne();
   s.bauten.push({ id: 50, art: 'form', x: -0.9, z: -2.5, dreh: 0, zustand: 'leer', rest: 0 }, { id: 51, art: 'form', x: 3, z: 3, dreh: 0, zustand: 'leer', rest: 0 });
@@ -550,7 +553,7 @@ test('Gießrinne: Ist die Form inzwischen voll oder weg, fließt das Eisen weite
   // Am umgestellten Ofen liegt die Rinne an der falschen Stelle
   rinne(s, [-2, 0], [-2, -1]);
   assert.ok(hebeAnlageAuf(s, 'ofen') && stelleHin(s, zielOrt(s, -5, 4)));
-  assert.match(bandHinweise(s)[0].text, /vorn am Ofen/);
+  assert.match(bandHinweise(s)[0].text, /nicht mit dem Ofen verbunden/);
   warte(s, 3);
   assert.equal(formen(s)[0].zustand, 'leer');
 });
@@ -563,7 +566,7 @@ test('Gießrinne: läuft auch an einem gedrehten Ofen, und auf Bänder kommt nie
     s.figur.x = 5;
     s.umbau++;
     const { n, ort } = anlage(s, 'ofen').raus[0], weit = [ort[0] + n[0] * 2, ort[1] + n[1] * 2];
-    beginneBand(s); setzeAnfang(s, bandAnfang(s, ...ort));
+    beginneBand(s, true); setzeAnfang(s, bandAnfang(s, ...ort));
     assert.ok(legeBand(s, s.bandbau.von, bandZelle(s, ...weit, true)), `gedreht ${dreh}`);
     s.bandbau = null;
     assert.ok(rinneVon(s, s.baender[0]).am, `gedreht ${dreh}`);
@@ -575,7 +578,116 @@ test('Gießrinne: läuft auch an einem gedrehten Ofen, und auf Bänder kommt nie
   }
 });
 
-test('Mehr Nachschub: größeres Lager am Ofen, doppelte Greifer und flotte Bänder', () => {
+test('Gießrinne: verzweigt sich in alle Richtungen, und jede Form bekommt ihr Eisen', () => {
+  const s = mitRinne(), form = (id, x, z, dreh = 0) => ({ id, art: 'form', x, z, dreh, zustand: 'leer', rest: 0 });
+  s.geld = 200;
+  s.bauten = [form(50, -0.9, 1.15), form(51, -5.5, 3.65), form(52, -2.1, 4.5, 1), form(53, 1, 1.15)];
+  s.figur.x = 8;
+  s.umbau++;
+  // Gerade nach vorn, dann auf halber Strecke nach rechts und nach links
+  const stamm = rinne(s, [-3, 4.5]), rechts = rinneAb(s, [-3, 2], [1.5, 2]), links = rinneAb(s, [-3, 3], [-6, 3]);
+  assert.equal(s.baender.length, 3);
+  assert.deepEqual([rechts.zellen[0], links.zellen[0]], [[-2.5, 2], [-3.5, 3]], 'ein Ast fängt neben dem Stamm an');
+  assert.equal(s.geld, 200 - 2 * (stamm.zellen.length + rechts.zellen.length + links.zellen.length), 'das gemeinsame Stück kostet nichts extra');
+  assert.deepEqual([rinneVon(s, rechts).vor.rinne.band, rinneVon(s, links).vor.rinne.band], [stamm, stamm]);
+  assert.deepEqual(rinneVon(s, stamm).wege.map((w) => w.baute.id).sort(), [50, 51, 52, 53], 'vom Ofen aus kommt man zu allen');
+  assert.deepEqual(bandHinweise(s), []);
+  assert.equal(laeuftAllein(s).giessen.size, 4);
+  // Es fließt, und keine Portion geht verloren
+  s.ofen.fluessig = 6;
+  const da = eisen(s);
+  for (let i = 0; i < 160; i++) { schritt(s, 0.05, null); assert.equal(eisen(s), da); }
+  assert.deepEqual([formen(s).map((f) => f.zustand !== 'leer'), s.ofen.fluessig], [[true, true, true, true], 2]);
+  // Auch vom Ast geht es weiter, und am Ende eines Astes verlängert man ihn
+  const enkel = rinneAb(s, [0, 2], [0, 4]);
+  assert.equal(rinneVon(s, enkel).vor.rinne.band, rechts);
+  assert.deepEqual(bandHinweise(s).map((h) => h.text), ['Neben der Rinne steht noch keine Form']);
+  beginneBand(s, true);
+  assert.equal(bandAnfang(s, -6, 3).band, links);
+  assert.equal(bandText(s, [-6, 3]), 'Hier die Gießrinne verlängern');
+  assert.equal(bandText(s, [-5, 3]), 'Hier abzweigen');
+  assert.deepEqual(bandAnfang(s, -5.52, 3), { zelle: [-5.5, 3], band: null, rinne: true }, 'gleich vor dem Ende zweigt man ab, statt es zu verlängern');
+  assert.deepEqual(bandAnfang(s, -5.6, 3).band, null);
+  assert.equal(bandAnfang(s, 5, 4), null, 'mitten auf dem Platz fängt keine an');
+  assert.match(bandText(s, null), /am Ofen/);
+  s.bandbau = null;
+  // Speichern, während es fließt
+  formen(s).forEach((f) => { f.zustand = 'leer'; });
+  s.ofen.fluessig = 4;
+  for (let i = 0; i < 100 && !(rechts.ware.length + links.ware.length); i++) schritt(s, 0.05, null);
+  assert.ok(rechts.ware.length + links.ware.length, 'auf den Ästen ist etwas unterwegs');
+  const summe = eisen(s), t = entpacke(packe(s));
+  assert.equal(eisen(t), summe);
+  assert.equal(rinneVon(t, t.baender[0]).wege.length, 4, 'die Äste hängen nach dem Laden noch daran');
+  // Fehlt dem Stamm ein Stück, ist der Ast lose. Kommt es zurück, fließt es wieder
+  const geld = s.geld;
+  assert.ok(hebeBandAuf(s, stamm, 3));
+  assert.equal(bandHinweise(s).filter((h) => /nicht mit dem Ofen/.test(h.text)).length, 3);
+  assert.equal(eisen(s) - formen(s).filter((f) => f.zustand !== 'leer').length >= 0, true);
+  rinneAb(s, stamm.zellen.at(-1), [-3, 4.5]);
+  assert.equal(s.geld, geld);
+  assert.equal(rinneVon(s, stamm).wege.length, 4);
+});
+
+test('Bauen: zwischen Band und Rinne wechseln und beim Rinnenlegen neu ansetzen', () => {
+  const s = mitRinne();
+  s.bauten = []; s.figur.x = 8; s.umbau++;
+  beginneBand(s);
+  assert.equal(s.bandbau.rinne, false);
+  assert.match(bandText(s, bandAnfang(s, -3, -0.2).zelle), /Gießrinne: Taste B/, 'am Ofen verrät das Band, was man braucht');
+  assert.ok(wechsleBand(s) && s.bandbau.rinne);
+  assert.ok(!wechsleBand(s, true), 'ist schon gewählt');
+  setzeAnfang(s, bandAnfang(s, -3, -0.2));
+  assert.ok(legeBand(s, s.bandbau.von, [-3, 3]));
+  // Es geht am Ende weiter. Zeigt man auf den Stamm, zweigt man dort ab, zeigt man auf den Ofen, beginnt eine zweite
+  assert.equal(neuerAnfang(s, -1, 3), null);
+  assert.equal(neuerAnfang(s, ...s.bandbau.von), null);
+  assert.deepEqual(neuerAnfang(s, -3, 1.5), { zelle: [-3, 1.5], band: null, rinne: true });
+  assert.deepEqual(neuerAnfang(s, -3.4, -0.5)?.zelle, [-3.5, 0]);
+  setzeAnfang(s, neuerAnfang(s, -3, 1.5));
+  assert.equal(bandWeg(s, s.bandbau.von, [-2.5, 1.5], null, true).preis, 2, 'nur das neue Stück kostet');
+  assert.ok(legeBand(s, s.bandbau.von, [-1, 1.5]));
+  nimmZurueck(s);
+  assert.deepEqual([s.bandbau.rinne, s.bandbau.von], [true, [-1.5, 1.5]]);
+  // Vom Band aus geht es genauso zurück
+  assert.ok(wechsleBand(s, false));
+  assert.deepEqual(s.bandbau, { von: null, band: null, rinne: false });
+  assert.equal(bandAnfang(s, -3, 3)?.rinne ?? false, false, 'ein Band verlängert keine Rinne');
+});
+
+test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum und wird nur schneller', () => {
+  const lauf = (...ids) => {
+    const s = mitAllem('transport-1', ...ids);
+    Object.assign(s, { geld: 60, warBeimHaendler: true });
+    s.bauten = [2, 3, 4].map((z, i) => ({ id: 50 + i, art: 'form', x: -0.9, z, dreh: 0, zustand: 'fertig', rest: 0 }));
+    s.figur.x = 8; s.umbau++;
+    s.lager.push({ id: s.naechsteId++, art: 'greifarm' }); beginneBau(s);
+    const ort = zielOrt(s, 0.3, 3);
+    assert.equal(bauText(s, ort), 'Hier hinstellen (nimmt Blöcke aus 3 Formen)');
+    assert.ok(stelleHin(s, ort));
+    const arm = s.bauten.at(-1);
+    assert.ok(zieh(s, [1, 3], [1.1, -1.3]));
+    assert.equal(hinweisAn({ ...s }, alsStation(arm)), 'Greifarm: lädt Blöcke aus 3 Formen um');
+    const folge = [];
+    let sek = 0;
+    for (; sek < 30 && s.bauten.some((f) => f.zustand === 'fertig'); sek += 0.05) { schritt(s, 0.05, null); s.bauten.forEach((f) => { if (f.art === 'form' && f.zustand === 'leer' && !folge.includes(f.id)) folge.push(f.id); }); assert.ok((arm.menge ?? 0) <= 1, 'immer nur ein Block'); }
+    return { sek, folge: folge.length, s, arm };
+  };
+  const erst = lauf(), flink = lauf('transport-2'), dampf = lauf('transport-2', 'transport-3');
+  assert.deepEqual([erst.folge, flink.folge, dampf.folge], [3, 3, 3]);
+  assert.ok(flink.sek < erst.sek * 0.6 && dampf.sek < flink.sek * 0.75, `${erst.sek} → ${flink.sek} → ${dampf.sek}`);
+  // Auch wenn die erste Form immer gleich wieder voll ist, kommen die anderen dran
+  const { s, arm } = erst;
+  s.bauten.forEach((f) => { if (f.art === 'form') f.zustand = 'fertig'; });
+  let geholt = new Set();
+  for (let i = 0; i < 400; i++) { schritt(s, 0.05, null); s.walzwerk.bloecke = 0; s.bauten.forEach((f) => { if (f.art === 'form' && f.zustand === 'leer') { geholt.add(f.id); f.zustand = 'fertig'; } }); }
+  assert.equal(geholt.size, 3);
+  // Weit weg von allem geht es nicht
+  assert.ok(hebeAuf(s, arm));
+  assert.equal(bauText(s, zielOrt(s, 5, 3)), 'Hier gibt es nichts zu holen');
+});
+
+test('Mehr Nachschub: größeres Lager am Ofen, schnellere Greifer und flotte Bänder', () => {
   const lauf = (...ids) => {
     const s = mitArm(-5.6, 0.6);
     s.gekauft = [...s.gekauft, ...ids];
@@ -590,11 +702,12 @@ test('Mehr Nachschub: größeres Lager am Ofen, doppelte Greifer und flotte Bän
   assert.deepEqual([vorher.voll, nachher.voll], [12, 30]);
   assert.ok(nachher.da >= 30 && vorher.da <= 12);
   assert.match(hinweisAn({ ...nachher.s, automatik: true, ofen: { ...nachher.s.ofen, schmilzt: 1, rest: 3 } }, S.ofen), /Vorrat: \d+ Erz, 0 Kohle \(Platz für je 30\)/);
-  // Hält er gerade zwei Stücke und man stellt ihn um, sind beide noch da
+  // Hält er gerade etwas und man stellt ihn um, ist es noch da. In älteren Spielständen können es zwei Stücke sein
   const { s } = lauf('lager-1', 'transport-3'), arm = s.bauten.at(-1);
   s.ofen.erz = 0;
-  for (let i = 0; i < 100 && (arm.menge ?? 0) < 2; i++) schritt(s, 0.05, null);
-  assert.equal(arm.menge, 2);
+  for (let i = 0; i < 100 && !arm.hand; i++) schritt(s, 0.05, null);
+  assert.equal(arm.menge, 1);
+  arm.menge = 2;
   const summe = s.ofen.erz + unterwegs(s).erz;
   hebeAuf(s, arm);
   assert.equal(s.ofen.erz + unterwegs(s).erz, summe);
@@ -781,8 +894,8 @@ test('keine Sackgassen: nach beliebigem Herumprobieren geht es immer weiter', ()
       schritt(s, 0.1 + wuerfel(20) / 10, alle[wuerfel(alle.length)], { haelt: wuerfel(4) > 0, klick: wuerfel(2) > 0 });
       if (wuerfel(6) === 0) kaufe(s, ANGEBOT[wuerfel(ANGEBOT.length)].id);
       if (wuerfel(9) === 0) {
-        if (beginneBand(s)) {
-          setzeAnfang(s, bandAnfang(s, wuerfel(20) - 9, wuerfel(20) - 14));
+        if (beginneBand(s, wuerfel(2) > 0)) {
+          setzeAnfang(s, s.bandbau.rinne && wuerfel(2) ? bandAnfang(s, ...anlage(s, 'ofen').raus[0].ort) : bandAnfang(s, wuerfel(20) - 9, wuerfel(20) - 14));
           for (let n = wuerfel(4); n >= 0 && s.bandbau?.von; n--) legeBand(s, s.bandbau.von, bandZelle(s, wuerfel(20) - 9, wuerfel(20) - 14, true), wuerfel(2) > 0);
           if (wuerfel(3) === 0) nimmZurueck(s);
           s.bandbau = null;
@@ -1064,6 +1177,31 @@ test('jedes Teil ist erreichbar: bis zur ersten Treppe vom Boden, danach von ein
     setzeEin(s, z.teil);
   }
   assert.ok(fertig(s));
+});
+
+test('Springen: auf eine Form hinauf und darüber hinweg, schon ganz am Anfang. Laufen allein reicht nicht', () => {
+  for (const dreh of [0, 1]) {
+    const s = neuesSpiel(), f = { id: 50, art: 'form', x: 3, z: 3, dreh, zustand: 'leer', rest: 0 }, halb = dreh ? 0.75 : 0.35;
+    s.bauten = [f]; s.umbau++;
+    const alle = alleHindernisse(s), vor = () => Object.assign(s.figur, { x: 3, y: 0, z: 3 + halb + 0.7 }), geh = (n, springt) => { let hoch = 0; for (let i = 0; i < n; i++) { laufe(s, 0, -1, DT, alle, springt && i === 0); hoch = Math.max(hoch, s.figur.y); } return hoch; };
+    vor();
+    assert.equal(geh(60, false), 0);
+    assert.ok(s.figur.z > 3 + halb, 'zu Fuß bleibt man davor stehen');
+    vor();
+    assert.ok(geh(90, true) < 0.9);
+    assert.ok(s.figur.z < 3 - halb - 0.3 && !s.figur.luft && s.figur.y === 0, 'mit einem Sprung ist man drüben');
+    // Man kann auch darauf stehen bleiben und einfach wieder hinunterlaufen
+    vor();
+    for (let i = 0; i < 90 && s.figur.z > 3.1; i++) laufe(s, 0, -1, DT, alle, i === 0);
+    stehStill(s, 1);
+    assert.deepEqual([s.figur.y, !!s.figur.luft], [0.3, false], 'man steht auf der Form');
+    for (let i = 0; i < 60; i++) { laufe(s, 1, 0, DT, alle); assert.ok(s.figur.y === 0 || s.figur.y <= 0.3 + 1e-9); }
+    stehStill(s, 1);
+    assert.equal(s.figur.y, 0);
+    // Auch von hier oben kann man arbeiten
+    Object.assign(s.figur, { x: 3, y: 0.3, z: 3 }); f.zustand = 'fertig';
+    assert.equal(stationHier(s)?.schluessel, 'baute-50');
+  }
 });
 
 test('Springen: ein kleiner Hüpfer, in der Luft kein zweiter, Seil und Steinsockel schafft man', () => {

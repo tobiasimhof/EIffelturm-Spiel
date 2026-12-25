@@ -40,7 +40,7 @@ export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
   });
   const kannVollbild = !!document.documentElement.requestFullscreen;
   el('vollbild').hidden = !kannVollbild;
-  el('vollbild').addEventListener('click', () => { klick(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); });
+  el('vollbild').addEventListener('click', () => { klick(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); }); // Esc gehört dann dem Spiel, lange drücken beendet das Vollbild (wo der Browser das kann)
   document.addEventListener('fullscreenchange', () => { el('vollbild').textContent = document.fullscreenElement ? 'Vollbild beenden' : 'Vollbild'; });
 
   return {

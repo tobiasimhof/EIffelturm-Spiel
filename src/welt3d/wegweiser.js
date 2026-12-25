@@ -75,7 +75,7 @@ export function baueWegweiser() {
     // ort: wohin man gerade etwas stellt
     zeige(s, dt, kamera, ort) {
       zeit += dt;
-      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}|${s.platziert}`;
+      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bandbau?.rinne}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}|${s.platziert}`;
       if (jetzt !== id || stand !== s) {
         id = jetzt; stand = s;
         zeigt = [...anschluesse(s, ort), ...[...bandHinweise(s), ...kranHinweise(s)].map((h) => ({ ...h, fehlt: true }))];
