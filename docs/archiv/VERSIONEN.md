@@ -4,11 +4,30 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.18.0 sind fertig.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
+**Stand: v0.8.0 bis v0.18.0 sind fertig, v0.18.2 und v0.19.0 sind geplant und warten auf Tobias' OK.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
 
-Damit ist alles umgesetzt, was in den Fragerunden geplant war. Was als Nächstes kommt, entscheidet Tobias.
+1. **v0.18.2 – Fehler beheben**
+   - Doppelte Greifer nehmen zwischen zwei Formen aus beiden einen Block, sobald beide fertig sind. Ist nur eine fertig, nimmt der Greifarm wie bisher diese.
+   - Über Formen kann man springen und darauf stehen, schon mit Sprungkraft 1.
+   - Die Gießrinne bekommt überall Ziegel.
+   - Reicht der Kran nicht hoch genug, steht dabei, welches Upgrade fehlt.
+2. **v0.19.0 – Bauen leichter**
+   - B öffnet das Bauen. Unten im Bild stehen dann Förderband und Gießrinne zur Auswahl, B wechselt dazwischen, der Stift tippt darauf.
+   - Eine Gießrinne lässt sich an jeder Stelle verzweigen, in alle Richtungen. Das Eisen verteilt sich auf alle Formen.
+   - Esc beendet das Bauen und bricht das Hinstellen ab, statt das Menü zu öffnen. Für den Stift bleibt ein Knopf „Fertig“. Am PC löst der Browser mit Esc immer auch die Maus, dort braucht es danach einen Klick ins Bild.
 
-**Zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+**Danach zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.18.1 – Rückmeldung zu v0.15.0 bis v0.18.0 und Plan (25.12.2026, nur Doku)
+
+**Was:** Tobias' Rückmeldung festgehalten, jeden Punkt im Spiel nachgeprüft und daraus den Plan für v0.18.2 und v0.19.0 gemacht (oben im Ausblick).
+
+**Nachgeprüft**
+- **Doppelte Greifer wirken an Formen gar nicht.** Der Greifarm nimmt beide Stücke immer aus derselben Quelle, in einer Form liegt aber nur ein Block. Sie helfen bisher nur an Haufen, Walzwerk und Sammelstation. Das ist ein Fehler.
+- **Eine Rinne lässt sich nicht verzweigen.** Sie fängt nur vorn am Ofen an, an zwei Stellen nebeneinander. Überall sonst beginnt mit B ein Förderband, auch direkt neben einer Rinne. Zwei getrennte Rinnen, eine nach links und eine nach rechts, gehen.
+- **Über Formen springen geht mit keiner Sprungkraft.** Am Boden hält jedes Hindernis auf, egal wie niedrig. Eine Form ist 0,3 hoch, der kleinste Sprung 0,65.
+- **Der Riesenmast (4 Ebenen, 140 Geld) ist da,** im Techbaum auf der Seite „Baustelle“ unter „Hoher Mast“. Wer ihn braucht, erfährt das am Kran aber nicht.
+- **Auf Tobias' Bild gefunden:** Jeder zweite Stein der Gießrinne hat keine Ziegel. Seine Farbe steht nicht in der Liste der Ziegelfarben.
 
 ## v0.18.0 – Kran (25.12.2026)
 
