@@ -55,11 +55,23 @@ const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some((c) => ueb
 const draussen = (a, g) => { const b = a.r ?? a.b / 2, t = a.r ?? a.t / 2; return a.x - b < g.x1 || a.x + b > g.x2 || a.z - t < g.z1 || a.z + t > g.z2; };
 // Passt an diese Stelle ein Bandstück? Bänder dürfen dicht an allem vorbei, die Figur läuft darüber.
 export const zelleFrei = (s, x, z) => { const a = alsZelle([x, z]); return !draussen(a, bauplatz(s)) && !imWegVon(s, a) && !aufBand(s, a, -0.02); };
+// Dasselbe für viele Bandstücke hintereinander: Was im Weg steht, wird nur einmal zusammengesucht
+export function zellenPruefer(s) {
+  const platz = bauplatz(s), imWeg = [...alleHindernisse(s), ...FREIHALTEN], belegt = s.baender.flatMap((b) => b.zellen).map(alsZelle);
+  const nah = new Map(), feld = (x, z) => Math.floor(x / 2) * 1000 + Math.floor(z / 2); // Bänder nach Feldern sortiert, damit es schnell geht
+  for (const o of belegt) { const f = feld(o.x, o.z); if (nah.has(f)) nah.get(f).push(o); else nah.set(f, [o]); }
+  const bandHier = (a) => [-1, 0, 1].some((i) => [-1, 0, 1].some((j) => nah.get(feld(a.x + i * 2, a.z + j * 2))?.some((o) => ueberlappt(a, o, -0.02))));
+  return ([x, z]) => { const a = alsZelle([x, z]); return !draussen(a, platz) && !imWeg.some((o) => ueberlappt(a, o, -0.02)) && !bandHier(a); };
+}
 
 // Alles, wovon ein Greifarm an dieser Stelle nehmen könnte, das Nächste zuerst. Am Ausgang zählt die Stelle, wo die Ware liegt
 const zurQuelle = (st, x, z) => (st.raus?.length ? Math.hypot(x - st.raus[0].ort[0], z - st.raus[0].ort[1]) : abstandZu(st, x, z).d);
 export const quellenBei = (s, x, z) => alleStationen(s).filter((st) => GIBT[st.art])
   .map((st) => ({ st, d: zurQuelle(st, x, z) })).filter((e) => e.d <= GREIFARM.weit).sort((a, b) => a.d - b.d).map((e) => e.st);
+
+// Aus jedem Walzwerk nimmt nur ein Greifarm. Steht dort schon ein anderer?
+export const EIN_ARM = 'Je Walzwerk nur ein Greifarm';
+export const armSchonDa = (s, st, baute = null) => st.art === 'walzwerk' && s.bauten.some((b) => b.art === 'greifarm' && b.id !== baute?.id && zurQuelle(st, b.x, b.z) <= GREIFARM.weit);
 
 // Warum passt es hier nicht? null, wenn es passt. ebene: oben an diesem Steg
 export function warumNicht(s, baute, x, z, dreh, ebene = 0) {
@@ -76,7 +88,11 @@ export function warumNicht(s, baute, x, z, dreh, ebene = 0) {
   if (baute.art === 'kran' && !mastGeht(x, z, stationenOben(s))) return 'Der Mast braucht nach oben freien Platz';
   const andere = alleHindernisse(s);
   if (teile.some((t) => andere.some((o) => ueberlappt(t, o)) || FREIHALTEN.some((o) => ueberlappt(t, o, 0)))) return nein;
-  if (baute.art === 'greifarm' && !quellenBei(s, x, z).length) return anOfen(s, x, z, 0.9) ? ohneRinne(s) : 'Hier gibt es nichts zu holen';
+  if (baute.art === 'greifarm') {
+    const quellen = quellenBei(s, x, z);
+    if (!quellen.length) return anOfen(s, x, z, 0.9) ? ohneRinne(s) : 'Hier gibt es nichts zu holen';
+    if (quellen.every((st) => armSchonDa(s, st, baute))) return EIN_ARM;
+  }
   if (teile.some((o) => ueberlappt(o, { x: s.figur.x, z: s.figur.z, r: FIGUR.radius - LUECKE }))) return 'Hier stehst du selbst';
   return null;
 }
@@ -161,7 +177,7 @@ export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen nimm die 
 export const anOfen = (s, x, z, weit) => abstandZu(anlage(s, 'ofen'), x, z).d < weit;
 export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
-  return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).map((st) => st.art))})` : 'Hier hinstellen';
+  return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).filter((st) => !armSchonDa(s, st, s.bau.baute)).map((st) => st.art))})` : 'Hier hinstellen';
 }
 // Oben am Turm: die nächste freie Stelle außen an dem Steg, auf dem man steht
 export function zielOrtOben(s, x, z) {

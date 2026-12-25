@@ -21,9 +21,14 @@ const gerade = (...raender) => [
 ];
 const STUECKE = {
   gerade: () => gerade(0.215, -0.215),
-  // Hier mündet von der Seite ein anderes Band ein: Der Rand ist dort offen
-  offenVorn: () => gerade(-0.215),
-  offenHinten: () => gerade(0.215),
+  // Hier zweigt ein Band ab oder mündet von der Seite ein: vier Eckpfosten, dazu ein Rand an jeder Seite, an der nichts weitergeht
+  offen: () => [
+    { g: kasten(Z, 0.05, Z), f: GUMMI, p: [0, 0.095, 0] }, { g: kasten(Z, 0.06, 0.3), f: HOLZ2, p: [0, 0.035, 0] }, { g: kasten(0.3, 0.06, Z), f: HOLZ2, p: [0, 0.035, 0] },
+    ...[-0.215, 0.215].flatMap((x) => [-0.215, 0.215].map((z) => rand(0.07, 0.07, x, z))),
+  ],
+  bandrand: () => [{ g: kasten(0.055, 0.13, 0.36), f: HOLZ, p: [0.215, 0.075, 0] }],
+  // Die Drehscheibe in der Mitte einer Weiche
+  scheibe: () => [{ g: rolle(0.2, 0.012, 16), f: MESSING, p: [0, 0.123, 0] }, { g: rolle(0.175, 0.014, 16), f: EISEN2, p: [0, 0.124, 0] }],
   vorn: () => ecke(1),
   hinten: () => ecke(-1),
   rampe: () => rampe(-Z / 2),
@@ -96,7 +101,8 @@ export function lageAuf(zellen, ort) {
 }
 
 // Teile, die es oft gibt: wächst bei Bedarf mit
-function schar(geo, stoff, gruppe) {
+// reihe: Durchsichtiges kommt so nach den Wegen und Flecken am Boden dran, sonst wäre es darunter verschwunden
+function schar(geo, stoff, gruppe, reihe = 0) {
   let netz = null, n = 0;
   const m = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), oben = new THREE.Vector3(0, 1, 0), laengs = new THREE.Vector3(0, 0, 1), kipp = new THREE.Quaternion();
   const sorge = (anzahl) => {
@@ -104,6 +110,7 @@ function schar(geo, stoff, gruppe) {
     const neu = new THREE.InstancedMesh(geo, stoff, Math.max(32, anzahl * 2));
     neu.frustumCulled = false;
     neu.receiveShadow = true;
+    neu.renderOrder = reihe;
     if (netz) { neu.instanceMatrix.array.set(netz.instanceMatrix.array); neu.castShadow = netz.castShadow; gruppe.remove(netz); netz.dispose(); }
     netz = neu;
     gruppe.add(netz);
@@ -132,7 +139,7 @@ export function baueBaender(waren) {
 
   const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.6, depthWrite: false });
   const schlecht = new THREE.MeshBasicMaterial({ color: '#d5452c', transparent: true, opacity: 0.55, depthWrite: false });
-  const vorschau = schar(kasten(0.46, 0.1, 0.46), gut, gruppe);
+  const vorschau = schar(kasten(0.46, 0.1, 0.46), gut, gruppe, 4);
   const vorPfeile = schar(pfeilForm(), new THREE.MeshBasicMaterial({ color: '#ffffff' }), gruppe);
 
   let gebaut = null, umbau = -1, zeit = 0;
@@ -140,24 +147,30 @@ export function baueBaender(waren) {
   function lege(s) {
     for (const st of Object.values(stuecke)) st.beginne();
     bahn.clear();
-    const offen = new Map(); // Stelle -> von hier mündet etwas ein
+    const offen = new Map(), weichen = new Set(), auf = (c, zu) => offen.set(`${c}`, [...(offen.get(`${c}`) ?? []), zu]); // Stelle -> dorthin ist sie außerdem offen
     for (const b of s.baender) {
       if (b.rinne) { legeRinne(s, b); continue; }
-      const { vor, nach, seitlich, rein } = anschlussVon(s, b), danach = rein ? dahinter(b.zellen.at(-1), rein.n) : nach;
+      const { vor, ast, nach, seitlich, rein } = anschlussVon(s, b), danach = rein ? dahinter(b.zellen.at(-1), rein.n) : nach;
       const zellen = [...(vor ? [vor] : []), ...b.zellen, ...(danach ? [danach] : [])];
       // Ein einzelnes Stück hat noch keine Richtung
       if (zellen.length === 1) zellen.push([zellen[0][0] + Z, zellen[0][1]]);
-      bahn.set(b, { zellen, ab: vor ? 1 : 0, mehr: danach ? 1 : 0, steigt: null, rampe: !!rein?.st.rampe });
-      if (seitlich) offen.set(`${nach}`, b.zellen.at(-1));
+      bahn.set(b, { zellen, ab: vor ? 1 : 0, mehr: danach ? 1 : 0, ast, steigt: null, rampe: !!rein?.st.rampe });
+      if (seitlich) auf(nach, b.zellen.at(-1));
+      if (ast) { auf(vor, b.zellen[0]); weichen.add(`${vor}`); }
     }
     for (const b of s.baender) {
       if (b.rinne) continue;
       const weg = bahn.get(b), { zellen, ab } = weg;
       for (let i = ab; i < ab + b.zellen.length; i++) {
         const c = zellen[i], a = zellen[i - 1] ?? [2 * c[0] - zellen[i + 1][0], 2 * c[1] - zellen[i + 1][1]], n = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
-        const dx = c[0] - a[0], dz = c[1] - a[1], seite = (p) => -dz * (p[0] - c[0]) + dx * (p[1] - c[1]), eck = seite(n), rein = offen.get(`${c}`);
-        const art = eck > 1e-6 ? 'vorn' : eck < -1e-6 ? 'hinten' : !rein ? 'gerade' : seite(rein) > 1e-6 ? 'offenVorn' : seite(rein) < -1e-6 ? 'offenHinten' : 'gerade';
-        if (weg.rampe && i === ab + b.zellen.length - 1) {
+        const dx = c[0] - a[0], dz = c[1] - a[1], eck = -dz * (n[0] - c[0]) + dx * (n[1] - c[1]), mehr = offen.get(`${c}`);
+        const art = eck > 1e-6 ? 'vorn' : eck < -1e-6 ? 'hinten' : 'gerade';
+        if (mehr && !(weg.rampe && i === ab + b.zellen.length - 1)) {
+          const seiten = [...mehr, zellen[i - 1], zellen[i + 1]].filter(Boolean);
+          stuecke.offen.setze(c[0], 0, c[1], 0);
+          for (const [rx, rz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) if (!seiten.some((o) => Math.hypot(o[0] - c[0] - rx * Z, o[1] - c[1] - rz * Z) < 1e-6)) stuecke.bandrand.setze(c[0], 0, c[1], winkel(rx, rz));
+          if (weichen.has(`${c}`)) stuecke.scheibe.setze(c[0], 0, c[1], 0);
+        } else if (weg.rampe && i === ab + b.zellen.length - 1) {
           const um = art === 'vorn' || art === 'hinten';
           weg.steigt = um ? Z / 2 : -Z / 2;
           if (um) stuecke[art].setze(c[0], 0, c[1], winkel(dx, dz));
@@ -218,10 +231,10 @@ export function baueBaender(waren) {
       faden.fertig(); becken.fertig();
       for (const b of s.baender) {
         if (b.rinne) continue;
-        const { zellen, ab, mehr, steigt } = bahn.get(b), letztes = ab + b.zellen.length - 1;
+        const { zellen, ab, mehr, steigt, ast } = bahn.get(b), letztes = ab + b.zellen.length - 1;
         // Höhe und Neigung auf der Rampe am Ende
         const auf = (ort) => { if (steigt === null) return [0, 0]; const u = (ort - letztes) * Z, h = rampenHoehe(u, steigt); return [h, h > 0 && h < HINAUF ? Math.atan2(HINAUF, RAND - steigt) : 0]; };
-        for (let i = 0; i < b.zellen.length - 1 + mehr; i++) {
+        for (let i = ast ? -1 : 0; i < b.zellen.length - 1 + mehr; i++) { // auf einem Ast fangen die Pfeile schon auf der Weiche an
           const ort = ab + i + weiter, l = lageAuf(zellen, ort), [h, n] = auf(ort);
           if ((ort - letztes) * Z < RAND - 0.04) pfeile.setze(l.x, HOCH - 0.006 + h, l.z, l.w, n);
         }
@@ -237,9 +250,9 @@ export function baueBaender(waren) {
       vorschau.beginne(); vorPfeile.beginne();
       if (zug) {
         vorschau.stoff = zug.geht ? gut : schlecht;
-        // Zweigt man von einer Rinne ab, liegt die Vorschau oben auf ihr
-        const auf = s.baender.some((b) => b.rinne && b.zellen.some((c) => `${c}` === `${zug.zellen[0]}`));
-        zug.zellen.forEach((c, i) => vorschau.setze(c[0], auf && !i ? 0.29 : 0.07, c[1], 0));
+        // Zweigt man ab, liegt die Vorschau oben auf der Rinne oder dem Band
+        const auf = s.baender.find((b) => b.zellen.some((c) => `${c}` === `${zug.zellen[0]}`)), hoch = !auf ? 0.07 : auf.rinne ? 0.29 : 0.13;
+        zug.zellen.forEach((c, i) => vorschau.setze(c[0], i ? 0.07 : hoch, c[1], 0));
         const weg = zug.rein ? [...zug.zellen, dahinter(zug.zellen.at(-1), zug.rein)] : zug.zellen;
         for (let i = 0; i < weg.length - 1; i++) { const l = lageAuf(weg, i + weiter); vorPfeile.setze(l.x, 0.14 + (zug.rein && i === weg.length - 2 ? weiter * 0.35 : 0), l.z, l.w); }
       }
@@ -285,7 +298,7 @@ export function greifarm(waren) {
   const weich = (t) => t * t * (3 - 2 * t);
   return {
     gruppe: g,
-    // weg: woher er gerade etwas holt und wohin er es bringt (schwenktZu)
+    // weg: woher er gerade etwas holt und auf welches seiner Bänder er es bringt (schwenktZu)
     zeige(b, _, dt, weg) {
       const wo = (ziel) => (ziel ? { w: Math.atan2(ziel[0] - b.x, ziel[1] - b.z), r: Math.min(GREIFARM.weit + 0.1, Math.max(0.42, Math.hypot(ziel[0] - b.x, ziel[1] - b.z))) } : { w: 0.6, r: 0.6 });
       const von = wo(weg?.von && griffAn(weg.von.von, b)), nach = wo(weg?.nach?.nach);

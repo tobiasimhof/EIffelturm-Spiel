@@ -2,10 +2,10 @@
 // Hinein geht es nur an den Eingängen. Haufen und Formen kann man von jeder Seite leeren, dort ist der Pfeil ein Vorschlag.
 
 import { darfBand, darfRinne } from './ausbau.js';
-import { GIBT, alleStationen, alsStation, quellenBei, zelleFrei } from './bauen.js';
+import { GIBT, alleStationen, alsStation, armSchonDa, quellenBei, zelleFrei } from './bauen.js';
 import { anlage } from './anlagen.js';
 import { amOfen } from './rinne.js';
-import { NIMMT, armBei, artenBeimZiehen, bandZelle, wegeVonArm } from './transport.js';
+import { NIMMT, armBei, armZuviel, artenBeimZiehen, bandZelle, wegeVonArm } from './transport.js';
 
 export const NAME = { erz: 'Erz', kohle: 'Kohle', block: 'Blöcke', traeger: 'Träger' };
 const ABSTAND = 0.42; // so weit neben der Station liegt der Pfeil
@@ -59,7 +59,7 @@ export function anschluesse(s, ort = null) {
   const ausgaenge = () => {
     for (const st of alle) {
       const art = GIBT[st.art];
-      if (!art) continue;
+      if (!art || (s.bau && armSchonDa(s, st, s.bau.baute))) continue;
       const p = beste((st.raus?.length ? [ausgangVon(st)] : seiten(st)).filter(frei), alle.filter((o) => NIMMT[o.art]?.includes(art)));
       if (p) aus.push(heraus(p, `${NAME[art]} heraus`));
     }
@@ -72,7 +72,7 @@ export function anschluesse(s, ort = null) {
   }
   if (!s.bandbau.von) {
     // Ein Greifarm ohne Band: Genau dort geht es los
-    for (const arm of s.bauten.filter((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length)) {
+    for (const arm of s.bauten.filter((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length && !armZuviel(s, b))) {
       const art = GIBT[quellenBei(s, arm.x, arm.z)[0]?.art], ziel = art && alle.find((o) => NIMMT[o.art]?.includes(art));
       if (!ziel) continue;
       const w = Math.atan2(ziel.x - arm.x, ziel.z - arm.z), dx = Math.sin(w), dz = Math.cos(w), c = bandZelle(s, arm.x + dx * 0.6, arm.z + dz * 0.6);

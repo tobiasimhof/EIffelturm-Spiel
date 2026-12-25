@@ -9,7 +9,7 @@ import { darfRinne, kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
 import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
-import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
+import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
@@ -168,13 +168,14 @@ function gemeint(haelt) {
   return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
 }
 
-// Auf welche Gießrinne zeigt man? Sie ist so hoch, dass man den Boden dahinter nicht sieht: Es zählt das erste Stück, das der Blick von oben nach unten trifft
-const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0];
-function rinneBei(x, y, weit, hindernisse) {
-  if (!s.baender.some((b) => b.rinne)) return null;
-  for (const hoch of RINNE_HOEHEN) {
+// Auf welche Gießrinne oder welches Förderband zeigt man? Sie sind so hoch, dass man den Boden dahinter nicht sieht: Es zählt das erste Stück,
+// das der Blick von oben nach unten trifft
+const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0], BAND_HOEHEN = [0.13, 0.07, 0];
+function stueckBei(rinne, x, y, weit, hindernisse) {
+  if (!s.baender.some((b) => !!b.rinne === rinne)) return null;
+  for (const hoch of rinne ? RINNE_HOEHEN : BAND_HOEHEN) {
     const ort = kamera.boden(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0);
-    if (hier?.band.rinne) return { ...hier, ort };
+    if (hier && !!hier.band.rinne === rinne) return { ...hier, ort };
   }
   return null;
 }
@@ -187,7 +188,7 @@ function umstellbar() {
   if (wartet && !wartet.weg) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
-  const b = genau || oben ? null : rinneBei(0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  const b = genau || oben ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
   if (genau && !genau.baute) return genau.art === 'loeschwagen' || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
@@ -227,11 +228,13 @@ function bauOrt() {
 // Wer die Taste hält, sieht den Weg und legt beim Loslassen. Am Eingang einer Station ist es von selbst fertig
 const BAND_WEIT = 9; // so weit reicht man von der Figur aus
 let hielt = false, bandZug = null, zuletztRinne = null;
-// Förderband oder Gießrinne? Schaut man auf den Ofen oder eine Rinne, ist die Rinne gemeint, sonst das, was man zuletzt gebaut hat
+// Förderband oder Gießrinne? Schaut man auf den Ofen, eine Rinne oder ein Band, ist das gemeint, sonst das, was man zuletzt gebaut hat
 function beginneBauen() {
   if (!beginneBand(s, true) || !s.bandbau.rinne) return;
   const rinne = zuletztRinne ?? !s.baender.some((b) => b.rinne), wo = [0, 0, BAND_WEIT, alleHindernisse(s)];
-  if (!rinne && !rinneBei(...wo) && !bandAnfang(s, ...kamera.boden(...wo))) wechsleBand(s, false);
+  // Direkt auf ein Förderband geschaut: Dort zweigt man ab. Nur die allererste Gießrinne geht vor
+  if (stueckBei(false, ...wo) && !stueckBei(true, ...wo) && s.baender.some((b) => b.rinne)) wechsleBand(s, false);
+  else if (!rinne && !stueckBei(true, ...wo) && !bandAnfang(s, ...kamera.boden(...wo))) wechsleBand(s, false);
 }
 function waehle(rinne) { if (wechsleBand(s, rinne)) zuletztRinne = s.bandbau.rinne; }
 // Esc oder „Fertig“: hört auf zu bauen. Was man gerade hinstellen wollte, kommt zurück
@@ -245,13 +248,13 @@ function ziehBand(e, haelt) {
   if (!s.bandbau) { bandZug = null; hielt = haelt; return; }
   const b = s.bandbau, klick = e.klicks.has('tun');
   // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden. Es zählt, wo er aufsetzt, auch wenn er gleich weiterzieht
-  const stift = e.ansatz ?? e.punkt, wo = [...(stift ? imBild(stift) : [0, 0]), BAND_WEIT, alleHindernisse(s)], rinne = b.rinne ? rinneBei(...wo) : null;
-  const p = rinne?.ort ?? kamera.boden(...wo), darauf = (rinne ?? bandHier(s, p, 0))?.band ?? null;
+  const stift = e.ansatz ?? e.punkt, wo = [...(stift ? imBild(stift) : [0, 0]), BAND_WEIT, alleHindernisse(s)], hier = stueckBei(b.rinne, ...wo);
+  const p = hier?.ort ?? kamera.boden(...wo), darauf = (hier ?? bandHier(s, p, 0))?.band ?? null;
   if (!b.von && klick) { const anfang = bandAnfang(s, ...p); if (anfang) setzeAnfang(s, anfang); klang.spiele(anfang ? 'klick' : 'nein'); }
-  // Zeigt man beim Rinnenlegen auf eine andere Rinne oder den Ofen, geht es dort weiter
+  // Zeigt man beim Rinnenlegen auf eine andere Rinne oder den Ofen, geht es dort weiter. Beim Förderband auf dem eigenen Band
   let neu = haelt && !klick ? null : neuerAnfang(s, ...p);
   if (neu && klick) { setzeAnfang(s, neu); klang.spiele('klick'); neu = null; }
-  const zelle = neu ? neu.zelle : b.von ? (b.band && darauf === b.band ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
+  const zelle = neu ? neu.zelle : b.von ? (darauf && (darauf === b.band || eigenes(s, darauf)) ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
   const id = `${b.rinne}|${b.von}|${zelle}|${!!neu}|${s.umbau}|${s.geld}`;
   if (bandZug?.id !== id) bandZug = { id, neu: !!neu, ...(b.von && !neu ? bandWeg(s, b.von, zelle, b.band, b.rinne) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
   bandZug.text = bandText(s, zelle, bandZug);
@@ -386,7 +389,7 @@ function meldeEreignisse() {
     }
     if (x.typ === 'pfeiler-fertig') {
       klang.spiele('glocke');
-      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
+      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller.', 'Beide Pfeiler beliefern: Taste B, auf ein Förderband klicken und in eine andere Richtung weiterlegen.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
     }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt

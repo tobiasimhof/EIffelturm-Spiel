@@ -1,5 +1,5 @@
 // Macht Bilder von allen Arbeitsschritten zum Ansehen (test-output/).
-// Aufruf: node tests/browser/bilder.cjs [name …]. Prüft nichts selbst, außer dass keine Fehler gemeldet werden.
+// Aufruf: node tests/browser/bilder.cjs [name …]. Mit DICHTE=2 davor werden sie doppelt so scharf. Prüft nichts selbst, außer dass keine Fehler gemeldet werden.
 
 const { starte } = require('./hilfe.cjs');
 
@@ -40,6 +40,11 @@ const kran = (id, x, z, hub = null) => ({ id, art: 'kran', x, z, dreh: 0, wartet
 const reihe = (n, zustand = 'fertig') => Array.from({ length: n }, (_, i) => f(i + 1, i < 3 ? -0.9 : 0.5, -1.2 - (i % 3), zustand, zustand === 'kuehlt' ? 3 : 0));
 // Am Erzhaufen, von vorn gesehen. taste: so lange klicken, bis das Bild gemacht ist
 const amErz = (schlag, trag, menge) => ({ figur: { x: -5.6, z: 1.7 }, los: { erz: 0.4, kohle: 0 }, hand: menge ? { art: 'erz', menge } : null, gekauft: [...bis('schlag', schlag), ...bis('trag', trag)], klopfe: true, hin: [-6.9, 0.45, 1.3] });
+
+// Ein Band vom Walzwerk, das sich in drei Richtungen teilt. menge: so viele Träger auf jedem Stück Weg
+const lang = (id, ecken, mehr = {}) => { const zellen = [ecken[0]]; for (const [x, z] of ecken.slice(1)) while (zellen.at(-1)[0] !== x || zellen.at(-1)[1] !== z) { const [a, b] = zellen.at(-1); zellen.push([a + Math.sign(x - a) / 2, b + Math.sign(z - b) / 2]); } return { id, zellen, ware: Array.from({ length: Math.floor(zellen.length / 2.4) }, (_, i) => ({ art: 'traeger', ort: zellen.length - 1.3 - i * 2.4 })).filter((w) => w.ort >= 0), ...mehr }; };
+const ABZWEIG = { gekauft: ALLES, platziert: 1500, geld: 60, walzwerk: { traeger: 20 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 15, -2.25, 6), sammel(11, 12, 1.75, 5), sammel(12, 12, -6.25, 6)],
+  baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [14, -2.5]]), lang(21, [[12, -2], [12, 1]], { ab: [12, -2.5] }), lang(22, [[12, -3], [12, -5.5]], { ab: [12, -2.5] })] };
 
 // hin: welche Station oder Stelle [x, Höhe, z] man anschaut. taste: gedrückt halten. warte: Millisekunden bis zum Bild
 const BILDER = {
@@ -150,6 +155,16 @@ const BILDER = {
   'zu-schwer': { hin: [2.75, 0.6, -1.5], figur: { x: 2.4, z: -0.5 }, gekauft: ['walze-2', 'walze-3'], walzwerk: { bloecke: 0, traeger: 3 }, taste: 'e' },
   band: { hin: [3.4, 0.2, -3.2], figur: { x: 5.6, z: -3.4 }, bauten: [f(1, -0.9, -1.2), arm(2, 3.96, -1.5)], baender: [band(3, [4, -2], [4, -4.5], [['traeger', 4.4], ['traeger', 0.9]])], walzwerk: { traeger: 4 } },
   'band-ecke': { hin: [-4.6, 0, 0.2], figur: { x: -5.6, z: 2.6 }, bauten: [f(1, -0.9, -1.2), arm(2, -5.65, 0.62)], baender: [{ id: 3, zellen: [[-5, 0.5], [-5, 0], [-5, -0.5], [-5, -1], [-5, -1.5], [-4.5, -1.5]], ware: [{ art: 'erz', ort: 5.2 }, { art: 'erz', ort: 2.5 }, { art: 'erz', ort: 1 }] }, band(4, [-1, 3], [-4, 3], [['kohle', 5], ['kohle', 4], ['block', 2.5], ['traeger', 1]])] },
+  // Bänder abzweigen: in drei Richtungen, von Nahem, beim Legen, und ein Greifarm mit zwei Bändern
+  abzweig: { ...ABZWEIG, hin: [11.6, 0.1, -2.9], figur: { x: 14.6, z: 1.6 } },
+  'abzweig-nah': { ...ABZWEIG, hin: [12, 0.1, -2.5], figur: { x: 11.2, z: -1.2 } },
+  'abzweig-ziehen': { ...ABZWEIG, baender: ABZWEIG.baender.slice(0, 1), hin: [12, 0.13, -2.5], figur: { x: 13.6, z: 1.2 }, zieh: [-190, 150] },
+  'abzweig-klick': { ...ABZWEIG, hin: [11, 0.13, -2.5], figur: { x: 10.4, z: -0.6 }, baut: true },
+  // Abzweig an einer Ecke und am Ende vor einer Station, dazu ein Band, das von der Seite einmündet
+  'abzweig-ecke': { ...ABZWEIG, hin: [13, 0.1, -2.6], figur: { x: 15.2, z: 0.6 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 15, -4.25, 6), sammel(11, 14, 1.75, 5), sammel(12, 12, -6.25, 6)],
+    baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [13, -2.5], [13, -4.5], [14, -4.5]]), lang(21, [[13.5, -2.5], [14, -2.5], [14, 1]], { ab: [13, -2.5] }), lang(22, [[14, -5], [14, -6.5], [13, -6.5]], { ab: [14, -4.5] }), lang(23, [[10.5, 0.5], [10.5, -2]])] },
+  'arm-zwei-baender': { ...ABZWEIG, hin: [4.2, 0.3, -1.4], figur: { x: 6.3, z: -4.2 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 9, -2.25, 6), sammel(11, 4.5, 3.75, 5)], baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [8, -2.5]]), lang(21, [[4.5, -1], [4.5, 3]])] },
+  'arm-zuviel': { ...ABZWEIG, hin: [3.7, 0.4, -2.2], figur: { x: 5.9, z: -4.9 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), arm(10, 3.25, -2.55), sammel(9, 9, -2.25, 6)], baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [8, -2.5]]), lang(21, [[3.5, -3], [3.5, -4], [8, -4]])] },
   'band-ziehen': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 20, gekauft: ALLES, zieh: [-330, -110] },
   'band-zu-lang': { hin: [0.6, 0, 0.8], figur: { x: 0.4, z: 3 }, geld: 5, gekauft: ALLES, zieh: [-330, -110] },
   // Gießrinne: beim Verlegen, im Betrieb und ohne Form
@@ -176,6 +191,8 @@ const BILDER = {
   'kran-stellen': { hin: [3, 0, -4.9], figur: { x: 5.4, z: -2.2 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), oben(12, 2, 3, 7)], lager: [{ id: 10, art: 'kran' }], bau: true },
   'kran-haengen': { hin: [3, 5.3, -6.9], figur: { x: 4.4, y: 5.06, z: -7.9 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95)], lager: [{ id: 12, art: 'sammel' }], bau: true },
   'kran-fehlt': { hin: [2.85, 1.2, -4.95], figur: { x: 1.6, z: -1.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95)] },
+  'techbaum-band': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 190, automatik: true, gekauft: HAND, taste: 'e', seite: 'fabrik', ware: 'transport-1' },
+  'laden-greifarm': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 190, automatik: true, gekauft: ALLES, taste: 'e', ware: 'greifarm' },
   'techbaum-kran': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', seite: 'turm', ware: 'kran-2' },
   'kran-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', ware: 'kran' },
   // Stärke 8: acht Träger auf der Schulter, acht Blöcke vor dem Bauch, die Hantel dazu
@@ -219,12 +236,12 @@ const BILDER = {
   await Promise.all([0, 1].map(async (nr) => {
     const meine = namen.filter((_, i) => i % 2 === nr);
     if (!meine.length) return;
-    const t = await starte({ breite: 1120, hoehe: 630, frisch: true }), { seite } = t;
+    const t = await starte({ breite: 1120, hoehe: 630, frisch: true, dichte: Number(process.env.DICHTE ?? 1) }), { seite } = t;
     for (const name of meine) {
       try {
         await t.oeffne();
         await seite.click('#spielen');
-        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, stemmt, uebt, drueckt, haelt, springt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
+        await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, baut, stemmt, uebt, drueckt, haelt, springt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
@@ -237,6 +254,7 @@ const BILDER = {
         if (BILDER[name].platziert >= 1500) { await seite.evaluate(() => { window.__spiel.tempo = 4; }); await seite.waitForTimeout(1500); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
         if (bau) await seite.keyboard.press('q');
         if (BILDER[name].dann) { await seite.waitForFunction(() => !!window.__spiel.stand.bau); await t.blicke(BILDER[name].dann); for (let i = 0; i < (BILDER[name].dreht ?? 0); i++) await seite.keyboard.press('r', { delay: 60 }); }
+        if (BILDER[name].baut) { await seite.keyboard.press('b', { delay: 60 }); await seite.waitForTimeout(300); }
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }
         if (BILDER[name].seite) await seite.click(`[data-seite="${BILDER[name].seite}"]`);
         if (ware) await seite.click(`[data-ware="${ware}"]`);

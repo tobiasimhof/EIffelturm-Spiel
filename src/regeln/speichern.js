@@ -7,7 +7,7 @@ import { HOECHSTE, plaetzeFuer, streikt } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
-import { hebeBandAuf } from './transport.js';
+import { haengeAn, hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
 import { bauplatz, gesetzte, zweiterOffen } from './turmbau.js';
@@ -46,7 +46,9 @@ function lesBand(b, id, g) {
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
   if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
-  return { id, zellen, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
+  // Von welchem Stück es abzweigt. Das liegt immer direkt daneben
+  const ab = Array.isArray(b.ab) && b.ab.length === 2 && Math.abs(b.ab[0] - zellen[0][0]) + Math.abs(b.ab[1] - zellen[0][1]) === BAND.zelle ? { ab: [b.ab[0], b.ab[1]] } : {};
+  return { id, zellen, ...ab, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
 function lesBaute(b, id, g) {
@@ -147,6 +149,7 @@ export function entpacke(text) {
   // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
   for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
   for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
+  haengeAn(s); // Bis v0.23.0 ließ sich kein Band abzweigen. Was dicht neben einem anderen anfängt, hängt jetzt dran
   // Was gerade am Kran hing, liegt wieder unten
   for (const b of kraene(s)) leereHaken(s, b);
   pruefeArbeiter(s);

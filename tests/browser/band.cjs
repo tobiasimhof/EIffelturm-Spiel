@@ -133,7 +133,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#weiter');
     await bis(() => window.__spiel.zustand === 'spiel' && !!document.pointerLockElement);
     // Am losen Ende geht es weiter
-    await geheZu(5, 4.5); await t.blicke([4, 0, 1.5]);
+    await geheZu(5, 4.5); await t.blicke([4, 0.13, 1.5]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier das Band verlängern');
     await seite.keyboard.press('e', { delay: 40 });
