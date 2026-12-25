@@ -45,7 +45,7 @@ function ueberTreppe(f, von, nach, bahn, drauf, hindernisse) {
 // Der nächste Punkt auf dem Weg zu dieser Stelle am Turm (siehe zielAmTurm). am = null: hinunter auf den Boden
 export function kletterpunkt(s, am, hindernisse) {
   const f = s.figur, { nr, ueber, treppe } = ebeneVon(s), e = GERUEST[nr];
-  if (am && nr && pfeilerBei(am.x) !== e.pfeiler) am = null; // am anderen Pfeiler: erst hinunter
+  if (am && nr && pfeilerBei(am.x, am.z) !== e.pfeiler) am = null; // am anderen Pfeiler: erst hinunter
   if (f.luft && !am) return { x: f.x, z: f.z + 1 };
   if (!am) { // vorn über das Seil springen
     if (!nr) return { x: f.x, z: f.z + 1 };

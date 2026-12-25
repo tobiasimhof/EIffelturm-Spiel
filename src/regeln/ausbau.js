@@ -2,7 +2,7 @@
 
 import { ANFANG } from '../daten/werte.js';
 import { ANGEBOT, WARE } from '../daten/angebot.js';
-import { zweiterOffen } from './turmbau.js';
+import { pfeilerFertig, zweiterOffen } from './turmbau.js';
 
 const hatGekauft = (s, id) => s.gekauft.includes(id);
 
@@ -33,8 +33,8 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
   return w.preis + (w.teurer ?? 0) * da;
 }
 
-// So viele Stück darf man zurzeit haben
-export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.hoechstens;
+// So viele Stück darf man zurzeit haben. Bei manchen steigt es mit jedem Pfeiler, der steht (mitPfeiler)
+export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s)] || w.hoechstens;
 
 // Automatisieren darf man noch nicht, oder es gibt noch keine Arbeiter
 export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || (w.arbeiter && !zweiterOffen(s)) || false;

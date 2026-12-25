@@ -372,7 +372,9 @@ export function bandText(s, zelle, weg) {
     if (stueckAuf(s, zelle, rinne)) return 'Hier abzweigen';
     if (rinne) return 'Hier die Gießrinne anfangen';
     if (armBei(s, zelle)) return 'Hier am Greifarm anfangen';
-    return anOfen(s, ...zelle, 0.8) ? ohneRinne(s) : 'Hier anfangen (noch ohne Greifarm)';
+    if (anOfen(s, ...zelle, 0.8)) return ohneRinne(s);
+    // Knapp daneben: Wer hier klickt, wollte vielleicht abzweigen
+    return s.baender.some((b) => !b.rinne && b.zellen.some((c) => weit(c, zelle) < 1.1)) ? 'Hier neu anfangen (Abzweigen: aufs Band klicken)' : 'Hier anfangen (noch ohne Greifarm)';
   }
   if (weg.neu) return !stueckAuf(s, zelle, rinne) ? 'Hier noch eine Gießrinne anfangen' : loseBaender(s).some((b) => gleich(b.zellen.at(-1), zelle)) && !rinne ? 'Hier das Band verlängern' : 'Hier abzweigen';
   if (weg.grund === 'kurz') return 'Klick aufs nächste Stück';

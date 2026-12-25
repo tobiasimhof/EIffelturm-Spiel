@@ -36,6 +36,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #turmkasten { padding: 6px 13px 7px; width: clamp(264px, 22vw, 276px); }
 #turmkasten .zeile { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; white-space: nowrap; }
 #turmkasten .unten { margin-top: 5px; font-size: 13px; color: var(--tinte2); }
+#anderer { padding-top: 4px; border-top: 1px dashed rgba(67, 53, 46, .3); }
 #praemie { display: flex; align-items: center; gap: 4px; color: var(--tinte); }
 #praemie .muenze { width: 14px; height: 14px; border-width: 1px; margin-left: 2px; }
 #kasse.praemie .zettel { animation: gewonnen .5s ease-out 2; }

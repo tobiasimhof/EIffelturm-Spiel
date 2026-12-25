@@ -34,6 +34,16 @@ export function traegerEinfach() {
 // Aus der Ferne sieht man nur noch einen Balken. Dazu dunkler, weil die Schatten im Profil fehlen
 export const traegerFern = () => verschmelze([{ g: kasten(0.13, 0.145, 1), f: '#7d5141', p: [0, 0, 0.5] }]);
 
+// Und von ganz weit weg reichen drei Seiten ohne Enden: ein Sechstel vom einfachen Modell
+export const traegerWeit = () => verschmelze([{ g: new THREE.CylinderGeometry(0.088, 0.088, 1, 3, 1, true).rotateX(Math.PI / 2), f: '#7d5141', p: [0, 0, 0.5] }]);
+// Welches Modell zeigt man auf diese Entfernung? 0: genau, 1: ab FERN einfach, 2: ab WEIT nur noch grob. In Metern.
+// Knapp an der Grenze bleibt es, wie es ist, damit nichts flackert
+const FERN = 14, WEIT = 38;
+export function genauigkeit(weg, bisher = null) {
+  const neu = weg > WEIT ? 2 : weg > FERN ? 1 : 0;
+  return bisher !== null && (Math.abs(weg - FERN) <= 1 || Math.abs(weg - WEIT) <= 1) ? bisher : neu;
+}
+
 const DICKE = { kante: 1.15, ring: 0.6, strebe: 0.55, kreuz: 0.95, riegel: 0.95, steg: 0.55 };
 const vor = new THREE.Vector3(0, 0, 1), dir = new THREE.Vector3();
 

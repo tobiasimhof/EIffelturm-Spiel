@@ -65,13 +65,13 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Alles umbauen:** Von Anfang an lässt sich jede Anlage mit Q aufnehmen, mit R drehen und woanders hinstellen, mit Inhalt und Maschinen. Das geht nur mit freien Händen, kostet nichts, und „Doch nicht“ stellt sie zurück. Beim Hinstellen sieht man das echte Modell, dazu Pfeile für Eingang und Ausgang. Anlagen stehen im selben Raster wie die Bänder, damit immer alles aneinanderpasst. Kein Platz ist unter dem Turm, auf einem Band und auf etwas anderem.
 - **Eingang und Ausgang:** Der Ofen hat zwei Öffnungen für Erz und Kohle (links und hinten), das Walzwerk einen Eingang links und den Ausgang rechts. In eine Sammelstation geht es von allen vier Seiten. Sobald es Förderbänder gibt, liegen dort Holztafeln mit Pfeil: grün hinein, orange heraus.
 - **Sammelstation:** ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, am Turm nimmt man sich dort, was man braucht, und setzt es selbst ein. Mit E nimmt man, solange die Hand Platz hat, danach legt E ab. Mit einem Träger in der Hand geht der Turm vor. Es gibt sie, sobald man Förderbänder hat, so viele man will (bis 30). Jede fasst 10 Träger, mit Verbesserungen 25, 50 und 100. Die Tafel daran zeigt, wie viele es sind. Ist sie voll, hält das Band an. Ein Greifarm kann sie auch wieder leeren und Träger zur nächsten bringen, aber nie im Kreis.
-- **Kran:** hebt Träger senkrecht von einer Sammelstation zu einer anderen, die höher am Turm hängt. Er steht vorn oder links vor dem Turm, höchstens 3 Meter neben seiner Sammelstation. Anfangs hebt er 10 Träger auf einmal über 2 Ebenen (gut 9 Sekunden hinauf, danach leer zurück), ausgebaut 20 Träger über höchstens 4 Ebenen. Schneller wird er nur mit einem Kranführer. Hängen mehrere Stationen über ihm, füllt er immer die leerste. Liegen unten weniger als 10, wartet er 8 Sekunden und bringt dann, was da ist. Der Mast wächst von allein so hoch, wie er gebraucht wird. Fehlt etwas, steht es auf einem Schild am Kran. Hängt eine Station zu hoch, nennt es das Upgrade, das fehlt.
-- **Oben aufhängen:** Mit einer Sammelstation oder einem Kran im Lager geht man auf den Steg, drückt Q und schaut vorn oder links über das Seil. Dort hängt sie auf einer kleinen Bühne außen am Steg. Rechts und hinten geht es nicht, weil der nächste Steg darüber hinausragt. Für die Ebenen 5 bis 8 hängt man einen zweiten Kran an den Steg, der dort weiterhebt. Weit zur Seite reicht kein Kran, dafür gibt es Förderbänder.
+- **Kran:** hebt Träger senkrecht von einer Sammelstation zu einer anderen, die höher am Turm hängt. Er steht an einer der beiden Außenseiten eines Pfeilers, höchstens 3 Meter neben seiner Sammelstation. Anfangs hebt er 10 Träger auf einmal über 2 Ebenen (gut 9 Sekunden hinauf, danach leer zurück), ausgebaut 20 Träger über höchstens 4 Ebenen. Schneller wird er nur mit einem Kranführer. Hängen mehrere Stationen über ihm, füllt er immer die leerste. Liegen unten weniger als 10, wartet er 8 Sekunden und bringt dann, was da ist. Der Mast wächst von allein so hoch, wie er gebraucht wird. Fehlt etwas, steht es auf einem Schild am Kran. Hängt eine Station zu hoch, nennt es das Upgrade, das fehlt.
+- **Oben aufhängen:** Mit einer Sammelstation oder einem Kran im Lager geht man auf den Steg, drückt Q und schaut an einer Außenseite über das Seil. Dort hängt sie auf einer kleinen Bühne außen am Steg. An den beiden Innenseiten geht es nicht, weil der nächste Steg darüber hinausragt. Für die Ebenen 5 bis 8 hängt man einen zweiten Kran an den Steg, der dort weiterhebt. Weit zur Seite reicht kein Kran, dafür gibt es Förderbänder.
 - **Volle Tische:** Liegen 20 fertige Träger auf dem Walztisch, wartet der Walzmotor, bis wieder Platz ist.
 - **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Am Förderband rasten sie dicht am Rand ein, oder mit genau so viel Platz, dass ein Greifarm dazwischen passt. Steht auf der anderen Seite schon eine Reihe, rasten sie genau gegenüber ein. Greifarme rasten am Bandrand ein, mitten vor einer Form oder gegenüber von einem anderen Greifarm. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
 - **Arbeiter** besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer (siehe „Arbeiter“).
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
-- **Abzweigen:** B drücken, auf ein Bandstück zeigen, klicken und in eine andere Richtung weiterlegen. Von jedem Stück geht es in bis zu drei Richtungen weiter, immer im rechten Winkel. An der Stelle geht der Rand auf, dort liegt eine kleine Drehscheibe. Auch beim Legen geht das: ein Klick auf das eigene Band, und es geht von dort weiter. Ein Band, das ohne Greifarm dicht neben einem anderen anfängt, hängt von selbst dran, sobald es an einer Station ankommt.
+- **Abzweigen:** B drücken, mitten auf ein Band klicken, das schon liegt, und in eine andere Richtung weiterlegen. Zeigt man nur daneben auf den Boden, sagt ein Hinweis, dass man das Band selbst anklicken muss. Dieselbe Erklärung steht im Techbaum und in der Meldung, wenn der erste Pfeiler fertig ist. Von jedem Stück geht es in bis zu drei Richtungen weiter, immer im rechten Winkel. An der Stelle geht der Rand auf, dort liegt eine kleine Drehscheibe. Auch beim Legen geht das: ein Klick auf das eigene Band, und es geht von dort weiter. Ein Band, das ohne Greifarm dicht neben einem anderen anfängt, hängt von selbst dran, sobald es an einer Station ankommt.
 - **Verteilen:** Jede Station bekommt gleich viel, egal wie die Äste liegen. Ist eine voll oder ein Ast noch nicht fertig, bekommen die anderen alles. Jede Ware nimmt nur Wege, die zu einer passenden Station führen. Beim Aufheben bleiben Äste liegen und melden „Hier fehlt das Band davor“. Liegt dort wieder ein Band, sind sie wieder verbunden.
 - **Aufheben:** Q nimmt ein Band ab der Stelle weg, die man anschaut, der Rest bleibt liegen. Das Geld für die Stücke kommt ganz zurück, und was darauf lag, geht nicht verloren.
 - **Greifarme** nehmen von Anfang an alles, was in ihrem Kreis steht (1,3 Einheiten rundum), immer reihum ein Stück. Ein Greifarm zwischen zwei Formen leert also beide, bei drei Formen in der Nähe auch drei. Er braucht 2 Sekunden je Stück. Schneller macht ihn nur ein Greifarmführer. Erz und Kohle schlägt er selbst los. Er legt auf ein Band oder, steht das Ziel im Kreis, gleich dort ab. Er nimmt nur, was am Ziel gebraucht wird, deshalb staut sich nichts. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd.
@@ -111,7 +111,7 @@ Auf der Baustelle stehen drei Händler. Den für Arbeiter gibt es erst, wenn der
 | Walzmotor | 80 | Bauplan |
 | Greifarm | 28, jeder weitere 4 mehr, höchstens 12 | „Förderband“ |
 | Sammelstation | 25, jede weitere 5 mehr, höchstens 30 | „Förderband“ |
-| Kran | 90, 110, 130, höchstens 3 | Bauplan |
+| Kran | 90, jeder weitere 20 mehr. Höchstens 3, mit dem ersten fertigen Pfeiler 4, mit dem zweiten 8 | Bauplan |
 
 Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
 
@@ -242,8 +242,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel sind die zwei vorderen von vier Pfeilern**, jeder mit 1.500 Trägern, vom Boden bis zur ersten Etage. Sie haben schon ihre endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und stehen an ihrem endgültigen Platz. Die hinteren Fundamente sieht man schon. Gebaut wird nacheinander, erst links, dann rechts.
-- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
+- **Im Spiel sind alle vier Pfeiler**, jeder mit 1.500 Trägern, vom Boden bis zur ersten Etage, zusammen 6.000. Sie haben schon ihre endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und stehen an ihrem endgültigen Platz.
+- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig.
+- **Man baut an dem Pfeiler, bei dem man steht.** Wechseln darf man jederzeit. Jeder Pfeiler hat seinen eigenen Bauabschnitt und seine eigenen Prämien. **Monteure** bauen an dem Pfeiler, an dem ihre Sammelstation steht.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Hinten steht darunter klein der andere Pfeiler: wie weit er ist und wie viele Träger dort bis zur Prämie fehlen.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 
 ### Träger einsetzen
@@ -257,7 +259,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 - Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
 - Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
-- Ist der Pfeiler fertig, bleibt die Treppe stehen. Am zweiten Pfeiler ist alles seitenverkehrt: Die Treppe beginnt dort vorn auf der anderen Seite, und aufhängen kann man vorn und rechts statt vorn und links.
+- Ist der Pfeiler fertig, bleibt die Treppe stehen. Die Pfeiler sind Spiegelbilder voneinander, Treppe und Bretter also auch. Aufhängen kann man immer an den beiden Seiten, die nach außen zeigen: bei den vorderen vorn und an der Seite, bei den hinteren zur Seine hin und an der Seite.
 
 ### Springen, Abkürzen, Stürzen
 
@@ -267,19 +269,25 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
 - In den **Heuhaufen**, drei je Pfeiler, landet man ohne Pause, auch von ganz oben.
 
-## Der zweite Bauplatz
+## Der Bauplatz wächst
+
+**Mit dem ersten Pfeiler: nach rechts**
 
 - Mit dem letzten Träger am ersten Pfeiler **verschwindet rechts der Zaun** samt Bäumen und Kisten. Der ganze Streifen bis hinter den zweiten Pfeiler ist frei, so tief wie der erste Bauplatz. Ein festgefahrener Weg führt hinüber, zu Fuß etwa 5 Sekunden. Auch auf dem Weg darf man bauen.
 - Dort darf **alles stehen, nur Ofen, Erz und Kohle nicht**. Sie bleiben auf dem ersten Bauplatz. Das Eisen kommt also mit Förderband oder auf der Schulter. Ein Band bis zum zweiten Pfeiler kostet etwa 65 Geld.
-- Sammelstationen und Kräne funktionieren am zweiten Pfeiler genauso. Ein Kran hebt nur zu Stationen am selben Pfeiler.
+- Sammelstationen und Kräne funktionieren an jedem Pfeiler genauso. Ein Kran hebt nur zu Stationen am selben Pfeiler.
+
+**Mit dem zweiten Pfeiler: nach hinten**
+
+- **Der Zaun hinten verschwindet**, und die ganze Fläche zwischen und hinter den vier Pfeilern ist frei, bis kurz vor die Bäume an der Seine. Festgefahrene Wege führen zu beiden hinteren Pfeilern.
+- Auch dort darf alles stehen, nur Ofen, Erz und Kohle nicht. Ein Band vom Walzwerk bis zum dritten Pfeiler kostet etwa 110 Geld.
 
 ## Wie es danach weitergeht
 
-**Geplant ab v0.25.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177 und 189 bis 191). Der ausgearbeitete Plan mit offenen Fragen steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant ab v0.26.0, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177 und 189 bis 193). Der ausgearbeitete Plan mit einer offenen Frage steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. Ist auch der zweite Pfeiler fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
-2. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**, bis zu vier von jedem und jedes teurer als das davor. Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Darum gibt es je Walzwerk nur einen Greifarm.
-3. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
+1. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**, bis zu vier von jedem und jedes teurer als das davor. Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Darum gibt es je Walzwerk nur einen Greifarm.
+2. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 
@@ -343,7 +351,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
-- **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Reicht das nicht, sinkt die Schärfe von allein.
+- **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.

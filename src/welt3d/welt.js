@@ -7,7 +7,7 @@ import { lohntBesuch } from '../regeln/spiel.js';
 import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
 import { arbeiterNr, ortVon } from '../regeln/arbeiter.js';
-import { zweiterOffen } from '../regeln/turmbau.js';
+import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -78,9 +78,9 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const quer = new THREE.Vector3().crossVectors(sonneVon, new THREE.Vector3(0, 1, 0)).normalize(), hochkant = new THREE.Vector3().crossVectors(quer, sonneVon).normalize();
   const { left, right, top, bottom } = sonne.shadow.camera, punktB = (right - left) / 2048, punktH = (top - bottom) / 2048;
   function schattenBei(s) {
-    const w = zweiterOffen(s) ? THREE.MathUtils.clamp((s.figur.x - 8) / 21, 0, 1) : 0, z = sonne.target.position.copy(sonneAuf);
-    if (w) {
-      z.x += w * 36;
+    const w = zweiterOffen(s) ? THREE.MathUtils.clamp((s.figur.x - 8) / 21, 0, 1) : 0, h = alleOffen(s) ? THREE.MathUtils.clamp((-14 - s.figur.z) / 22, 0, 1) : 0, z = sonne.target.position.copy(sonneAuf);
+    if (w || h) {
+      z.x += w * 36; z.z -= h * 30;
       const a = z.dot(quer) - sonneAuf.dot(quer), b = z.dot(hochkant) - sonneAuf.dot(hochkant);
       z.addScaledVector(quer, Math.round(a / punktB) * punktB - a).addScaledVector(hochkant, Math.round(b / punktH) * punktH - b);
     }
@@ -155,7 +155,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {
       turm.ereignis(e, kamera);
-      if (e.typ === 'pfeiler-fertig' && !e.pfeiler) for (const p of umgebung.zaunorte) effekte.staubBei(p, 5);
+      if (e.typ === 'pfeiler-fertig') for (const p of umgebung.zaunorte[e.pfeiler] ?? []) effekte.staubBei(p, 5);
       if (e.typ === 'geschlagen') {
         // Je besser das Werkzeug, desto mehr und größere Brocken
         const st = e.station, k = e.anteil, dx = e.x - st.x, dz = e.z - st.z, l = Math.hypot(dx, dz) || 1;

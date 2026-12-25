@@ -6,7 +6,7 @@ import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
 import { lagereEin, tauscheImLager, verkaufe } from './regeln/abgeben.js';
 import { darfRinne, kaufe } from './regeln/ausbau.js';
-import { abschnittVon } from './regeln/turmbau.js';
+import { abschnittVon, fertig } from './regeln/turmbau.js';
 import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
@@ -17,6 +17,7 @@ import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, se
 import { WARE } from './daten/angebot.js';
 import { BERUFE } from './daten/arbeiter.js';
 import { BAUARTEN } from './daten/baustelle.js';
+import { haengeSeiten } from './daten/geruest.js';
 import { PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
@@ -381,15 +382,16 @@ function meldeEreignisse() {
     if (x.typ === 'verkauft' || x.typ === 'eingelagert') speichereStand(s);
     if (['hingestellt', 'aufgehoben', 'verkauft'].includes(x.typ) && x.geld) anzeige.geldPlus(x.geld);
     if (x.typ === 'abschnitt') {
-      const a = x.abschnitt, weiterMit = abschnittVon(s);
+      const a = x.abschnitt, weiterMit = abschnittVon(s, a.pfeiler);
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
       anzeige.praemie(x.praemie);
-      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit?.pfeiler === a.pfeiler ? `Als Nächstes am Turm: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} steht!`]], 'gold');
+      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes ${a.pfeiler > 1 ? `an Pfeiler ${a.pfeiler + 1}` : 'am Turm'}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} steht!`]], 'gold');
     }
     if (x.typ === 'pfeiler-fertig') {
       klang.spiele('glocke');
-      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller.', 'Beide Pfeiler beliefern: Taste B, auf ein Förderband klicken und in eine andere Richtung weiterlegen.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
+      if (x.pfeiler < 2) klang.spiele('hinstellen', { hoehe: 0.6 }); // der Zaun fällt
+      anzeige.melde(`Der ${['erste', 'zweite', 'dritte', 'vierte'][x.pfeiler]} Pfeiler steht!`, pfeilerText(x.pfeiler), 'gold');
     }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
@@ -409,9 +411,9 @@ function meldeEreignisse() {
     }
     if (x.typ === 'ebene') {
       klang.spiele('hinstellen');
-      if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', ['Sammelstationen und Kräne hängst du an diesem Pfeiler vorn und rechts an den Steg.']);
+      if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', [`Sammelstationen und Kräne hängst du an diesem Pfeiler ${haengeSeiten(x.pfeiler)} an den Steg.`]);
       else if (x.stufe === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
-      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.stufe}.`]);
+      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
     if (x.typ === 'mannschaft') sprich('arbeiter', { wer: x.wer, eigene: true });
@@ -420,6 +422,12 @@ function meldeEreignisse() {
 
 // Neues von den Arbeitern. Beim Einsetzen steht nur beim ersten Mal je Beruf eine Meldung da
 const eingearbeitet = new Set();
+// Was sich öffnet, wenn dieser Pfeiler steht
+function pfeilerText(p) {
+  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller. Und du darfst einen vierten Kran kaufen.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
+  if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben.'];
+  return fertig(s) ? ['Alle vier Pfeiler reichen bis zur ersten Etage. Bald geht es weiter nach oben.'] : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
+}
 function meldeArbeiter(x) {
   const a = x.wer ? arbeiterNr(s, x.wer) : null, b = a && BERUFE[a.beruf];
   if (!a) return;

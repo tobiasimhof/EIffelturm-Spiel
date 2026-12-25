@@ -34,7 +34,7 @@ test('Der Zaun rechts geht mit dem letzten Träger am ersten Pfeiler auf', () =>
   assert.deepEqual([zweiterOffen(s), bauplatz(s), abschnittVon(s).pfeiler, abschnittVon(s).nr], [true, GRENZE_ZWEI, 1, 1]);
   assert.equal(weit(), 40);
   // Jetzt sind genau die vier Füße des anderen Pfeilers dran
-  assert.ok(offeneTeile(s).every((nr) => nr >= JE_PFEILER && pfeilerBei(TURMTEILE[nr].von[0]) === 1));
+  assert.ok(offeneTeile(s).every((nr) => nr >= JE_PFEILER && pfeilerBei(TURMTEILE[nr].von[0], TURMTEILE[nr].von[2]) === 1));
 });
 
 test('Zu Fuß kommt man vom ersten zum zweiten Pfeiler, ohne hängen zu bleiben', () => {
@@ -66,7 +66,7 @@ test('Drüben darf alles stehen, nur Ofen und Haufen nicht', () => {
 
 test('Unter und am zweiten Pfeiler gelten dieselben Regeln, nur seitenverkehrt', () => {
   const s = spiel(JE_PFEILER + GERUEST[2].ab);
-  assert.ok(SOCKEL.length === 8 && alleHindernisse(s).filter((o) => SOCKEL.includes(o)).length === 8);
+  assert.ok(SOCKEL.length === 16 && alleHindernisse(s).filter((o) => SOCKEL.includes(o)).length === 16);
   for (const e of GERUEST.slice(1, EBENEN + 1)) {
     const d = GERUEST[e.nr + EBENEN];
     assert.deepEqual([d.stufe, d.y, d.pfeiler], [e.stufe, e.y, 1]);
@@ -93,7 +93,7 @@ test('Der Pfeil zeigt vom einen Pfeiler hinunter und zum anderen hinüber', () =
   const s = spiel(JE_PFEILER, { hand: { art: 'traeger', menge: 1 } });
   Object.assign(s.figur, { x: 5, z: GERUEST[3].aussen.z2 - 0.5, y: GERUEST[3].y });
   assert.ok(zielAmTurm(s).drueben);
-  assert.match(naechsterSchritt(s).text, /anderen/);
+  assert.match(naechsterSchritt(s).text, /hinüber zum zweiten Pfeiler/);
   Object.assign(s.figur, { x: 28, z: -2, y: 0 });
   assert.ok(!zielAmTurm(s).drueben);
 });

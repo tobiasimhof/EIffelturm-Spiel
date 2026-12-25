@@ -1,16 +1,15 @@
 // Der Turm: Sockel, eingebaute Träger und die weiße Struktur des aktuellen Abschnitts
 
 import * as THREE from 'three';
-import { ABSCHNITTE, JE_PFEILER, TURMTEILE, SOCKEL_HOEHE } from '../daten/turm.js';
+import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../daten/turm.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
-import { SOCKEL, PFEILER, TURM_MITTE } from '../daten/baustelle.js';
+import { SOCKEL } from '../daten/baustelle.js';
 import { kasten, modell, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
-import { teilLage, traegerEinfach, traegerFern } from './traeger.js';
+import { genauigkeit, teilLage, traegerEinfach, traegerFern, traegerWeit } from './traeger.js';
 
 const LEUCHTET = 2.6; // Sekunden
 const SCHEIBE = 3; // Meter
-const FERN = 17; // so weit weg reicht das einfache Modell, in Metern
 
 function sockelSteine(x, z) {
   return [
@@ -20,26 +19,14 @@ function sockelSteine(x, z) {
   ];
 }
 
-// Die hinteren zwei Fundamente: Hier geht es später weiter
-function andereFundamente() {
-  const steine = [], dx = TURM_MITTE.x - PFEILER.x, dz = TURM_MITTE.z - PFEILER.z;
-  for (const a of [1, -1]) {
-    const x = TURM_MITTE.x + a * dx, z = TURM_MITTE.z + dz;
-    steine.push({ g: kasten(9.4, 0.04, 9.4), f: '#d3bb8e', p: [x, 0.0, z] });
-    for (const s of SOCKEL.slice(0, 4)) steine.push(...sockelSteine(x + s.x - PFEILER.x, z + s.z - PFEILER.z));
-  }
-  const o = modell(steine);
-  o.castShadow = false;
-  return o;
-}
-
 export function baueTurm(traegerGeo) {
-  const gruppe = new THREE.Group(), einfach = traegerEinfach(), fern = traegerFern();
-  gruppe.add(modell(SOCKEL.flatMap((s) => sockelSteine(s.x, s.z))), andereFundamente(), standschatten(SOCKEL.map((s) => [s.x, s.z, 1.7, 1.7])));
+  const gruppe = new THREE.Group(), einfach = traegerEinfach(), formen = [einfach, traegerFern(), traegerWeit()];
+  // Alle vier Fundamente liegen von Anfang an da. Hinten geht es später weiter
+  gruppe.add(modell(SOCKEL.flatMap((s) => sockelSteine(s.x, s.z))), standschatten(SOCKEL.map((s) => [s.x, s.z, 1.7, 1.7])));
 
   // In Scheiben übereinander: Was darunter oder darüber aus dem Bild ist, wird nicht gezeichnet
   const m = new THREE.Matrix4(), lage = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE))), anzahl = Math.max(...lage) + 1;
-  const scheibeVon = lage.map((l, nr) => l + (nr < JE_PFEILER ? 0 : anzahl)); // jeder Pfeiler für sich
+  const scheibeVon = lage.map((l, nr) => l + pfeilerVon(nr) * anzahl); // jeder Pfeiler für sich
   const scheiben = Array.from({ length: Math.max(...scheibeVon) + 1 }, (_, i) => {
     const teile = TURMTEILE.filter((_t, nr) => scheibeVon[nr] === i), o = new THREE.InstancedMesh(einfach, stoffTurm, teile.length);
     o.castShadow = o.receiveShadow = true;
@@ -55,8 +42,8 @@ export function baueTurm(traegerGeo) {
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
   const umriss = new THREE.Mesh(einfach, umrissStoff);
   umriss.matrixAutoUpdate = false;
-  // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt
-  const groesster = Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
+  // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt. Hinten baut man an zwei Pfeilern zugleich
+  const groesster = 2 * Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
   const vorschauStoff = new THREE.MeshBasicMaterial({ color: '#fff8e8', transparent: true, opacity: 0.2, depthWrite: false });
   const vorschau = new THREE.InstancedMesh(einfach, vorschauStoff, groesster);
   // Ein fertiger Abschnitt leuchtet kurz golden auf
@@ -73,7 +60,7 @@ export function baueTurm(traegerGeo) {
   gruppe.add(umriss);
 
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), g = new THREE.Vector3();
-  let zeit = 0, stand = null, feier = null;
+  let zeit = 0, stand = null, feiern = [];
   let fluege = []; // aus den Händen: { teil, o, t, p, q, s }
   const mitte = (nr) => new THREE.Vector3(...TURMTEILE[nr].von).lerp(p.set(...TURMTEILE[nr].bis), 0.5);
   function sitzt(nr) {
@@ -86,18 +73,17 @@ export function baueTurm(traegerGeo) {
   // Geladen oder von außen geändert: alles auf einmal hinstellen
   function allesNeu(s) {
     for (const f of fluege) f.o.visible = false;
-    fluege = []; feier = null;
+    fluege = []; feiern = [];
     drin = 0;
     for (const o of scheiben) o.count = 0;
     for (let i = 0; i < TURMTEILE.length && drin < s.platziert; i++) if (istGesetzt(s, i)) sitzt(i);
     for (const o of scheiben) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.needsUpdate = true; }
   }
-  function feiere(a, geschafft) {
-    fuelle(glanz, Array.from({ length: a.bis - a.von }, (_, i) => a.von + i), 1.25);
+  // Meistens ist es ein Abschnitt, hinten können es auch zwei auf einmal sein
+  function feiere(fertige, geschafft) {
+    fuelle(glanz, fertige.slice(0, 2).flatMap((a) => Array.from({ length: a.bis - a.von }, (_, i) => a.von + i)), 1.25);
     leuchtet = LEUCHTET;
-    const orte = [];
-    for (let i = 0; i < 16; i++) orte.push(new THREE.Vector3(...TURMTEILE[a.von + Math.floor(((i + 0.5) / 16) * (a.bis - a.von))].bis));
-    geschafft(orte);
+    for (const a of fertige) geschafft(Array.from({ length: 16 }, (_, i) => new THREE.Vector3(...TURMTEILE[a.von + Math.floor(((i + 0.5) / 16) * (a.bis - a.von))].bis)));
   }
 
   return {
@@ -105,7 +91,7 @@ export function baueTurm(traegerGeo) {
     get leuchtet() { return leuchtet > 0; },
     // Ein Träger ist eingesetzt. kamera: Aus ihren Händen gleitet er los, oder aus denen eines Monteurs (e.von)
     ereignis(e, kamera) {
-      if (e.typ === 'abschnitt') feier = e.abschnitt;
+      if (e.typ === 'abschnitt') feiern.push(e.abschnitt);
       if (e.typ !== 'platziert') return;
       const o = kamera && haende.find((x) => !x.visible);
       if (!o) { sitzt(e.teil); return; }
@@ -119,8 +105,8 @@ export function baueTurm(traegerGeo) {
       if (stand !== s || drin + fluege.length !== s.platziert) allesNeu(s);
       stand = s;
       for (const o of scheiben) {
-        const { center, radius } = o.boundingSphere, weg = center.distanceTo(p.copy(s.figur)) - radius;
-        if (Math.abs(weg - FERN) > 1) o.geometry = weg > FERN ? fern : einfach; // dazwischen bleibt es, wie es ist
+        const { center, radius } = o.boundingSphere;
+        o.geometry = formen[genauigkeit(center.distanceTo(p.copy(s.figur)) - radius, formen.indexOf(o.geometry))];
       }
       for (const f of fluege) {
         f.t += dt / 0.3;
@@ -132,7 +118,8 @@ export function baueTurm(traegerGeo) {
         f.o.scale.lerpVectors(f.s, g, w);
       }
       fluege = fluege.filter((f) => f.t < 1);
-      if (feier && !fluege.some((f) => f.teil < feier.bis)) { feiere(feier, geschafft); feier = null; }
+      const bereit = feiern.filter((a) => !fluege.some((f) => f.teil >= a.von && f.teil < a.bis));
+      if (bereit.length) { feiern = feiern.filter((a) => !bereit.includes(a)); feiere(bereit, geschafft); }
       leuchtet -= dt;
       glanz.visible = leuchtet > 0;
       glanzStoff.opacity = Math.max(0, leuchtet / LEUCHTET) ** 1.5 * 0.9;

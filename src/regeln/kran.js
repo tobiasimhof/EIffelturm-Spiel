@@ -20,7 +20,7 @@ import { fertig } from './turmbau.js';
 const UEBER = 2.65; // so hoch liegt der Ausleger über der höchsten Station, damit er über dem nächsten Steg schwenkt
 const HAKEN = 0.75; // so weit darunter hängt der Haken mindestens
 const KURZ = 0.7; // näher am Mast fährt die Laufkatze nicht
-const amPfeiler = (b) => (b.ebene ? GERUEST[b.ebene].pfeiler : pfeilerBei(b.x));
+const amPfeiler = (b) => (b.ebene ? GERUEST[b.ebene].pfeiler : pfeilerBei(b.x, b.z));
 const hoeheVon = (b) => (b.ebene ? GERUEST[b.ebene].y : 0);
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Der Haken hängt knapp über dem Stapel
@@ -45,7 +45,7 @@ function sucheVerbindung(s, kran) {
       : nach.length ? null
         : erreichbar.length ? 'Die Sammelstation am Steg ist zu weit weg'
           : oberhalb.length ? zuHoch(Math.min(...oberhalb.map(stufeVon)) - stufeVon(kran))
-            : stehtEbene(s, darueber(ebene, kran.x)) ? 'Häng oben eine Sammelstation an den Steg' : 'Oben fehlt noch ein Steg';
+            : stehtEbene(s, darueber(ebene, kran.x, kran.z)) ? 'Häng oben eine Sammelstation an den Steg' : 'Oben fehlt noch ein Steg';
   return { von, nach, oben, fehlt };
 }
 const gemerkt = new WeakMap(); // ändert sich nur beim Umbauen, Kaufen und wenn der Turm wächst

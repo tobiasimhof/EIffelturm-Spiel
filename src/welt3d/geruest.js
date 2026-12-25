@@ -1,19 +1,19 @@
 // Das Holzgerüst an den Pfeilern in 3D: Stege, Treppen, Seile, Bretter zum Hochspringen und die Heuhaufen. Maße: daten/geruest.js.
-// Gebaut wird es einmal. Am zweiten Pfeiler stehen dieselben Modelle seitenverkehrt
+// Gebaut wird es einmal. An den anderen Pfeilern stehen dieselben Modelle gespiegelt
 
 import * as THREE from 'three';
-import { spiegle } from '../daten/baustelle.js';
-import { DICK, EBENEN, GERUEST, HEUHAUFEN } from '../daten/geruest.js';
-import { schnitt } from '../daten/turm.js';
+import { amPfeiler, istHinten, istRechts } from '../daten/baustelle.js';
+import { DICK, EBENEN, GERUEST, HEUHAUFEN, ersteEbene } from '../daten/geruest.js';
+import { ALLE_PFEILER, schnitt } from '../daten/turm.js';
 import { stehtEbene } from '../regeln/klettern.js';
-import { zweiterOffen } from '../regeln/turmbau.js';
+import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { brocken, kasten, modell, rolle, zufallsquelle } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2 } from './stationen.js';
+import { genauigkeit } from './traeger.js';
 
 const BOHLEN = ['#b98d5e', '#a97e52', '#c39a6b', '#b08558'], SEILFARBE = '#d8c08e', GRIFF = '#e9dcc0', SCHWER = '#b5452c';
 const HOCH = 0.42; // so hoch hängt das obere Seil
-const FERN = 17; // so weit weg reicht ein einfaches Modell, in Metern
 
 const hoch = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler();
 // Ein Balken oder Seil von a nach b
@@ -92,11 +92,11 @@ function brett(f, oben, teile) {
 }
 
 const HEU = HEUHAUFEN.slice(0, 3); // am ersten Pfeiler
-function heuhaufen() {
+function heuhaufen(halme) {
   const z = zufallsquelle(61), teile = [], farben = ['#e0bd5c', '#d2ab49', '#ecca70', '#c99f42'];
   for (const h of HEU) {
     teile.push({ g: brocken(1), f: '#d9b354', m: 'glatt', p: [h.x, 0, h.z], s: [h.r * 0.97, h.h, h.r * 0.97] });
-    for (let i = 0; i < 190; i++) {
+    for (let i = 0; i < halme; i++) {
       const w = z() * 7, a = Math.sqrt(z()), r = a * h.r * 1.04, y = h.h * (1 - a * a);
       teile.push({ g: kasten(0.018, 0.018, 0.22 + z() * 0.3), f: farben[i % 4], m: 'glatt', p: [h.x + Math.cos(w) * r, Math.max(0.02, y + 0.01), h.z + Math.sin(w) * r], r: [(z() - 0.5) * 1.1, z() * 6, 0] });
     }
@@ -104,44 +104,63 @@ function heuhaufen() {
   return modell(teile);
 }
 
+// Eine Ebene, wie man sie aus der Nähe, aus der Ferne und von ganz weit weg sieht (genauigkeit in traeger.js)
+function ebeneAlsModell(e_, stufe, z) {
+  const teile = [], t = e_.treppe;
+  for (const f of e_.flaechen) belag(f, z, teile, stufe > 0);
+  if (stufe < 2) {
+    treppe(t, teile);
+    seile(e_, teile, stufe > 0);
+    stuetzen(e_, teile);
+  } else {
+    // Die Treppe als schräges Brett, das Geländer als ein Balken je Strecke
+    const [dx, dz] = t.richtung, lang = dx ? t.x2 - t.x1 : t.z2 - t.z1, breit = dx ? t.z2 - t.z1 : t.x2 - t.x1, hoehe = t.y2 - t.y1, schraeg = Math.atan2(hoehe, lang);
+    teile.push({ g: dx ? kasten(Math.hypot(lang, hoehe), 0.08, breit) : kasten(breit, 0.08, Math.hypot(lang, hoehe)), f: BOHLEN[1], m: 'holz', p: [(t.x1 + t.x2) / 2, (t.y1 + t.y2) / 2, (t.z1 + t.z2) / 2], r: dx ? [0, 0, dx * schraeg] : [-dz * schraeg, 0, 0] });
+    for (const s of e_.seile) teile.push(balken([s.von[0], s.y - s.schraeg / 2 + HOCH, s.von[1]], [s.bis[0], s.y + s.schraeg / 2 + HOCH, s.bis[1]], 0.05, SEILFARBE));
+  }
+  if (!stufe) for (const f of e_.bretter) brett(f, e_.y, teile);
+  return modell(teile);
+}
+
 export function baueGeruest() {
-  const gruppe = new THREE.Group(), drueben = new THREE.Group(), z = zufallsquelle(44), heu = heuhaufen(), schatten = standschatten(HEU.map((h) => [h.x, h.z, h.r * 2, h.r * 2]));
-  drueben.scale.x = -1; drueben.position.x = spiegle(0);
-  drueben.add(heu.clone(), schatten.clone());
-  gruppe.add(heu, schatten, drueben);
-  const ebenen = GERUEST.slice(0, EBENEN + 1).map((e_) => {
-    if (!e_.nr) return null;
-    const o = new THREE.Group(), { x1, x2, z1, z2 } = e_.aussen;
-    // Einmal genau und einmal einfach für die Ferne. Zu sehen ist immer nur eins davon
-    for (const grob of [false, true]) {
-      const teile = [];
-      for (const f of e_.flaechen) belag(f, z, teile, grob);
-      treppe(e_.treppe, teile);
-      seile(e_, teile, grob);
-      stuetzen(e_, teile);
-      if (!grob) for (const f of e_.bretter) brett(f, e_.y, teile);
-      o.add(modell(teile));
-    }
-    o.visible = false;
-    gruppe.add(o);
-    return { o, da: 0, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
+  const gruppe = new THREE.Group(), z = zufallsquelle(44), heu = [190, 26, 0].map(heuhaufen), schatten = standschatten(HEU.map((h) => [h.x, h.z, h.r * 2, h.r * 2]));
+  const vorlagen = GERUEST.slice(1, EBENEN + 1).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
+  const zeigeStufe = (x, s, neu) => {
+    const [mx, my, mz] = x.mitte;
+    x.genau = genauigkeit(Math.hypot(s.figur.x - mx, s.figur.y - my, s.figur.z - mz) - x.halb, neu ? null : x.genau);
+    x.o.children.forEach((o, i) => { o.visible = i === x.genau; });
+  };
+  const inGruppe = (modelle) => { const o = new THREE.Group(); o.add(...modelle.map((m) => m.clone())); return o; };
+  const pfeiler = ALLE_PFEILER.map((p) => {
+    const g = new THREE.Group(), [x0, z0] = amPfeiler(p, 0, 0), stroh = { o: inGruppe(heu), genau: 0, halb: 9, mitte: [amPfeiler(p, HEU[0].x + 5, HEU[0].z)[0], 0, amPfeiler(p, 0, HEU[0].z - 1)[1]] };
+    g.scale.set(istRechts(p) ? -1 : 1, 1, istHinten(p) ? -1 : 1); g.position.set(x0, 0, z0);
+    g.add(stroh.o, schatten.clone());
+    gruppe.add(g);
+    const ebenen = GERUEST.slice(ersteEbene(p), ersteEbene(p) + EBENEN).map((e_, i) => {
+      const { x1, x2, z1, z2 } = e_.aussen, o = inGruppe(vorlagen[i]);
+      o.visible = false;
+      g.add(o);
+      return { o, nr: e_.nr, da: 0, genau: 0, halb: 4, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
+    });
+    return { g, stroh, ebenen, offen: [() => true, zweiterOffen, alleOffen, alleOffen][p] };
   });
-  ebenen.push(...ebenen.slice(1).map(({ o: eins, mitte: [x, y, zz] }) => { const o = eins.clone(); drueben.add(o); return { o, da: 0, mitte: [spiegle(x), y, zz] }; }));
   let stand = null;
   return {
     gruppe,
     zeige(s, dt) {
       const neu = stand !== s; // gerade geladen: ohne Bewegung hinstellen
       stand = s;
-      drueben.visible = zweiterOffen(s);
-      ebenen.forEach((x, nr) => {
-        if (!x) return;
-        x.o.visible = stehtEbene(s, nr);
-        x.da = !x.o.visible ? 0 : neu ? 1 : Math.min(1, x.da + dt / 0.7);
-        const weg = Math.hypot(s.figur.x - x.mitte[0], s.figur.y - x.mitte[1], s.figur.z - x.mitte[2]) - 4;
-        if (neu || Math.abs(weg - FERN) > 1) { x.o.children[0].visible = weg <= FERN; x.o.children[1].visible = weg > FERN; }
-        x.o.position.y = x.da < 1 ? (1 - x.da) ** 2 * 0.9 : 0;
-      });
+      for (const { g, stroh, ebenen, offen } of pfeiler) {
+        g.visible = offen(s);
+        if (!g.visible) continue;
+        zeigeStufe(stroh, s, neu);
+        for (const x of ebenen) {
+          x.o.visible = stehtEbene(s, x.nr);
+          x.da = !x.o.visible ? 0 : neu ? 1 : Math.min(1, x.da + dt / 0.7);
+          zeigeStufe(x, s, neu);
+          x.o.position.y = x.da < 1 ? (1 - x.da) ** 2 * 0.9 : 0;
+        }
+      }
     },
   };
 }

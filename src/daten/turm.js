@@ -1,9 +1,10 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
 //
-// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es zwei von vier Pfeilern, vom Boden bis zur ersten Etage (57,6 m).
-// Der zweite ist das Spiegelbild des ersten. Seine Teile stehen in der Liste dahinter, man baut sie danach.
+// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler, vom Boden bis zur ersten Etage (57,6 m).
+// Sie sind Spiegelbilder des ersten. In der Liste stehen erst alle Teile von Pfeiler 1, dann von 2, 3 und 4.
+// Die ersten beiden baut man nacheinander, die letzten beiden gleichzeitig (regeln/turmbau.js).
 
-import { MASSSTAB, PFEILER, spiegle } from './baustelle.js';
+import { MASSSTAB, PFEILER, PFEILERZAHL, amPfeiler, istHinten } from './baustelle.js';
 import { GELD } from './werte.js';
 
 export const SOCKEL_HOEHE = 0.6;
@@ -108,10 +109,18 @@ function pfeiler() {
 
 const PLAN = pfeiler();
 export const JE_PFEILER = PLAN.teile.length;
-export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler'];
-const seitenverkehrt = ([x, y, z]) => [spiegle(x), y, z];
-const gegenueber = PLAN.teile.map((t) => ({ ...t, von: seitenverkehrt(t.von), bis: seitenverkehrt(t.bis), ...(t.griff ? { griff: t.griff.map(seitenverkehrt) } : {}) }));
-export const TURMTEILE = [...PLAN.teile, ...gegenueber];
+export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler', 'Dritter Pfeiler', 'Vierter Pfeiler'];
+export const ALLE_PFEILER = PFEILERNAME.map((_, p) => p);
+export const pfeilerVon = (teil) => Math.floor(teil / JE_PFEILER); // an welchem Pfeiler sitzt das Teil mit dieser Nummer?
+// Gespiegelt liegt „vorn“ hinten. Stränge zählen über alle Pfeiler weiter, damit keiner doppelt ist
+const andersherum = (name) => name.replace(/vorn$|hinten$/, (w) => (w === 'vorn' ? 'hinten' : 'vorn')).replace(/^(Vorder|Hinter)e/, (_, w) => (w === 'Vorder' ? 'Hintere' : 'Vordere'));
+const STRAENGE = Math.max(...PLAN.teile.map((t) => t.strang)) + 1;
+function gespiegelt(t, p) {
+  const ort = ([x, y, z]) => { const [a, b] = amPfeiler(p, x, z); return [a, y, b]; };
+  return { ...t, von: ort(t.von), bis: ort(t.bis), strang: t.strang + p * STRAENGE, ...(t.griff ? { griff: t.griff.map(ort) } : {}) };
+}
+if (PFEILERNAME.length !== PFEILERZAHL) throw new Error('Jeder Pfeiler braucht einen Namen');
+export const TURMTEILE = ALLE_PFEILER.flatMap((p) => PLAN.teile.map((t) => gespiegelt(t, p)));
 export const STUECK_AB = PLAN.stuecke; // nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele
 // Bauabschnitte: { nr, name, pfeiler, von, bis, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“
-export const ABSCHNITTE = PFEILERNAME.flatMap((_, pfeiler) => PLAN.abschnitte.map((a, i) => ({ nr: i + 1, name: a.name, pfeiler, von: a.von + pfeiler * JE_PFEILER, bis: a.bis + pfeiler * JE_PFEILER, praemie: GELD.praemien[i] })));
+export const ABSCHNITTE = PFEILERNAME.flatMap((_, pfeiler) => PLAN.abschnitte.map((a, i) => ({ nr: i + 1, name: istHinten(pfeiler) ? andersherum(a.name) : a.name, pfeiler, von: a.von + pfeiler * JE_PFEILER, bis: a.bis + pfeiler * JE_PFEILER, praemie: GELD.praemien[i] })));

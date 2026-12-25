@@ -6,7 +6,7 @@
 
 import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js';
-import { stufeVon } from '../daten/geruest.js';
+import { haengeSeiten, stufeVon } from '../daten/geruest.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { anlage, offeneAnlagen } from './anlagen.js';
 import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
@@ -21,7 +21,7 @@ import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
 import { laufeMonteure } from './monteur.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
-import { fertig, setzeEin, zweiterOffen } from './turmbau.js';
+import { fertig, setzeEin } from './turmbau.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
@@ -35,7 +35,8 @@ export function neuesSpiel() {
     fassung: FASSUNG,
     geld: 0,
     platziert: 0, // so viele Träger sitzen am Turm
-    gesetzt: [], // davon im aktuellen Bauabschnitt, siehe turmbau.js
+    jePfeiler: [0, 0, 0, 0], // davon an jedem Pfeiler
+    gesetzt: [], // davon in den Bauabschnitten, an denen gerade gebaut wird, siehe turmbau.js
     spielzeit: 0,
     gekauft: [], // Kennungen aus angebot.js
     warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin
@@ -398,6 +399,7 @@ const PLATZ = {
   form: 'Such einen Platz für die Form', ruehrmaschine: 'Stell sie vorn an den Ofen', walzmotor: 'Stell ihn hinten auf das Walzwerk',
   greifarm: 'Stell ihn neben einen Haufen, eine Form oder den Ausgang der Walze', sammel: 'Such einen Platz nah am Turm. R\u00a0dreht', kran: 'Stell ihn vor den Turm, neben eine Sammelstation',
 };
+const ZUM = ['ersten', 'zweiten', 'dritten', 'vierten'];
 const BAND_REICHT = 6; // so viele Stücke braucht ein kurzes Band höchstens. Vorher rät der Hinweis nicht dazu
 const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
 const zuForm = (f) => `baute-${f.id}`;
@@ -415,12 +417,12 @@ function wohinMit(s) {
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
-  if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau vorn oder ${pfeilerBei(s.figur.x) ? 'rechts' : 'links'} über das Seil am Steg` };
+  if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau ${haengeSeiten(pfeilerBei(s.figur.x, s.figur.z)).replace(' und ', ' oder ')} über das Seil am Steg` };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
-  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an oder zweig von einer Rinne ab') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : s.baender.some((b) => !b.rinne) ? 'Fang neu an oder zweig von einem Band ab' : 'Fang dort an, wo das Band beginnen soll' };
+  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
-  if (fertig(s)) return { ziel: null, text: 'Beide Pfeiler stehen! Bald geht es weiter.' };
+  if (fertig(s)) return { ziel: null, text: 'Alle vier Pfeiler stehen! Bald geht es weiter.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);
@@ -438,8 +440,8 @@ export function naechsterSchritt(s) {
     case 'traeger': {
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
       if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
-      if (z.drueben) return { ziel: 'turm', am: z, text: 'Dieser Pfeiler steht: Geh hinunter und hinüber zum anderen' };
-      if (zweiterOffen(s) && pfeilerBei(s.figur.x) !== pfeilerBei(z.x)) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum zweiten Pfeiler` };
+      if (z.drueben) return { ziel: 'turm', am: z, text: `Dieser Pfeiler steht: Geh hinunter und hinüber zum ${ZUM[z.pfeiler]} Pfeiler` };
+      if (pfeilerBei(s.figur.x, s.figur.z) !== z.pfeiler) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum ${ZUM[z.pfeiler]} Pfeiler` };
       return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die Treppe hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
     }
   }
