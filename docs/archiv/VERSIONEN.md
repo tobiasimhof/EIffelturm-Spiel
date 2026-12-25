@@ -4,11 +4,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 216.
+**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 218.
 
-### Als Nächstes
+### Als Nächstes: Maschinen sieht man, Brücken kommen sofort (v0.31.0, OK steht aus)
 
-Es gibt noch keinen Plan mit OK. Zuerst Tobias' Rückmeldung zu v0.28.0 bis v0.30.0 abwarten.
+- **Rührmaschine am neuen Ofen:** genauso groß wie am ersten und an derselben Stelle vorn links. Sie steht auf einer Konsole an der Wand, damit sie in bestehenden Fabriken keinem Band im Weg ist.
+- **Rauch:** Neue Rührmaschinen und Walzmotoren rauchen beim Arbeiten wie die ersten.
+- **Brücke direkt neben dem anderen Band:** Auch das erste Stück eines neuen Bands darf schon die Auffahrt sein.
+- **Geht es nicht, steht der Grund da:** Kurve, Abzweig oder zu wenig Platz dahinter.
 
 **Später:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
@@ -17,6 +20,18 @@ Es gibt noch keinen Plan mit OK. Zuerst Tobias' Rückmeldung zu v0.28.0 bis v0.3
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.30.1 – Rückmeldung zu Öfen und Brücken, Plan für v0.31.0 (25.12.2026, nur Doku)
+
+**Was:** Rückmeldung von Tobias festgehalten, die Ursachen gesucht und den Plan für v0.31.0 aufgeschrieben. Am Spiel ändert sich nichts.
+
+**Gefunden**
+- **Rührmaschine und Walzmotor fehlen nicht.** Neue Öfen und Walzwerke arbeiten im Modell genauso schnell von allein wie die ersten, auch wenn am ersten gar keine Maschine steht.
+- **Man sieht die Rührmaschine kaum:** Am neuen Ofen hängt eine kleinere an der rechten Seitenwand, am ersten steht eine große vorn links. Von links ist die neue verdeckt. Der Walzmotor sieht an beiden gleich aus, nur raucht der neue nicht.
+- **Brücke erst beim zweiten Versuch:** Fängt ein neues Band direkt neben dem anderen an, kommt „Hier ist kein Weg frei“. Mit einem Feld mehr Abstand klappt es. Der Hinweis nennt das nicht richtig.
+- **Zwei Öfen, gemessen:** Mit je einem Greifarm an Erz und Kohle kommen höchstens 30 Blöcke je Minute heraus, egal wie weit der Ofen ausgebaut ist. Mit je zwei sind es bei Ofen Stufe 3 45, beim Hochofen 60. Ein zweiter Arm nur am Erz bringt nichts.
+
+**Geprüft:** Messungen im Modell, Vergleichsbilder vom ersten und vom neuen Ofen und Walzwerk angesehen, Regel-Tests grün.
 
 ## v0.30.0 – Bandbrücken (25.12.2026)
 
