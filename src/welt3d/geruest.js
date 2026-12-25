@@ -3,9 +3,9 @@
 
 import * as THREE from 'three';
 import { amPfeiler, istHinten, istRechts } from '../daten/baustelle.js';
-import { DICK, EBENEN, GERUEST, HEUHAUFEN, ersteEbene } from '../daten/geruest.js';
-import { ALLE_PFEILER, schnitt } from '../daten/turm.js';
-import { stehtEbene } from '../regeln/klettern.js';
+import { DICK, EBENEN, ETAGENBODEN, GERUEST, HEUHAUFEN, ersteEbene } from '../daten/geruest.js';
+import { ALLE_PFEILER, ETAGE, schnitt } from '../daten/turm.js';
+import { holz } from '../regeln/klettern.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { brocken, kasten, modell, rolle, zufallsquelle } from './formen.js';
 import { standschatten } from './stoffe.js';
@@ -122,9 +122,27 @@ function ebeneAlsModell(e_, stufe, z) {
   return modell(teile);
 }
 
+// Ein Stück vom Boden der Etage oder das Seil an seinem Ende. Schräge Streben tragen, was über den Gitterträger hinausragt
+function bodenAlsModell(e_, stufe, z) {
+  const teile = [], { x, z: mz } = schnitt(ETAGE.y), traeger = { x: [x - ETAGE.halb, x + ETAGE.halb], z: [mz + ETAGE.halb, mz - ETAGE.halb] };
+  for (const f of e_.flaechen) belag(f, z, teile, stufe > 0);
+  // Der Bohlensteg zum Nachbarn liegt auf zwei Balken
+  if (e_.bohlen) for (const s of e_.seile) teile.push(balken([s.von[0], e_.y - 0.19, s.von[1]], [s.bis[0], e_.y - 0.19, s.bis[1]], 0.13, HOLZ));
+  if (stufe < 2) {
+    seile(e_, teile, stufe > 0);
+    if (e_.feld) for (const s of e_.seile) {
+      const quer = s.von[0] === s.bis[0], w = quer ? 0 : 1, innen = (quer ? traeger.x : traeger.z).reduce((a, b) => (Math.abs(b - s.von[w]) < Math.abs(a - s.von[w]) ? b : a));
+      const m = [(s.von[0] + s.bis[0]) / 2, (s.von[1] + s.bis[1]) / 2], ort = (v, y) => (quer ? [v, y, m[1]] : [m[0], y, v]), rand = s.von[w] + Math.sign(innen - s.von[w]) * 0.12;
+      teile.push(balken(ort(innen, e_.y - 1.05), ort(rand, e_.y - 0.16), 0.09), balken(ort(innen, e_.y - 0.16), ort(rand, e_.y - 0.16), 0.09, HOLZ));
+    }
+  } else for (const s of e_.seile) teile.push(balken([s.von[0], s.y + HOCH, s.von[1]], [s.bis[0], s.y + HOCH, s.bis[1]], 0.05, SEILFARBE));
+  return modell(teile);
+}
+
 export function baueGeruest() {
   const gruppe = new THREE.Group(), z = zufallsquelle(44), heu = [190, 26, 0].map(heuhaufen), schatten = standschatten(HEU.map((h) => [h.x, h.z, h.r * 2, h.r * 2]));
   const vorlagen = GERUEST.slice(1, EBENEN + 1).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
+  const boeden = ETAGENBODEN.filter((e_) => !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => bodenAlsModell(e_, stufe, z)));
   const zeigeStufe = (x, s, neu) => {
     const [mx, my, mz] = x.mitte;
     x.genau = genauigkeit(Math.hypot(s.figur.x - mx, s.figur.y - my, s.figur.z - mz) - x.halb, neu ? null : x.genau);
@@ -136,12 +154,16 @@ export function baueGeruest() {
     g.scale.set(istRechts(p) ? -1 : 1, 1, istHinten(p) ? -1 : 1); g.position.set(x0, 0, z0);
     g.add(stroh.o, schatten.clone());
     gruppe.add(g);
-    const ebenen = GERUEST.slice(ersteEbene(p), ersteEbene(p) + EBENEN).map((e_, i) => {
-      const { x1, x2, z1, z2 } = e_.aussen, o = inGruppe(vorlagen[i]);
+    const neu = (e_, modelle, { x1, x2, z1, z2 }) => {
+      const o = inGruppe(modelle);
       o.visible = false;
       g.add(o);
-      return { o, nr: e_.nr, da: 0, genau: 0, halb: 4, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
-    });
+      return { o, e: e_, da: 0, genau: 0, halb: 4, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
+    };
+    const ebenen = [
+      ...GERUEST.slice(ersteEbene(p), ersteEbene(p) + EBENEN).map((e_, i) => neu(e_, vorlagen[i], e_.aussen)),
+      ...ETAGENBODEN.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, boeden[i], GERUEST[ersteEbene(p) + EBENEN - 1].aussen)),
+    ];
     return { g, stroh, ebenen, offen: [() => true, zweiterOffen, alleOffen, alleOffen][p] };
   });
   let stand = null;
@@ -150,12 +172,13 @@ export function baueGeruest() {
     zeige(s, dt) {
       const neu = stand !== s; // gerade geladen: ohne Bewegung hinstellen
       stand = s;
+      const da = new Set(holz(s));
       for (const { g, stroh, ebenen, offen } of pfeiler) {
         g.visible = offen(s);
         if (!g.visible) continue;
         zeigeStufe(stroh, s, neu);
         for (const x of ebenen) {
-          x.o.visible = stehtEbene(s, x.nr);
+          x.o.visible = da.has(x.e);
           x.da = !x.o.visible ? 0 : neu ? 1 : Math.min(1, x.da + dt / 0.7);
           zeigeStufe(x, s, neu);
           x.o.position.y = x.da < 1 ? (1 - x.da) ** 2 * 0.9 : 0;

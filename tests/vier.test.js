@@ -13,14 +13,15 @@ import { bandWeg, legeBand } from '../src/regeln/transport.js';
 import { verbindung } from '../src/regeln/kran.js';
 import { turmstelle, zielAmTurm } from '../src/regeln/einsetzen.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
-import { abschnittVon, alleOffen, bauplatz, fertig, fertigeAbschnitte, gebautBis, imBau, istGesetzt, jePfeiler, naechsteTeile, offeneTeile, pfeilerFertig, pfeilerHier, setzeEin } from '../src/regeln/turmbau.js';
+import { abschnittVon, alleOffen, bauplatz, fertig, fertigeAbschnitte, imBau, istGesetzt, jePfeiler, naechsteTeile, offeneTeile, pfeilerFertig, pfeilerHier, setzeEin } from '../src/regeln/turmbau.js';
 import { spieleBis } from './bot.js';
 import { WARE } from '../src/daten/angebot.js';
 import { GRENZE_ALLE, GRENZE_ZWEI, PFEILER, TURM_MITTE, amPfeiler, pfeilerBei, spiegle, spiegleZ } from '../src/daten/baustelle.js';
 import { EBENEN, GERUEST, HEUHAUFEN } from '../src/daten/geruest.js';
-import { ABSCHNITTE, JE_PFEILER, TURMTEILE, pfeilerVon } from '../src/daten/turm.js';
+import { JE_PFEILER, TURMTEILE, pfeilerVon } from '../src/daten/turm.js';
 
 const VORN = 2 * JE_PFEILER; // die ersten zwei stehen
+const gebautBis = (s, p) => p * JE_PFEILER + jePfeiler(s)[p];
 // So viele Träger sitzen an Pfeiler 3 und 4
 const spiel = (drei = 0, vier = 0, mehr = {}) => Object.assign(neuesSpiel(), { platziert: VORN + drei + vier, jePfeiler: [JE_PFEILER, JE_PFEILER, drei, vier], automatik: true, gekauft: ['transport-1', 'plan-kran'], geld: 5000, ...mehr });
 const geheZu = (s, x, z, y = 0) => Object.assign(s.figur, { x, z, y });
@@ -81,19 +82,16 @@ test('Pfeil und Hinweis: erst zum nächsten der beiden, dann bleibt es bei dem, 
   geheZu(s, 33, e.aussen.z2 - 0.5, e.y);
   assert.deepEqual([ebeneVon(s).nr, zielAmTurm(s).drueben], [e.nr, true]);
   assert.match(naechsterSchritt(s).text, /hinüber zum vierten Pfeiler/);
-  // Steht der dritte ganz, geht es von dort zum vierten. Stehen alle, ist Schluss
+  // Steht der dritte ganz, geht es von dort zum vierten
   const fast = spiel(JE_PFEILER, 5, { hand: { art: 'traeger', menge: 1 } });
   geheZu(fast, DREI[0], DREI[1]);
   assert.deepEqual([pfeilerHier(fast), naechsterSchritt(fast).text], [3, 'Bring den Träger zum vierten Pfeiler']);
-  const alle = spiel(JE_PFEILER, JE_PFEILER);
-  assert.deepEqual([fertig(alle), pfeilerHier(alle), abschnittVon(alle), offeneTeile(alle).length], [true, null, null, 0]);
-  assert.match(naechsterSchritt(alle).text, /Alle vier Pfeiler stehen/);
 });
 
 test('Hinten gelten dieselben Maße, nur gespiegelt. Alles liegt vor dem Ufer', () => {
   for (const e of GERUEST.slice(1, EBENEN + 1)) for (const p of [2, 3]) {
     const d = GERUEST[e.nr + p * EBENEN], x = p === 3 ? spiegle : (w) => w;
-    assert.deepEqual([d.stufe, d.y, d.pfeiler, d.ab], [e.stufe, e.y, p, e.ab + p * JE_PFEILER]);
+    assert.deepEqual([d.stufe, d.y, d.pfeiler, d.ab], [e.stufe, e.y, p, e.ab]);
     assert.ok(Math.abs(d.aussen.z1 - spiegleZ(e.aussen.z2)) < 1e-9 && Math.abs(d.treppe.kopf[1] - spiegleZ(e.treppe.kopf[1])) < 1e-9 && Math.abs(d.treppe.kopf[0] - x(e.treppe.kopf[0])) < 1e-9);
     for (const f of [...d.flaechen, ...d.bretter, d.treppe]) assert.ok(f.x1 < f.x2 && f.z1 < f.z2 && f.z1 > GRENZE_ALLE.z1 + 0.5 && f.z2 < TURM_MITTE.z);
   }
@@ -201,7 +199,6 @@ test('Laden: Jeder Pfeiler behält seinen Stand. Alte und kaputte Spielstände l
   // Unsinn: hinten etwas, obwohl vorn noch fehlt, oder die Summe stimmt nicht
   assert.deepEqual(jePfeiler(alt({ platziert: 2000, jePfeiler: [500, 500, 500, 500], gesetzt: [] })), [1500, 500, 0, 0]);
   assert.deepEqual(jePfeiler(alt({ platziert: 3100, jePfeiler: [1500, 1500, 900, 'x'], gesetzt: [] })), [1500, 1500, 100, 0]);
-  assert.equal(ABSCHNITTE.length, 100);
 });
 
 test('Der Bot nimmt hinten Träger aus der Sammelstation, steigt hinauf, setzt sie ein und springt wieder herunter', () => {

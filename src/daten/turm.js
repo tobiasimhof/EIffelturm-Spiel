@@ -1,10 +1,11 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
 //
-// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler, vom Boden bis zur ersten Etage (57,6 m).
-// Sie sind Spiegelbilder des ersten. In der Liste stehen erst alle Teile von Pfeiler 1, dann von 2, 3 und 4.
-// Die ersten beiden baut man nacheinander, die letzten beiden gleichzeitig (regeln/turmbau.js).
+// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler vom Boden bis zur ersten Etage (57,6 m) und die Etage selbst.
+// Gebaut wird in Schritten: erst die Pfeiler, dann die Etage. Einen neuen Schritt fängt man an, sobald alle vier Pfeiler mit dem alten fertig sind.
+// Die Pfeiler sind Spiegelbilder des ersten. In der Liste stehen je Schritt erst alle Teile von Pfeiler 1, dann von 2, 3 und 4.
+// Neue Schritte kommen immer hinten dazu: So behält jedes Teil seine Nummer, auch in alten Spielständen.
 
-import { MASSSTAB, PFEILER, PFEILERZAHL, amPfeiler, istHinten } from './baustelle.js';
+import { MASSSTAB, PFEILER, PFEILERZAHL, TURM_MITTE, amPfeiler, istHinten } from './baustelle.js';
 import { GELD } from './werte.js';
 
 export const SOCKEL_HOEHE = 0.6;
@@ -13,18 +14,21 @@ const FELDER = 4; // große Kreuze übereinander
 const STUFEN = 4; // Stücke je Feld in den Eckstielen
 const MEHR_STEGE = 10; // so werden es glatt 1.500 Teile
 const ECKEN = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+const HOEHE_ZWEI = 58.1 * MASSSTAB; // von der ersten bis zur zweiten Etage
 
 const misch = (a, b, t) => a.map((w, i) => w + (b[i] - w) * t);
 const laenge = (a, b) => Math.hypot(...a.map((w, i) => b[i] - w));
 
-// Ecke eines Vierecks auf Höhe t (0 = Sockel, 1 = erste Etage). Der Pfeiler wird nach oben
+// Ecke eines Vierecks auf Höhe t (0 = Sockel, 1 = erste Etage, 2 = zweite). Der Pfeiler wird nach oben
 // schmaler und neigt sich zur Turmmitte.
 function ecke(i, t, halb) {
-  const [a, b] = ECKEN[i], weg = 22.5 * MASSSTAB * (1.12 * t - 0.12 * t * t);
-  return [PFEILER.x + weg + a * halb, SOCKEL_HOEHE + HOEHE * t, PFEILER.z - weg + b * halb];
+  const [a, b] = ECKEN[i], weg = neigung(t);
+  return [PFEILER.x + weg + a * halb, hoehe(t), PFEILER.z - weg + b * halb];
 }
-const mitteHalb = (t) => 3.55 - 1.45 * t; // Abstand der Eckstiele von der Pfeilermitte
-const kastenHalb = (t) => 0.42 - 0.12 * t; // halbe Breite eines Eckstiels
+const hoehe = (t) => SOCKEL_HOEHE + (t > 1 ? HOEHE + HOEHE_ZWEI * (t - 1) : HOEHE * t);
+const neigung = (t) => MASSSTAB * (t > 1 ? 22.5 + 19.8 * (t - 1) - 7.8 * (t - 1) ** 2 : 22.5 * (1.12 * t - 0.12 * t * t));
+const mitteHalb = (t) => (t > 1 ? 2.1 - 0.8 * (t - 1) + 0.2 * (t - 1) ** 2 : 3.55 - 1.45 * t); // Abstand der Eckstiele von der Pfeilermitte
+const kastenHalb = (t) => (t > 1 ? 0.3 - 0.06 * (t - 1) : 0.42 - 0.12 * t); // halbe Breite eines Eckstiels
 // Jeder Eckstiel ist selbst ein kleiner Gitterkasten mit vier Kanten
 function kante(stiel, k, t) {
   const m = ecke(stiel, t, mitteHalb(t)), d = kastenHalb(t);
@@ -33,7 +37,7 @@ function kante(stiel, k, t) {
 
 // Auf dieser Höhe (y): die Mitte des ersten Pfeilers, der Abstand der Eckstiele davon und ihre halbe Breite
 export function schnitt(y) {
-  const t = Math.min(1, Math.max(0, (y - SOCKEL_HOEHE) / HOEHE)), weg = 22.5 * MASSSTAB * (1.12 * t - 0.12 * t * t);
+  const h = y - SOCKEL_HOEHE, t = h > HOEHE ? Math.min(2, 1 + (h - HOEHE) / HOEHE_ZWEI) : Math.max(0, h / HOEHE), weg = neigung(t);
   return { x: PFEILER.x + weg, z: PFEILER.z - weg, halb: mitteHalb(t), stiel: kastenHalb(t) };
 }
 export const stueckOben = (k) => SOCKEL_HOEHE + (HOEHE * k) / (FELDER * STUFEN); // Oberkante des k-ten Stücks der Eckstiele
@@ -107,20 +111,67 @@ function pfeiler() {
   return { teile, abschnitte, stuecke: hoehen };
 }
 
+// Die erste Etage verbindet die Pfeiler. Jeder baut zwei Arme bis zur Mitte zum Nachbarn: einen nach rechts, einen nach hinten.
+// Außen und innen ein hoher Gitterträger, dazwischen alle paar Schritte ein Rahmen. Es geht Feld für Feld voran: Auf jedem fertigen
+// liegt gleich der Boden, von dort reicht man an das nächste heran (geruest.js)
+export const ETAGE = { y: hoehe(1), felder: 5, halb: mitteHalb(1), lang: TURM_MITTE.x - PFEILER.x - neigung(1) - mitteHalb(1) };
+// Eine Stelle auf einem Arm. l: so weit vom Pfeiler weg, q: quer dazu, zur Turmmitte hin positiv
+export function amArm(arm, l, q) {
+  const { x, z } = schnitt(ETAGE.y);
+  return arm ? [x + q, z - ETAGE.halb - l] : [x + ETAGE.halb + l, z - q];
+}
+function etage() {
+  const teile = [], abschnitte = [], { felder, halb, lang, y } = ETAGE, L = lang / felder;
+  const O = y - 0.15, U = O - 0.95, D = halb / 3; // Ober- und Unterkante der Gitterträger, dazwischen drei Balken nebeneinander
+  for (let k = 0; k < felder; k++) {
+    // e: Der letzte Rahmen steht knapp vor der Mitte, gleich dahinter kommt der vom Nachbarn
+    const von = teile.length, a = k * L, b = (k + 1) * L, e = k === felder - 1 ? b - 0.1 : b;
+    for (const arm of [0, 1]) {
+      const p = (l, q, h) => { const [x, z] = amArm(arm, l, q); return [x, h, z]; };
+      // tief: So weit darf es unter den Füßen liegen, man lässt die Träger hinunter
+      const neu = (strang, art, ...orte) => { for (let i = 1; i < orte.length; i++) teile.push({ art, von: orte[i - 1], bis: orte[i], strang: arm * 3 + strang, tief: 1.3 }); };
+      for (const [strang, q] of [[0, -halb], [1, halb]]) {
+        neu(strang, 'riegel', p(a, q, U), p(b, q, U));
+        neu(strang, 'steg', p(e, q, U), p(e, q, O));
+        neu(strang, 'strebe', p(a, q, O), p(e, q, U));
+        neu(strang, 'strebe', p(a, q, U), p(e, q, O));
+        neu(strang, 'riegel', p(a, q, O), p(b, q, O));
+      }
+      const quer = (h) => [-3, -1, 1, 3].map((i) => p(e, i * D, h)), schraeg = [0, 1, 2, 3].map((i) => p(a + ((e - a) * i) / 3, (k % 2 ? 1 : -1) * (halb - 2 * i * D), U));
+      neu(2, 'riegel', ...quer(U));
+      neu(2, 'strebe', ...schraeg);
+      for (const q of [-1, 1]) { neu(2, 'steg', p(e, q * D, U), p(e, q * D, O)); neu(2, 'steg', p(e, q * halb, U), p(e, q * D, O)); }
+      neu(2, 'riegel', ...quer(O));
+      for (const q of [-1, 1]) neu(2, 'riegel', p(a, q * D, O), p(b, q * D, O));
+    }
+    abschnitte.push({ name: `Erste Etage, Feld ${k + 1}`, von, bis: teile.length });
+  }
+  return { teile, abschnitte };
+}
+
 const PLAN = pfeiler();
-export const JE_PFEILER = PLAN.teile.length;
+export const JE_PFEILER = PLAN.teile.length; // so viele Teile hat ein Pfeiler bis zur ersten Etage
 export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler', 'Dritter Pfeiler', 'Vierter Pfeiler'];
 export const ALLE_PFEILER = PFEILERNAME.map((_, p) => p);
-export const pfeilerVon = (teil) => Math.floor(teil / JE_PFEILER); // an welchem Pfeiler sitzt das Teil mit dieser Nummer?
+// Die Schritte. je: Teile an jedem Pfeiler, davor: so viele sitzen dort, wenn es losgeht, ab: ab dieser Nummer stehen sie in TURMTEILE
+export const SCHRITTE = [PLAN, etage()].reduce((aus, plan) => { const v = aus.at(-1); return [...aus, { ...plan, je: plan.teile.length, davor: v ? v.davor + v.je : 0, ab: v ? v.ab + v.je * PFEILERNAME.length : 0 }]; }, []);
+export const GANZ = SCHRITTE.at(-1).davor + SCHRITTE.at(-1).je; // so viele hat jeder Pfeiler, wenn alles steht, was es bisher gibt
+const schrittVon = (teil) => SCHRITTE.findLast((x) => teil >= x.ab) ?? SCHRITTE[0];
+export const pfeilerVon = (teil) => { const x = schrittVon(teil); return Math.floor((teil - x.ab) / x.je); }; // an welchem Pfeiler sitzt das Teil mit dieser Nummer?
 // Gespiegelt liegt „vorn“ hinten. Stränge zählen über alle Pfeiler weiter, damit keiner doppelt ist
 const andersherum = (name) => name.replace(/vorn$|hinten$/, (w) => (w === 'vorn' ? 'hinten' : 'vorn')).replace(/^(Vorder|Hinter)e/, (_, w) => (w === 'Vorder' ? 'Hintere' : 'Vordere'));
-const STRAENGE = Math.max(...PLAN.teile.map((t) => t.strang)) + 1;
+const STRAENGE = Math.max(...SCHRITTE.flatMap((x) => x.teile.map((t) => t.strang))) + 1;
 function gespiegelt(t, p) {
   const ort = ([x, y, z]) => { const [a, b] = amPfeiler(p, x, z); return [a, y, b]; };
   return { ...t, von: ort(t.von), bis: ort(t.bis), strang: t.strang + p * STRAENGE, ...(t.griff ? { griff: t.griff.map(ort) } : {}) };
 }
 if (PFEILERNAME.length !== PFEILERZAHL) throw new Error('Jeder Pfeiler braucht einen Namen');
-export const TURMTEILE = ALLE_PFEILER.flatMap((p) => PLAN.teile.map((t) => gespiegelt(t, p)));
+export const TURMTEILE = SCHRITTE.flatMap((x) => ALLE_PFEILER.flatMap((p) => x.teile.map((t) => gespiegelt(t, p))));
 export const STUECK_AB = PLAN.stuecke; // nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele
-// Bauabschnitte: { nr, name, pfeiler, von, bis, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“
-export const ABSCHNITTE = PFEILERNAME.flatMap((_, pfeiler) => PLAN.abschnitte.map((a, i) => ({ nr: i + 1, name: istHinten(pfeiler) ? andersherum(a.name) : a.name, pfeiler, von: a.von + pfeiler * JE_PFEILER, bis: a.bis + pfeiler * JE_PFEILER, praemie: GELD.praemien[i] })));
+// Bauabschnitte: { nr, name, pfeiler, von, bis, davor, voll, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“.
+// davor und voll: so viele Teile sitzen an diesem Pfeiler, wenn der Abschnitt anfängt und wenn er fertig ist
+const NUMMER = SCHRITTE.map((_, i) => SCHRITTE.slice(0, i).reduce((n, x) => n + x.abschnitte.length, 0));
+export const ABSCHNITTE = SCHRITTE.flatMap((x, i) => ALLE_PFEILER.flatMap((pfeiler) => x.abschnitte.map((a, k) => ({
+  nr: NUMMER[i] + k + 1, name: istHinten(pfeiler) ? andersherum(a.name) : a.name, pfeiler,
+  von: x.ab + pfeiler * x.je + a.von, bis: x.ab + pfeiler * x.je + a.bis, davor: x.davor + a.von, voll: x.davor + a.bis, praemie: GELD.praemien[NUMMER[i] + k],
+}))));

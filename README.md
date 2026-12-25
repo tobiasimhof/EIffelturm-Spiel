@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.31.0 vom 25.12.2026 |
-| **Letzter Schritt** | v0.31.0: Brücken entstehen sofort, auch direkt neben dem anderen Band. Geht es nicht, steht der Grund da. |
-| **Nächster Schritt** | An allen vier Pfeilern gleichzeitig weiterbauen: v0.32.0 (erste Etage), dann v0.33.0 (bis zur zweiten Etage). Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), Tobias' OK ist da. Danach v0.34.0 (Aufzug), dafür läuft noch „Grill Me“. |
+| **Aktuelle Version** | v0.32.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.32.0: An allen vier Pfeilern gleichzeitig entsteht die erste Etage, danach läuft man oben von Pfeiler zu Pfeiler. |
+| **Nächster Schritt** | v0.33.0: an allen vier Pfeilern gleichzeitig weiter bis zur zweiten Etage. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), Tobias' OK ist da. Danach v0.34.0 (Aufzug), dafür läuft noch „Grill Me“. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -20,7 +20,7 @@
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
-3. **Vier Pfeiler (v0.25.0):** Tobias hat alle vier fertig. Bleibt es am Tablet flüssig?
+3. **Erste Etage (v0.32.0):** Findet man sich mit vier Baustellen zugleich zurecht? Bleibt es am Tablet flüssig?
 4. **Weitere Öfen (v0.26.0) und Bandbrücken (v0.31.0):** Mit zwei Öfen klappt es gut. Lassen sich auch drei und vier gut anschließen? Lohnt sich jeder neue Ofen spürbar? Bleibt es am Tablet flüssig, wenn alles steht? Kommt die Brücke jetzt gleich beim ersten Versuch?
 5. **Kran:** Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben? Sind 4 und später 8 Kräne genug?
 6. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?

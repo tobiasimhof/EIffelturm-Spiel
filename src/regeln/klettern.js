@@ -2,13 +2,13 @@
 //
 // figur.y ist, wie hoch man steht. figur.luft gibt es nur in der Luft: { vy: Tempo nach oben, ab: dort sprang man ab }
 
-import { GERUEST, HEUHAUFEN, darueber } from '../daten/geruest.js';
+import { ETAGENBODEN, GERUEST, HEUHAUFEN, darueber } from '../daten/geruest.js';
 import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
-import { bauplatz, gebautBis, istGesetzt } from './turmbau.js';
+import { bauplatz, istGesetzt, jePfeiler } from './turmbau.js';
 
 const KOPF = 1; // so viel Platz braucht man über den Füßen
 const RAND = 0.1; // so weit darf man über einer Kante stehen
@@ -19,7 +19,8 @@ const FUSS_HOCH = 0.08; // so hoch müssen die Füße sein, um auf etwas Niedrig
 
 // Der Steinsockel hat drei Stufen
 const STUFEN = SOCKEL.flatMap((s) => [[1.7, 0.3], [1.45, 0.48], [1.2, 0.6]].map(([b, y]) => ({ x1: s.x - b / 2, x2: s.x + b / 2, z1: s.z - b / 2, z2: s.z + b / 2, y })));
-const SEILE = GERUEST.map((e) => e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y })));
+const HOLZ = [...GERUEST.slice(1), ...ETAGENBODEN]; // alle Stege und der Boden der Etage
+const SEILE = new Map(HOLZ.map((e) => [e, e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y }))]));
 
 // Alle Träger, die flach genug liegen, nach Kacheln von 1 × 1 sortiert
 const KACHELN = new Map(), kachel = (x, z) => Math.floor(x) * 1000 + Math.floor(z);
@@ -33,7 +34,15 @@ TURMTEILE.forEach(({ von: a, bis: b }, nr) => {
   }
 });
 
-export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && gebautBis(s, GERUEST[nr].pfeiler) >= GERUEST[nr].ab;
+export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && jePfeiler(s)[GERUEST[nr].pfeiler] >= GERUEST[nr].ab;
+// Alles aus Holz, was gerade steht. Ändert sich nur, wenn ein Träger dazukommt
+const gemerkt = new WeakMap();
+export function holz(s) {
+  const je = jePfeiler(s);
+  let alt = gemerkt.get(s);
+  if (alt?.je !== je) gemerkt.set(s, alt = { je, da: HOLZ.filter((e) => je[e.pfeiler] >= e.ab && !e.bis?.some((b) => je[b.pfeiler] >= b.ab)) });
+  return alt.da;
+}
 const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
 function aufTreppe(t, x, z) {
   if (!darin(t, x, z, 0)) return null;
@@ -47,11 +56,10 @@ function jedeHoehe(s, x, z, ruf) {
   for (const f of STUFEN) if (darin(f, x, z)) ruf(f.y);
   for (const b of s.bauten) if (b.art === 'form') { const { b: lang, t: kurz, h } = BAUARTEN.form, quer = b.dreh % 2; if (Math.abs(x - b.x) < (quer ? kurz : lang) / 2 + FORM_RAND && Math.abs(z - b.z) < (quer ? lang : kurz) / 2 + FORM_RAND) ruf(h); }
   for (const h of HEUHAUFEN) { const d = Math.hypot(x - h.x, z - h.z) / h.r; if (d < 1) ruf(h.h * (1 - d * d), true); }
-  for (const e of GERUEST) {
-    if (!stehtEbene(s, e.nr)) continue;
+  for (const e of holz(s)) {
     for (const f of e.flaechen) if (darin(f, x, z)) ruf(f.y);
     for (const f of e.bretter) if (darin(f, x, z)) ruf(f.y);
-    const t = aufTreppe(e.treppe, x, z);
+    const t = e.treppe && aufTreppe(e.treppe, x, z);
     if (t !== null) ruf(t);
   }
   for (const nr of KACHELN.get(kachel(x, z)) ?? []) {
@@ -69,12 +77,12 @@ export function grund(s, x, z, bis) {
 // Ein Brett, ein Steg oder eine Treppe auf Höhe von Bauch oder Kopf
 function stoesstAn(s, x, z, y) {
   const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
-  return GERUEST.some((e) => stehtEbene(s, e.nr) && (e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || zu(aufTreppe(e.treppe, x, z) ?? NaN)));
+  return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || (e.treppe && zu(aufTreppe(e.treppe, x, z) ?? NaN)));
 }
 // Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen
 function imWeg(s, y, hindernisse) {
   const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && ((o.art !== 'stein' && o.art !== 'form') || y < FUSS_HOCH)));
-  for (const e of GERUEST) if (stehtEbene(s, e.nr)) for (const o of SEILE[e.nr]) if (y > o.y - 0.3 && y < o.y + SEIL) aus.push(o);
+  for (const e of holz(s)) for (const o of SEILE.get(e)) if (y > o.y - 0.3 && y < o.y + SEIL) aus.push(o);
   return aus;
 }
 

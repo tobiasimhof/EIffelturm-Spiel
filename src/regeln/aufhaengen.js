@@ -3,8 +3,8 @@
 // Was oben hängt, hat eine Ebene (ebene, siehe geruest.js). Fehlt sie, steht es am Boden. Die freien Strecken stehen in geruest.js.
 
 import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
-import { GERUEST, amSteg } from '../daten/geruest.js';
-import { ebeneVon, stehtEbene } from './klettern.js';
+import { ETAGENBODEN, GERUEST, amSteg } from '../daten/geruest.js';
+import { ebeneVon, holz, stehtEbene } from './klettern.js';
 
 const LUECKE = 0.1, RAND = 0.03;
 export const kannHaengen = (art) => AM_STEG.includes(art);
@@ -45,9 +45,9 @@ export function warumNichtOben(s, a, andere) {
 
 // Ist über dieser Stelle der Himmel frei, von der Höhe „von“ bis „bis“? Dann kommt ein Kranseil durch
 const ueber = (x, z, rand) => (f) => x > f.x1 - rand && x < f.x2 + rand && z > f.z1 - rand && z < f.z2 + rand;
-export const obenFrei = (s, x, z, von, bis, rand = 0.3) => !GERUEST.some((e) => stehtEbene(s, e.nr) && e.y > von + 0.1 && e.y < bis && e.flaechen.some(ueber(x, z, rand)));
+export const obenFrei = (s, x, z, von, bis, rand = 0.3) => !holz(s).some((e) => e.y > von + 0.1 && e.y < bis && e.flaechen.some(ueber(x, z, rand)));
 // Hier wächst der Turm noch darüber: kein Platz für einen Mast. oben: was schon am Steg hängt
-export const mastGeht = (x, z, oben) => !GERUEST.some((e) => e.flaechen.some(ueber(x, z, 0.45))) && !oben.some((o) => imKasten({ x, z, ...MAST }, o, 0));
+export const mastGeht = (x, z, oben) => ![...GERUEST, ...ETAGENBODEN].some((e) => e.flaechen.some(ueber(x, z, 0.45))) && !oben.some((o) => imKasten({ x, z, ...MAST }, o, 0));
 
 // Auf welchem Steg steht man gerade fest? 0: am Boden, auf einer Treppe oder in der Luft
 export function stegHier(s) {

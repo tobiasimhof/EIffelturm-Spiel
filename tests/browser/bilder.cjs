@@ -34,7 +34,7 @@ const LEUTE = {
 };
 // Diese Arbeiter streiken gerade
 const streik = (wer, mehr = {}) => ({ streik: { an: true, anteil: 1, wahl: 0, naechster: 15 }, arbeiter: LEUTE.arbeiter.map((a) => (wer.includes(a.id) ? { ...a, streik: 'an' } : a)), ...mehr });
-const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -14.25]; // Vorderkante der Stege
+const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -13.8]; // Vorderkante der Stege
 const oben = (id, ebene, x, traeger = 0) => ({ ...sammel(id, x, AUSSEN[ebene] + 0.48, traeger), ebene });
 const kran = (id, x, z, hub = null) => ({ id, art: 'kran', x, z, dreh: 0, wartet: 0, hand: hub ? 'traeger' : null, menge: hub ? 10 : 0, hub: hub && { zurueck: false, ...hub } });
 const reihe = (n, zustand = 'fertig') => Array.from({ length: n }, (_, i) => f(i + 1, i < 3 ? -0.9 : 0.5, -1.2 - (i % 3), zustand, zustand === 'kuehlt' ? 3 : 0));
@@ -269,6 +269,12 @@ const BILDER = {
     werkOfen(50, -7.25, 5.25, 1, { schmilzt: 8, rest: 5 }), werkOfen(51, 9.25, 2.25, 0, { schmilzt: 8, rest: 7 }), werkWalze(52, 19.75, -9.5, 0, { bloecke: 2, lauf: 0.5 }), werkWalze(53, 19.75, -13.5, 0, { bloecke: 2, lauf: 0.2 }),
     ...Array.from({ length: 15 }, (_, i) => f(60 + i, 5 + (i % 5) * 1.6, 5.2 + Math.floor(i / 5) * 0.75, i % 2 ? 'kuehlt' : 'fertig', 3)), ...Array.from({ length: 21 }, (_, i) => arm(80 + i, 16 + (i % 7), -4 - Math.floor(i / 7) * 1.5)), ...Array.from({ length: 8 }, (_, i) => kran(110 + i, 24 + (i % 4) * 2.5, -6 - Math.floor(i / 4) * 4, { nach: 31, t: i }))] },
   'halle-kaufen': { hin: 'werkzeuge', figur: { x: 7, z: 0.4 }, platziert: 1500, automatik: true, gekauft: KRAN, geld: 900, bauten: VIELE, taste: 'e', ware: 'noch-ein-ofen' },
+  'etage-anfang': { hin: [16, 18.2, -17], figur: { x: 9.4, y: 18.43, z: -14.4 }, platziert: 6000, jePfeiler: [1500, 1500, 1500, 1500], bauten: VIELE, hand: { art: 'traeger', menge: 4 }, zahlen: true },
+  'etage-feld': { hin: [16.5, 17.6, -17], figur: { x: 13.6, y: 18.43, z: -14.6 }, platziert: 6321, jePfeiler: [1616, 1505, 1650, 1550], bauten: VIELE, hand: { art: 'traeger', menge: 4 }, zahlen: true },
+  'etage-bohlen': { hin: [24, 18.5, -18], figur: { x: 14, y: 18.43, z: -17 }, platziert: 6500, jePfeiler: [1750, 1610, 1640, 1500], bauten: VIELE },
+  'etage-fertig': { hin: [27, 18, -34], figur: { x: 8, y: 18.43, z: -15 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
+  'etage-unten': { hin: [18.6, 16, -26], figur: { x: 18.6, z: -4 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
+  'etage-weit': { hin: [18.6, 9, -26], figur: { x: 20, z: 6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 

@@ -1,7 +1,7 @@
 // Der Turm: Sockel, eingebaute Träger und die weiße Struktur des aktuellen Abschnitts
 
 import * as THREE from 'three';
-import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../daten/turm.js';
+import { ABSCHNITTE, SCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../daten/turm.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
 import { SOCKEL } from '../daten/baustelle.js';
 import { kasten, modell, stoffEisen, stoffTurm } from './formen.js';
@@ -26,8 +26,10 @@ export function baueTurm(traegerGeo) {
 
   // In Scheiben übereinander: Was darunter oder darüber aus dem Bild ist, wird nicht gezeichnet
   const m = new THREE.Matrix4(), lage = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE))), anzahl = Math.max(...lage) + 1;
-  const scheibeVon = lage.map((l, nr) => l + pfeilerVon(nr) * anzahl); // jeder Pfeiler für sich
-  const scheiben = Array.from({ length: Math.max(...scheibeVon) + 1 }, (_, i) => {
+  // Jeder Pfeiler für sich, und die Etage auch
+  const scheibeNr = lage.map((l, nr) => l + (pfeilerVon(nr) + SCHRITTE.findLastIndex((x) => nr >= x.ab) * 4) * anzahl), belegt = [...new Set(scheibeNr)];
+  const scheibeVon = scheibeNr.map((nr) => belegt.indexOf(nr));
+  const scheiben = belegt.map((_, i) => {
     const teile = TURMTEILE.filter((_t, nr) => scheibeVon[nr] === i), o = new THREE.InstancedMesh(einfach, stoffTurm, teile.length);
     o.castShadow = o.receiveShadow = true;
     // Zum Messen einmal alle eintragen. Danach bekommt jedes Teil den nächsten freien Platz, sobald es sitzt
@@ -42,8 +44,8 @@ export function baueTurm(traegerGeo) {
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
   const umriss = new THREE.Mesh(einfach, umrissStoff);
   umriss.matrixAutoUpdate = false;
-  // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt. Hinten baut man an zwei Pfeilern zugleich
-  const groesster = 2 * Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
+  // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt. Oben baut man an vier Pfeilern zugleich
+  const groesster = 4 * Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
   const vorschauStoff = new THREE.MeshBasicMaterial({ color: '#fff8e8', transparent: true, opacity: 0.2, depthWrite: false });
   const vorschau = new THREE.InstancedMesh(einfach, vorschauStoff, groesster);
   // Ein fertiger Abschnitt leuchtet kurz golden auf
@@ -79,9 +81,9 @@ export function baueTurm(traegerGeo) {
     for (let i = 0; i < TURMTEILE.length && drin < s.platziert; i++) if (istGesetzt(s, i)) sitzt(i);
     for (const o of scheiben) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.needsUpdate = true; }
   }
-  // Meistens ist es ein Abschnitt, hinten können es auch zwei auf einmal sein
+  // Meistens ist es ein Abschnitt, es können aber auch mehrere auf einmal sein
   function feiere(fertige, geschafft) {
-    fuelle(glanz, fertige.slice(0, 2).flatMap((a) => Array.from({ length: a.bis - a.von }, (_, i) => a.von + i)), 1.25);
+    fuelle(glanz, fertige.slice(0, 4).flatMap((a) => Array.from({ length: a.bis - a.von }, (_, i) => a.von + i)), 1.25);
     leuchtet = LEUCHTET;
     for (const a of fertige) geschafft(Array.from({ length: 16 }, (_, i) => new THREE.Vector3(...TURMTEILE[a.von + Math.floor(((i + 0.5) / 16) * (a.bis - a.von))].bis)));
   }

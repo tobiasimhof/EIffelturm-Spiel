@@ -14,8 +14,8 @@ import { inhaltVon } from './werke.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
 import { bauplatz, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
-import { GERUEST } from '../daten/geruest.js';
-import { ALLE_PFEILER, JE_PFEILER, TURMTEILE } from '../daten/turm.js';
+import { EBENEN, GERUEST } from '../daten/geruest.js';
+import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
@@ -60,7 +60,7 @@ function lesBand(b, id, g) {
 const lesOfen = (o) => ({ erz: ganz(o?.erz), kohle: ganz(o?.kohle), fluessig: ganz(o?.fluessig, 99), schmilzt: ganz(o?.schmilzt, 99), rest: zahl(o?.rest, 0, 60, 0), dauer: zahl(o?.dauer, 1, 60, 5) });
 const lesWalzwerk = (w) => ({ bloecke: ganz(w?.bloecke), traeger: ganz(w?.traeger), lauf: 0 });
 
-function lesBaute(b, id, g) {
+function lesBaute(b, id, g, fassung) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
   const aus = { id, art: b.art, x: zahl(b.x, g.x1, g.x2, NaN), z: zahl(b.z, g.z1, g.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
@@ -71,7 +71,8 @@ function lesBaute(b, id, g) {
   // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
   if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
     const p = stelleAmSteg(b.ebene, b.art, aus.x, aus.z);
-    Object.assign(aus, p?.d < 0.05 ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
+    // Bis v0.31.0 war der oberste Steg vorn und links schmaler. Was dort hing, rückt mit nach außen
+    Object.assign(aus, p?.d < (fassung >= 20 || b.ebene % EBENEN ? 0.05 : 0.6) ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
   }
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
   if (b.weg === true && !(Number.isFinite(b.x) && Number.isFinite(b.z))) aus.weg = true; // selbst ins Lager gelegt
@@ -116,8 +117,9 @@ export function entpacke(text) {
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
   // Die hinteren Pfeiler gibt es erst, wenn die vorderen stehen. Sonst (und bis v0.24.1) sitzt alles der Reihe nach
-  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], JE_PFEILER));
-  if (je[0] === JE_PFEILER && je[1] === JE_PFEILER) s.jePfeiler = je;
+  // Und einen neuen Schritt erst, wenn alle vier mit dem alten fertig sind
+  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], GANZ)), wenig = Math.min(...je);
+  if (je[0] >= JE_PFEILER && je[1] >= JE_PFEILER && SCHRITTE.every((x) => wenig >= x.davor || je.every((n) => n <= x.davor))) s.jePfeiler = je;
   jePfeiler(s);
   s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
   gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
@@ -137,7 +139,7 @@ export function entpacke(text) {
   s.ofen = lesOfen(roh.ofen);
   s.walzwerk = lesWalzwerk(roh.walzwerk);
   let id = 1;
-  const platz = bauplatz(s), neueNr = new Map(), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => { neueNr.set(b?.id, id); return lesBaute(b, id++, platz); }).filter(Boolean);
+  const platz = bauplatz(s), neueNr = new Map(), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => { neueNr.set(b?.id, id); return lesBaute(b, id++, platz, roh.fassung); }).filter(Boolean);
   const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
@@ -172,6 +174,8 @@ export function entpacke(text) {
   pruefeArbeiter(s);
   s.ereignisse.length = 0;
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
+  // Bis v0.31.0 war hier Schluss
+  if (!(roh.fassung >= 20) && jePfeiler(s).every((n) => n === JE_PFEILER)) s.ereignisse.push({ typ: 'neu-oben' });
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),
