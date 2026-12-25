@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.20.0 und Fragerunde zu Pfeiler 2 und Arbeitern
+
+- **v0.20.0:** Das Bauen läuft viel besser, und alles ist wieder flüssig. Ohne den Bohlenweg lassen sich die Bänder viel sauberer legen. Das Einrasten am Förderband war eine gute Entscheidung.
+- **Ablauf, wie Tobias ihn sich vorstellt:** erst alles von Hand, dann teilweise automatisch, am Ende des ersten Pfeilers ganz automatisch und ohne Arbeiter. Man soll denken, man habe mehr Eisen, als man verbauen kann. Dann kommt der zweite Pfeiler, das Eisen wird wieder knapp, und erst Arbeiter bringen die Fabrik wieder auf Tempo.
+- **Arbeiter:** jede Maschine einen eigenen, verschiedene Berufe und Seltenheiten, Ausbildung mit Stufen. Sie sollen als kleine Zwerge an ihrer Maschine stehen, und man setzt sie selbst ein.
+- **Streik:** kommt gleich mit, dazu ein Löschwagen der Polizei am Eingang.
+- Tobias lässt den ersten Pfeiler absichtlich unfertig, um den Übergang direkt zu erleben. Kleinigkeiten werden nach dem Testen angepasst.
+
+**Daraus wurde:** Entscheidungen Nr. 167 bis 177, Plan für v0.21.0 bis v0.24.0. Tobias hat das endgültige OK gegeben.
+
 ## 25.12.2026 – zum Plan für v0.20.0
 
 - Der Plan für v0.20.0 passt und darf direkt live gehen.

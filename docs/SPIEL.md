@@ -229,17 +229,13 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 
 ## Nach dem ersten Pfeiler
 
-**Richtung steht, Einzelheiten offen.** Der zweite Pfeiler selbst ist noch nicht im Spiel.
+**Geplant für v0.21.0 bis v0.24.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177).
 
-1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
-2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
-   **Idee von Tobias dazu:** An den anderen Pfeilern gibt es deshalb keinen Ofen zu kaufen. Das Geld fließt in Arbeiter und neue Stationen. Das wäre das Ventil dafür, dass man am Ende des ersten Pfeilers zu viel Geld hat.
-3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler gibt es sie schon.
-4. Ein **Kran** hebt sie auf die gewünschte Höhe zu einer zweiten Sammelstation. Am ersten Pfeiler gibt es ihn schon.
-5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
-6. Dafür lohnen sich **Tempo** und **Sprungkraft** (schneller oben) und **Stärke** (mehr Träger auf einmal). Alle drei trainiert man im Park.
-
-Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte mit der ersten Etage)? Was übernehmen später Arbeiter? Idee von Tobias: Wenn sich die vier Pfeiler verbinden, vielleicht ein **Aufzug in der Mitte**.
+1. Ist der erste Pfeiler fertig, fällt rechts der Zaun. Der ganze Streifen bis zum rechten Fundament wird frei zum Bauen, ein Weg führt hinüber.
+2. Der zweite Pfeiler hat wieder 1.500 Teile, eine eigene Treppe, Sammelstationen und Kräne. Ofen und Haufen bleiben im Anfangsgebiet, alles andere darf überall stehen.
+3. Gleichzeitig öffnet der **Händler für Arbeiter**. Arbeiter sind ab dann der einzige Weg zu mehr Tempo.
+4. Ist auch der zweite fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
+5. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 
