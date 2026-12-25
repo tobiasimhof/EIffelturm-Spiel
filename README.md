@@ -8,17 +8,17 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.18.1 vom 25.12.2026 |
-| **Letzter Schritt** | v0.18.1: Rückmeldung zu v0.15.0 bis v0.18.0 und Plan für die nächsten zwei Versionen (nur Doku). |
-| **Nächster Schritt** | v0.18.2: vier Fehler beheben. Danach v0.19.0: Rinne und Band auswählen, Rinne verzweigen, mit Esc fertig. **Beides wartet auf Tobias' OK.** Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.19.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.19.0: Greifarme nehmen alles im Umkreis, Gießrinne verzweigt sich, Band oder Rinne auswählen, Esc beendet das Bauen, über Formen springen. |
+| **Nächster Schritt** | Tobias testet v0.19.0. Danach zusammen auswählen, zum Beispiel den Händler mit den Arbeitern. Die Auswahl steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
-2. **Gießrinne:** Sie lässt sich noch nicht verzweigen, und Rinne oder Band lässt sich nicht auswählen. Der Plan dafür ist v0.19.0.
+2. **Neu in v0.19.0:** Findet man das Abzweigen der Gießrinne sofort? Passt der Umkreis der Greifarme? Beendet Esc am Tablet auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
 4. **Sammelstation (neu in v0.16.0):** Der Pfeiler dauert jetzt länger, weil nichts mehr von allein eingebaut wird. Fühlt sich das gut an, oder soll Stärke über 5 hinausgehen? Mit dem Kran ist es wieder deutlich schneller.
 5. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.

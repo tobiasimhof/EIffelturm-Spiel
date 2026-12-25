@@ -4,19 +4,27 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.18.0 sind fertig, v0.18.2 und v0.19.0 sind geplant und warten auf Tobias' OK.** Die Reihenfolge ist mit „Grill Me“ geklärt (Entscheidungen Nr. 111 bis 128). v0.14.0 und v0.15.0 kamen nach Tobias' Rückmeldungen dazwischen.
+**Stand: v0.8.0 bis v0.19.0 sind fertig.** v0.18.2 und v0.19.0 sind auf Tobias' Wunsch zusammen als v0.19.0 erschienen. Was als Nächstes kommt, ist noch nicht entschieden.
 
-1. **v0.18.2 – Fehler beheben**
-   - Doppelte Greifer nehmen zwischen zwei Formen aus beiden einen Block, sobald beide fertig sind. Ist nur eine fertig, nimmt der Greifarm wie bisher diese.
-   - Über Formen kann man springen und darauf stehen, schon mit Sprungkraft 1.
-   - Die Gießrinne bekommt überall Ziegel.
-   - Reicht der Kran nicht hoch genug, steht dabei, welches Upgrade fehlt.
-2. **v0.19.0 – Bauen leichter**
-   - B öffnet das Bauen. Unten im Bild stehen dann Förderband und Gießrinne zur Auswahl, B wechselt dazwischen, der Stift tippt darauf.
-   - Eine Gießrinne lässt sich an jeder Stelle verzweigen, in alle Richtungen. Das Eisen verteilt sich auf alle Formen.
-   - Esc beendet das Bauen und bricht das Hinstellen ab, statt das Menü zu öffnen. Für den Stift bleibt ein Knopf „Fertig“. Am PC löst der Browser mit Esc immer auch die Maus, dort braucht es danach einen Klick ins Bild.
+**Zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
 
-**Danach zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+## v0.19.0 – Bauen leichter (25.12.2026)
+
+**Plan (Entscheidungen Nr. 156 bis 160):** Die Fehler aus v0.18.1 beheben und das Bauen von Bändern und Rinnen einfacher machen, beides in einem Schritt. Beim Greifarm hat Tobias den Plan geändert: Er soll von Anfang an im Umkreis nehmen, Verbesserungen machen ihn nur schneller.
+
+**Was** ([Bild](entwuerfe/v0.19.0-bauen-leichter.jpg))
+- **Greifarm:** nimmt reihum alles im Kreis von 1,3 Einheiten, vom ersten an. Beim Hinstellen zeigt ein weißer Kreis die Reichweite, und es steht dabei, was er nimmt, zum Beispiel „Blöcke aus 3 Formen“. Aus „Doppelte Greifer“ wird „Dampfgreifer“: gleicher Preis, noch einmal doppelt so schnell. Wer es schon gekauft hat, behält es.
+- **Gießrinne verzweigen:** Auf ein beliebiges Stück zeigen, klicken, in eine andere Richtung weiterlegen. Das Eisen läuft in alle Äste. Die Rinne hat jetzt überall Ziegel.
+- **Band oder Rinne wählen:** B öffnet das Bauen, unten stehen beide zur Wahl, B wechselt, der Stift tippt darauf.
+- **Esc, Enter oder „Fertig“** beenden das Bauen. Beim Hinstellen bricht Esc ab. Erst wenn man nichts baut, öffnet Esc das Menü.
+- **Springen:** Über Formen kommt man mit jeder Sprungkraft und kann darauf stehen. Zu Fuß halten sie weiter auf.
+- **Kran:** Hängt eine Station zu hoch, nennt das Schild das passende Upgrade.
+
+**Nebenbei behoben:** Setzt der Stift auf und zieht sofort weiter, fängt das Band jetzt dort an, wo er aufgesetzt hat. Vorher zählte die Stelle, an der er einen Moment später war.
+
+**Folge:** Die Zeiten bleiben fast gleich: Pfeiler beim Bot nach 2,2 Stunden, am Ende 2,3 statt 2,2 Sekunden je Träger.
+
+**Geprüft:** 90 Regel-Tests, davon 4 neue (Rinne mit Ästen, Bauen wechseln und neu ansetzen, Greifarm reihum, auf und über eine Form springen). Alle elf Browser-Läufe. Neu darin: auswählen und abzweigen mit Maus und Stift, Esc beim Legen, beim Hinstellen und im Menü, Sprung über eine Form. Bilder angesehen. Nicht prüfbar war, ob Esc am Tablet zugleich das Vollbild beendet.
 
 ## v0.18.1 – Rückmeldung zu v0.15.0 bis v0.18.0 und Plan (25.12.2026, nur Doku)
 

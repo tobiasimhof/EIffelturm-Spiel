@@ -44,9 +44,9 @@ export function imBlick(figur, stationen, strahl) {
 }
 
 // Die Stelle am Boden, auf die man schaut, höchstens so weit weg. Steht etwas davor, dann kurz davor
-export function bodenpunkt(strahl, weit, hindernisse = []) {
+export function bodenpunkt(strahl, weit, hindernisse = [], hoch = 0) {
   const flach = Math.hypot(strahl.rx, strahl.rz) || 1e-6;
-  let t = strahl.ry < -1e-3 ? Math.min(-strahl.y / strahl.ry, weit / flach) : weit / flach;
+  let t = strahl.ry < -1e-3 ? Math.min((hoch - strahl.y) / strahl.ry, weit / flach) : weit / flach;
   for (const o of hindernisse) t = Math.min(t, Math.max(0, trifft(strahl, o) - 0.12 / flach));
   return [strahl.x + strahl.rx * t, strahl.z + strahl.rz * t];
 }

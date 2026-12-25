@@ -4,11 +4,11 @@ import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchrit
 import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
-import { kaufe } from './regeln/ausbau.js';
+import { darfRinne, kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
 import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
-import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, nimmZurueck, setzeAnfang } from './regeln/transport.js';
+import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
@@ -45,8 +45,8 @@ const welt = await baueWelt(leinwand, {
   },
 });
 const eingabe = baueEingabe(leinwand, {
-  aufMenue: () => ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), springen: el('springen') },
+  aufMenue: menueTaste, aufEsc: () => beendeBauen() || menueTaste(),
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), wechseln: el('wahl'), nimmBand: el('wahl-band'), nimmRinne: el('wahl-rinne'), fertig: el('fertig'), springen: el('springen') },
 });
 const handel = baueHandel({
   zu: weiter, angesehen: () => klang.spiele('klick'),
@@ -68,6 +68,7 @@ const menue = baueMenue(einst, {
 function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
+function menueTaste() { ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(); }
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   sammleKaeufe();
@@ -152,15 +153,26 @@ function gemeint(haelt) {
   return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
 }
 
+// Auf welche Gießrinne zeigt man? Sie ist so hoch, dass man den Boden dahinter nicht sieht: Es zählt das erste Stück, das der Blick von oben nach unten trifft
+const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0];
+function rinneBei(x, y, weit, hindernisse) {
+  if (!s.baender.some((b) => b.rinne)) return null;
+  for (const hoch of RINNE_HOEHEN) {
+    const ort = kamera.boden(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0);
+    if (hier?.band.rinne) return { ...hier, ort };
+  }
+  return null;
+}
+
 // Was macht die Taste Q gerade? Umstellen kann man alles, was man genau anschaut, auch die großen Anlagen
 function umstellbar() {
-  if (s.bandbau) return { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' };
+  if (s.bandbau) return s.bandbau.von ? { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' } : null;
   if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
   const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
   if (wartet) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
-  const b = genau || oben ? null : bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  const b = genau || oben ? null : rinneBei(0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
   if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
@@ -197,19 +209,37 @@ function bauOrt() {
 // Förderband legen: Jeder Klick legt es bis dorthin, wohin man zeigt, und am Ende geht es gleich weiter.
 // Wer die Taste hält, sieht den Weg und legt beim Loslassen. Am Eingang einer Station ist es von selbst fertig
 const BAND_WEIT = 9; // so weit reicht man von der Figur aus
-let hielt = false, bandZug = null;
+let hielt = false, bandZug = null, zuletztRinne = null;
+// Förderband oder Gießrinne? Schaut man auf den Ofen oder eine Rinne, ist die Rinne gemeint, sonst das, was man zuletzt gebaut hat
+function beginneBauen() {
+  if (!beginneBand(s, true) || !s.bandbau.rinne) return;
+  const rinne = zuletztRinne ?? !s.baender.some((b) => b.rinne), wo = [0, 0, BAND_WEIT, alleHindernisse(s)];
+  if (!rinne && !rinneBei(...wo) && !bandAnfang(s, ...kamera.boden(...wo))) wechsleBand(s, false);
+}
+function waehle(rinne) { if (wechsleBand(s, rinne)) zuletztRinne = s.bandbau.rinne; }
+// Esc oder „Fertig“: hört auf zu bauen. Was man gerade hinstellen wollte, kommt zurück
+function beendeBauen() {
+  if (zustand !== 'spiel' || (!s.bandbau && !s.bau)) return false;
+  if (s.bandbau) s.bandbau = null; else brichBauAb(s);
+  klang.spiele('klick');
+  return true;
+}
 function ziehBand(e, haelt) {
   if (!s.bandbau) { bandZug = null; hielt = haelt; return; }
   const b = s.bandbau, klick = e.klicks.has('tun');
-  // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden
-  const p = kamera.boden(...(e.punkt ? imBild(e.punkt) : [0, 0]), BAND_WEIT, alleHindernisse(s)), darauf = bandHier(s, p, 0)?.band ?? null;
+  // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden. Es zählt, wo er aufsetzt, auch wenn er gleich weiterzieht
+  const stift = e.ansatz ?? e.punkt, wo = [...(stift ? imBild(stift) : [0, 0]), BAND_WEIT, alleHindernisse(s)], rinne = b.rinne ? rinneBei(...wo) : null;
+  const p = rinne?.ort ?? kamera.boden(...wo), darauf = (rinne ?? bandHier(s, p, 0))?.band ?? null;
   if (!b.von && klick) { const anfang = bandAnfang(s, ...p); if (anfang) setzeAnfang(s, anfang); klang.spiele(anfang ? 'klick' : 'nein'); }
-  const zelle = b.von ? (b.band && darauf === b.band ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
-  const id = `${b.von}|${zelle}|${s.umbau}|${s.geld}`;
-  if (bandZug?.id !== id) bandZug = { id, ...(b.von ? bandWeg(s, b.von, zelle, b.band, b.rinne) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
+  // Zeigt man beim Rinnenlegen auf eine andere Rinne oder den Ofen, geht es dort weiter
+  let neu = haelt && !klick ? null : neuerAnfang(s, ...p);
+  if (neu && klick) { setzeAnfang(s, neu); klang.spiele('klick'); neu = null; }
+  const zelle = neu ? neu.zelle : b.von ? (b.band && darauf === b.band ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
+  const id = `${b.rinne}|${b.von}|${zelle}|${!!neu}|${s.umbau}|${s.geld}`;
+  if (bandZug?.id !== id) bandZug = { id, neu: !!neu, ...(b.von && !neu ? bandWeg(s, b.von, zelle, b.band, b.rinne) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
   bandZug.text = bandText(s, zelle, bandZug);
-  bandZug.rinne = b.rinne || (!b.von && bandAnfang(s, ...p)?.rinne);
-  if (b.von && !haelt && (hielt || klick)) {
+  bandZug.rinne = b.rinne;
+  if (b.von && !neu && !haelt && (hielt || klick)) {
     if (bandZug.geht) { legeBand(s, b.von, zelle, !!darauf); bandZug = null; } else if (bandZug.grund !== 'kurz') klang.spiele('nein');
   }
   hielt = haelt;
@@ -230,7 +260,13 @@ function spielzug(dt) {
 
   if (e.klicks.has('umstellen')) stelleUm();
   if (s.figur.y > 1) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
-  if (e.klicks.has('band')) { if (s.bandbau) s.bandbau = null; else beginneBand(s); klang.spiele('klick'); }
+  // B öffnet das Bauen und wechselt dann zwischen Förderband und Gießrinne. Ohne Gießrinne hört man mit B wieder auf
+  if (e.klicks.has('band') && !s.bandbau) { beginneBauen(); klang.spiele('klick'); }
+  else if (s.bandbau) {
+    if (e.klicks.has('fertig') || (e.klicks.has('band') && !darfRinne(s))) beendeBauen();
+    else if (e.klicks.has('band') || e.klicks.has('wechseln')) { waehle(); klang.spiele('klick'); }
+    else if (e.klicks.has('nimmBand') || e.klicks.has('nimmRinne')) { waehle(e.klicks.has('nimmRinne')); klang.spiele('klick'); }
+  }
   eingabe.malen(!!s.bandbau);
   ziehBand(e, eingabe.ist('tun'));
   if (e.klicks.has('frei') && kannEinrasten(s)) { s.freiBauen = !s.freiBauen; klang.spiele('klick'); }

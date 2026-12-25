@@ -41,7 +41,7 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(5.6, -4.4); await t.blicke([4, 0, -2.2]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier am Greifarm anfangen');
-    assert.equal(await text('#band-text'), 'Band fertig');
+    assert.deepEqual([await seite.isVisible('#band'), await seite.isVisible('#wahl'), await text('#fertig')], [false, false, 'EscFertig'], 'ohne Gießrinne gibt es nichts zu wählen');
     const blick = await s(() => window.__spiel.kamera.drehung);
     await knopf('pointerdown');
     await bis(() => !!window.__spiel.stand.bandbau?.von);
@@ -91,7 +91,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => !window.__spiel.stand.hand && window.__spiel.stand.bauten[1].traeger === 5);
 
-    // Stück für Stück mit E: Anfang setzen, umsehen, klicken, weiter klicken. B hört auf
+    // Stück für Stück mit E: Anfang setzen, umsehen, klicken, weiter klicken
     await geheZu(5, 4.5); await t.blicke([5, 0, 2.5]);
     await seite.keyboard.press('b', { delay: 40 });
     await bis(() => document.getElementById('tun-text').textContent === 'Hier anfangen (noch ohne Greifarm)');
@@ -112,6 +112,33 @@ const { starte } = require('./hilfe.cjs');
     assert.equal(await text('#umstellen-text'), 'Letztes Stück zurück');
     await seite.keyboard.press('q', { delay: 40 });
     await bis(() => window.__spiel.stand.baender[1].zellen.length === 5);
+    // Esc hört auf zu bauen und öffnet nicht das Menü. Danach reicht ein Schritt, und die Maus ist wieder gefangen
+    await seite.keyboard.press('Escape');
+    await bis(() => !window.__spiel.stand.bandbau);
+    await seite.waitForTimeout(400);
+    assert.deepEqual(await s(() => [window.__spiel.zustand, window.__spiel.stand.baender[1].zellen.length]), ['spiel', 5]);
+    await seite.keyboard.press('w', { delay: 60 });
+    await bis(() => !!document.pointerLockElement);
+    // Beim Hinstellen kommt mit Esc alles zurück an seinen Platz. Baut man nichts, ist es wieder das Menü
+    const vorher = await s(() => { const b = window.__spiel.stand.bauten[0]; return [b.x, b.z]; });
+    await geheZu(vorher[0], vorher[1] + 1); await t.blicke([vorher[0], 0.2, vorher[1]]);
+    await seite.keyboard.press('q', { delay: 40 });
+    await bis(() => !!window.__spiel.stand.bau);
+    await seite.keyboard.press('Escape');
+    await bis(() => !window.__spiel.stand.bau);
+    await seite.waitForTimeout(400);
+    assert.deepEqual(await s(() => { const g = window.__spiel, b = g.stand.bauten.find((x) => x.art === 'form'); return [g.zustand, b.x, b.z, g.stand.lager.length]; }), ['spiel', ...vorher, 0]);
+    await seite.keyboard.press('Escape');
+    await bis(() => window.__spiel.zustand === 'pause');
+    await seite.click('#weiter');
+    await bis(() => window.__spiel.zustand === 'spiel' && !!document.pointerLockElement);
+    // Am losen Ende geht es weiter
+    await geheZu(5, 4.5); await t.blicke([4, 0, 1.5]);
+    await seite.keyboard.press('b', { delay: 40 });
+    await bis(() => document.getElementById('tun-text').textContent === 'Hier das Band verlängern');
+    await seite.keyboard.press('e', { delay: 40 });
+    await bis(() => !!window.__spiel.stand.bandbau?.von);
+    await seite.waitForTimeout(120);
     // Zum Walzwerk hin dockt es von selbst an und ist fertig
     await s(() => { window.__spiel.stand.geld = 40; });
     await geheZu(1, 1.6); await t.blicke('walzwerk');
@@ -136,7 +163,7 @@ const { starte } = require('./hilfe.cjs');
     await bis((g) => window.__spiel.stand.baender.length === 1 && window.__spiel.stand.geld === g, geld + n);
     await seite.keyboard.press('Escape'); await seite.waitForTimeout(300);
     await t.oeffne();
-    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert, x.bauten[1].traeger]; }), [1, geld + n, 3, 1, 5]);
+    assert.deepEqual(await s(() => { const x = window.__spiel.stand; return [x.baender.length, x.geld, x.bauten.length, x.platziert, x.bauten.find((b) => b.art === 'sammel').traeger]; }), [1, geld + n, 3, 1, 5]);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Förderband ziehen');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Förderband', e, await seite.evaluate(() => JSON.stringify([window.__spiel?.band(), document.getElementById('tun-text').textContent, window.__spiel?.stand])).catch(() => '')); await t.foto('band-fehler'); }

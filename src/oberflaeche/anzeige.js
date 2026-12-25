@@ -123,8 +123,13 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge)));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau);
-      setze('band-text', zug ? (zug.rinne ? 'Rinne fertig' : 'Band fertig') : darfRinne(s) ? 'Band oder Rinne' : 'Förderband ziehen');
+      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug);
+      setze('band-text', darfRinne(s) ? 'Band oder Rinne' : 'Förderband');
+      zeige('bauen', !!zug);
+      if (zug) {
+        zeige('wahl', darfRinne(s));
+        if (alt.rinne !== zug.rinne) { alt.rinne = zug.rinne; el('wahl-rinne').classList.toggle('an', zug.rinne); el('wahl-band').classList.toggle('an', !zug.rinne); }
+      }
       zeige('drehen', kannDrehen(s));
       zeige('frei', kannEinrasten(s));
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');

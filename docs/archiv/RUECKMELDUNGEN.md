@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.18.1 (Plan)
+
+- **Greifer:** Sie sollen von Anfang an in einem bestimmten Umkreis nehmen können. Mit zwei Formen und einem Greifer am Anfang ist das befriedigender. Upgrades sollen sie nur schneller machen.
+- **Springen** über Formen ist sinnvoll.
+- **Gießrinne:** Nach einer Strecke nach links ließ sich keine mehr nach rechts bauen. Sie soll in zwei oder mehr Richtungen laufen können.
+- **Riesenmast:** war nur übersehen.
+- v0.18.2 und v0.19.0 dürfen zusammen als ein Schritt direkt live gehen.
+
+**Umgesetzt** in v0.19.0.
+
 ## 25.12.2026 – zu v0.14.1 bis v0.18.0
 
 - Das Rauschen beim Laufen ist weg. Alles sieht flüssig aus und fühlt sich so an.

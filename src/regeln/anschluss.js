@@ -65,11 +65,12 @@ export function anschluesse(s, ort = null) {
     }
   };
   if (s.bau) { if (s.bau.baute.art === 'greifarm') ausgaenge(); eingaenge(Object.keys(NAME)); return aus; }
-  if (s.bandbau.rinne) return [];
-  if (!s.bandbau.von) {
+  if (s.bandbau.rinne) {
     // Vorn am Ofen beginnt die Gießrinne
-    if (darfRinne(s)) for (const a of anlage(s, 'ofen').rinne.slice(0, 1)) if (frei({ x: a.zelle[0], z: a.zelle[1] })) aus.push(heraus({ x: a.zelle[0], z: a.zelle[1], dx: a.n[0], dz: a.n[1] }, 'Flüssiges Eisen: Rinne hier anfangen'));
-    const mitRinne = aus.length;
+    const a = !s.bandbau.von && anlage(s, 'ofen').rinne.find(({ zelle: [x, z] }) => frei({ x, z }));
+    return a ? [heraus({ x: a.zelle[0], z: a.zelle[1], dx: a.n[0], dz: a.n[1] }, 'Rinne hier anfangen')] : [];
+  }
+  if (!s.bandbau.von) {
     // Ein Greifarm ohne Band: Genau dort geht es los
     for (const arm of s.bauten.filter((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length)) {
       const art = GIBT[quellenBei(s, arm.x, arm.z)[0]?.art], ziel = art && alle.find((o) => NIMMT[o.art]?.includes(art));
@@ -77,7 +78,7 @@ export function anschluesse(s, ort = null) {
       const w = Math.atan2(ziel.x - arm.x, ziel.z - arm.z), dx = Math.sin(w), dz = Math.cos(w), c = bandZelle(s, arm.x + dx * 0.6, arm.z + dz * 0.6);
       if (c && armBei(s, c)) aus.push(heraus({ x: c[0], z: c[1], dx, dz }, 'Band hier anfangen'));
     }
-    if (aus.length === mitRinne) ausgaenge();
+    if (!aus.length) ausgaenge();
     return aus;
   }
   // Beim Ziehen zählt nur noch, wo das ankommen kann, was der Greifarm am Anfang nimmt

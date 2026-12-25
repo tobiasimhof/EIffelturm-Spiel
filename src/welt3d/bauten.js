@@ -2,11 +2,11 @@
 
 import * as THREE from 'three';
 import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
-import { ANFANG } from '../daten/werte.js';
+import { ANFANG, GREIFARM } from '../daten/werte.js';
 import { GERUEST } from '../daten/geruest.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hakenVon } from '../regeln/kran.js';
-import { wegeVonArm } from '../regeln/transport.js';
+import { schwenktZu } from '../regeln/transport.js';
 import { greifarm } from './baender.js';
 import { kasten, modell } from './formen.js';
 import { buehne, kran } from './kran.js';
@@ -86,7 +86,7 @@ export function baueBauten(waren, anlagen) {
   const gruppe = new THREE.Group(), steht = new Map();
   const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger), kran: () => kran(waren.traeger) };
   // Was ein Modell außer der Baute noch wissen muss
-  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? wegeVonArm(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : undefined);
+  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? schwenktZu(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : undefined);
   // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
   const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
@@ -110,6 +110,14 @@ export function baueBauten(waren, anlagen) {
   let stand = null;
   // Hilfslinien am Boden: woran sich eine Form beim Hinstellen ausrichtet
   const linien = [0, 1].map(() => { const l = new THREE.Mesh(new THREE.BoxGeometry(1, 0.012, 1), new THREE.MeshBasicMaterial({ color: '#fffdf5' })); l.visible = false; gruppe.add(l); return l; });
+  // Beim Hinstellen eines Greifarms: So weit reicht er. Was der Kreis berührt, leert er
+  const kreis = new THREE.Group();
+  for (const [innen, aussen, deckt] of [[GREIFARM.weit - 0.05, GREIFARM.weit, 0.95], [0, GREIFARM.weit - 0.05, 0.16]]) {
+    kreis.add(new THREE.Mesh(new THREE.RingGeometry(innen, aussen, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#fffdf5', transparent: true, opacity: deckt, depthWrite: false })));
+  }
+  kreis.position.y = 0.04;
+  kreis.visible = false;
+  gruppe.add(kreis);
 
   return {
     gruppe,
@@ -145,6 +153,8 @@ export function baueBauten(waren, anlagen) {
         l.position.set((x1 + x2) / 2, 0.035, (z1 + z2) / 2);
         l.scale.set(Math.max(0.06, x2 - x1), 1, Math.max(0.06, z2 - z1));
       });
+      kreis.visible = !!ort && s.bau?.baute.art === 'greifarm';
+      if (kreis.visible) kreis.position.set(ort.x, 0.04, ort.z);
       for (const [art, o] of Object.entries(umrisse)) {
         o.visible = !!ort && s.bau?.baute.art === art;
         if (!o.visible) continue;

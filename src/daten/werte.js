@@ -23,7 +23,6 @@ export const ANFANG = {
   abkuehlen: 5, // Sekunden in der Form
   walzen: 4, // Sekunden je Zug. Das ist der einzige Handgriff, bei dem man die Taste hält.
   arm: 2, // Sekunden, bis ein Greifarm ein Stück umgeladen hat und wieder zurück ist
-  greift: 1, // so viele Stücke nimmt ein Greifarm auf einmal
   platz: 10, // so viele Träger fasst eine Sammelstation
   band: 2.4, // Bandstücke je Sekunde, so schnell fahren die Förderbänder
   hebt: 2, // über so viele Ebenen hebt ein Kran
@@ -74,6 +73,9 @@ export const BAND = {
   zelle: 0.5, // Kantenlänge eines Bandstücks
   abstand: 0.95, // Bandstücke zwischen zwei Waren
   preis: 1, // Geld je Bandstück, bezahlt beim Ziehen. Beim Aufheben gibt es alles zurück.
+};
+export const GREIFARM = {
+  weit: 1.3, // Radius: So weit reicht er rundum, zum Nehmen und zum Ablegen. Er wächst nicht, Verbesserungen machen ihn schneller
 };
 // Gießrinnen verlegt man genauso wie Förderbänder
 export const RINNE = {

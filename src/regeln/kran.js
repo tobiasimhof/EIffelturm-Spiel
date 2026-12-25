@@ -5,6 +5,7 @@
 // b.hub gibt es nur, während er unterwegs ist: { nach: id der Sammelstation, t: Sekunden, zurueck: leer auf dem Rückweg }
 // b.hand und b.menge sagen, was am Haken hängt, genau wie beim Greifarm.
 
+import { ANGEBOT } from '../daten/angebot.js';
 import { GERUEST } from '../daten/geruest.js';
 import { KRAN } from '../daten/werte.js';
 import { obenFrei } from './aufhaengen.js';
@@ -22,8 +23,12 @@ const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Der Haken hängt knapp über dem Stapel
 const ueberStapel = (b) => hoeheVon(b) + 1 + Math.ceil((b.traeger ?? 0) / 12) * 0.142;
 
+// Was fehlt, damit ein Kran über so viele Ebenen hebt? null, wenn das keiner schafft
+const mastFuer = (ebenen) => ANGEBOT.find((w) => w.wirkt?.hebt >= ebenen)?.name ?? null;
+
 // ---------- Woher und wohin? ----------
 
+const zuHoch = (ebenen) => (mastFuer(ebenen) ? `Zu hoch: Dafür brauchst du „${mastFuer(ebenen)}“ (Upgrades, Baustelle)` : 'Zu hoch: Dafür brauchst du einen zweiten Kran oben am Steg');
 // Von allen Sammelstationen: welche passt unten, welche oben, und wenn keine passt, warum
 function sucheVerbindung(s, kran) {
   const k = koennen(s), ebene = kran.ebene ?? 0, lager = s.bauten.filter((b) => b.art === 'sammel');
@@ -36,7 +41,7 @@ function sucheVerbindung(s, kran) {
     : !von ? 'Die Sammelstation muss vor dem Turm stehen, nicht darunter'
       : nach.length ? null
         : erreichbar.length ? 'Die Sammelstation am Steg ist zu weit weg'
-          : darueber.length ? `Zu hoch: Er hebt nur über ${k.hebt} Ebenen`
+          : darueber.length ? zuHoch(Math.min(...darueber.map((b) => b.ebene)) - ebene)
             : stehtEbene(s, ebene + 1) ? 'Häng oben eine Sammelstation an den Steg' : 'Oben fehlt noch ein Steg';
   return { von, nach, oben, fehlt };
 }
@@ -57,13 +62,19 @@ function kranText(s, kran) {
   return fehlt ? 'Hier hinstellen (oben fehlt noch eine Sammelstation)' : `Hier hinstellen (hebt auf Ebene ${nach.map((b) => b.ebene).join(' und ')})`;
 }
 // Kommt ein Kran an diese Stelle am Steg heran?
-const kranKommtHin = (s, ort) => kraene(s).some((k) => ort.ebene > (k.ebene ?? 0) && ort.ebene - (k.ebene ?? 0) <= koennen(s).hebt && weit(ort, k) <= KRAN.weit);
+// '' heißt ja, sonst steht da, was fehlt
+function reichtBis(s, ort) {
+  const nah = kraene(s).filter((k) => ort.ebene > (k.ebene ?? 0) && weit(ort, k) <= KRAN.weit).map((k) => ort.ebene - (k.ebene ?? 0));
+  if (!nah.length) return mastFuer(ort.ebene) || kraene(s).some((k) => k.ebene) ? 'hierher reicht noch kein Kran' : 'so hoch braucht es einen zweiten Kran am Steg';
+  const ebenen = Math.min(...nah);
+  return ebenen <= koennen(s).hebt ? '' : mastFuer(ebenen) ? `so hoch hebt der Kran erst mit „${mastFuer(ebenen)}“` : 'so hoch braucht es einen zweiten Kran am Steg';
+}
 
 // Was unten im Bild steht, solange man etwas hinstellt
 export function aufstellText(s, ort) {
   const { baute } = s.bau;
   if (ort.passt && baute.art === 'kran') return kranText(s, { ...baute, x: ort.x, z: ort.z, dreh: ort.dreh, ebene: ort.ebene });
-  if (ort.passt && ort.ebene) return `An den Steg hängen (${kranKommtHin(s, ort) ? 'der Kran kommt heran' : 'hierher reicht noch kein Kran'})`;
+  if (ort.passt && ort.ebene) return `An den Steg hängen (${reichtBis(s, ort) || 'der Kran kommt heran'})`;
   return bauText(s, ort);
 }
 

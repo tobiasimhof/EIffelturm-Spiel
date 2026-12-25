@@ -49,7 +49,7 @@ const SYMBOLE = {
   'wind-1': wind, 'wind-2': o('M27 10h15v34H27z', E) + o('M27 10c0-8 15-8 15 0z', E2) + o('M27 18h15v3H27zM27 33h15v3H27z', M) + `<g transform="scale(.62) translate(-2 14)">${wind}</g>`,
   rinne: o('M3 6h17v18H3z', Z) + o('M6 24v-9a5.500 5.500 0 0 1 11 0v9z', E2) + o('M8 24c0-7 7-7 7 0z', G) + o('M9 22h34v13H9z', '#8d7b69') + o('M9 25h34v5H9z', G) + o('M9 26h34v2H9z', G2) + o('M31 34h13v11H31z', H2) + o('M33 36h9v7h-9z', G),
   'ofen-6': o('M12 44 17 12h14l5 32z', Z) + o('M15 8h18v5H15z', '#c9bda6') + o('M14.500 27h19l.5 3h-20z', E) + o('M18 44v-7a6 6 0 0 1 12 0v7z', E2) + o('M20 44c0-9 8-9 8 0z', G) + o('M18 8c0-4 3-4 4-8 3 3 6 4 6 8z', G) + zahl(8),
-  'transport-3': kran + o('M35 32h11v7H35z', '#2c2b33') + zahl(2),
+  'transport-3': kran + l('M4 8h7M2 14h7M4 20h7', G, 3) + `<g transform="translate(23 24) scale(.52)">${kessel('#5f7f6a')}</g>`,
   sammel: lager(2), 'platz-1': lager(2) + zahl(25), 'platz-2': lager(3) + zahl(50), 'platz-3': lager(3) + o('M28 29h20v18H28z', '#fff6e0') + `<text x="38" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${E2}">100</text>`,
   kran: hebt, 'plan-kran': plan(hebt), 'kran-2': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(3), 'kran-3': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(4),
   winde: kessel('#5f7f6a') + o('M28 27h20v20H28z', '#fff6e0') + o('M30 31h16v2H30zM30 35h16v2H30zM30 40h16v2H30zM30 44h16v2H30z', R) + o('M30 33h16v2H30zM30 42h16v2H30z', '#6f4638'),

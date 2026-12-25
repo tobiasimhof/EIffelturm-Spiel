@@ -64,11 +64,17 @@ test('Kran: hebt 10 Träger senkrecht hinauf, füllt beide Stationen und verlier
 test('Kran: anfangs 2 Ebenen, ausgebaut höchstens 4, höher nur mit einem zweiten am Steg', () => {
   const s = spiel(bis(8)), unten = stelle(s, 'sammel', UNTEN, { traeger: 10 });
   const kran = stelle(s, 'kran', MAST), e3 = oben(s, 3, 4), e4 = oben(s, 4, 5.2);
-  assert.equal(verbindung(s, kran).fehlt, 'Zu hoch: Er hebt nur über 2 Ebenen');
+  hebeAuf(s, e3); s.bau = null;
+  assert.equal(verbindung(s, kran).fehlt, 'Zu hoch: Dafür brauchst du „Riesenmast“ (Upgrades, Baustelle)');
+  s.bauten.push(Object.assign(e3, { ebene: 3 })); s.umbau++;
+  assert.equal(verbindung(s, kran).fehlt, 'Zu hoch: Dafür brauchst du „Hoher Mast“ (Upgrades, Baustelle)');
+  // Beim Aufhängen steht es auch dabei
+  const text = (ebene) => { s.bau = { baute: { id: 90, art: 'sammel' }, dreh: 0, alt: null }; const t = aufstellText(s, { ...stelleAmSteg(ebene, 'sammel', 3, GERUEST[ebene].aussen.z2), passt: true }); s.bau = null; return t; };
+  assert.deepEqual([2, 3, 4, 5].map(text), ['An den Steg hängen (der Kran kommt heran)', 'An den Steg hängen (so hoch hebt der Kran erst mit „Hoher Mast“)', 'An den Steg hängen (so hoch hebt der Kran erst mit „Riesenmast“)', 'An den Steg hängen (so hoch braucht es einen zweiten Kran am Steg)']);
   s.gekauft.push('kran-2');
   assert.deepEqual(verbindung(s, kran).nach, [e3]);
   s.gekauft.push('kran-3');
-  assert.deepEqual(verbindung(s, kran).nach, [e3, e4]);
+  assert.deepEqual(verbindung(s, kran).nach.map((b) => b.ebene), [3, 4]);
   hebeAuf(s, e3); s.bau = null;
   // Kette: oben am Steg steht der zweite Kran neben der Sammelstation
   const zwei = oben(s, 4, 7.4, 0, 'kran'), e8 = oben(s, 8, 9.8);

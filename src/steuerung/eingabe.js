@@ -7,16 +7,18 @@
 
 const TASTEN = {
   KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun', KeyQ: 'umstellen', KeyR: 'drehen', KeyF: 'frei', KeyB: 'band', Space: 'springen',
+  Enter: 'fertig', NumpadEnter: 'fertig',
   ArrowUp: 'blickHoch', ArrowDown: 'blickRunter', ArrowLeft: 'blickLinks', ArrowRight: 'blickRechts',
 };
 const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun', q: 'umstellen', r: 'drehen', f: 'frei', b: 'band', ' ': 'springen' };
 const wofuer = (e) => TASTEN[e.code] ?? BUCHSTABEN[e.key?.toLowerCase()];
 const TIPP_WEG = 9, TIPP_ZEIT = 350, HALTEN_AB = 230; // Pixel und Millisekunden
 
-export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
+// aufEsc: Esc beendet erst das Bauen und öffnet sonst das Menü. aufMenue: gleich ins Menü
+export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
   const gedrueckt = new Set(), geklickt = new Set();
-  let dx = 0, dy = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', menueSeit = -1e9, fehlversuche = 0;
-  let malt = false, punkt = null, punktWeg = false; // wohin der Stift zeigt, in Pixeln
+  let dx = 0, dy = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', escSeit = -1e9, fehlversuche = 0, nochmal = 0;
+  let malt = false, punkt = null, punktWeg = false, ansatz = null; // wohin der Stift zeigt und wo er aufgesetzt hat, in Pixeln
   let tipp = null; // was der Stift zuletzt angetippt hat, in Pixeln, und wann er aufgesetzt hat (seit)
   const gefangen = () => document.pointerLockElement === leinwand;
   const runter = (t) => { if (!gedrueckt.has(t)) geklickt.add(t); gedrueckt.add(t); };
@@ -25,15 +27,17 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape' || (e.code === 'KeyP' && !e.repeat)) {
       // Esc löst den gefangenen Zeiger und kommt je nach Browser zusätzlich als Taste an
-      if (!e.repeat && performance.now() - menueSeit > 300) aufMenue();
-      if (e.key === 'Escape') e.preventDefault();
+      if (e.key !== 'Escape') aufMenue();
+      else { e.preventDefault(); if (!e.repeat && performance.now() - escSeit > 300) aufEsc(); }
       return;
     }
     if (!aktiv || e.ctrlKey || e.metaKey || e.altKey) return;
     const t = wofuer(e);
     if (!t) return;
     e.preventDefault();
-    if (!e.repeat) runter(t);
+    if (e.repeat) return;
+    runter(t);
+    if (api.brauchtKlick()) api.fange(); // nach Esc beim Bauen: Wer weiterläuft, hat auch die Maus gleich wieder
   });
   addEventListener('keyup', (e) => { const t = wofuer(e); if (t) hoch(t); });
   addEventListener('blur', () => gedrueckt.clear());
@@ -48,7 +52,7 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     if (malt && !kannFangen) {
       if (e.button) return;
       zieht = { id: e.pointerId, malt: true };
-      punkt = { x: e.clientX, y: e.clientY }; punktWeg = false;
+      punkt = ansatz = { x: e.clientX, y: e.clientY }; punktWeg = false;
       runter('tun');
       try { leinwand.setPointerCapture(e.pointerId); } catch { /* Zeiger schon wieder weg */ }
       return;
@@ -93,29 +97,34 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
 
   // Die Hinweise unten im Bild sind auch Knöpfe
   for (const [t, o] of Object.entries(knoepfe)) {
-    o.addEventListener('pointerdown', (e) => { if (!aktiv) return; e.preventDefault(); try { o.setPointerCapture(e.pointerId); } catch { /* egal */ } runter(t); });
+    o.addEventListener('pointerdown', (e) => { if (!aktiv) return; e.preventDefault(); e.stopPropagation(); try { o.setPointerCapture(e.pointerId); } catch { /* egal */ } runter(t); });
     for (const art of ['pointerup', 'pointercancel', 'lostpointercapture']) o.addEventListener(art, () => hoch(t));
     o.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
   document.addEventListener('pointerlockchange', () => {
     if (gefangen()) fehlversuche = 0;
-    else if (aktiv) { menueSeit = performance.now(); aufMenue(); }
+    else if (aktiv) { escSeit = performance.now(); if (document.hasFocus()) aufEsc(); else aufMenue(); }
   });
-  document.addEventListener('pointerlockerror', () => { fehlversuche++; });
+  // Direkt nach Esc verweigert der Browser das Fangen gut eine Sekunde lang. Dann klappt es kurz danach von allein
+  document.addEventListener('pointerlockerror', () => {
+    const warte = escSeit + 1500 - performance.now();
+    if (warte <= 0) { fehlversuche++; return; }
+    clearTimeout(nochmal);
+    nochmal = setTimeout(() => { if (aktiv) api.fange(); }, warte);
+  });
 
   const api = {
     merkeZeiger(art) { zeigerArt = art; },
     fange() {
       if (zeigerArt !== 'mouse' || gefangen() || !leinwand.requestPointerLock) return;
-      // Direkt nach Esc verweigert der Browser das Fangen kurz, dann hilft ein Klick ins Bild
       try { leinwand.requestPointerLock()?.catch?.(() => {}); } catch { /* nicht erlaubt */ }
     },
     aktiv(an) {
       aktiv = an;
       gedrueckt.clear(); geklickt.clear();
       if (zieht) clearTimeout(zieht.warte);
-      zieht = null; punkt = tipp = null; dx = dy = 0;
+      zieht = null; punkt = ansatz = tipp = null; dx = dy = 0;
       if (!an && gefangen()) document.exitPointerLock();
     },
     // Kann der Browser den Zeiger nicht fangen (manche Tablets), bleibt das Ziehen
@@ -123,10 +132,10 @@ export function baueEingabe(leinwand, { aufMenue, knoepfe = {} }) {
     ist: (t) => gedrueckt.has(t),
     // Beim Verlegen eines Bandes zeichnen Stift und Finger, statt die Kamera zu drehen
     malen(an) { if (malt !== an) { malt = an; punkt = null; } },
-    // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt
+    // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt. ansatz: Hier hat er gerade aufgesetzt, um zu zeichnen
     hole() {
-      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp };
-      dx = dy = 0; tipp = null; geklickt.clear();
+      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp, ansatz };
+      dx = dy = 0; tipp = ansatz = null; geklickt.clear();
       if (punktWeg) { punkt = null; punktWeg = false; }
       return r;
     },

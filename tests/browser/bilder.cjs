@@ -15,6 +15,11 @@ const HAND = [...bis('schlag', 5), ...bis('trag', 4), ...bis('ofen', 5), ...bis(
 const ALLES = [...HAND, 'tempo-1', 'tempo-2', 'kuehl-1', 'plan-ruehren', 'plan-walzen', 'transport-1'];
 const NEUES = [...ALLES, 'rinne'];
 const RINNE = { ...band(20, [-3, 0], [-2, 0]), rinne: true }; RINNE.zellen.push(...[0.5, 1, 1.5, 2, 2.5].map((d) => [-2, -d])); RINNE.ware = [{ art: 'eisen', ort: 5.4, ziel: 3 }, { art: 'eisen', ort: 2.6, ziel: 1 }];
+const rinne = (id, ...zellen) => ({ id, zellen, ware: [], rinne: true });
+const zeile = (z, von, bisX) => Array.from({ length: Math.round(Math.abs(bisX - von) * 2) + 1 }, (_, i) => [von + Math.sign(bisX - von) * i / 2, z]);
+// Der Stamm läuft vom Ofen nach vorn, ein Ast nach rechts, einer nach links
+const AESTE = [{ ...rinne(20, [-3, 0], [-3, 0.5], [-3, 1], [-3, 1.5], [-3, 2], [-3, 2.5], [-3, 3]), ware: [{ art: 'eisen', ort: 2.2, ziel: 3 }] }, { ...rinne(21, ...zeile(1.5, -2.5, 0.5)), ware: [{ art: 'eisen', ort: 4.6, ziel: 2 }] }, { ...rinne(22, ...zeile(3, -3.5, -5.5)), ware: [{ art: 'eisen', ort: 1.4, ziel: 4 }] }];
+const AN_AESTEN = [f(1, -1.4, 0.65), f(2, 0.2, 0.65), f(3, -1.4, 2.35), f(4, -5, 3.85)];
 const KRAN = [...ALLES, 'plan-kran', 'platz-1'];
 const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -14.25]; // Vorderkante der Stege
 const oben = (id, ebene, x, traeger = 0) => ({ ...sammel(id, x, AUSSEN[ebene] + 0.48, traeger), ebene });
@@ -116,8 +121,16 @@ const BILDER = {
   'rinne-ziehen': { hin: [-3.1, 0, 0.1], figur: { x: -1.2, z: 2 }, gekauft: NEUES, geld: 80, zieh: [330, 40] },
   rinne: { hin: [-2, 0.2, -0.6], figur: { x: -1.2, z: 2 }, gekauft: NEUES, bauten: [f(1, -0.9, -1.2), f(2, -0.9, 1.2), f(3, -0.9, -2.2), f(4, -3.1, 1.2)], baender: [RINNE], ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
   'rinne-nah': { hin: [-2.6, 0.2, 0], figur: { x: -1.7, z: 1 }, gekauft: NEUES, bauten: [f(1, -0.9, -1.2), f(2, -0.9, 1.6), f(3, -0.9, -2.2)], baender: [RINNE], ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
+  'rinne-aeste': { hin: [-2.6, 0, 1.7], figur: { x: -1.4, z: 4.9 }, gekauft: NEUES, bauten: AN_AESTEN, baender: AESTE, ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
+  'rinne-aeste-nah': { hin: [-3, 0.2, 1.5], figur: { x: -2.1, z: 3 }, gekauft: NEUES, bauten: AN_AESTEN, baender: AESTE, ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
+  'rinne-abzweigen': { hin: [-3, 0.1, 1.5], figur: { x: -1.6, z: 3.6 }, gekauft: NEUES, geld: 80, bauten: AN_AESTEN, baender: [{ ...AESTE[0], ware: [] }], taste: 'b' },
+  // Greifarm: der Kreis beim Hinstellen, und einer für drei Formen
+  'arm-stellen': { hin: [0.4, 0, 1.9], figur: { x: 1.9, z: 4.4 }, gekauft: ALLES, bauten: [f(1, -0.9, 1, 'fertig'), f(2, -0.9, 2, 'fertig'), f(3, -0.9, 3, 'fertig')], lager: [{ id: 9, art: 'greifarm' }], bau: true },
+  'arm-drei': { hin: [0, 0.4, 1.9], figur: { x: 2.2, z: 3.9 }, gekauft: ALLES, bauten: [f(1, -0.9, 1, 'fertig'), f(2, -0.9, 2, 'kuehlt', 2), f(3, -0.9, 3, 'fertig'), { ...arm(9, 0.4, 2), hand: 'block', weg: 2, rest: 0.8, dauer: 1 }], baender: [{ id: 21, zellen: [[1, 2], [1, 1.5], [1, 1], [1, 0.5], [1, 0], [1, -0.5], [1, -1], [1, -1.5]], ware: [{ art: 'block', ort: 3 }] }] },
+  'auf-form': { hin: [-1, 0, -3], figur: { x: 0.6, y: 0.3, z: 1 }, gekauft: ALLES, bauten: [f(1, 0.6, 1), f(2, -0.9, 1), f(3, -0.9, -1.2, 'fertig')] },
   hochofen: { hin: [-3.5, 2.3, -1.4], figur: { x: -5.2, z: 1.6 }, gekauft: [...NEUES, 'ofen-6', 'wind-1', 'wind-2', 'lager-1', 'lager-2'], ofen: { erz: 70, kohle: 40, schmilzt: 8, rest: 2 } },
   'ofen-lager': { hin: [-3.05, 1.3, -1.25], figur: { x: -1.6, z: 0.6 }, gekauft: [...NEUES, 'wind-1', 'lager-1'], ofen: { erz: 25, kohle: 12, schmilzt: 3, rest: 2 } },
+  'techbaum-greifer': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: [...ALLES, 'transport-2'], taste: 'e', ware: 'transport-3' },
   'techbaum-fabrik': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: ALLES, taste: 'e', ware: 'rinne' },
   // Kran: am Boden, oben am Steg, über vier Ebenen, als Kette, beim Hinstellen und bei den Händlern
   kran: { hin: [2.4, 4.2, -6], figur: { x: 0.2, z: 3.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 12, t: 5.6 }), oben(11, 1, 2.1, 4), oben(12, 2, 3, 7)] },

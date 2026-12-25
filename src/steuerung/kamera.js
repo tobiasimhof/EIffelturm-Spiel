@@ -71,7 +71,7 @@ export function baueKamera() {
       return { x: auge.x, y: auge.y, z: auge.z, rx: v.x * cw + vz * sw, ry, rz: -v.x * sw + vz * cw };
     },
     // Auf welche Stelle am Boden zeigt ein Punkt im Bild?
-    boden(x, y, weit, hindernisse) { return bodenpunkt(api.strahl(x, y), weit, hindernisse); },
+    boden(x, y, weit, hindernisse, hoch) { return bodenpunkt(api.strahl(x, y), weit, hindernisse, hoch); },
     // Wohin läuft man bei „vorwärts“ und „rechts“?
     laufrichtung(vor, rechts) {
       const s = Math.sin(drehung), c = Math.cos(drehung);
