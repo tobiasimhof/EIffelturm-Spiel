@@ -9,6 +9,7 @@ import { standschatten } from './stoffe.js';
 import { teilLage, traegerEinfach } from './traeger.js';
 
 const LEUCHTET = 2.6; // Sekunden
+const SCHEIBE = 3; // Meter
 
 function sockelSteine(x, z) {
   return [
@@ -35,14 +36,19 @@ export function baueTurm(traegerGeo) {
   const gruppe = new THREE.Group(), einfach = traegerEinfach();
   gruppe.add(modell(SOCKEL.flatMap((s) => sockelSteine(s.x, s.z))), andereFundamente(), standschatten(SOCKEL.map((s) => [s.x, s.z, 1.7, 1.7])));
 
-  const alle = new THREE.InstancedMesh(einfach, stoffTurm, TURMTEILE.length);
-  alle.castShadow = alle.receiveShadow = true;
-  const m = new THREE.Matrix4();
-  // Zum Messen einmal alle eintragen. Danach bekommt jedes Teil den nächsten freien Platz, sobald es sitzt
-  TURMTEILE.forEach((t, i) => alle.setMatrixAt(i, teilLage(t, m)));
-  alle.computeBoundingSphere();
-  alle.count = 0;
-  gruppe.add(alle);
+  // In Scheiben übereinander: Was darunter oder darüber aus dem Bild ist, wird nicht gezeichnet
+  const m = new THREE.Matrix4(), scheibeVon = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE)));
+  const scheiben = Array.from({ length: Math.max(...scheibeVon) + 1 }, (_, i) => {
+    const teile = TURMTEILE.filter((_t, nr) => scheibeVon[nr] === i), o = new THREE.InstancedMesh(einfach, stoffTurm, teile.length);
+    o.castShadow = o.receiveShadow = true;
+    // Zum Messen einmal alle eintragen. Danach bekommt jedes Teil den nächsten freien Platz, sobald es sitzt
+    teile.forEach((t, j) => o.setMatrixAt(j, teilLage(t, m)));
+    o.computeBoundingSphere();
+    o.count = 0;
+    gruppe.add(o);
+    return o;
+  });
+  let drin = 0; // so viele Teile stehen schon
 
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
   const umriss = new THREE.Mesh(einfach, umrissStoff);
@@ -69,19 +75,20 @@ export function baueTurm(traegerGeo) {
   let fluege = []; // aus den Händen: { teil, o, t, p, q, s }
   const mitte = (nr) => new THREE.Vector3(...TURMTEILE[nr].von).lerp(p.set(...TURMTEILE[nr].bis), 0.5);
   function sitzt(nr) {
-    alle.setMatrixAt(alle.count, teilLage(TURMTEILE[nr], m));
-    alle.instanceMatrix.addUpdateRange(alle.count * 16, 16);
-    alle.instanceMatrix.needsUpdate = true;
-    alle.count++;
+    const o = scheiben[scheibeVon[nr]];
+    o.setMatrixAt(o.count, teilLage(TURMTEILE[nr], m));
+    o.instanceMatrix.addUpdateRange(o.count * 16, 16);
+    o.instanceMatrix.needsUpdate = true;
+    o.count++; drin++;
   }
   // Geladen oder von außen geändert: alles auf einmal hinstellen
   function allesNeu(s) {
     for (const f of fluege) f.o.visible = false;
     fluege = []; feier = null;
-    alle.count = 0;
-    for (let i = 0; i < TURMTEILE.length && alle.count < s.platziert; i++) if (istGesetzt(s, i)) { alle.setMatrixAt(alle.count, teilLage(TURMTEILE[i], m)); alle.count++; }
-    alle.instanceMatrix.clearUpdateRanges();
-    alle.instanceMatrix.needsUpdate = true;
+    drin = 0;
+    for (const o of scheiben) o.count = 0;
+    for (let i = 0; i < TURMTEILE.length && drin < s.platziert; i++) if (istGesetzt(s, i)) sitzt(i);
+    for (const o of scheiben) { o.instanceMatrix.clearUpdateRanges(); o.instanceMatrix.needsUpdate = true; }
   }
   function feiere(a, geschafft) {
     fuelle(glanz, Array.from({ length: a.bis - a.von }, (_, i) => a.von + i), 1.25);
@@ -107,7 +114,7 @@ export function baueTurm(traegerGeo) {
     // gelandet(ort): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
     zeige(s, dt, { stelle = null, am = null, gelandet, geschafft }) {
       zeit += dt;
-      if (stand !== s || alle.count + fluege.length !== s.platziert) allesNeu(s);
+      if (stand !== s || drin + fluege.length !== s.platziert) allesNeu(s);
       stand = s;
       for (const f of fluege) {
         f.t += dt / 0.3;

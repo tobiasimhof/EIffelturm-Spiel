@@ -64,7 +64,7 @@ export function behaelter(kg, farben) {
   return g;
 }
 
-// Kugelhantel, wie Kraftmenschen sie um 1890 stemmten. Die Stange liegt quer (x). Mit jeder Stufe werden die Kugeln dicker
+// Kugelhantel, wie Kraftmenschen sie um 1890 stemmten. Die Stange liegt quer (x). Mit jeder Stufe werden die Kugeln dicker, ab Stufe 5 nur noch wenig
 export function hantel() {
   const g = new THREE.Group();
   const kugeln = [-1, 1].map((seite) => {
@@ -80,7 +80,7 @@ export function hantel() {
     { g: rolle(0.017, 0.62, 12), f: '#8c8a9e', r: [0, 0, Math.PI / 2] },
     ...[-0.13, 0.13].map((x) => ({ g: rolle(0.0205, 0.13, 12), f: '#7d4f27', r: [0, 0, Math.PI / 2], p: [x, 0, 0] })),
   ], stoffEisen));
-  g.userData.stufe = (n) => kugeln.forEach((o) => o.scale.setScalar(0.82 + n * 0.13));
+  g.userData.stufe = (n) => kugeln.forEach((o) => o.scale.setScalar(0.82 + Math.min(n, 5) * 0.13 + Math.max(0, n - 5) * 0.035));
   g.userData.stufe(1);
   return g;
 }
@@ -102,7 +102,7 @@ function kohleOderErz(farben) {
 
 // Mehrere gleiche Stücke übereinander
 function stapel(bau, hoehe) {
-  const g = new THREE.Group(), teile = [0, 1, 2, 3, 4].map((i) => { const o = bau(); o.position.y += i * hoehe; g.add(o); return o; });
+  const g = new THREE.Group(), teile = Array.from({ length: 8 }, (_, i) => { const o = bau(); o.position.y += i * hoehe; g.add(o); return o; });
   g.userData.menge = (m) => teile.forEach((t, i) => { t.visible = i < m; });
   return g;
 }

@@ -155,15 +155,15 @@ export function baueHaende(traegerGeo) {
   setze(kl, V(-0.115, -0.22, 0.47), V(0.3, -0.62, 0.05), V(-0.55, 0.3, -0.8)); setze(kr, V(-0.2, -0.175, 0.36), RECHTS, V(-0.55, 0.3, -0.8));
   kelle.add(topf, kl, kr);
 
-  // Eisenblöcke trägt man vor dem Bauch: drei nebeneinander, zwei darauf. So kann man sie zählen
+  // Eisenblöcke trägt man vor dem Bauch, immer drei nebeneinander und darauf die nächsten. So kann man sie zählen
   const block = neu('block'), bl = arm(1), br = arm(-1);
-  const heiss = glut(), bloecke = [0, 1, 2, 3, 4].map(() => { const o = new THREE.Mesh(kasten(0.112, 0.07, 0.25), heiss); block.add(o); return o; });
+  const heiss = glut(), bloecke = Array.from({ length: 8 }, () => { const o = new THREE.Mesh(kasten(0.112, 0.07, 0.25), heiss); block.add(o); return o; });
   heiss.userData.heiss(0.3);
   block.add(bl, br);
 
   // Träger liegen auf der rechten Schulter. Schaut man nach oben, verdecken sie den Turm nicht
   const traeger = neu('traeger', 0.3), tr = arm(-1);
-  const PLATZ = [[0, 0], [-0.085, 0], [-0.042, 0.097], [-0.17, 0], [-0.127, 0.097]];
+  const PLATZ = [[0, 0], [-0.085, 0], [-0.042, 0.097], [-0.17, 0], [-0.127, 0.097], [-0.085, 0.194], [-0.255, 0], [-0.212, 0.097]];
   const lang = PLATZ.map(([a, b]) => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.scale.set(0.58, 0.58, 1.5); o.position.set(a, b, -0.5); return o; });
   const buendel = new THREE.Group();
   buendel.add(...lang);
@@ -248,7 +248,11 @@ export function baueHaende(traegerGeo) {
       } else if (zeigt === 'kelle') { if (menge) dinge.kelle.userData.menge(menge); }
       else if (zeigt === 'block') {
         const unten = Math.min(3, menge), breit = unten * 0.06 + 0.035;
-        if (menge) bloecke.forEach((o, i) => { o.visible = i < menge; o.position.set(i < 3 ? (i - (unten - 1) / 2) * 0.12 : (i - 3 - (menge - 4) / 2) * 0.12, i < 3 ? -0.265 : -0.192, 0.54); });
+        if (menge) bloecke.forEach((o, i) => {
+          const lage = Math.floor(i / 3), dort = Math.min(3, menge - lage * 3);
+          o.visible = i < menge;
+          o.position.set((i % 3 - (dort - 1) / 2) * 0.12, -0.265 + lage * 0.073, 0.54);
+        });
         if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
       } else if (zeigt === 'hantel') {
         const u = Math.min(1, hub / (geschafft ? 0.55 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
@@ -267,7 +271,11 @@ export function baueHaende(traegerGeo) {
           y.set(seite * (0.31 - Math.max(0, vor) * 0.05 - faust * 0.2), -0.185 + vor * 0.075 - kraft * 0.13 + faust * 0.33, 0.43 + vor * 0.07 - kraft * 0.12 + faust * 0.1);
           setze(o, y.clone(), z.copy(ellbogen).add(x.set(0, faust * 0.3, 0)).clone(), QUER);
         }
-      } else if (zeigt === 'traeger') { if (menge) lang.forEach((o, i) => { o.visible = i < menge; }); }
+      } else if (zeigt === 'traeger') {
+        if (menge) lang.forEach((o, i) => { o.visible = i < menge; });
+        // Mehr als fünf sind ein dickes Bündel: etwas kleiner und tiefer, damit man daran vorbeisieht
+        if (menge) { const viele = Math.max(0, menge - 5) / 3; buendel.scale.setScalar(1 - viele * 0.2); buendel.position.y = -0.17 - viele * 0.05; }
+      }
       else {
         dreh += dt * 4;
         const o = Math.cos(dreh) * 0.085, v = Math.sin(dreh) * 0.085;

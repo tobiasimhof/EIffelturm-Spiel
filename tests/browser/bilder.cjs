@@ -143,6 +143,16 @@ const BILDER = {
   'kran-fehlt': { hin: [2.85, 1.2, -4.95], figur: { x: 1.6, z: -1.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95)] },
   'techbaum-kran': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', seite: 'turm', ware: 'kran-2' },
   'kran-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', ware: 'kran' },
+  // Stärke 8: acht Träger auf der Schulter, acht Blöcke vor dem Bauch, die Hantel dazu
+  'acht-traeger': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: ALLES, staerke: { stufe: 8, xp: 0 }, hand: { art: 'traeger', menge: 8 } },
+  'acht-bloecke': { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, gekauft: ALLES, staerke: { stufe: 8, xp: 0 }, hand: { art: 'block', menge: 8 } },
+  'hantel-sieben': { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 7, xp: 140 }, stemmt: 'treffer' },
+  'park-acht': { hin: [8.2, 0.7, 5.2], figur: { x: 7.7, z: 2.6 }, staerke: { stufe: 8, xp: 0 } },
+  // Einrasten am Förderband: gegenüber einer Reihe, und ein Greifarm dazwischen. Einlagern und verkaufen
+  'am-band': { hin: [0.4, 0, 3.4], figur: { x: 2.8, z: 5.4 }, gekauft: ALLES, geld: 80, bauten: [f(1, -1.5, 0.8, 'fertig'), f(2, 0.3, 0.8, 'fertig'), f(3, 2.1, 0.8)], baender: [band(20, [-3, 2], [4, 2])], lager: [f(9, 0, 0)], bau: true },
+  'arm-am-band': { hin: [0.35, 0, 2.6], figur: { x: 2.4, z: 5 }, gekauft: ALLES, geld: 80, bauten: [f(1, -1.5, 0.8, 'fertig'), f(2, 0.3, 0.8, 'fertig'), f(3, -1.5, 3.2), f(4, 0.3, 3.2, 'fertig'), arm(5, 0.3, 1.5)], baender: [band(20, [-3, 2], [4, 2])], lager: [{ id: 9, art: 'greifarm' }, { id: 10, art: 'sammel', traeger: 0 }], bau: true },
+  weggeben: { hin: [0.3, 0.17, 0.8], figur: { x: 0.6, z: 1.9 }, gekauft: ALLES, geld: 80, bauten: [f(1, -1.5, 0.8, 'fertig'), f(2, 0.3, 0.8, 'fertig'), f(3, 2.1, 0.8)], baender: [band(20, [-3, -0.5], [1, -0.5])], bau: true },
+  'aus-dem-lager': { hin: [0.3, 0, 3.4], figur: { x: 0.9, z: 5.2 }, gekauft: ALLES, geld: 80, lager: [{ ...f(9, 0, 0), x: undefined, z: undefined, weg: true }, { id: 10, art: 'greifarm', weg: true }] },
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
   halb: { hin: [2.6, 5, -10.6], figur: { x: -4, z: 5 }, platziert: 800 },
   fertig: { hin: [2.6, 6.5, -10.6], figur: { x: -7, z: 5.5 }, platziert: 1500, geld: 640, gekauft: ALLES, bauten: VIELE, zahlen: true },

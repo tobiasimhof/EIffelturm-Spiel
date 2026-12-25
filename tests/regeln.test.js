@@ -6,6 +6,7 @@ import { stationenInReichweite } from '../src/regeln/bewegung.js';
 import { ebeneVon, grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
 import { erreicht, turmstelle, zielAmTurm } from '../src/regeln/einsetzen.js';
 import { koennen, kaufe, lageVon, preisVon, anzahl } from '../src/regeln/ausbau.js';
+import { lagereEin, tauscheImLager, verkaufe } from '../src/regeln/abgeben.js';
 import { alsStation, alleHindernisse, alleStationen, bauText, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, kannDrehen, kannEinrasten, passt, quellenBei, stelleHin, zelleFrei, zielOrt } from '../src/regeln/bauen.js';
 import { anlage } from '../src/regeln/anlagen.js';
 import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
@@ -902,7 +903,8 @@ test('keine Sackgassen: nach beliebigem Herumprobieren geht es immer weiter', ()
         }
         if (s.baender.length > 2) { const b = s.baender[wuerfel(s.baender.length)]; hebeBandAuf(s, b, wuerfel(2) * wuerfel(b.zellen.length)); }
       }
-      if (wuerfel(8) === 0) { if (s.bau) stelleHin(s, zielOrt(s, wuerfel(20) - 9, wuerfel(20) - 14)) || brichBauAb(s); else if (wuerfel(2)) beginneBau(s); else if (wuerfel(3) === 0) { hebeAnlageAuf(s, Object.keys(S)[wuerfel(8)]); if (s.bau) s.bau.dreh = wuerfel(4); } else hebeAuf(s, s.bauten[wuerfel(s.bauten.length || 1)]); }
+      if (wuerfel(8) === 0) { if (s.bau) stelleHin(s, zielOrt(s, wuerfel(20) - 9, wuerfel(20) - 14)) || brichBauAb(s); else if (wuerfel(2)) { beginneBau(s); if (wuerfel(3) === 0) tauscheImLager(s); } else if (wuerfel(3) === 0) { hebeAnlageAuf(s, Object.keys(S)[wuerfel(8)]); if (s.bau) s.bau.dreh = wuerfel(4); } else hebeAuf(s, s.bauten[wuerfel(s.bauten.length || 1)]); }
+      if (s.bau && wuerfel(8) === 0) { if (wuerfel(2)) lagereEin(s); else verkaufe(s); }
       s.ereignisse.length = 0;
     }
     brichBauAb(s);
@@ -988,13 +990,13 @@ test('kaputte Plätze im Spielstand: Dann steht die Anlage wieder am Anfangsplat
 });
 
 test('Tragen: das Spiel sagt, dass mehr als ein Block geht und wann der Tisch voll ist', () => {
-  const s = stark(neuesSpiel(), 5), f = formen(s)[0];
+  const s = stark(neuesSpiel(), 8), f = formen(s)[0];
   Object.assign(f, { zustand: 'fertig' });
   assert.equal(aktionAn(s, form(s, 0)).text, 'Block herausnehmen');
   s.hand = { art: 'block', menge: 1 };
   assert.equal(aktionAn(s, form(s, 0)).text, 'Noch einen Block dazunehmen');
-  s.hand.menge = 5;
-  assert.deepEqual([aktionAn(s, form(s, 0)), hinweisAn(s, form(s, 0))], [null, 'Mehr als 5 Blöcke kannst du nicht tragen']);
+  s.hand.menge = 8;
+  assert.deepEqual([aktionAn(s, form(s, 0)), hinweisAn(s, form(s, 0))], [null, 'Mehr als 8 Blöcke kannst du nicht tragen']);
   s.hand = null;
   Object.assign(s.walzwerk, { bloecke: 0, traeger: 1 });
   assert.equal(aktionAn(s, S.walzwerk).text, 'Träger nehmen');

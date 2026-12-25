@@ -2,7 +2,9 @@
 
 import { TURMTEILE } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
+import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
+import { BAUARTEN } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
@@ -135,6 +137,13 @@ export function baueAnzeige() {
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.text);
+      const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, weg = !!bau && kannEinlagern(s);
+      zeige('abgeben', fuer !== null || !!anderes || weg);
+      zeige('verkaufen', fuer !== null);
+      if (fuer !== null) setze('verkaufen-preis', `+${fuer}`);
+      zeige('einlagern', weg);
+      zeige('anderes', !!anderes);
+      if (anderes) setze('anderes-text', `Lieber: ${BAUARTEN[anderes.art].name}`);
       if (bau) {
         setze('tun-text', bau.text);
         zeige('tun-halten', false);

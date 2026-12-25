@@ -6,6 +6,7 @@ import { ANFANG } from '../daten/werte.js';
 import { kasten, modell } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
+import { traegerEinfach } from './traeger.js';
 
 const JE_LAGE = 12, LAGE = 0.142, UNTEN = 0.13; // zwei Reihen zu sechs Trägern
 const stufeVon = (platz) => (platz > 50 ? 3 : platz > 25 ? 2 : platz > ANFANG.platz ? 1 : 0);
@@ -47,19 +48,23 @@ function tafel() {
   };
 }
 
-export function sammelstation({ geo, stoff }) {
+let einfach = null; // alle Stationen teilen sich die Form
+
+export function sammelstation({ stoff }) {
+  einfach ??= traegerEinfach();
   const g = new THREE.Group(), stufen = HOEHEN.map((_, i) => modell(rungen(i))), brett = tafel();
   g.add(modell(rost()), ...stufen, standschatten([[0, 0, 1.3, 0.9]]));
   const schilder = [1, -1].map((i) => { const o = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.175, 0.02), brett.stoff); o.position.set(-0.28, 0.24, 0.475 * i); g.add(o); return o; });
-  const stapel = new THREE.InstancedMesh(geo, stoff, 108), m = new THREE.Matrix4();
+  // Ohne Nieten: Ein volles Lager hat hundert Träger, mit Nieten wären das zehnmal so viele Dreiecke
+  const stapel = new THREE.InstancedMesh(einfach, stoff, 108), m = new THREE.Matrix4();
   stapel.castShadow = stapel.receiveShadow = true;
-  stapel.frustumCulled = false;
   // Die Träger liegen quer, das Modell zeigt nach hinten
   const quer = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2), gross = new THREE.Vector3(0.95, 0.95, 0.9), ort = new THREE.Vector3();
   for (let i = 0; i < 108; i++) {
     const j = i % JE_LAGE;
     stapel.setMatrixAt(i, m.compose(ort.set(j % 2 ? 0.31 : -0.31, UNTEN + Math.floor(i / JE_LAGE) * LAGE, 0.35 - Math.floor(j / 2) * 0.14), quer, gross));
   }
+  stapel.computeBoundingSphere(); // für den vollen Stapel: Außerhalb des Bildes wird er nicht gezeichnet
   stapel.count = 0;
   g.add(stapel);
   return {

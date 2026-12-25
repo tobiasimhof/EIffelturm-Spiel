@@ -9,7 +9,7 @@ import { alleHindernisse, alleStationen, alsStation } from '../src/regeln/bauen.
 import { laufe } from '../src/regeln/klettern.js';
 import { GERUEST } from '../src/daten/geruest.js';
 import { TURMTEILE } from '../src/daten/turm.js';
-import { brauchtXp, ausgelernt, fussspuren, HOECHSTENS, imGruenen, lauftempo, sprunghoehe, tragkraft, uebe, wertVon, zeigerOrt } from '../src/regeln/training.js';
+import { brauchtXp, ausgelernt, fussspuren, hoechstens, imGruenen, lauftempo, sprunghoehe, tragkraft, uebe, wertVon, zeigerOrt } from '../src/regeln/training.js';
 import { GRENZE, STATIONEN as S } from '../src/daten/baustelle.js';
 import { FIGUR, HANTEL, LAUFBAND, SPRUNG, TRAINING } from '../src/daten/werte.js';
 import { spieleBis } from './bot.js';
@@ -95,7 +95,7 @@ test('dauernd klicken lohnt sich nicht, und kurz nach einem Fehler zählt kein K
   const drueckt = neuesSpiel(), zielt = neuesSpiel();
   for (let i = 0; i < 60 / DT; i++) schritt(drueckt, DT, H, { klick: i % 9 === 0 });
   while (zielt.spielzeit < 60) stemme(zielt, true);
-  const punkte = (x) => TRAINING.xp.slice(0, x.staerke.stufe - 1).reduce((a, b) => a + b, 0) + x.staerke.xp;
+  const punkte = (x) => TRAINING.xp.staerke.slice(0, x.staerke.stufe - 1).reduce((a, b) => a + b, 0) + x.staerke.xp;
   assert.ok(punkte(drueckt) < punkte(zielt) * 0.3, `${punkte(drueckt)} gegen ${punkte(zielt)}`);
 });
 
@@ -119,9 +119,9 @@ test('der Stift meldet den Klick erst beim Abheben: Es zählt der Moment des Auf
   assert.equal(u.ereignisse.at(-1).treffer, false, 'gezählt wird höchstens, seit es den grünen Bereich gibt: nicht mit dem Zeiger von vorhin');
 });
 
-test('Stärke 1 bis 5: jede Stufe trägt eins mehr, dann ist Schluss', () => {
+test('Stärke 1 bis 8: jede Stufe trägt eins mehr, dann ist Schluss', () => {
   const s = neuesSpiel(), dauer = [];
-  assert.deepEqual([tragkraft(s), HOECHSTENS], [1, 5]);
+  assert.deepEqual([tragkraft(s), hoechstens('staerke'), hoechstens('tempo'), hoechstens('sprung')], [1, 8, 5, 5]);
   while (!ausgelernt(s)) {
     const { stufe } = s.staerke, seit = s.spielzeit, vorher = s.staerke.xp, noetig = brauchtXp(s);
     let xp = vorher;
@@ -133,9 +133,9 @@ test('Stärke 1 bis 5: jede Stufe trägt eins mehr, dann ist Schluss', () => {
   }
   console.log(`   Sekunden je Stufe, wenn jeder Schlag sitzt: ${dauer.map((d) => d.toFixed(0)).join(', ')}`);
   assert.ok(dauer.every((d, i) => d > 8 && d < 60));
-  assert.ok(TRAINING.xp.every((x, i, a) => !i || (x / a[i - 1] > 1.2 && x / a[i - 1] < 1.4)), 'jede Stufe braucht etwa 1,3-mal so viel');
+  assert.ok(TRAINING.xp.staerke.every((x, i, a) => !i || (x / a[i - 1] > 1.2 && x / a[i - 1] < 1.4)), 'jede Stufe braucht etwa 1,3-mal so viel');
   assert.equal(aktionAn(s, H), null);
-  assert.equal(hinweisAn(s, H), 'Stärker geht es nicht: Du trägst 5 auf einmal');
+  assert.equal(hinweisAn(s, H), 'Stärker geht es nicht: Du trägst 8 auf einmal');
   assert.equal(s.staerke.xp, 0);
 });
 
@@ -257,7 +257,7 @@ test('Tempo 1 bis 5: jede Stufe läuft man 8 % schneller, dauernd klicken lohnt 
   const drueckt = neuesSpiel(), zielt = neuesSpiel();
   for (let i = 0; i < 40 / DT; i++) schritt(drueckt, DT, L, { klick: i % 9 === 0 });
   while (zielt.spielzeit < 40) renne(zielt);
-  const punkte = (x) => TRAINING.xp.slice(0, x.tempo.stufe - 1).reduce((a, b) => a + b, 0) + x.tempo.xp;
+  const punkte = (x) => TRAINING.xp.tempo.slice(0, x.tempo.stufe - 1).reduce((a, b) => a + b, 0) + x.tempo.xp;
   assert.ok(punkte(drueckt) < punkte(zielt) * 0.3, `${punkte(drueckt)} gegen ${punkte(zielt)}`);
 });
 
@@ -362,7 +362,7 @@ test('alte Spielstände: Wer schon automatisieren darf, behält 5. Im Weg Stehen
   assert.deepEqual(alt({ automatik: true }).staerke, { stufe: 5, xp: 0 });
   assert.deepEqual(alt({}).staerke, { stufe: 1, xp: 0 });
   assert.deepEqual(alt({ hand: { art: 'traeger', menge: 4 } }).hand, { art: 'traeger', menge: 4 }, 'was man trägt, behält man');
-  assert.deepEqual(alt({ staerke: { stufe: 99, xp: -4 } }).staerke, { stufe: 5, xp: 0 }, 'Unsinn wird begrenzt');
+  assert.deepEqual(alt({ staerke: { stufe: 99, xp: -4 } }).staerke, { stufe: 8, xp: 0 }, 'Unsinn wird begrenzt');
   assert.deepEqual(alt({ staerke: { stufe: 2, xp: 9999 } }).staerke, { stufe: 2, xp: brauchtXp({ staerke: { stufe: 2 } }) - 1 });
   // Wo jetzt der Park ist, standen eine Form und ein Band
   const s = alt({ automatik: true, gekauft: ['walze-2', 'transport-1'], bauten: [{ art: 'form', x: -0.9, z: -1.2 }, { art: 'form', x: H.x, z: H.z }], baender: [{ zellen: [[8, 4], [8, 4.5], [8, 5]], ware: [] }, { zellen: [[2, -3], [2, -3.5], [2, -4]], ware: [] }] });

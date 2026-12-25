@@ -6,7 +6,8 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `ausbau.js`: kaufen, freischalten, was man dadurch kann
 - `anlagen.js`: wo die großen Anlagen gerade stehen, und ihr Raster beim Umstellen
 - `bauen.js`: Formen, Maschinen und ganze Anlagen hinstellen und umstellen
-- `einrasten.js`: Formen in einer Linie, Hilfslinien
+- `abgeben.js`: ins Lager legen, verkaufen, im Lager wechseln
+- `einrasten.js`: in einer Linie, am Förderband und genau gegenüber, Hilfslinien
 - `transport.js`: Förderbänder und Greifarme: verlegen, aufheben, fahren, reihum umladen
 - `aufhaengen.js`: wo oben am Steg eine Sammelstation oder ein Kran hängen kann
 - `kran.js`: Kräne: welche Stationen sie verbinden, wo der Haken ist, heben

@@ -32,7 +32,8 @@ export const ANFANG = {
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
 export const TRAINING = {
-  xp: [80, 105, 140, 180], // XP bis zur nächsten Stufe, für Stärke, Tempo und Sprungkraft gleich
+  // XP bis zur nächsten Stufe. Stärke geht bis 8, damit man beim Einsetzen auch mit vollen Sammelstationen Schritt hält
+  xp: { staerke: [80, 105, 140, 180, 235, 305, 400], tempo: [80, 105, 140, 180], sprung: [80, 105, 140, 180] },
   sperre: 0.6, // Sekunden nach einem Fehler, in denen kein Klick zählt. Es läuft weiter
   anfang: 0.3, // Sekunden am Anfang, in denen noch kein Klick zählt
 };

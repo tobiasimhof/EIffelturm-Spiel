@@ -2,6 +2,13 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zum Plan für v0.20.0
+
+- Der Plan für v0.20.0 passt und darf direkt live gehen.
+- **Idee für das Geld:** Einen Ofen gibt es nur an der ersten Station, an den anderen Pfeilern nicht. Dann gibt man sein Geld für Arbeiter und neue Stationen aus. Das wäre ein gutes Ventil. Noch ein Gedanke, keine Entscheidung.
+
+**Daraus wurde:** v0.20.0, Entscheidungen Nr. 161 bis 166. Die Idee passt zu Nr. 89 und steht in `SPIEL.md` unter „Nach dem ersten Pfeiler“, für die Fragerunde vor v0.21.0.
+
 ## 25.12.2026 – zu v0.19.0
 
 - Stand: 1.366 von 1.500 Trägern, 926 Geld, fast alles ausgebaut. 6 Formen, 2 Kräne und 3 Sammelstationen, die immer voll sind. Die Arbeit besteht fast nur noch aus dem Einsetzen oben.
