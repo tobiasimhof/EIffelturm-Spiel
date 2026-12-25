@@ -4,22 +4,60 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 218.
+**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 223.
 
-### Als Nächstes: Maschinen sieht man, Brücken kommen sofort (v0.31.0, OK steht aus)
+### Als Nächstes: an allen vier Pfeilern gleichzeitig (v0.31.0 bis v0.33.0, OK steht aus)
 
-- **Rührmaschine am neuen Ofen:** genauso groß wie am ersten und an derselben Stelle vorn links. Sie steht auf einer Konsole an der Wand, damit sie in bestehenden Fabriken keinem Band im Weg ist.
-- **Rauch:** Neue Rührmaschinen und Walzmotoren rauchen beim Arbeiten wie die ersten.
-- **Brücke direkt neben dem anderen Band:** Auch das erste Stück eines neuen Bands darf schon die Auffahrt sein.
-- **Geht es nicht, steht der Grund da:** Kurve, Abzweig oder zu wenig Platz dahinter.
+Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet auf diesen Schritt, bevor er weiterspielt. [Bild vom Entwurf](entwuerfe/v0.32.0-plan-vier-pfeiler.jpg)
 
-**Später:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
+**v0.31.0 – Brücke sofort (klein, zuerst)**
+- Auch das erste Stück eines neuen Bands darf schon die Auffahrt sein. Heute braucht es davor zwei freie Stücke.
+- Geht eine Brücke nicht, steht der Grund da: Kurve, Abzweig oder zu wenig Platz.
+- Neue Rührmaschinen und Walzmotoren rauchen beim Arbeiten, damit man sieht, dass sie laufen. Ihr Aussehen bleibt, wie es ist (Nr. 219).
+
+**v0.32.0 – Die erste Etage (4 × 250 Träger, danach 7.000)**
+- Sobald 6.000 Träger sitzen, sind **alle vier Pfeiler zugleich** offen. In Tobias' Spielstand geht es sofort weiter.
+- Jeder Pfeiler baut seinen Teil der Etage bis zur Mitte zum Nachbarn: außen und innen ein hoher Gitterträger, dazwischen Balken.
+- Ist sie fertig, liegt ein **Boden** darauf. Man läuft oben von Pfeiler zu Pfeiler und muss nicht mehr hinunter. In der Mitte bleibt ein Loch, dort passt später der Aufzug hin.
+- Man baut weiter an dem Pfeiler, bei dem man steht, Monteure an dem ihrer Station. Oben links stehen dieser Pfeiler groß und die anderen drei klein.
+
+**v0.33.0 – Bis zur zweiten Etage (4 × 1.000 Träger, danach 11.000)**
+- Alle vier Pfeiler wachsen gleichzeitig von 18 auf 37 Einheiten Höhe, mit 8 neuen Ebenen, Treppen und Brettern je Pfeiler.
+- **Kräne: 16 statt 8.** Ein Kran hebt höchstens 4 Ebenen, je Pfeiler braucht es also zwei weitere. Das ist zugleich ein Ziel fürs Geld (Nr. 9 bis 16 kosten 250 bis 390).
+- Neue Bauabschnitte mit Prämien im selben Verhältnis wie bisher, rund 3 Geld je Träger samt Prämie.
+
+**Danach**
+- **v0.34.0 Aufzug in der Mitte** (Idee von Tobias). Noch unklar: Hebt er nur Träger oder auch die Figur? Verteilen oben Förderbänder oder er selbst? Vorher an „Grill Me“ erinnern.
+- Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
+
+**Gemessen für den Plan (v0.30.0)**
+- Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
+- Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120. Vier Pfeiler und die Fabrik passen also zusammen: Die 5.000 neuen Träger dauern so rund 80 oder 40 Minuten.
+- Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
+- Grob entworfen kommen von allein 210 Teile je Pfeiler für die Etage und 936 bis zur zweiten Etage heraus, 250 und 1.000 sind also machbar. Oben bleiben zwischen den Pfeilern 6,4 Einheiten, die Stege passen hin.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten`): heute 562.000 und 323.000 Dreiecke. Mehr soll es am Ende nicht sein.
+
+**Technik für Claude**
+- Der grobe Entwurf mit allen Maßen liegt als [Skript](entwuerfe/v0.32.0-turmplan.mjs) bereit.
+- `src/daten/turm.js`: `pfeiler()` endet bei der ersten Etage. Den Bauplan dort verlängern, das Spiegeln bringt ihn an alle vier. `schnitt()` und `stueckOben()` kennen nur Höhen bis t = 1.
+- `JE_PFEILER` bedeutet heute zweierlei und muss getrennt werden: „erste Etage erreicht“ (1.500, für Zäune, `mitPfeiler`, `ab`, `zweiterOffen`, `alleOffen`, `pfeilerFertig`) und „Bauplan dieses Pfeilers zu Ende“ (`steht`, `fertig`, Nummern in `TURMTEILE`).
+- `imBau` und `wirdGebaut`: Über 1.500 geht es erst, wenn alle vier so weit sind (Nr. 192), dann an allen zugleich.
+- **Spielstände:** Die Nummern in `gesetzt` und `arbeiter.gang.teil` verschieben sich, wenn ein Pfeiler mehr Teile hat, also beim Laden umrechnen. Stände ohne `jePfeiler` (bis v0.24.1) weiter mit 1.500 verteilen.
+- `src/daten/geruest.js`: `EBENEN` 8 → 16. Auch die Nummern in `ebene` von Bauten verschieben sich. Der Steg auf Ebene 8 wird vorn und links 0,45 breiter, was dort hängt, muss beim Laden an die neue Kante rücken. Der Boden der Etage sind weitere `flaechen`.
+- `src/oberflaeche/anzeige.js` zeigt mit `5 - p` nur den einen anderen Pfeiler. Texte zu „fertig“: `spiel.js` (Zeile um 440) und `main.js` (um 441).
+- `src/regeln/monteur.js` `laufweg` geht zwischen Pfeilern über den Boden. Mit der Etage gibt es oben einen kürzeren Weg.
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.30.2 – Plan für alle vier Pfeiler gleichzeitig (25.12.2026, nur Doku)
+
+**Was:** Rückmeldung von Tobias und der Plan für v0.31.0 bis v0.33.0, dazu ein grober Entwurf der nächsten Turmteile. Am Spiel ändert sich nichts.
+
+**Geprüft:** Tempo von Monteuren, Kran und Fabrik im Modell gemessen, Teile und Abstände am Entwurf gezählt, Rechenaufwand mit vier fertigen Pfeilern gemessen. Regel-Tests grün.
 
 ## v0.30.1 – Rückmeldung zu Öfen und Brücken, Plan für v0.31.0 (25.12.2026, nur Doku)
 
