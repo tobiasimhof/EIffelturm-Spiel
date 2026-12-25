@@ -12,7 +12,7 @@ import { GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen
 import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
-import { HOECHSTENS, ausgelernt, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
+import { ausgelernt, hoechstens, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
 import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
 import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
@@ -222,7 +222,7 @@ const ZU_WEIT = { weit: 'Geh näher heran', hoch: 'Zu hoch: Steig hinauf oder sp
 
 // Im Trainingspark: was man dort tut, und was dort steht, wenn es nichts mehr zu lernen gibt
 const UEBT = {
-  staerke: ['Drück im grünen Bereich', `Stärker geht es nicht: Du trägst ${HOECHSTENS} auf einmal`],
+  staerke: ['Drück im grünen Bereich', `Stärker geht es nicht: Du trägst ${hoechstens('staerke')} auf einmal`],
   tempo: ['Drück bei jedem Schritt', 'Schneller geht es nicht'],
   sprung: ['Halten und im Grünen loslassen', 'Höher geht es nicht'],
 };
@@ -392,7 +392,7 @@ export function naechsterSchritt(s) {
   if (volle.length) return ausDemLager(volle);
   // Liegen noch Träger im Weg, passt nur ein Teil der Blöcke durch die Walze: erst Platz machen
   const imWeg = !motor(s) && s.walzwerk.traeger && walzbar(s, k) < Math.min(k.walze, s.walzwerk.bloecke);
-  if ((imWeg || s.walzwerk.traeger >= Math.min(tragkraft(s), motor(s) ? HOECHSTENS : k.walze, alleFormen.length || 1)) && !allein.traeger) return nimmMit;
+  if ((imWeg || s.walzwerk.traeger >= Math.min(tragkraft(s), motor(s) ? 5 : k.walze, alleFormen.length || 1)) && !allein.traeger) return nimmMit;
   // Was gerade geht, das Nächste zuerst: So läuft man keine unnötigen Wege
   const jetzt = [];
   if (voll.length) { const f = naechste(s, voll); jetzt.push([f, { ziel: zuForm(f), text: 'Nimm den Block aus der Form' }]); }

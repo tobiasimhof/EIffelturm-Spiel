@@ -52,6 +52,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const zeichner = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' });
   zeichner.shadowMap.enabled = true;
   zeichner.shadowMap.type = THREE.PCFShadowMap;
+  zeichner.shadowMap.autoUpdate = false; // siehe zeichne
   zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
   szene.fog = new THREE.Fog(DUNST, 50, 190);
@@ -107,11 +108,15 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     const l = Math.hypot(e.x - st.x, e.z - st.z) || 1;
     return punkt.set(st.x + ((e.x - st.x) / l) * st.r * 0.72, 0.42, st.z + ((e.z - st.z) / l) * st.r * 0.72);
   }
+  let bilder = 0, schattenSeit = -1e9;
   return {
     szene, zeichner,
-    // Erst die Welt, dann die Hände darüber
+    // Erst die Welt, dann die Hände darüber. Die Schatten neu zu berechnen kostet fast so viel wie das Bild selbst:
+    // höchstens bei jedem zweiten Bild und höchstens vierzigmal in der Sekunde. Dazwischen bleiben sie stehen
     zeichne(kamera) {
       zeichner.info.reset();
+      const jetzt = performance.now();
+      if (++bilder >= 2 && jetzt - schattenSeit > 24) { bilder = 0; schattenSeit = jetzt; zeichner.shadowMap.needsUpdate = true; }
       zeichner.render(szene, kamera);
       if (!mitHaenden) return;
       zeichner.autoClear = false;

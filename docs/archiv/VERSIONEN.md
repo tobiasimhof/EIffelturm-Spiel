@@ -4,21 +4,38 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.19.0 sind fertig. v0.20.0 ist geplant und wartet auf Tobias' OK. v0.21.0 bis v0.23.0 sind Vorschläge, die vorher mit „Grill Me“ geklärt werden.**
+**Stand: v0.8.0 bis v0.20.0 sind fertig. v0.21.0 bis v0.23.0 sind Vorschläge, die vorher mit „Grill Me“ geklärt werden.**
 
-1. **v0.20.0 – Flüssiger und aufgeräumter**
-   - Weniger Zeichenarbeit: Träger im Lager einfacher zeichnen und nur die, die man sieht. Schatten seltener neu berechnen.
-   - Beim Umstellen gibt es zwei neue Knöpfe: ins Lager legen und verkaufen (voller Preis zurück, wie bei Förderbändern). Gilt für Formen, Greifarme, Sammelstationen und Kräne.
-   - Der Bohlenweg verschwindet, sobald das erste Förderband liegt.
-   - Formen und Greifarme rasten auch am Förderband und gegenüber einer anderen Reihe ein.
-   - Stärke bis Stufe 8.
-2. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, geht es am nächsten Fundament weiter. Förderbänder bringen die Träger dorthin.
-3. **v0.22.0 – Händler mit Arbeitern:** Arbeiter machen Maschinen schneller, der Techbaum macht größere Mengen (Idee von Tobias). Dazu ein Monteur, der selbst Träger einsetzt.
-4. **v0.23.0 – Streik,** Wasserschlauch und Kantine.
+1. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, geht es am nächsten Fundament weiter. Einen Ofen gibt es nur an der ersten Station. Förderbänder bringen die Träger von dort zum neuen Pfeiler, und dort baut man eigene Sammelstationen und Kräne auf.
+2. **v0.22.0 – Händler mit Arbeitern:** Arbeiter machen Maschinen schneller, der Techbaum macht größere Mengen (Idee von Tobias). Dazu ein Monteur, der selbst Träger einsetzt. Arbeiter und neue Stationen sind das, wofür man sein Geld ausgibt.
+3. **v0.23.0 – Streik,** Wasserschlauch und Kantine.
 
-**Warum Pfeiler und Arbeiter direkt nacheinander:** Tobias fehlen noch 134 Träger. Ohne zweiten Pfeiler hätten Arbeiter danach nichts zu tun, ohne Arbeiter wäre der zweite Pfeiler nur noch einmal dasselbe.
+**Warum Pfeiler und Arbeiter direkt nacheinander:** Ohne zweiten Pfeiler hätten Arbeiter nichts zu tun, ohne Arbeiter wäre der zweite Pfeiler nur noch einmal dasselbe.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.20.0 – Flüssiger und aufgeräumter (25.12.2026)
+
+**Plan (Entscheidungen Nr. 161 bis 166):** Die fünf Punkte aus der Rückmeldung zu v0.19.0: weniger Zeichenarbeit, einlagern und verkaufen, Bohlenweg weg, einrasten am Förderband, Stärke bis 8.
+
+**Was** ([Bild](entwuerfe/v0.20.0-fluessig-und-aufgeraeumt.jpg))
+- **Flüssiger:** Träger in Sammelstationen haben keine Nieten mehr (36 statt 372 Dreiecke). Schatten werden nur bei jedem zweiten Bild neu berechnet, höchstens vierzigmal in der Sekunde. Der Turm ist in Scheiben geteilt, volle Lager und Scheiben außerhalb des Bildes werden übersprungen. Reicht das nicht, sinkt die Schärfe etwas früher als bisher.
+- **Einlagern und verkaufen:** Nach Q stehen unten „X Ins Lager“ und „V Verkaufen“ mit dem Betrag. Es gibt genau so viel zurück, wie das letzte Stück gekostet hat. Inhalt geht nicht verloren. Die letzte Form kann man nur weglegen. Liegt Verschiedenes im Lager, wechselt B.
+- **Bohlenweg:** verschwindet mit dem ersten Förderband oder der ersten Gießrinne. Vor den Ständen bleibt er.
+- **Einrasten:** Formen rasten am Bandrand ein, mit genau Platz für einen Greifarm oder gegenüber einer Reihe auf der anderen Seite. Greifarme rasten am Bandrand ein, mitten vor einer Form. F schaltet beides aus.
+- **Stärke bis 8:** Von 5 auf 8 sind es 940 XP. Die Hantel wächst weiter, das Trägerbündel auf der Schulter bleibt so klein, dass man daran vorbeisieht. Wer schon Stärke 5 hat, kann sofort weitertrainieren.
+
+**Gemessen** mit einem nachgebauten Stand (1.366 Träger, drei volle Lager), oben am Turm
+
+| | v0.19.1 | v0.20.0 |
+|---|---|---|
+| Dreiecke bei einem Bild mit neuen Schatten | 590.691 | 380.547 |
+| Dreiecke bei einem Bild ohne | gab es nicht | 194.989 |
+| im Schnitt | 590.691 | rund 288.000 |
+
+Ob es damit auf dem Tablet nicht mehr ruckelt, kann Claude nicht messen. Beim Einsetzen mit vollen Lagern schafft der Bot mit Stärke 8 rund 66 Träger je Minute statt 52. Preise und Tempo bis zum fertigen Pfeiler sind unverändert.
+
+**Geprüft:** 98 Regel-Tests und zwölf Browser-Läufe, neu `abgeben` (einlagern, verkaufen, wechseln und einrasten mit Tastatur und Stift, Bohlen weg, Dreiecke bei vollen Lagern). Bilder angesehen.
 
 ## v0.19.1 – Rückmeldung zu v0.19.0 und Plan (25.12.2026, nur Doku)
 

@@ -8,10 +8,10 @@
 
 import { FIGUR, HANTEL, LAUFBAND, SPRUNG, TRAINING } from '../daten/werte.js';
 
-export const HOECHSTENS = TRAINING.xp.length + 1;
+export const hoechstens = (was) => TRAINING.xp[was].length + 1; // die letzte Stufe
 export const KOENNEN = { staerke: 'Stärke', tempo: 'Tempo', sprung: 'Sprungkraft' };
-export const ausgelernt = (s, was = 'staerke') => s[was].stufe >= HOECHSTENS;
-export const brauchtXp = (s, was = 'staerke') => TRAINING.xp[s[was].stufe - 1] ?? 0;
+export const ausgelernt = (s, was = 'staerke') => s[was].stufe >= hoechstens(was);
+export const brauchtXp = (s, was = 'staerke') => TRAINING.xp[was][s[was].stufe - 1] ?? 0;
 
 // Was es bringt: So viele Blöcke oder Träger trägt man auf einmal, so schnell läuft man, so hoch springt man
 export const tragkraft = (s) => s.staerke.stufe;

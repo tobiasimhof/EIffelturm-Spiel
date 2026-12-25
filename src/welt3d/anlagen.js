@@ -45,9 +45,9 @@ function loseSteine([innen, aussen, n, farben, gross], saat) {
 }
 
 // Bohlenwege: vor dem Ofen entlang zum Walzwerk, von dort zum Turm, dazu ein Stück vor jedem Stand.
-// Nur zum Ansehen: Man läuft und baut darauf wie auf Sand
+// Nur zum Ansehen: Man läuft und baut darauf wie auf Sand. Liegt ein Förderband (ohneWeg), bleiben nur die Stücke vor den Ständen
 const BOHLEN = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
-function bohlen(alle) {
+function bohlen(alle, ohneWeg) {
   const z = zufallsquelle(31), teile = [], stehen = Object.values(alle);
   const vor = (st, weit) => { const [dx, dz] = gedreht(0, (st.dreh % 2 ? st.b : st.t) / 2 + weit, st.dreh); return [st.x + dx, st.z + dz]; };
   const reihe = (x1, z1, x2, z2, breit) => {
@@ -59,12 +59,14 @@ function bohlen(alle) {
       teile.push({ g: kasten(0.235, 0.03, breit * (0.94 + zufall[1] * 0.1)), f: BOHLEN[Math.floor(zufall[2] * 4)], m: 'holz', p: [x, 0.006 + zufall[3] * 0.006, zz + (zufall[4] - 0.5) * 0.06], r: [(zufall[5] - 0.5) * 0.012, w + (zufall[1] - 0.5) * 0.07, (zufall[2] - 0.5) * 0.02] });
     }
   };
-  const [ox, oz] = vor(alle.ofen, 0.77), [wx, wz] = vor(alle.walzwerk, 0.77), [sx, sz] = [VOR_DEM_TURM.x, VOR_DEM_TURM.z - 0.6], nach = Math.sign(wx - ox) || 1;
-  reihe(ox - nach * 1.15, oz, wx + nach * 0.5, oz, 0.86);
-  if (Math.abs(wz - oz) > 0.8) reihe(wx, oz + Math.sign(wz - oz) * 0.5, wx, wz, 0.8);
-  const ab = Math.min(Math.max(sx, Math.min(ox, wx)), Math.max(ox, wx));
-  if (Math.abs(sz - oz) > 0.8) reihe(ab, oz + Math.sign(sz - oz) * 0.5, ab, sz, 0.8);
-  if (Math.abs(sx - ab) > 0.8) reihe(ab, sz, sx, sz, 0.8);
+  if (!ohneWeg) {
+    const [ox, oz] = vor(alle.ofen, 0.77), [wx, wz] = vor(alle.walzwerk, 0.77), [sx, sz] = [VOR_DEM_TURM.x, VOR_DEM_TURM.z - 0.6], nach = Math.sign(wx - ox) || 1;
+    reihe(ox - nach * 1.15, oz, wx + nach * 0.5, oz, 0.86);
+    if (Math.abs(wz - oz) > 0.8) reihe(wx, oz + Math.sign(wz - oz) * 0.5, wx, wz, 0.8);
+    const ab = Math.min(Math.max(sx, Math.min(ox, wx)), Math.max(ox, wx));
+    if (Math.abs(sz - oz) > 0.8) reihe(ab, oz + Math.sign(sz - oz) * 0.5, ab, sz, 0.8);
+    if (Math.abs(sx - ab) > 0.8) reihe(ab, sz, sx, sz, 0.8);
+  }
   for (const st of [alle.werkzeuge, alle.upgrades]) { const [x, zz] = vor(st, 0.67), [dx, dz] = gedreht(1.3, 0, st.dreh); reihe(x - dx, zz - dz, x + dx, zz + dz, 0.8); }
   return modell(teile);
 }
@@ -79,16 +81,17 @@ export function baueAnlagen(gruppen) {
   kiste.add(kanten);
   kiste.renderOrder = 4;
   gruppe.add(kiste);
-  let belegt = null, weg = null;
+  let belegt = null, weg = null, gebaut = false; // gebaut: Es liegt schon ein Förderband oder eine Gießrinne
   return {
     gruppe,
     // ort: wohin die Anlage kommt, die man gerade umstellt
     zeige(s, ort) {
       const alle = anlagen(s), nimmt = ort && s.bau?.baute.anlage;
-      if (belegt !== s.anlagen) {
-        belegt = s.anlagen;
+      if (belegt !== s.anlagen || gebaut !== (s.baender.length > 0)) {
+        belegt = s.anlagen; gebaut = s.baender.length > 0;
         if (weg) { gruppe.remove(weg); weg.geometry.dispose(); }
-        gruppe.add(weg = bohlen(alle));
+        gruppe.add(weg = bohlen(alle, gebaut));
+        weg.name = 'bohlen';
       }
       for (const id of Object.keys(STATIONEN)) {
         const { x, z, dreh } = id === nimmt ? { ...ort, dreh: s.bau.dreh } : alle[id];

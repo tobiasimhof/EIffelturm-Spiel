@@ -5,7 +5,7 @@ import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg 
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
 import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
-import { HOECHSTENS, KOENNEN, brauchtXp } from './training.js';
+import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
@@ -57,6 +57,7 @@ function lesBaute(b, id) {
     Object.assign(aus, p?.d < 0.05 ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
   }
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
+  if (b.weg === true && !(Number.isFinite(b.x) && Number.isFinite(b.z))) aus.weg = true; // selbst ins Lager gelegt
   if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 });
   return aus;
 }
@@ -79,9 +80,9 @@ export function entpacke(text) {
   s.automatik = roh.automatik === true;
   s.freiBauen = roh.freiBauen === true;
   // Bis v0.9.1 trug man ohne Training bis zu 5 Stück. Wer schon automatisieren darf, behält das
-  if (roh.staerke) s.staerke = { stufe: Math.max(1, ganz(roh.staerke.stufe, HOECHSTENS)), xp: 0 };
-  else if (s.automatik) s.staerke.stufe = HOECHSTENS;
-  for (const was of ['tempo', 'sprung']) if (roh[was]) s[was].stufe = Math.max(1, ganz(roh[was].stufe, HOECHSTENS)); // gibt es seit v0.17.0
+  if (roh.staerke) s.staerke = { stufe: Math.max(1, ganz(roh.staerke.stufe, hoechstens('staerke'))), xp: 0 };
+  else if (s.automatik) s.staerke.stufe = 5;
+  for (const was of ['tempo', 'sprung']) if (roh[was]) s[was].stufe = Math.max(1, ganz(roh[was].stufe, hoechstens(was))); // gibt es seit v0.17.0
   for (const was of Object.keys(KOENNEN)) s[was].xp = Math.min(ganz(roh[was]?.xp), Math.max(0, brauchtXp(s, was) - 1));
   s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };

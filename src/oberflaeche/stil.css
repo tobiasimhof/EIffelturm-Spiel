@@ -72,7 +72,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 
 /* Unten Mitte: was man hier tun kann */
 #unten { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; }
-#tasten, #bauen { display: flex; align-items: stretch; justify-content: center; gap: 10px; }
+#tasten, #bauen, #abgeben { display: flex; align-items: stretch; justify-content: center; gap: 10px; }
 .taste { display: flex; align-items: center; gap: 13px; padding: 9px 20px 9px 11px; pointer-events: auto; cursor: pointer; touch-action: none; }
 .taste kbd { font: 700 20px/1 var(--kopf); width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 6px; background: #fffaf0; border: 2px solid var(--eisen); box-shadow: 0 3px 0 var(--eisen); }
 .taste b { font: 600 19px/1.2 var(--kopf); display: block; white-space: nowrap; }
@@ -85,6 +85,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #wahl b { padding: 6px 13px; border-radius: 6px; color: var(--tinte2); box-shadow: inset 0 0 0 2px rgba(67, 53, 46, .22); }
 #wahl b.an { background: var(--gruen); color: #fff; box-shadow: none; }
 #fertig kbd { width: auto; padding: 0 7px; font-size: 14px; }
+/* Was man in der Hand hat, kann auch ins Lager oder zurück an den Händler */
+.fuer { display: flex; align-items: center; gap: 5px; margin-left: -4px; }
 .taste:active kbd, #tun.haelt kbd { transform: translateY(2px); box-shadow: 0 1px 0 var(--eisen); background: var(--glut2); }
 #tun.nein b { color: #a93522; }
 #tun .balken { width: 220px; height: 9px; margin-top: 4px; }

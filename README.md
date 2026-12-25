@@ -8,20 +8,20 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.19.1 vom 25.12.2026 |
-| **Letzter Schritt** | v0.19.1: Rückmeldung zu v0.19.0 und Plan für die nächsten Versionen (nur Doku). |
-| **Nächster Schritt** | v0.20.0: flüssiger zeichnen, weglegen und verkaufen, besser ausrichten, Stärke bis 8. **Wartet auf Tobias' OK.** Danach zweiter Pfeiler und Arbeiter, vorher mit „Grill Me“ klären. Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.20.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.20.0: flüssiger gezeichnet, einlagern und verkaufen, einrasten am Förderband, Stärke bis 8. |
+| **Nächster Schritt** | v0.21.0: zweiter Pfeiler, danach v0.22.0: Händler mit Arbeitern. Vorher mit „Grill mich“ klären. Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
-2. **Neu in v0.19.0:** Beendet Esc am Tablet auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
-3. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
-4. **Stärke:** Soll sie über 5 hinausgehen? Vorschlag in v0.20.0: bis 8, mehr bringt nichts.
-5. **Zweiter Pfeiler und Arbeiter:** Welches Fundament kommt zuerst? Was kann ein Arbeiter, was kostet er, und was macht der Techbaum dann noch? Einzelheiten mit „Grill Me“ klären. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md).
+2. **Neu in v0.20.0:** Ruckelt es oben am Turm noch? Rasten Formen und Greifarme so am Förderband ein, wie man es erwartet?
+3. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
+4. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
+5. **Zweiter Pfeiler und Arbeiter:** Welches Fundament kommt zuerst? Was kann ein Arbeiter, was kostet er, und was macht der Techbaum dann noch? Welche Stationen kauft man dort, wenn es keinen zweiten Ofen gibt? Einzelheiten mit „Grill Me“ klären. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md).
 6. **Kran:** Er gefällt und bleibt. Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben?
 7. **Name** des Spiels
 8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?

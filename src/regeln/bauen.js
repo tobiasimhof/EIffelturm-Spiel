@@ -7,7 +7,7 @@ import { darfRinne } from './ausbau.js';
 import { anlage, anlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
 import { kannHaengen, mastGeht, stegHier, stelleAmSteg, warumNichtOben } from './aufhaengen.js';
 import { abstandZu } from './bewegung.js';
-import { aufRaster, hilfslinien, stellenInLinie } from './einrasten.js';
+import { aufRaster, dasBeste, hilfslinien, stellenAmBand, stellenInLinie, strecken } from './einrasten.js';
 
 const LUECKE = 0.1;
 
@@ -112,8 +112,8 @@ export function stellenFuerArm(s, x, z) {
   });
 }
 
-// Wo landet die Baute, wenn man auf (x, z) zielt? Formen in einer Linie mit anderen Formen (außer man baut frei), Maschinen
-// an ihrer Anlage, Anlagen im Raster der Förderbänder. linien: woran sie sich gerade ausrichtet
+// Wo landet die Baute, wenn man auf (x, z) zielt? Formen und Greifarme in einer Linie mit ihresgleichen und dicht am Förderband
+// (außer man baut frei), Maschinen an ihrer Anlage, Anlagen im Raster der Bänder. linien: woran sie sich gerade ausrichtet
 export function zielOrt(s, x, z) {
   const { baute, dreh } = s.bau, an = BAUARTEN[baute.art]?.an;
   const fertig = (p, linien = []) => { const d = p.dreh ?? dreh, warum = warumNicht(s, baute, p.x, p.z, d); return { x: p.x, z: p.z, dreh: d, nr: p.nr, passt: !warum, warum, linien }; };
@@ -122,16 +122,26 @@ export function zielOrt(s, x, z) {
     const orte = rasterPlaetze({ rein: [], ...alsStation({ ...baute, x: 0, z: 0, dreh }) }, x, z);
     return fertig(orte.find((p) => Math.hypot(p.x - x, p.z - z) < 0.75 && passt(s, baute, p.x, p.z, dreh)) ?? orte[0]);
   }
+  const frei = s.freiBauen && kannEinrasten(s) ? { x: aufRaster(x), z: aufRaster(z) } : null;
+  // Neben ein Förderband oder genau gegenüber von einem anderen, auf der anderen Seite des Bandes
+  const andere = s.bauten.filter((b) => b.art === baute.art && !b.ebene).map(alsStation), a = an ? null : alsStation({ ...baute, x, z, dreh });
+  const eingerastet = (stellen) => { const gut = stellen.find((p) => passt(s, baute, p.x, p.z, dreh)); return gut ? fertig(gut, [...hilfslinien(andere, a, gut.x, gut.z), ...(gut.band ? [gut.band] : [])]) : null; };
+  if (baute.art === 'greifarm') {
+    if (frei && passt(s, baute, frei.x, frei.z, dreh)) return fertig(frei);
+    const mitten = alleStationen(s).filter((st) => GIBT[st.art] && !st.r && abstandZu(st, x, z).d < GREIFARM.weit);
+    const amBand = eingerastet(stellenAmBand(strecken(s.baender.filter((b) => !b.rinne)), andere, a, x, z, { abstaende: [0], mitten }));
+    if (amBand) return amBand;
+  }
   if (an || baute.art === 'greifarm') {
     const nah = (an ? plaetzeAn(s, baute.art) : stellenFuerArm(s, x, z)).map((p) => ({ ...p, d: Math.hypot(p.x - x, p.z - z) })).sort((a, b) => a.d - b.d);
     const gut = nah.find((p) => passt(s, baute, p.x, p.z, p.dreh ?? dreh)) ?? nah[0];
     // Ein Greifarm rastet neben etwas ein. Zeigt man weiter weg, steht er frei, solange er dort etwas erreicht
     const ganzNah = gut.d < (an ? 3 : 0.7);
     if (ganzNah || (gut.d < 1.3 && !passt(s, baute, aufRaster(x), aufRaster(z), dreh))) return fertig(gut);
-  } else if (!s.freiBauen) {
-    const andere = s.bauten.filter((b) => b.art === baute.art).map(alsStation), a = alsStation({ ...baute, x, z, dreh });
-    const gut = stellenInLinie(andere, a, x, z).find((p) => passt(s, baute, p.x, p.z, dreh));
-    if (gut) return fertig(gut, hilfslinien(andere, a, gut.x, gut.z));
+  } else if (!frei) {
+    // Zwischen Form und Band ist auf Wunsch genau Platz für einen Greifarm
+    const gut = eingerastet([...stellenInLinie(andere, a, x, z), ...stellenAmBand(strecken(s.baender), andere, a, x, z, { abstaende: [0, BAUARTEN.greifarm.t + LUECKE + 0.01] })].sort(dasBeste(x, z)));
+    if (gut) return gut;
   }
   return fertig({ x: aufRaster(x), z: aufRaster(z) });
 }
@@ -166,7 +176,9 @@ export const kannDrehen = (s) => !!s.bau && !(s.figur.y > 1) && (inVier(s.bau) |
 export function dreheBau(s) { if (kannDrehen(s)) s.bau.dreh = (s.bau.dreh + 1) % (inVier(s.bau) ? 4 : 2); }
 
 // Was man aus dem Lager als Nächstes hinstellen kann. Oben am Turm nur, was an einen Steg passt
-export const naechstesAusLager = (s) => s.lager.find((b) => !(s.figur.y > 1) || (kannHaengen(b.art) && stegHier(s))) ?? null;
+export const ausLager = (s, welches) => s.lager.find((b) => welches(b) && (!(s.figur.y > 1) || (kannHaengen(b.art) && stegHier(s)))) ?? null;
+// Frisch Gekauftes zuerst, danach, was man selbst weggelegt hat
+export const naechstesAusLager = (s) => ausLager(s, (b) => !b.weg) ?? ausLager(s, () => true);
 export function beginneBau(s) {
   const baute = naechstesAusLager(s);
   if (s.bau || s.bandbau || !baute) return false;
@@ -222,6 +234,7 @@ export function stelleHin(s, ort) {
     s.bauten.push(Object.assign(baute, { x: ort.x, z: ort.z, dreh }, ebene ? { ebene } : {}, BAUARTEN[baute.art].an ? { nr: ort.nr ?? 0 } : {}));
     s.bau = null;
   }
+  delete baute.weg;
   s.umbau++;
   s.ereignisse.push({ typ: 'hingestellt' });
   return true;
@@ -236,6 +249,6 @@ export function brichBauAb(s) {
   s.umbau++;
 }
 
-// Formen rasten ein, alles andere hat ohnehin feste Plätze oder sein Raster
-export const kannEinrasten = (s) => s.bau?.baute.art === 'form';
+// Formen und Greifarme rasten ein, alles andere hat ohnehin feste Plätze oder sein Raster
+export const kannEinrasten = (s) => ['form', 'greifarm'].includes(s.bau?.baute.art) && !(s.figur.y > 1);
 export const hatBaute = (s, art) => s.bauten.some((b) => b.art === art);

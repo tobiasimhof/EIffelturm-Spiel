@@ -4,6 +4,7 @@ import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchrit
 import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
+import { lagereEin, tauscheImLager, verkaufe } from './regeln/abgeben.js';
 import { darfRinne, kaufe } from './regeln/ausbau.js';
 import { abschnittVon } from './regeln/turmbau.js';
 import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
@@ -46,7 +47,7 @@ const welt = await baueWelt(leinwand, {
 });
 const eingabe = baueEingabe(leinwand, {
   aufMenue: menueTaste, aufEsc: () => beendeBauen() || menueTaste(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), wechseln: el('wahl'), nimmBand: el('wahl-band'), nimmRinne: el('wahl-rinne'), fertig: el('fertig'), springen: el('springen') },
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), wechseln: el('wahl'), nimmBand: el('wahl-band'), nimmRinne: el('wahl-rinne'), fertig: el('fertig'), einlagern: el('einlagern'), verkaufen: el('verkaufen'), anderes: el('anderes'), springen: el('springen') },
 });
 const handel = baueHandel({
   zu: weiter, angesehen: () => klang.spiele('klick'),
@@ -118,7 +119,7 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('pagehide', () => { if (zustand !== 'start') speichereStand(s); });
 
 // Auflösung passt sich an, damit es auch auf schwächeren Geräten flüssig läuft
-let schaerfe = Math.min(devicePixelRatio || 1, 2), langsam = 0;
+let schaerfe = Math.min(devicePixelRatio || 1, 2), langsam = 0, zuvor = 0;
 function groesse() {
   const b = innerWidth, h = innerHeight;
   welt.zeichner.setPixelRatio(schaerfe);
@@ -169,13 +170,15 @@ function umstellbar() {
   if (s.bandbau) return s.bandbau.von ? { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' } : null;
   if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
   const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
-  if (wartet) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
+  if (wartet && !wartet.weg) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
   const b = genau || oben ? null : rinneBei(0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
   if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
+  if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
   return baute ? { art: 'umstellen', baute, text: `${BAUARTEN[baute.art].name} umstellen` } : null;
 }
@@ -259,9 +262,14 @@ function spielzug(dt) {
   kamera.drehe(e.dx * k + mit + tasten('blickRechts', 'blickLinks') * dt * 2.2, e.dy * k + tasten('blickRunter', 'blickHoch') * dt * 1.3);
 
   if (e.klicks.has('umstellen')) stelleUm();
+  // Was man gerade in der Hand hat: weglegen, verkaufen oder gegen etwas anderes aus dem Lager tauschen
+  if (e.klicks.has('einlagern') && lagereEin(s)) klang.spiele('hinstellen');
+  if (e.klicks.has('verkaufen') && s.bau && !verkaufe(s)) klang.spiele('nein');
+  const tauscht = !!s.bau && (e.klicks.has('band') || e.klicks.has('anderes'));
+  if (tauscht && tauscheImLager(s)) klang.spiele('klick');
   if (s.figur.y > 1) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
   // B öffnet das Bauen und wechselt dann zwischen Förderband und Gießrinne. Ohne Gießrinne hört man mit B wieder auf
-  if (e.klicks.has('band') && !s.bandbau) { beginneBauen(); klang.spiele('klick'); }
+  if (e.klicks.has('band') && !s.bandbau && !s.bau) { beginneBauen(); klang.spiele('klick'); }
   else if (s.bandbau) {
     if (e.klicks.has('fertig') || (e.klicks.has('band') && !darfRinne(s))) beendeBauen();
     else if (e.klicks.has('band') || e.klicks.has('wechseln')) { waehle(); klang.spiele('klick'); }
@@ -350,7 +358,9 @@ function meldeEreignisse() {
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
     // Bandstücke kosten beim Ziehen und bringen beim Aufheben ihr Geld zurück
     if (x.typ === 'aufgehoben') { klang.spiele('geld', { leiser: 0.7 }); speichereStand(s); }
-    if ((x.typ === 'hingestellt' || x.typ === 'aufgehoben') && x.geld) anzeige.geldPlus(x.geld);
+    if (x.typ === 'verkauft') klang.spiele('kauf');
+    if (x.typ === 'verkauft' || x.typ === 'eingelagert') speichereStand(s);
+    if (['hingestellt', 'aufgehoben', 'verkauft'].includes(x.typ) && x.geld) anzeige.geldPlus(x.geld);
     if (x.typ === 'abschnitt') {
       const a = x.abschnitt, weiterMit = abschnittVon(s);
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
@@ -414,7 +424,9 @@ function bild(jetzt) {
     klick: eingabe.brauchtKlick(),
   });
   if (spielt && echt < 0.5) {
-    langsam = echt > 1 / 38 ? langsam + echt : Math.max(0, langsam - echt * 2);
+    // Immer zwei Bilder zusammen: Nur bei jedem zweiten kommen die Schatten dazu
+    langsam = echt + zuvor > 2 / 45 ? langsam + echt : Math.max(0, langsam - echt * 2);
+    zuvor = echt;
     if (langsam > 3 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - 0.25); langsam = 0; groesse(); }
   }
 }

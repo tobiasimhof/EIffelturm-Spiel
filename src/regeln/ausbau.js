@@ -25,10 +25,11 @@ export const stueckzahl = (s, w) => anzahl(s, w.bringt);
 export const darfBand = (s) => hatGekauft(s, 'transport-1');
 export const darfRinne = (s) => hatGekauft(s, 'rinne');
 
-export function preisVon(s, w) {
+// da: So viele hat man schon
+export function preisVon(s, w, da = stueckzahl(s, w)) {
   // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form hat man schon.
-  if (Array.isArray(w.preis)) return w.preis[Math.min(w.preis.length, Math.max(1, stueckzahl(s, w))) - 1];
-  return w.preis + (w.teurer ? w.teurer * stueckzahl(s, w) : 0);
+  if (Array.isArray(w.preis)) return w.preis[Math.min(w.preis.length, Math.max(1, da)) - 1];
+  return w.preis + (w.teurer ?? 0) * da;
 }
 
 // So viele Stück darf man zurzeit haben

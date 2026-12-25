@@ -21,9 +21,11 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
 | **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Der Stift zeichnet direkt auf den Boden. |
-| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen |
+| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
-| **F** | beim Hinstellen einer Form: in einer Linie einrasten oder frei bauen |
+| **F** | beim Hinstellen von Formen und Greifarmen: einrasten oder frei bauen |
+| **X** und **V** | was man gerade in der Hand hat, ins Lager legen (X) oder verkaufen (V) |
+| **B** beim Hinstellen aus dem Lager | wechselt zu etwas anderem, das dort liegt |
 | **Esc**, Enter oder der Knopf „Fertig“ | beim Legen von Band und Rinne: fertig. Beim Hinstellen bricht Esc ab. Am PC gibt der Browser mit Esc immer die Maus frei, die nächste Taste oder ein Klick fängt sie wieder. |
 | **Esc**, P oder der Knopf oben rechts | sonst: Menü mit Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
@@ -46,7 +48,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Abkühlen:** läuft in der Form von allein, am Anfang 5 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz.
 - **Das Spiel sagt, was geht:** Unten links steht „1 von 3 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „2 von 3 Trägern nehmen“ oder „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
-- **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 5 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
+- **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 8 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
 - **Einsetzen:** Jeden Träger setzt man selbst am Turm ein, mit einem Klick je Träger (siehe „Der Turm“). In dem Moment gibt es das Geld.
 - **Geld** gibt es für eingesetzte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
@@ -59,13 +61,14 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 
 - **Maschinen** nehmen das Starten ab, der Schritt läuft von allein. Die ersten zwei gibt es schon: Die **Rührmaschine** startet den Ofen, sobald Erz und Kohle da sind. Der **Walzmotor** walzt alles, was auf dem Tisch liegt.
 - **Selbst hinstellen:** Gekaufte Formen, Maschinen und Greifarme erscheinen als Umriss dort, wo man hinschaut, grün heißt passt. Die Rührmaschine rastet vorn am Ofen ein (links oder rechts), der Walzmotor hinten auf dem Walzwerk. Beide sind klein und ziehen mit ihrer Anlage um. Beim Greifarm zeigt ein weißer Kreis, wie weit er reicht, und es steht dabei, was er dort nimmt. Dicht neben einer Form, einem Haufen oder dem Walzwerk rastet er ein. Umstellen kostet nichts, und was in einer Form liegt, bleibt darin.
+- **Weglegen und verkaufen:** Was man mit Q aufgenommen hat, kann man auch ins Lager legen oder verkaufen, zum vollen Preis. Es gibt genau das zurück, was das letzte Stück gekostet hat. Das gilt für Formen, Maschinen, Greifarme, Sammelstationen und Kräne. Im Lager behält alles seinen Inhalt. Beim Verkaufen kommen Träger in die anderen Sammelstationen, der Rest liegt wieder am Walzwerk. Die letzte Form kann man nicht verkaufen, ebenso wenig Ofen, Walzwerk, Haufen und Stände.
 - **Alles umbauen:** Von Anfang an lässt sich jede Anlage mit Q aufnehmen, mit R drehen und woanders hinstellen, mit Inhalt und Maschinen. Das geht nur mit freien Händen, kostet nichts, und „Doch nicht“ stellt sie zurück. Beim Hinstellen sieht man das echte Modell, dazu Pfeile für Eingang und Ausgang. Anlagen stehen im selben Raster wie die Bänder, damit immer alles aneinanderpasst. Kein Platz ist unter dem Turm, auf einem Band und auf etwas anderem.
 - **Eingang und Ausgang:** Der Ofen hat zwei Öffnungen für Erz und Kohle (links und hinten), das Walzwerk einen Eingang links und den Ausgang rechts. In eine Sammelstation geht es von allen vier Seiten. Sobald es Förderbänder gibt, liegen dort Holztafeln mit Pfeil: grün hinein, orange heraus.
 - **Sammelstation:** ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, am Turm nimmt man sich dort, was man braucht, und setzt es selbst ein. Mit E nimmt man, solange die Hand Platz hat, danach legt E ab. Mit einem Träger in der Hand geht der Turm vor. Es gibt sie, sobald man Förderbänder hat, so viele man will (bis 30). Jede fasst 10 Träger, mit Verbesserungen 25, 50 und 100. Die Tafel daran zeigt, wie viele es sind. Ist sie voll, hält das Band an. Ein Greifarm kann sie auch wieder leeren und Träger zur nächsten bringen, aber nie im Kreis.
 - **Kran:** hebt Träger senkrecht von einer Sammelstation zu einer anderen, die höher am Turm hängt. Er steht vorn oder links vor dem Turm, höchstens 3 Meter neben seiner Sammelstation. Anfangs hebt er 10 Träger auf einmal über 2 Ebenen (gut 9 Sekunden hinauf, danach leer zurück), ausgebaut 20 Träger über höchstens 4 Ebenen. Hängen mehrere Stationen über ihm, füllt er immer die leerste. Liegen unten weniger als 10, wartet er 8 Sekunden und bringt dann, was da ist. Der Mast wächst von allein so hoch, wie er gebraucht wird. Fehlt etwas, steht es auf einem Schild am Kran. Hängt eine Station zu hoch, nennt es das Upgrade, das fehlt.
 - **Oben aufhängen:** Mit einer Sammelstation oder einem Kran im Lager geht man auf den Steg, drückt Q und schaut vorn oder links über das Seil. Dort hängt sie auf einer kleinen Bühne außen am Steg. Rechts und hinten geht es nicht, weil der nächste Steg darüber hinausragt. Für die Ebenen 5 bis 8 hängt man einen zweiten Kran an den Steg, der dort weiterhebt. Weit zur Seite reicht kein Kran, dafür gibt es Förderbänder.
 - **Volle Tische:** Liegen 20 fertige Träger auf dem Walztisch, wartet der Walzmotor, bis wieder Platz ist.
-- **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
+- **Einrasten:** Formen springen beim Hinstellen in eine Linie mit anderen Formen und übernehmen den Abstand, den die anderen schon haben. Am Förderband rasten sie dicht am Rand ein, oder mit genau so viel Platz, dass ein Greifarm dazwischen passt. Steht auf der anderen Seite schon eine Reihe, rasten sie genau gegenüber ein. Greifarme rasten am Bandrand ein, mitten vor einer Form oder gegenüber von einem anderen Greifarm. Weiße Linien am Boden zeigen, woran sie sich ausrichten. Wer lieber frei baut, schaltet es mit F aus. Das Spiel merkt sich die Wahl.
 - **Arbeiter** *(später)* besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer.
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
 - **Aufheben:** Q nimmt ein Band ab der Stelle weg, die man anschaut, der Rest bleibt liegen. Das Geld für die Stücke kommt ganz zurück, und was darauf lag, geht nicht verloren.
@@ -146,7 +149,7 @@ Später kommen Arbeiter, Poliermaschine und Turm dazu. Wann, regelt allein der P
 
 ## Trainingspark
 
-Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten: **Hantel** für die Stärke, **Laufband** für das Tempo und **Sprungglocke** für die Sprungkraft. Hier zählt XP statt Geld, jeder Wert hat sein eigenes Level von 1 bis 5. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
+Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten: **Hantel** für die Stärke, **Laufband** für das Tempo und **Sprungglocke** für die Sprungkraft. Hier zählt XP statt Geld, jeder Wert hat sein eigenes Level. Stärke geht von 1 bis 8, Tempo und Sprungkraft von 1 bis 5. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
 
 **Für alle drei gilt**
 - Man geht mit freien Händen an das Gerät, dann beginnt es von selbst. Nichts bleibt stehen.
@@ -158,7 +161,7 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten:
 
 | Gerät | So geht es | Was schwerer wird | Was es bringt |
 |---|---|---|---|
-| **Hantel** | Ein Zeiger läuft auf einem Balken hin und her. Drücken, wenn er im grünen Bereich ist. | Der Bereich wird schmaler und springt an eine andere Stelle. | Jede Stufe trägt einen Block oder Träger mehr: 1 bis 5. |
+| **Hantel** | Ein Zeiger läuft auf einem Balken hin und her. Drücken, wenn er im grünen Bereich ist. | Der Bereich wird schmaler und springt an eine andere Stelle. | Jede Stufe trägt einen Block oder Träger mehr: 1 bis 8. |
 | **Laufband** | Fußspuren kommen im Takt angelaufen. Bei jedem Schritt drücken, wenn eine Spur im grünen Bereich ist. | Das Band wird schneller, bis gut zwei Schritte je Sekunde. Wer einen Schritt verpasst, läuft wieder langsam. | Jede Stufe läuft man 8 % schneller, auf Stufe 5 also 32 %. |
 | **Sprungglocke** | E halten, die Kraft steigt. Im grünen Bereich loslassen, dann springt man wirklich und schlägt die Glocke an. | Der Bereich wird schmaler. | Man springt 0,65, 0,8, 0,95, 1,1 und 1,3 Einheiten hoch. Ab Stufe 3 kommt man auf die Bretter mit rotem Rand. |
 
@@ -168,8 +171,11 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten:
 | 3 | 105 | 12 s | 16 s | 19 s |
 | 4 | 140 | 16 s | 21 s | 24 s |
 | 5 | 180 | 21 s | 27 s | 35 s |
+| 6 | 235 | 28 s | – | – |
+| 7 | 305 | 36 s | – | – |
+| 8 | 400 | 47 s | – | – |
 
-So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neun von zehn Mal trifft, braucht 25, 32, 41 und 52 Sekunden.
+So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neun von zehn Mal trifft, braucht für die Stufen 2 bis 5 rund 25, 32, 41 und 52 Sekunden.
 
 - **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zur Hantel. Steht die erste Treppe, sagt es, wo man schneller und höher wird. Danach drängt es nicht weiter.
 - **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht vom Training ab.
@@ -223,10 +229,11 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 
 ## Nach dem ersten Pfeiler
 
-**Richtung steht, Einzelheiten offen.** Im Spiel ist davon noch nichts.
+**Richtung steht, Einzelheiten offen.** Der zweite Pfeiler selbst ist noch nicht im Spiel.
 
 1. Sind die 1.500 Teile des ersten Pfeilers fertig, öffnen sich die anderen Bereiche.
 2. Der Ofen darf nur im Anfangsbereich stehen. Förderbänder bringen die Träger von dort in die anderen Bereiche.
+   **Idee von Tobias dazu:** An den anderen Pfeilern gibt es deshalb keinen Ofen zu kaufen. Das Geld fließt in Arbeiter und neue Stationen. Das wäre das Ventil dafür, dass man am Ende des ersten Pfeilers zu viel Geld hat.
 3. In jedem Bereich kommen die Träger an einer **Sammelstation** an, einem Zwischenlager für die Förderbänder. Am ersten Pfeiler gibt es sie schon.
 4. Ein **Kran** hebt sie auf die gewünschte Höhe zu einer zweiten Sammelstation. Am ersten Pfeiler gibt es ihn schon.
 5. Oben nimmt man sie und **setzt sie selbst ein**. Das gibt es schon, hinauf geht es über die Treppe.
@@ -254,8 +261,8 @@ Noch zu klären: Welche Bereiche sind es (drei weitere Pfeiler, dazu die Mitte m
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
-- **Gemessen in v0.19.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später höchstens 5,8. Der ganze Pfeiler steht nach 2,2 Stunden (ohne Kran 2,8), am Ende braucht ein Träger 2,3 Sekunden (ohne Kran 6,2). Ganz ohne Training dauern 400 Träger 95 Minuten. Alles zusammen kostet rund 4.320 Geld (mit einer Sammelstation und drei Kränen), der Pfeiler bringt mit allen Prämien 4.456.
-- **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2.
+- **Gemessen in v0.20.0** (unverändert seit v0.19.0) mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später höchstens 5,8. Der ganze Pfeiler steht nach 2,2 Stunden (ohne Kran 2,8), am Ende braucht ein Träger 2,3 Sekunden (ohne Kran 6,2). Ganz ohne Training dauern 400 Träger 95 Minuten. Alles zusammen kostet rund 4.320 Geld (mit einer Sammelstation und drei Kränen), der Pfeiler bringt mit allen Prämien 4.456.
+- **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2. Mit vollen Lagern oben setzt er mit Stärke 5 rund 52 Träger je Minute ein, mit Stärke 8 rund 66. Mehr als 8 bringt nichts mehr, und die Fabrik schafft mit 6 Formen etwa 55.
 - **Noch offen:** Mit dem Kran ist das Tragen kein Engpass mehr. Ob es oben jetzt sogar zu schnell geht, zeigt erst das Spielen.
 
 ## Vergleichsspiele
@@ -295,6 +302,8 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
+- **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Reicht das nicht, sinkt die Schärfe von allein.
+- **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Poliermaschine, Wasserschlauch, der Händler für Arbeiter und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
