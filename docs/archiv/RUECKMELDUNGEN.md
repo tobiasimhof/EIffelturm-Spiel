@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.26.0 und v0.27.0
+
+- **Preis:** Der erste Arbeiter für jede Station darf 50 kosten.
+- **Weitere Öfen anschließen** ist schwierig. Es gibt nur einen Haufen Erz und einen Haufen Kohle, die Wege sind eng, und das Bauen ist nicht eingängig genug. Zwei Öfen hat Tobias angeschlossen, drei wären sehr schwer, vier unmöglich.
+- **Gewünscht:** etwas, womit sich Erz und Kohle auf alle Öfen verteilen lassen, ohne die Bänder kilometerlang zu ziehen.
+- **Stand im Spiel:** Pfeiler 3 bei 815, Pfeiler 4 bei 535 Trägern, 2.811 Geld.
+
+**Daraus wurde:** v0.28.0 (Preis, Nr. 208) und der Plan für v0.29.0 (Nr. 209 und 210).
+
 ## 25.12.2026 – zu v0.25.0, und OK für v0.26.0
 
 - **Stand im Spiel:** Zwei Pfeiler sind fertig. Zwei voll ausgebildete Monteure bauen von allein weiter, während Tobias anderes erledigt, zum Beispiel Kräne bauen.

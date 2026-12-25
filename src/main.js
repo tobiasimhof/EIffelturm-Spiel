@@ -16,7 +16,7 @@ import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { inhaltVon, werke } from './regeln/werke.js';
 import { WARE } from './daten/angebot.js';
-import { BERUFE } from './daten/arbeiter.js';
+import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { haengeSeiten } from './daten/geruest.js';
 import { PFEILERNAME } from './daten/turm.js';
@@ -395,7 +395,7 @@ function meldeEreignisse() {
     }
     if (x.typ === 'arbeiter-da') {
       klang.spiele('glocke', { hoehe: 1.1 });
-      anzeige.melde(`${ARBEITER_AB} Träger sitzen!`, ['Neu neben den Händlern: Am dritten Stand stellst du Arbeiter ein. Jeder macht eine Maschine schneller, zum Beispiel ein Schmelzer den Ofen.', 'Alle paar Minuten stehen andere zur Wahl. Mit etwas Glück ist jemand richtig Gutes dabei.', 'In der Nähe ist auch die Ausbildung. Dort lernen sie dazu.'], 'gold');
+      anzeige.melde(`${ARBEITER_AB} Träger sitzen!`, ['Neu neben den Händlern: Am dritten Stand stellst du Arbeiter ein. Jeder macht eine Maschine schneller, zum Beispiel ein Schmelzer den Ofen.', `Alle paar Minuten stehen andere zur Wahl. Mit etwas Glück ist jemand richtig Gutes dabei. Der erste in jedem Beruf kostet nur ${MARKT.erster}.`, 'In der Nähe ist auch die Ausbildung. Dort lernen sie dazu.'], 'gold');
       speichereStand(s);
     }
     if (x.typ === 'pfeiler-fertig') {

@@ -51,6 +51,7 @@ export function neuesSpiel() {
     pause: 0, // Sekunden bis zum nächsten Schlag
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger' | 'arbeiter' | 'schlauch', menge }
     arbeiter: [], // siehe arbeiter.js
+    schonEingestellt: [], // Berufe, in denen man schon jemanden hatte. Der erste ist billiger
     markt: { rest: 0, leute: [] }, // wer sich gerade anwerben lässt, und wie viele Sekunden bis zu den Nächsten
     mitArbeitern: false, // stehen ihr Stand und die Ausbildung schon da?
     kenntArbeiter: false, // war man schon einmal beim Werber? Bis dahin zeigt der Hinweis den Weg

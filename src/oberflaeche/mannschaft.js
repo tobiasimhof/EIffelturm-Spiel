@@ -2,7 +2,7 @@
 // Antippen tut noch nichts. Was man tun kann, steht als Knopf unter der Karte.
 
 import { BERUFE, SELTEN } from '../daten/arbeiter.js';
-import { HOECHSTE, arbeiterNr, besetzung, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, warumNichtLernen } from '../regeln/arbeiter.js';
+import { HOECHSTE, arbeiterNr, besetzung, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
 import { jeMinute } from '../regeln/monteur.js';
 import { HAKEN, kopf } from './symbole.js';
 
@@ -49,7 +49,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
   function angebot() {
     const frei = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.frei])), alle = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.alle]));
     const leute = stand.markt.leute.map((l, i) => (l
-      ? `<button class="ware" data-neu="${i}" data-lage="${preisFuer(l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${preisFuer(l)}</span></span></button>`
+      ? `<button class="ware" data-neu="${i}" data-lage="${preisFuer(stand, l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${preisFuer(stand, l)}</span>${preisFuer(stand, l) < vollerPreis(l) ? `<s>${vollerPreis(l)}</s>` : ''}</span></button>`
       : `<div class="ware weg">${HAKEN}<b>Eingestellt</b></div>`)).join('');
     return `<h3>Heute stehen hier</h3><div class="angebot">${leute}</div><p class="klein">Neue Leute kommen in <b data-uhr="markt"></b>.</p>
       <h3>Noch frei auf deiner Baustelle</h3><div class="frei">${plaetze()}</div>`;
@@ -79,11 +79,11 @@ export function baueMannschaft({ tu, angesehen, nein }) {
     const schafft = a.beruf === 'monteur' && lage === 'arbeit' ? Math.round(jeMinute(stand, a)) : 0;
     const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>` : '';
     const grund = neu ? null : warumNichtLernen(stand, a), sek = neu ? 0 : lehrzeit(a);
-    const knoepfe = neu ? (preisFuer(a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${preisFuer(a)}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${preisFuer(a)}. Dir fehlen noch ${preisFuer(a) - stand.geld}.</div>`)
+    const knoepfe = neu ? (preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${preisFuer(stand, a)}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${preisFuer(stand, a)}. Dir fehlen noch ${preisFuer(stand, a) - stand.geld}.</div>`)
       : sicher ? `<div class="geht-nicht">${a.name} wirklich entlassen? Das Geld kommt nicht zurück.</div><div class="paar"><button data-tu="weg">Entlassen</button><button class="haupt" data-tu="behalten">Behalten</button></div>`
         : `${lage === 'lehre' ? `<div class="geht-nicht">Fertig in <b data-uhr="${a.id}"></b></div>` : grund ? `<div class="geht-nicht">${stufe >= HOECHSTE ? HAKEN : ''}${grund}</div>` : `<button class="haupt" data-tu="ausbilden">Ausbilden, ${uhr(sek)} min</button>`}<div class="paar">${kannMitnehmen(stand, a) ? '<button data-tu="mitnehmen">Mitnehmen</button>' : ''}<button data-tu="entlassen">Entlassen</button></div>`;
     karte.innerHTML = `<div class="kopf">${bild(a)}<div><h3>${a.name}</h3><span>${b.name}</span>${seltenheit(a)}</div></div>
-      <ul class="schub">${stufen}</ul><p class="klein">So viel schneller geht: ${b.bringt}</p>${beruf}<p>${wahl.eben && lage !== 'neu' ? `<b>Willkommen, ${a.name}!</b> ` : ''}${tut}</p><div class="knopfleiste">${knoepfe}</div>`;
+      <ul class="schub">${stufen}</ul><p class="klein">So viel schneller geht: ${b.bringt}</p>${beruf}<p>${wahl.eben && lage !== 'neu' ? `<b>Willkommen, ${a.name}!</b> ` : ''}${tut}</p>${neu && preisFuer(stand, a) < vollerPreis(a) ? `<p><b>Dein erster ${b.name}:</b> nur ${preisFuer(stand, a)} statt ${vollerPreis(a)}, aber nur dieses eine Mal.</p>` : ''}<div class="knopfleiste">${knoepfe}</div>`;
   }
 
   const api = {
@@ -98,7 +98,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
       if (neu !== alt) {
         alt = neu;
         for (const k of reiter.children) k.setAttribute('aria-pressed', k.dataset.seite === seite);
-        reiter.children[0].classList.toggle('lohnt', stand.markt.leute.some((l) => l && preisFuer(l) <= stand.geld && freiePlaetze(stand, l.beruf).length));
+        reiter.children[0].classList.toggle('lohnt', stand.markt.leute.some((l) => l && preisFuer(stand, l) <= stand.geld && freiePlaetze(stand, l.beruf).length));
         const { scrollTop } = inhalt.parentElement ?? {};
         inhalt.innerHTML = seite === 'angebot' ? angebot() : mannschaft();
         if (inhalt.parentElement) inhalt.parentElement.scrollTop = scrollTop;

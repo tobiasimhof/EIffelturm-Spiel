@@ -38,14 +38,14 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.zustand === 'handel');
     assert.match(await seite.textContent('#handel'), /Heute stehen hier.*Neue Leute kommen in 2:/s);
     await seite.click('[data-neu="0"]');
-    assert.match(await seite.textContent('#mann'), /Gaston.*Schmelzer.*Premium.*\+30 %.*\+130 %/s);
+    assert.match(await seite.textContent('#mann'), /Gaston.*Schmelzer.*Premium.*\+30 %.*\+130 %.*Dein erster Schmelzer:.*nur 50 statt 300/s);
     await seite.click('[data-tu="einstellen"]');
-    await bis(() => window.__spiel.stand.arbeiter.length === 1 && window.__spiel.stand.geld === 700);
+    await bis(() => window.__spiel.stand.arbeiter.length === 1 && window.__spiel.stand.geld === 950);
     assert.match(await seite.textContent('#mann'), /Willkommen, Gaston!/);
     await t.foto('arbeiter-eingestellt');
     // Mit dem Stift: noch jemand, und Gaston gleich mitnehmen
     await tippe('[data-neu="2"]'); await tippe('[data-tu="einstellen"]');
-    await bis(() => window.__spiel.stand.arbeiter.length === 2 && window.__spiel.stand.geld === 500);
+    await bis(() => window.__spiel.stand.arbeiter.length === 2 && window.__spiel.stand.geld === 900);
     await tippe('[data-seite="mannschaft"]');
     await tippe('.mann:has-text("Colette")');
     assert.match(await seite.textContent('#mann'), /Colette.*Kühler.*Super/s);

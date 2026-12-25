@@ -194,6 +194,7 @@ button.warnung { background: #a93522; color: #fff; }
 .bild svg { display: block; width: 100%; height: 100%; }
 .ware b { font: 700 16px/1.15 var(--kopf); min-height: 2.3em; display: grid; place-items: center; }
 .ware .preis { display: flex; align-items: center; gap: 6px; min-height: 22px; font: 700 18px/1 var(--kopf); }
+.ware .preis s { font: 500 14px/1 var(--text, inherit); color: var(--tinte2); }
 .ware .preis svg { width: 17px; height: 17px; flex: none; }
 .ware .muenze { width: 19px; height: 19px; flex: none; }
 .ware[data-lage=kaufbar] { background: #fff6dc; border-color: #b8560f; box-shadow: 0 3px 0 #b8560f; }

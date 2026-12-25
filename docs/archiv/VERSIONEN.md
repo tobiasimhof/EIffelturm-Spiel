@@ -4,19 +4,46 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.27.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 207.
+**Stand: v0.8.0 bis v0.28.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 210.
 
-### Als Nächstes
+### Als Nächstes: ein Band für alle Öfen (v0.29.0, OK steht aus)
 
-**Noch zu planen, OK steht aus:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
+**Problem** (Rückmeldung von Tobias): Drei oder vier Öfen lassen sich kaum anschließen. Jeder braucht Erz und Kohle, dazu geht vorn das Eisen heraus, und Bänder können sich nicht kreuzen.
 
-**Vorher zu klären:** Rechnen sich Arbeiter schon am ersten Pfeiler, oder sollten die ersten billiger sein (Nr. 207)?
+**Idee** ([Bild](entwuerfe/v0.29.0-plan-ein-band.jpg)): Erz und Kohle fahren gemeinsam auf einem Band an allen Öfen vorbei, an jedem zweigt es einmal ab. Die Regeln lassen das schon zu, aber niemand sagt es einem, und es verteilt schlecht.
+
+**Was sich ändert**
+1. **Verteilen berichtigen:** Bisher zählen Erz und Kohle an einer Weiche gemeinsam. Auf einem gemischten Band bekommen deshalb manche Öfen anfangs nur Erz, andere nur Kohle. Künftig zählt jede Ware für sich und geht dorthin, wo am meisten fehlt.
+2. **Erklären:** Meldung beim Kauf des zweiten Ofens, Hinweis beim Ziehen („Erz und Kohle dürfen auf dasselbe Band“), Text beim Händler. Dazu: Haufen lassen sich mit Q verschieben, und beide müssen vor dem ersten Ofen am Band liegen.
+3. **Schnellere Bänder** als weitere Stufe im Techbaum, doppelt so schnell (8 statt 4 Stück je Sekunde). Preis noch offen, Vorschlag 400, ab dem ersten fertigen Pfeiler.
+
+**Gemessen im Modell** (Hochöfen mit je 36 Blöcken je Minute, nur Öfen, Eisen sofort abgenommen)
+- Aufbau mit den Spielfunktionen: 32 Bandstücke für vier Öfen, alles angeschlossen, keine Hinweise.
+- Je zwei Greifarme an Erz und Kohle, ohne Arbeiter: heute 0 Blöcke in den ersten drei Minuten. Mit berichtigter Verteilung in einer Kopie 19 in der ersten Minute, danach gut 50 je Minute. Mehr schaffen die vier Arme kaum.
+- Bei heutigem Bandtempo versorgt ein Band zwei Öfen voll (72 je Minute), vier kommen mit mehr Armen auf 80 bis 100. Mit doppeltem Tempo und vier Greifarmen je Haufen samt Führern auf Stufe 3 laufen alle vier voll (144).
+
+**Danach, eigene Version: Bandbrücken** (v0.30.0, OK steht aus). Zieht man ein Band über ein anderes oder über eine Gießrinne, baut das Spiel dort von selbst eine kleine Brücke.
+
+**Später:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.28.0 – Der erste Arbeiter kostet 50 (25.12.2026)
+
+**Plan:** Der erste Arbeiter soll sich schon am ersten Pfeiler lohnen (Wunsch von Tobias, Nr. 208).
+
+**Was** ([Bild](entwuerfe/v0.28.0-erster-arbeiter.jpg))
+- **Der erste in jedem der sechs Berufe kostet 50,** egal wie selten. Der volle Preis steht durchgestrichen daneben, die Karte erklärt es, und die Meldung bei 500 Trägern nennt es auch.
+- **Je Beruf nur einmal:** Entlassen und neu einstellen hilft nicht. In älteren Spielständen zählen die Berufe, in denen man schon jemanden hat.
+- **Aufbau:** Der Betrag steht als `MARKT.erster` in `src/daten/arbeiter.js`, `schonEingestellt` im Spielstand merkt sich die Berufe.
+
+**Gemessen mit dem Bot:** Mit einem Schmelzer für 50 steht der erste Pfeiler nach 2,0 Stunden, genauso schnell wie ohne. Vorher waren es mit ihm 2,1. Nimmt er bei der ersten Gelegenheit einen aus jedem Beruf, sind es 2,1.
+
+**Geprüft:** 161 Regel-Tests, davon einer neu. Alle Browser-Tests. Der Durchlauf „Ende“ war zuerst rot, und zwar **schon seit v0.27.0:** Der Test-Spieler folgte dem neuen Hinweis zum Stand für Arbeiter und schloss das Fenster nicht mehr. Im Spiel war nichts kaputt. Der Test startet jetzt mit einem Spielstand, in dem man den Stand schon kennt, und ist danach einzeln grün gelaufen.
 
 ## v0.27.0 – Arbeiter ab 500 Trägern (25.12.2026)
 
@@ -33,7 +60,7 @@ Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, au
 - **Der Schub am ersten Pfeiler ist klein:** 8 %, wenn alle Plätze kostenlos mit Standard-Leuten besetzt sind. Der Bot trägt alles selbst und ist drei Viertel der Zeit unterwegs, die Maschinen bremsen ihn kaum.
 - **Bezahlt rechnen sie sich dort für ihn nicht:** mit einem Schmelzer 2,1 Stunden. Stellt er bei jeder Gelegenheit jemanden ein, sind es rund 2,8, weil die Kräne später kommen. An den Preisen wurde nichts geändert (Nr. 207).
 
-**Geprüft:** 160 Regel-Tests, davon zwei neue in `tests/arbeiter.test.js` (belegter Platz, ältere Spielstände). Alle Browser-Tests. Der Test zum Abzweigen war zuerst rot, weil sein Aufbau die Bänder mitten durch den neuen Stand legt. Er stellt die Stände jetzt an den alten Platz und ist danach einzeln grün gelaufen. Bilder der neuen Stände von nah und fern angesehen.
+**Geprüft:** 160 Regel-Tests, davon zwei neue in `tests/arbeiter.test.js` (belegter Platz, ältere Spielstände). Browser-Tests: Der Durchlauf „Ende“ war rot und wurde übersehen (berichtigt in v0.28.0), die übrigen waren grün. Der Test zum Abzweigen war zuerst rot, weil sein Aufbau die Bänder mitten durch den neuen Stand legt. Er stellt die Stände jetzt an den alten Platz und ist danach einzeln grün gelaufen. Bilder der neuen Stände von nah und fern angesehen.
 
 ## v0.26.0 – Weitere Öfen und Walzwerke (25.12.2026)
 

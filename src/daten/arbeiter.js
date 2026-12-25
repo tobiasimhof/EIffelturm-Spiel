@@ -26,6 +26,7 @@ export const SCHULE = {
 };
 
 export const MARKT = {
+  erster: 50, // so viel kostet der erste in jedem Beruf, egal wie selten er ist
   leute: 3, // so viele stehen auf einmal zur Wahl
   neu: 180, // Sekunden, bis andere kommen
 };

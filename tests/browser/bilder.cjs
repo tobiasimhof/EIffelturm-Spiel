@@ -87,6 +87,7 @@ const BILDER = {
   // Arbeiter: der Stand, das Fenster, die Ausbildung und alle sechs Berufe bei der Arbeit
   werber: { hin: [18.6, 1, -1], figur: { x: 18.4, z: 2.6 }, ...LEUTE, zahlen: true },
   'leute-neu': { hin: 'arbeiter', figur: { x: 12, z: 0.4 }, ...LEUTE, geld: 640, taste: 'e', klickt: '[data-neu="1"]' },
+  'leute-erster': { hin: 'arbeiter', figur: { x: 12, z: 0.4 }, platziert: 500, automatik: true, kenntArbeiter: true, geld: 60, gekauft: ALLES, bauten: VIELE, markt: { rest: 120, leute: [{ beruf: 'ofen', selten: 'super', name: 'Gaston', bart: true }, { beruf: 'greifarm', selten: 'standard', name: 'Odette', bart: false }, { beruf: 'walzwerk', selten: 'premium', name: 'Henri', bart: true }] }, taste: 'e', klickt: '[data-neu="0"]' },
   'leute-mannschaft': { hin: 'schule', figur: { x: 12.1, z: -3.1 }, ...LEUTE, hand: null, taste: 'e', klickt: '[data-wer="102"]' },
   // Streik: der Löschwagen am Eingang, wer nicht mehr arbeitet, und der Wasserstrahl
   'streik-eingang': { hin: [0, 0.75, 7.8], figur: { x: -0.4, z: 4.1 }, ...LEUTE, ...streik([101, 102]), hand: null, laeuftWeiter: 3 },
