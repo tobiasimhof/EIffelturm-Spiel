@@ -198,7 +198,7 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   const s = neuesSpiel();
   s.geld = 1e6;
   s.automatik = true;
-  assert.equal(lageVon(s, WARE['lehre-2']), 'gesperrt', 'Lehrplätze gibt es erst mit den Arbeitern');
+  for (const id of ['lehre-2', 'kantine']) assert.equal(lageVon(s, WARE[id]), 'gesperrt', 'Lehrplätze und Kantine gibt es erst mit den Arbeitern');
   s.platziert = JE_PFEILER;
   // Sammelstationen gibt es fast beliebig viele, eine genügt hier
   for (let r = 0; r < 60; r++) for (const w of ANGEBOT) if (w.id !== 'sammel' || !anzahl(s, 'sammel')) kaufe(s, w.id);
@@ -213,7 +213,8 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 16, '12 Formen, 2 Maschinen, eine Sammelstation und ein Kran haben Platz');
   assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
   for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
-  const summe = 1e6 - s.geld, bringt = JE_PFEILER * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
+  // Die Kantine bezahlt man vom Geld des zweiten Pfeilers
+  const summe = 1e6 - s.geld - WARE.kantine.preis, bringt = JE_PFEILER * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
   console.log(`   alles zusammen kostet ${summe} Geld, jeder Pfeiler bringt mit allen Prämien ${bringt}`);
   // Es soll bis zum Schluss etwas zu kaufen geben, aber für alles reichen
   assert.ok(summe > bringt * 0.85 && summe < bringt * 0.98, 'mit einem Pfeiler kann man sich gerade alles leisten');

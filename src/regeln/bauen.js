@@ -2,6 +2,7 @@
 
 import { BAUARTEN, GRENZE, SOCKEL, STATIONEN, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
 import { FREIHALTEN, GERUEST } from '../daten/geruest.js';
+import { LOESCHWAGEN } from '../daten/streik.js';
 import { BAND, FIGUR, GREIFARM } from '../daten/werte.js';
 import { darfRinne } from './ausbau.js';
 import { anlage, gibtEs, offeneAnlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
@@ -31,9 +32,9 @@ export function alleStationen(s) {
   return [...(weg ? da.filter((st) => st.schluessel !== weg) : da), ...steht(s).map(alsStation)];
 }
 export const alleHindernisse = (s) => [...alleStationen(s), ...SOCKEL];
-// Was oben an einem Steg hängt (mit ebene und y), und beides zusammen
+// Was oben an einem Steg hängt (mit ebene und y), und alles zusammen. Beim Streik steht der Löschwagen vor dem Tor
 export const stationenOben = (s) => s.bauten.filter((b) => b.ebene).map(alsStation);
-export const stationenUeberall = (s) => [...alleStationen(s), ...stationenOben(s)];
+export const stationenUeberall = (s) => [...alleStationen(s), ...stationenOben(s), ...(s.streik.an ? [LOESCHWAGEN] : [])];
 export const hindernisseUeberall = (s) => [...alleHindernisse(s), ...stationenOben(s)];
 
 function ueberlappt(a, o, luecke = LUECKE) {

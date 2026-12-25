@@ -185,3 +185,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 179 | 25.12.2026 | Weit entfernte Pfeiler und Stege werden einfacher gezeichnet. | Zwei Pfeiler sollen das Tablet nicht mehr belasten als vorher einer. |
 | 180 | 25.12.2026 | Wo eine Form etwas zum Herausnehmen hat, geht das vor dem Ansehen des Kühlers. | Sonst öffnet man beim schnellen Arbeiten ständig aus Versehen das Fenster. |
 | 181 | 25.12.2026 | Die Dampfwinde bleibt, hebt aber nur noch mehr auf einmal. Schneller wird der Kran nur mit einem Kranführer. | Tempo kommt ab jetzt nur von Arbeitern, außer bei den Förderbändern (Nr. 169). |
+| 182 | 25.12.2026 | Wer beim Streik nass geworden ist, arbeitet 30 Sekunden lang 50 Prozent schneller. | Schnelles Löschen soll sich lohnen und den Ausfall etwa ausgleichen, ein Streik aber kein Geschenk sein. Der Wert ist von Claude geschätzt und lässt sich leicht ändern. |
+| 183 | 25.12.2026 | Mit dem Stift folgt der Wasserstrahl der Spitze, solange man ihn aufs Bild hält. Die Kamera bleibt dabei stehen. | So kann man am Tablet mehrere nacheinander nass spritzen, ohne jedes Mal neu zu zielen. |
+| 184 | 25.12.2026 | Die Kantine kostet 320 und zählt nicht zu dem, was man sich mit dem ersten Pfeiler leisten kann. | Streiks gibt es erst danach, bezahlt wird sie vom Geld des zweiten Pfeilers. |

@@ -3,11 +3,12 @@
 // s.arbeiter: { id, beruf, selten, stufe, name, bart, platz, lernt, zurueck, gang }
 // platz: Schlüssel der Station, an der er arbeitet. null: Er sitzt auf der Bank, lernt gerade oder man trägt ihn.
 // lernt: Sekunden bis zur nächsten Stufe. zurueck: Dorthin geht er nach der Ausbildung, wenn der Platz noch frei ist.
-// gang: nur bei Monteuren, solange sie unterwegs sind (monteur.js).
+// gang: nur bei Monteuren, solange sie unterwegs sind (monteur.js). streik, nass, eifer: siehe streik.js
 // Trägt man Arbeiter, stehen sie in s.hand: { art: 'arbeiter', menge, wer: [id, …] }
 
 import { BERUFE, LEHRE, MARKT, NAMEN, SCHULE, SELTEN } from '../daten/arbeiter.js';
 import { gedreht } from '../daten/baustelle.js';
+import { STREIK } from '../daten/streik.js';
 import { koennen } from './ausbau.js';
 import { stationenUeberall } from './bauen.js';
 import { trifft } from './blick.js';
@@ -23,10 +24,12 @@ export const schubVon = (a, stufe = a.stufe) => SELTEN[a.selten].schub[stufe - 1
 export const preisFuer = ({ beruf, selten }) => SELTEN[selten].preis / (BERUFE[beruf].drittel ? 3 : 1);
 export const prozent = (w) => `+${Math.round(w * 100)} %`;
 
-// So viel schneller läuft die Maschine: 1 heißt, dort arbeitet niemand
+export const streikt = (a) => a?.streik === 'an' && !!a.platz;
+
+// So viel schneller läuft die Maschine: 1 heißt, dort arbeitet niemand oder er streikt gerade
 export function tempoAn(s, platz) {
   const a = s.arbeiter.length ? arbeiterAn(s, platz) : null;
-  return a ? 1 + schubVon(a) : 1;
+  return a && !streikt(a) ? 1 + schubVon(a) + (a.eifer ? STREIK.schub : 0) : 1;
 }
 
 // ---------- Plätze ----------
@@ -93,7 +96,7 @@ export function stehBleiben(s, a) {
   if (a.gang?.traegt) { const lager = [...s.bauten, s.bau?.baute].find((b) => b && `baute-${b.id}` === a.platz); if (lager) lager.traeger = (lager.traeger ?? 0) + 1; else s.walzwerk.traeger++; }
   delete a.gang;
 }
-export const kannMitnehmen = (s, a) => a.lernt === null && lageVon(s, a) !== 'hand' && !s.bau && !s.bandbau && (!s.hand || (s.hand.art === 'arbeiter' && s.hand.menge < tragkraft(s)));
+export const kannMitnehmen = (s, a) => a.lernt === null && !streikt(a) && lageVon(s, a) !== 'hand' && !s.bau && !s.bandbau && (!s.hand || (s.hand.art === 'arbeiter' && s.hand.menge < tragkraft(s)));
 export function nimmMit(s, id) {
   const a = arbeiterNr(s, id);
   if (!a || !kannMitnehmen(s, a)) return false;
@@ -114,7 +117,7 @@ export function passender(s, st) {
 // Setzt ihn ein. Arbeitet dort schon jemand, tauschen die beiden: Den anderen hat man danach in der Hand
 export function teileEin(s, st) {
   const a = passender(s, st), da = arbeiterAn(s, st.schluessel);
-  if (!a) return false;
+  if (!a || streikt(da)) return false;
   if (da) { stehBleiben(s, da); da.platz = null; }
   lass(s, a.id);
   a.platz = st.schluessel;
@@ -145,6 +148,7 @@ export const lehrplaetze = (s) => koennen(s).lehre;
 export function warumNichtLernen(s, a) {
   if (a.stufe >= HOECHSTE) return 'Mehr gibt es nicht zu lernen';
   if (a.lernt !== null) return 'Lernt gerade';
+  if (streikt(a)) return 'Streikt gerade';
   const n = lehrplaetze(s);
   return inLehre(s).length >= n ? (n > 1 ? `Alle ${n} Lehrplätze sind besetzt` : 'Der Lehrplatz ist besetzt') : null;
 }

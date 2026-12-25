@@ -32,6 +32,8 @@ const LEUTE = {
     leut(108, 'greifarm', null, 'standard', 1, 'Louis', true, { lernt: 40 }), leut(109, 'kuehlen', null, 'premium', 2, 'Marie', false, { lernt: 100 }), leut(110, 'kuehlen', null, 'standard', 1, 'Hugo'), leut(111, 'walzwerk', null, 'mythisch', 1, 'Simone', false), leut(112, 'kuehlen', null, 'super', 1, 'Basile')],
   markt: { rest: 131, leute: [{ beruf: 'monteur', selten: 'standard', name: 'Émile', bart: true }, { beruf: 'kuehlen', selten: 'mythisch', name: 'Margot', bart: false }, { beruf: 'ofen', selten: 'premium', name: 'Bernard', bart: true }] },
 };
+// Diese Arbeiter streiken gerade
+const streik = (wer, mehr = {}) => ({ streik: { an: true, anteil: 1, wahl: 0, naechster: 15 }, arbeiter: LEUTE.arbeiter.map((a) => (wer.includes(a.id) ? { ...a, streik: 'an' } : a)), ...mehr });
 const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -14.25]; // Vorderkante der Stege
 const oben = (id, ebene, x, traeger = 0) => ({ ...sammel(id, x, AUSSEN[ebene] + 0.48, traeger), ebene });
 const kran = (id, x, z, hub = null) => ({ id, art: 'kran', x, z, dreh: 0, wartet: 0, hand: hub ? 'traeger' : null, menge: hub ? 10 : 0, hub: hub && { zurueck: false, ...hub } });
@@ -67,6 +69,15 @@ const BILDER = {
   werber: { hin: [18.6, 1, -1], figur: { x: 18.4, z: 2.6 }, ...LEUTE, zahlen: true },
   'leute-neu': { hin: 'arbeiter', figur: { x: 17.3, z: 0 }, ...LEUTE, geld: 640, taste: 'e', klickt: '[data-neu="1"]' },
   'leute-mannschaft': { hin: 'schule', figur: { x: 20.6, z: 0 }, ...LEUTE, hand: null, taste: 'e', klickt: '[data-wer="102"]' },
+  // Streik: der Löschwagen am Eingang, wer nicht mehr arbeitet, und der Wasserstrahl
+  'streik-eingang': { hin: [0, 0.75, 7.8], figur: { x: -0.4, z: 4.1 }, ...LEUTE, ...streik([101, 102]), hand: null, laeuftWeiter: 3 },
+  'streik-weit': { hin: [0, 1, 7.8], figur: { x: 4.5, z: -0.5 }, ...LEUTE, ...streik([101, 102]), hand: null, laeuftWeiter: 3 },
+  'streik-spritzen': { hin: [-0.6, 0.35, -2.1], figur: { x: 1.4, z: -0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'schlauch', menge: 1 }, taste: 'e', laeuftWeiter: 0.5 },
+  'streik-schlauch': { hin: [-0.8, 0.35, -2.2], figur: { x: 0.8, z: 0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'schlauch', menge: 1 } },
+  'streik-schild': { hin: [-0.42, 0.35, -1.2], figur: { x: 0.35, z: -0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'erz', menge: 1 } },
+  'streik-karte': { hin: 'schule', figur: { x: 20.6, z: 0 }, ...LEUTE, ...streik([101, 104, 107]), hand: null, taste: 'e', klickt: '[data-wer="101"]' },
+  kantine: { hin: [21.5, 0.8, -1.4], figur: { x: 21.2, z: 0.5 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2', 'lehre-3', 'kantine'] },
+  'techbaum-kantine': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'kantine' },
   schule: { hin: [20.9, 0.5, -1.2], figur: { x: 20.9, z: 0.9 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2'] },
   'techbaum-leute': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'lehre-2' },
   'leute-ofen': { hin: [-3.1, 1.45, -1], figur: { x: -2.2, z: 0.7 }, ...LEUTE, ofen: { schmilzt: 5, rest: 4, dauer: 5 } },

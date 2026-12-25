@@ -12,7 +12,8 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `baender.js`: Förderbänder mit Rampen, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
 - `wegweiser.js`: Pfeile, Tafeln und Schilder: Eingang, Ausgang und was einem Band noch fehlt
 - `haendler.js`: die drei Stände
-- `arbeiter.js`: die kleinen Arbeiter mit ihren Bewegungen, die Ausbildung mit Ambossen und Bank
+- `arbeiter.js`: die kleinen Arbeiter mit ihren Bewegungen, die Ausbildung mit Ambossen und Bank, die Schilder der Streikenden und die Kantine
+- `loeschwagen.js`: der Löschwagen der Polizei mit Polizist und der Schlauch am Boden
 - `park.js`: der Trainingspark mit Hanteln
 - `geraete.js`: Laufband und Sprungglocke
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
@@ -22,5 +23,5 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `geruest.js`: Stege, Treppen, Seile, Bretter und Heuhaufen an den Pfeilern, je Ebene genau und einfach (für die Ferne)
 - `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger, Hantel
 - `figur.js`: die Spielfigur. Im Spiel wirft sie nur den Schatten, auf dem Startbild sieht man sie
-- `effekte.js`: Funken, Rauch, Brocken und Staub
+- `effekte.js`: Funken, Rauch, Brocken, Staub und Wasser
 - `formen.js`: Werkzeuge, um Modelle aus einfachen Körpern zu bauen

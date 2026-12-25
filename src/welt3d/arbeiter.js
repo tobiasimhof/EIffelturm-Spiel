@@ -5,11 +5,14 @@
 
 import * as THREE from 'three';
 import { BERUFE, SCHULE, SELTEN } from '../daten/arbeiter.js';
-import { alleOrte, arbeiterNr, freiePlaetze, lehrplaetze, ortVon, tempoAn } from '../regeln/arbeiter.js';
+import { ANFANG } from '../daten/werte.js';
+import { GROSS, alleOrte, arbeiterNr, freiePlaetze, lehrplaetze, ortVon, streikt, tempoAn } from '../regeln/arbeiter.js';
+import { koennen } from '../regeln/ausbau.js';
+import { hatSchlauch } from '../regeln/streik.js';
 import { platte, kasten, kugel, modell, rolle, verschmelze } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { schild } from './haendler.js';
-import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
+import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
 const HAUT = '#e8b48a', BART = '#8a5a34', HOSE = '#4a4038', STIEFEL = '#2f2723', LEDER = '#a9763f', HAAR = '#6b4327';
 const block = (b, h, t, fase = 0.012) => platte([[-b / 2, -h / 2], [b / 2, -h / 2], [b / 2, h / 2], [-b / 2, h / 2]], t, [], fase);
@@ -47,8 +50,31 @@ const TEILE = {
   bein: [{ g: kasten(0.056, 0.06, 0.06), f: HOSE, p: [0, -0.03, 0] }, { g: block(0.062, 0.045, 0.092, 0.01), f: STIEFEL, p: [0, -0.0775, 0.014] }],
   kiste: [{ g: kasten(0.3, 0.24, 0.3), f: '#a97c4c', p: [0, -0.13, 0] }, { g: kasten(0.32, 0.03, 0.32), f: '#8a5d3b', p: [0, -0.015, 0] }, { g: kasten(0.32, 0.03, 0.32), f: '#8a5d3b', p: [0, -0.24, 0] }],
   stab: [{ g: rolle(0.009, 0.3, 6), f: '#8a5a34', p: [0, 0.05, 0] }, { g: kasten(0.04, 0.05, 0.075), f: EISEN2, p: [0, 0.2, 0] }],
+  // Beim Streik: ein Schild am Stock. Was darauf steht, malt aufschrift()
+  schild: [{ g: rolle(0.01, 0.3, 6), f: '#8a5a34', p: [0, 0.1, 0] }, { g: kasten(0.25, 0.13, 0.014), f: '#f4ead5', p: [0, 0.27, 0] }],
 };
-const JE = { rumpf: 1, bart: 1, zopf: 1, arm: 2, bein: 2, stab: 1, kiste: 1 };
+const JE = { rumpf: 1, bart: 1, zopf: 1, arm: 2, bein: 2, stab: 1, kiste: 1, schild: 1, schrift: 1 };
+// Vorder- und Rückseite des Schilds, mit Platz für ein Bild
+function schriftFlaeche() {
+  const g = new THREE.BufferGeometry(), ecken = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]], seiten = [1, -1];
+  const alle = (f, n) => new THREE.Float32BufferAttribute(seiten.flatMap((s) => ecken.flatMap(([x, y]) => f(x, y, s))), n);
+  g.setAttribute('position', alle((x, y, s) => [x * s * 0.12, 0.27 + y * 0.06, s * 0.0085], 3)); g.setAttribute('normal', alle((x, y, s) => [0, 0, s], 3)); g.setAttribute('uv', alle((x, y) => [(x + 1) / 2, (y + 1) / 2], 2));
+  return g;
+}
+let malt = null;
+function aufschrift() {
+  if (malt) return malt;
+  const b = document.createElement('canvas');
+  b.width = 256; b.height = 128;
+  const c = b.getContext('2d');
+  c.fillStyle = '#f4ead5'; c.fillRect(0, 0, 256, 128);
+  c.fillStyle = '#b3261e'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '700 74px "Zilla Slab", Georgia, serif';
+  c.fillText('GRÈVE', 128, 68, 232);
+  const t = new THREE.CanvasTexture(b);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return malt = new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.25 });
+}
 
 function eigenerStoff() {
   const stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
@@ -66,8 +92,8 @@ const farbe = (f) => FARBEN.get(f) ?? FARBEN.set(f, new THREE.Color(f)).get(f);
 // Eine Truppe zeichnet bis zu so viele Leute. zeige() bekommt für jeden { a, x, y, z, blick, art, t, gross }
 export function baueTruppe(platz) {
   const gruppe = new THREE.Group(), stoff = eigenerStoff(), netze = {};
-  for (const [name, teile] of Object.entries(TEILE)) {
-    const n = platz * JE[name], g = einfaerbbar(teile), o = netze[name] = new THREE.InstancedMesh(g, stoff, n);
+  for (const name of Object.keys(JE)) {
+    const n = platz * JE[name], g = name === 'schrift' ? schriftFlaeche() : einfaerbbar(TEILE[name]), o = netze[name] = new THREE.InstancedMesh(g, name === 'schrift' ? aufschrift() : stoff, n);
     for (const was of ['helm', 'hemd']) g.setAttribute(was, new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3));
     o.castShadow = ['rumpf', 'kiste'].includes(name); o.receiveShadow = true; // Helm, Arme und Beine gehen im Schatten unter
     o.frustumCulled = false;
@@ -97,6 +123,7 @@ export function baueTruppe(platz) {
         glied('rumpf', a, 0, 0, 0, 0);
         glied(a.bart ? 'bart' : 'zopf', a, 0, 0.24 * (1 - Math.cos(h.nickt)), -0.24 * Math.sin(h.nickt), h.nickt);
         glied('arm', a, -0.1, 0.232, 0, -h.arme[0], -0.12); glied('arm', a, 0.1, 0.232, 0, -h.arme[1], 0.12);
+        if (h.schild) for (const n of ['schild', 'schrift']) glied(n, a, 0.112 + sin(h.arme[1]) * 0.02, 0.232 - Math.cos(h.arme[1]) * 0.095, sin(h.arme[1]) * 0.095, h.schild, h.wankt);
         if (h.stab) glied('stab', a, 0.1, 0.232 - Math.cos(h.arme[1]) * 0.095, Math.sin(h.arme[1]) * 0.095, h.stab - h.arme[1]);
       }
       for (const o of Object.values(netze)) { o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; o.geometry.attributes.helm.needsUpdate = o.geometry.attributes.hemd.needsUpdate = true; }
@@ -118,6 +145,10 @@ const HALTUNG = {
   pustet: (t) => { const u = (t * 0.55) % 1, holt = u < 0.45 ? u / 0.45 : 0, blaest = u >= 0.45 ? sin(((u - 0.45) / 0.55) * Math.PI) : 0; return { hoch: 0, neigt: -0.24 * holt + 0.42 * blaest, nickt: -0.18 * holt + 0.1 * blaest, arme: [0.2 - blaest * 0.75, 0.2 - blaest * 0.75], beine: [0, 0] }; },
   // Am Amboss: ausholen und zuschlagen
   haemmert: (t) => { const u = (t * 1.5) % 1, w = u < 0.65 ? sin((u / 0.65) * Math.PI / 2) : 1 - (u - 0.65) / 0.12; const o = Math.max(0, w); return { hoch: 0, neigt: 0.24 - o * 0.2, nickt: 0.18, arme: [0.9, 1 + o * 1.5], beine: [0.1, -0.1], stab: 1.75 }; },
+  // Streik: Das Schild auf und ab, die Faust dazu, und ab und zu ein kleiner Hopser
+  streikt: (t) => { const w = t * 5.2, hopst = Math.max(0, sin(w)); return { hoch: hopst * 0.035, neigt: -0.05, nickt: -0.1 + sin(w) * 0.08, arme: [2.3 + sin(w + 1) * 0.5, 2.45 + sin(w) * 0.16], beine: [hopst * 0.2, -hopst * 0.2], schild: 0.12, wankt: sin(w / 2) * 0.16, dreht: sin(t * 0.7) * 0.35 }; },
+  // Kalt! Beide Arme vors Gesicht
+  nass: (t) => ({ hoch: Math.abs(sin(t * 16)) * 0.02, neigt: -0.24, nickt: 0.3, arme: [2.2 + sin(t * 23) * 0.22, 2.2 - sin(t * 23) * 0.22], beine: [sin(t * 16) * 0.3, -sin(t * 16) * 0.3], dreht: sin(t * 11) * 0.3 }),
   sitzt: (t) => ({ ...atmet(t), hoch: -0.1, beine: [1.45, 1.45], arme: [0.7, 0.7], dreht: sin(t * 0.5) * 0.3 }),
   laeuft: (t) => { const w = t * 9; return { hoch: Math.abs(sin(w)) * 0.016, neigt: 0.08, nickt: 0, arme: [sin(w) * 0.7, -sin(w) * 0.7], beine: [-sin(w) * 0.75, sin(w) * 0.75] }; },
   // Mit dem Träger über dem Kopf
@@ -144,6 +175,7 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
   function taetigkeit(s, { a, st, wo }) {
     if (wo === 'lehre') return 'haemmert';
     if (wo === 'bank') return 'sitzt';
+    if (streikt(a)) return 'streikt';
     if (a.beruf === 'monteur') return !a.gang ? 'wartet' : a.gang.phase === 'nimmt' || a.gang.phase === 'setzt' ? 'hebt' : a.gang.traegt ? 'traegt' : 'laeuft';
     const b = st.baute;
     if (a.beruf === 'ofen') return s.ofen.schmilzt ? 'schuert' : 'wartet';
@@ -154,16 +186,21 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
   }
   return {
     gruppe,
-    // pusten(ort, blick): Jetzt kommt ein Hauch aus dem Mund
-    zeige(s, dt, { pusten }) {
+    // pusten(ort, blick): Jetzt kommt ein Hauch aus dem Mund. tropfen(ort): Er ist nass
+    zeige(s, dt, { pusten, tropfen }) {
       zeit += dt;
       const leute = [];
       last.count = 0;
       for (const o of alleOrte(s)) {
-        const { a, ort, wo } = o, art = taetigkeit(s, o), u = uhren.get(a.id) ?? uhren.set(a.id, { t: a.id * 1.37 }).get(a.id), vorher = u.t;
+        const { a, ort, wo } = o, u = uhren.get(a.id) ?? uhren.set(a.id, { t: a.id * 1.37, nass: 0, trifft: 0 }).get(a.id), vorher = u.t;
+        // Trifft ihn gerade das Wasser?
+        u.trifft = (a.nass ?? 0) > u.nass || (u.nass && a.eifer) ? 0.35 : Math.max(0, u.trifft - dt); u.nass = a.nass ?? 0;
+        const art = u.trifft ? 'nass' : taetigkeit(s, o);
+        if ((u.trifft || a.eifer > 18) && Math.random() < dt * (u.trifft ? 30 : 9)) tropfen(p.set(ort.x, ort.y + 0.1 + Math.random() * 0.3, ort.z));
         u.t += dt * (art === 'wartet' || art === 'sitzt' || art === 'haemmert' ? 1 : Math.sqrt(tempoAn(s, a.platz)));
         // Weich drehen, damit niemand beim Umkehren umspringt
-        const soll = ort.blick, d = Math.atan2(Math.sin(soll - (u.blick ?? soll)), Math.cos(soll - (u.blick ?? soll)));
+        // Wer streikt, wendet sich dem zu, der mit dem Schlauch kommt
+        const soll = art === 'streikt' && hatSchlauch(s) && Math.hypot(s.figur.x - ort.x, s.figur.z - ort.z) < 7 ? Math.atan2(s.figur.x - ort.x, s.figur.z - ort.z) : ort.blick, d = Math.atan2(Math.sin(soll - (u.blick ?? soll)), Math.cos(soll - (u.blick ?? soll)));
         u.blick = (u.blick ?? soll) + d * Math.min(1, dt * 12);
         if (art === 'pustet') { const jetzt = (u.t * 0.55) % 1; if (jetzt > 0.5 && jetzt < 0.86 && Math.floor(u.t * 9) !== Math.floor(vorher * 9)) pusten(p.set(ort.x + Math.sin(u.blick) * 0.14, ort.y + 0.27, ort.z + Math.cos(u.blick) * 0.14), u.blick); }
         leute.push({ a, x: ort.x, y: ort.y, z: ort.z, blick: u.blick, art, t: u.t, kiste: wo === 'arbeit' && BERUFE[a.beruf].kiste });
@@ -177,6 +214,11 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
       truppe.zeige(leute);
 
       zeichen.count = 0;
+      // Mit dem Schlauch in der Hand hüpft er über allen, die streiken
+      if (hatSchlauch(s)) {
+        for (const { a, ort } of alleOrte(s)) if (streikt(a) && zeichen.count < PLATZ) zeichen.setMatrixAt(zeichen.count++, m.compose(p.set(ort.x, ort.y + GROSS + 0.32 + Math.sin(zeit * 5 + ort.x) * 0.05, ort.z), q2.setFromAxisAngle(OBEN, zeit * 2), g.setScalar(1)));
+        zeichen.instanceMatrix.needsUpdate = true;
+      }
       if (s.hand?.art === 'arbeiter') {
         for (const beruf of new Set(s.hand.wer.map((id) => arbeiterNr(s, id).beruf))) for (const st of freiePlaetze(s, beruf)) {
           if (zeichen.count >= PLATZ) break;
@@ -218,5 +260,17 @@ export function baueSchule() {
     gruppe.add(amboss, kiste);
     return { amboss, kiste };
   });
-  return { gruppe, zeige(s) { const n = lehrplaetze(s); plaetze.forEach((o, i) => { o.amboss.visible = i < n; o.kiste.visible = i >= n; }); } };
+  // Die Kantine: ein Brett über der Bank mit Suppentopf, Brot und Flaschen
+  const kx = 0.92, kantine = new THREE.Group(), essen = schild('Kantine');
+  essen.scale.setScalar(0.7); essen.position.set(kx + 0.06, 1.24, -0.6);
+  kantine.add(essen, modell([
+    { g: kasten(1.27, 0.31, 0.04), f: HOLZ2, p: [kx + 0.06, 1.24, -0.635] }, { g: kasten(1.42, 0.05, 0.34), f: '#c39a66', p: [kx, 0.755, -0.58] },
+    { g: rolle(0.13, 0.17, 16, 0.14), f: EISEN2, p: [kx - 0.1, 0.865, -0.57] }, { g: rolle(0.145, 0.025, 16), f: EISEN, p: [kx - 0.1, 0.955, -0.57] }, { g: rolle(0.12, 0.012, 14), f: '#d9853b', p: [kx - 0.1, 0.966, -0.57] },
+    { g: rolle(0.012, 0.18, 6), f: MESSING, p: [kx - 0.06, 0.99, -0.52], r: [0, 0, -0.8] },
+    ...[[-0.56, 0.2], [-0.44, -0.3]].map(([x, w]) => ({ g: kugel(1), f: '#c98a45', p: [kx + x, 0.815, -0.56], s: [0.1, 0.045, 0.05], r: [0, w, 0] })),
+    ...[0.2, 0.3, 0.41].flatMap((x, i) => [{ g: rolle(0.034, 0.15, 10), f: i % 2 ? '#7b2f33' : '#476b3f', p: [kx + x, 0.855, -0.6] }, { g: rolle(0.014, 0.08, 8), f: i % 2 ? '#7b2f33' : '#476b3f', p: [kx + x, 0.965, -0.6] }]),
+    ...[0.53, 0.62].map((x) => ({ g: rolle(0.04, 0.035, 12, 0.055), f: '#f4ead5', p: [kx + x, 0.8, -0.52] })),
+  ]));
+  gruppe.add(kantine);
+  return { gruppe, zeige(s) { kantine.visible = koennen(s).ruhe > ANFANG.ruhe; const n = lehrplaetze(s); plaetze.forEach((o, i) => { o.amboss.visible = i < n; o.kiste.visible = i >= n; }); } };
 }

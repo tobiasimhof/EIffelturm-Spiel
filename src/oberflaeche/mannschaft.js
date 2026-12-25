@@ -2,7 +2,7 @@
 // Antippen tut noch nichts. Was man tun kann, steht als Knopf unter der Karte.
 
 import { BERUFE, SELTEN } from '../daten/arbeiter.js';
-import { HOECHSTE, arbeiterNr, besetzung, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, warumNichtLernen } from '../regeln/arbeiter.js';
+import { HOECHSTE, arbeiterNr, besetzung, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, warumNichtLernen } from '../regeln/arbeiter.js';
 import { jeMinute } from '../regeln/monteur.js';
 import { HAKEN, kopf } from './symbole.js';
 
@@ -55,14 +55,14 @@ export function baueMannschaft({ tu, angesehen, nein }) {
       <h3>Noch frei auf deiner Baustelle</h3><div class="frei">${plaetze()}</div>`;
   }
   const plaetze = () => besetzung(stand).filter((b) => b.alle).map((b) => `<span${b.frei ? '' : ' class="voll"'}><b>${b.frei ? `${b.frei} von ${b.alle}` : HAKEN}</b> ${BERUFE[b.beruf].viele}</span>`).join('');
-  const WO = { hand: 'in deiner Hand', bank: 'auf der Bank' };
+  const WO = { hand: 'in deiner Hand', bank: 'auf der Bank', streik: 'streikt' };
   function mannschaft() {
     if (!stand.arbeiter.length) return '<p class="leer">Noch arbeitet niemand für dich. Unter „Neue Leute“ stellst du jemanden ein.</p>';
     return `<p class="klein">Lehrplätze besetzt: ${inLehre(stand).length} von ${lehrplaetze(stand)}. Mehr davon gibt es bei der Ingenieurin.</p>${besetzung(stand).map(({ beruf, alle, frei }) => {
       const leute = stand.arbeiter.filter((a) => a.beruf === beruf).sort((a, b) => schubVon(b) - schubVon(a));
       if (!leute.length && !alle) return '';
       const karten = leute.map((a) => {
-        const lage = lageVon(stand, a);
+        const lage = streikt(a) ? 'streik' : lageVon(stand, a);
         return `<button class="mann" data-wer="${a.id}" data-lage="${lage}" aria-pressed="${wahl?.wer === a.id}">${bild(a)}<span><b>${a.name}</b>${punkte(a.stufe)}<small>${lage === 'lehre' ? `lernt, <span data-uhr="${a.id}"></span>` : WO[lage] ?? prozent(schubVon(a))}</small></span></button>`;
       }).join('');
       return `<section><h3>${BERUFE[beruf].viele}<span class="klein">${alle ? (frei ? `${frei} von ${alle} ohne Arbeiter` : 'alle besetzt') : 'hast du nicht'}</span></h3><div class="leute">${karten}</div></section>`;
@@ -73,9 +73,9 @@ export function baueMannschaft({ tu, angesehen, nein }) {
   function erklaere() {
     const neu = wahl?.neu !== undefined, a = neu ? stand.markt.leute[wahl.neu] : wahl && arbeiterNr(stand, wahl.wer);
     if (!a) { karte.innerHTML = `<p class="leer">${seite === 'angebot' ? 'Tippe jemanden an. Jeder kann genau einen Beruf und arbeitet an einer einzigen Maschine.' : 'Tippe jemanden an, um ihn auszubilden, mitzunehmen oder zu entlassen.'}</p>`; return; }
-    const b = BERUFE[a.beruf], stufe = a.stufe ?? 1, lage = neu ? 'neu' : lageVon(stand, a), frei = freiePlaetze(stand, a.beruf).length;
+    const b = BERUFE[a.beruf], stufe = a.stufe ?? 1, lage = neu ? 'neu' : streikt(a) ? 'streik' : lageVon(stand, a), frei = freiePlaetze(stand, a.beruf).length;
     const stufen = SELTEN[a.selten].schub.map((w, i) => `<li${i + 1 === stufe ? ' class="an"' : i + 1 < stufe ? ' class="hat"' : ''}><small>Stufe ${i + 1}</small><b>${prozent(w)}</b></li>`).join('');
-    const tut = { neu: frei ? `Passt an: ${mal(frei, 'freier Platz', 'freie Plätze')}.` : plaetzeFuer(stand, a.beruf).length ? 'Zurzeit ist kein Platz frei. Du kannst tauschen oder jemanden auf die Bank setzen.' : `Passt nur ${b.an}. So etwas steht noch nicht auf deiner Baustelle.`, arbeit: `Arbeitet gerade für dich: ${b.bringt} geht ${prozent(schubVon(a)).slice(1)} schneller.`, lehre: 'Lernt gerade für die nächste Stufe. So lange läuft die Maschine ohne Schub.', hand: `Kommt mit dir. Setz ${a.name} ${b.an}: hinschauen und E drücken.`, bank: 'Wartet auf der Bank neben der Ausbildung.' }[lage];
+    const tut = { neu: frei ? `Passt an: ${mal(frei, 'freier Platz', 'freie Plätze')}.` : plaetzeFuer(stand, a.beruf).length ? 'Zurzeit ist kein Platz frei. Du kannst tauschen oder jemanden auf die Bank setzen.' : `Passt nur ${b.an}. So etwas steht noch nicht auf deiner Baustelle.`, arbeit: `Arbeitet gerade für dich: ${b.bringt} geht ${prozent(schubVon(a)).slice(1)} schneller.`, lehre: 'Lernt gerade für die nächste Stufe. So lange läuft die Maschine ohne Schub.', hand: `Kommt mit dir. Setz ${a.name} ${b.an}: hinschauen und E drücken.`, bank: 'Wartet auf der Bank neben der Ausbildung.', streik: `Streikt gerade: ${b.bringt} geht nicht schneller als ohne Arbeiter. Hol den Schlauch am Löschwagen und spritz ${a.name} nass.` }[lage];
     const schafft = a.beruf === 'monteur' && lage === 'arbeit' ? Math.round(jeMinute(stand, a)) : 0;
     const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>` : '';
     const grund = neu ? null : warumNichtLernen(stand, a), sek = neu ? 0 : lehrzeit(a);
@@ -94,7 +94,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
       frisch();
     },
     zeige() {
-      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.stufe},${a.platz},${a.lernt === null}`)}`;
+      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.stufe},${a.platz},${a.lernt === null},${a.streik}`)}`;
       if (neu !== alt) {
         alt = neu;
         for (const k of reiter.children) k.setAttribute('aria-pressed', k.dataset.seite === seite);

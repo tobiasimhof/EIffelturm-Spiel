@@ -143,7 +143,7 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 | Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 |
 | | Dampfwinde (20 Träger), 120, braucht nur den Bauplan |
 
-**Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450.
+**Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450. Kantine, 320 (siehe „Streik“).
 
 Mit dem Ofen wächst auch die Kelle, aber nur bis 5 Blöcke. Alles darüber läuft durch die Rinne. Jede Stufe von Ofen und Walze sieht man auf der Baustelle, ebenso das Lager.
 
@@ -215,12 +215,14 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 
 ## Streik
 
-**Kommt mit v0.23.0, noch nicht im Spiel.**
+Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 1888 legten die Arbeiter am Eiffelturm die Arbeit nieder, und Eiffel bot ihnen unter anderem eine günstige Kantine an.
 
-- Erst streikt ein Arbeiter, dann stecken sich mehrere an, am Ende alle. Ihre Maschinen laufen normal weiter, nur ohne den Vorteil durch den Arbeiter.
-- Man holt an einer festen Stelle den Wasserschlauch und spritzt die Arbeiter nass. Danach arbeiten sie 30 Sekunden schneller und dann wieder normal.
-- Eine **Kantine** aus dem Techbaum macht Streiks seltener.
-- Das hat ein echtes Vorbild: 1888 wurde am Eiffelturm gestreikt, und Eiffel bot den Arbeitern unter anderem eine günstige Kantine an.
+- **Wann:** ausgelost nach 5, 8 oder 10 Minuten Ruhe. Die Uhr läuft nur, wenn mindestens ein Arbeiter einen Platz hat.
+- **Wie er wächst:** Einer fängt an und hält ein Schild „GRÈVE“ hoch. Alle 20 Sekunden macht der Nächste mit, zuerst die Kollegen gleich daneben, am Ende alle.
+- **Was er bewirkt:** Die Maschinen laufen weiter, aber nur so schnell wie ohne Arbeiter. Monteure hören ganz auf. Wer streikt, lernt nicht und lässt sich nicht mitnehmen oder tauschen.
+- **Was man tut:** Am Eingang fährt ein Löschwagen der Polizei vor. Mit freien Händen hingehen, mit E den Schlauch nehmen, einen Streikenden anschauen und E halten. Nach knapp einer Sekunde ist er nass, der Strahl reicht 5,5 Einheiten weit. Stehen zwei dicht beieinander, werden beide nass. Mit dem Stift: ins Bild halten, das Wasser folgt der Spitze. X lässt den Schlauch los.
+- **Danach** arbeitet jeder, der nass geworden ist, 30 Sekunden lang besonders schnell (50 Prozent mehr) und macht bei diesem Streik nicht mehr mit. Sind alle nass, ist der Streik vorbei und der Wagen fährt weg.
+- **Kantine** (Techbaum, Seite „Arbeiter“, 320): Bis zum nächsten Streik dauert es 10, 13 oder 15 Minuten. Sie steht hinter der Bank an der Ausbildung.
 
 ## Polieren, Glück und der zweite Turm
 
@@ -341,7 +343,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Poliermaschine, Wasserschlauch und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- **Fehlt noch:** Poliermaschine und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**

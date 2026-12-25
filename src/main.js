@@ -12,6 +12,7 @@ import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
+import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { WARE } from './daten/angebot.js';
 import { BERUFE } from './daten/arbeiter.js';
@@ -189,7 +190,7 @@ function umstellbar() {
   const b = genau || oben ? null : rinneBei(0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
-  if (genau && !genau.baute) return s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  if (genau && !genau.baute) return genau.art === 'loeschwagen' || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
   // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
   if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
@@ -276,7 +277,7 @@ function spielzug(dt) {
 
   if (e.klicks.has('umstellen')) stelleUm();
   // Was man gerade in der Hand hat: weglegen, verkaufen oder gegen etwas anderes aus dem Lager tauschen
-  if (e.klicks.has('einlagern') && (s.hand?.art === 'arbeiter' && !s.bau ? setzeAufBank(s) : lagereEin(s))) klang.spiele('hinstellen');
+  if (e.klicks.has('einlagern') && (!s.bau && hatSchlauch(s) ? lasseSchlauch(s) : s.hand?.art === 'arbeiter' && !s.bau ? setzeAufBank(s) : lagereEin(s))) klang.spiele('hinstellen');
   if (e.klicks.has('verkaufen') && s.bau && !verkaufe(s)) klang.spiele('nein');
   const tauscht = !!s.bau && (e.klicks.has('band') || e.klicks.has('anderes'));
   if (tauscht && tauscheImLager(s)) klang.spiele('klick');
@@ -305,6 +306,8 @@ function spielzug(dt) {
   // Der Stift meldet das Antippen erst beim Abheben. Beim Training zählt, wann er aufgesetzt hat
   const vor = e.tipp ? Math.max(0, performance.now() - e.tipp.seit) / 1000 * tempo : 0;
   if (e.tipp) { const [x, y] = imBild(e.tipp); tipp = { x, y, rest: KLICK_GILT }; } else if (tipp && !haelt && (tipp.rest -= dt) <= 0) tipp = null;
+  // Das Wasser aus dem Schlauch folgt dem Stift
+  if (e.halt && tipp && hatSchlauch(s)) [tipp.x, tipp.y] = imBild(e.halt);
   const richtung = kamera.laufrichtung(tasten('vor', 'zurueck'), tasten('rechts', 'links'));
   let laeuft = false, arbeitet = false, station = null;
   const hindernisse = hindernisseUeberall(s);
@@ -326,8 +329,8 @@ function spielzug(dt) {
   if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt / schneller(s); klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt'); }
   arbeitTon -= dt;
   if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
-  const haufen = station && aktionAn(s, station)?.schlag ? station.art : null;
-  return { laeuft, arbeitet, station, haelt, haufen };
+  const aktion = station && aktionAn(s, station), haufen = aktion?.schlag ? station.art : null, spritzt = haelt && !!aktion?.strahl;
+  return { laeuft, arbeitet, station, haelt, haufen, spritzt };
 }
 
 // Besseres Werkzeug klingt schwerer und tiefer. Kohle ist weicher als Erz
@@ -393,6 +396,7 @@ function meldeEreignisse() {
     if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
     if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], 'Dafür kommen Arbeiter, sobald der erste Pfeiler steht. Sie machen jede Maschine schneller.'], 'gold'); speichereStand(s); }
     meldeArbeiter(x);
+    meldeStreik(x);
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
     if (x.typ === 'gelandet') {
       const wucht = Math.min(1, x.tief / 4);
@@ -430,6 +434,27 @@ function meldeArbeiter(x) {
   }
 }
 
+// Streik: Beim ersten Mal steht dabei, was man tun kann. Danach reicht die Zeile oben
+const GREVE = ['Vive la grève!', 'On arrête tout!', 'Liberté!', 'Y en a marre!'];
+let streiks = 0;
+function meldeStreik(x) {
+  const a = x.wer ? arbeiterNr(s, x.wer) : null;
+  if (x.typ === 'streik') {
+    klang.spiele('glocke', { hoehe: 1.5, leiser: 0.8 });
+    klang.spiele('nein', { leiser: 0.8 });
+    anzeige.melde(`${a.name}: „${GREVE[streiks % GREVE.length]}“`, streiks++ ? ['Streik! Am Eingang steht wieder der Löschwagen.'] : ['Streik! Wer mitmacht, macht seine Maschine nicht mehr schneller, und alle 20 Sekunden kommt einer dazu.', 'Am Eingang steht ein Löschwagen der Polizei. Hol den Schlauch, halt E und spritz sie nass.']);
+    speichereStand(s);
+  }
+  if (x.typ === 'streikt' && x.viele > 1) klang.spiele('nein', { leiser: 0.35 });
+  if (x.typ === 'nass') klang.spiele('werfen', { hoehe: 1.7, leiser: 0.8 });
+  if (x.typ === 'streik-ende') {
+    klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
+    klang.spiele('kauf', { leiser: 0.7 });
+    anzeige.melde('Der Streik ist vorbei!', ['Wer nass geworden ist, arbeitet eine halbe Minute lang besonders schnell.'], 'gold');
+    speichereStand(s);
+  }
+}
+
 // Auf dem Laufband wippt der Blick im Takt der Schritte mit
 const laufschritt = ({ laeuft }) => (!laeuft && s.uebung?.uebt === 'tempo' && s.uebung.serie ? { laeuft: true, schnell: FIGUR.schritt / s.uebung.takt } : { laeuft, schnell: schneller(s) });
 let vorher = performance.now(), bilder = 0, tempo = 1, zeichnen = true; // die Tests spulen vor und zeichnen nur für Fotos
@@ -441,6 +466,7 @@ function bild(jetzt) {
   const spielt = zustand === 'spiel';
   const zug = spielt ? spielzug(dt * tempo) : { laeuft: false, arbeitet: false, station: null, haelt: false };
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
+  klang.wasser(!!zug.spritzt);
   if (zustand === 'handel') { laufenLassen(s, dt * tempo); meldeEreignisse(); handel.zeige(); }
   const feuer = anlage(s, 'ofen');
   klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - feuer.x, s.figur.y, s.figur.z - feuer.z) / 6) : 0);
@@ -457,7 +483,7 @@ function bild(jetzt) {
   }
   const amZug = zustand === 'spiel' && zug.station;
   anzeige.zeige(s, {
-    schritt: naechster, haelt: zug.haelt, bau: ort, zug: spielt && s.bandbau ? bandZug : null, umstellen: umstellbar(),
+    schritt: naechster, station: amZug, haelt: zug.haelt, bau: ort, zug: spielt && s.bandbau ? bandZug : null, umstellen: umstellbar(),
     aktion: amZug ? aktionAn(s, zug.station) : null,
     hinweis: amZug ? hinweisAn(s, zug.station) : null,
     klick: eingabe.brauchtKlick(),
