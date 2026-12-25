@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.20.1 vom 25.12.2026 |
-| **Letzter Schritt** | v0.20.1: Fragerunde zu Pfeiler 2, Arbeitern und Streik (nur Doku). |
-| **Nächster Schritt** | v0.21.0 zweiter Pfeiler, v0.22.0 Arbeiter, v0.23.0 Streik, direkt hintereinander. **OK von Tobias liegt vor.** Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.21.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.21.0: Der zweite Pfeiler. Mit dem letzten Träger am ersten geht rechts der Zaun auf. |
+| **Nächster Schritt** | v0.22.0 Arbeiter, danach v0.23.0 Streik, direkt hintereinander. **OK von Tobias liegt vor.** Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.

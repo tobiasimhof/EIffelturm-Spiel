@@ -1,7 +1,8 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
 import { TURMTEILE } from '../daten/turm.js';
-import { GERUEST } from '../daten/geruest.js';
+import { pfeilerBei } from '../daten/baustelle.js';
+import { EBENEN, GERUEST, darueber } from '../daten/geruest.js';
 import { REICHT } from '../daten/werte.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
 import { naechsteTeile, offeneTeile } from './turmbau.js';
@@ -95,26 +96,32 @@ function plaetzeFuer(nr) {
 const ABSATZ = 0.8; // von der Treppe bis auf die Mitte des Stegs
 const TREPPEN = GERUEST.map((e) => {
   if (!e.nr) return null;
-  const { fuss, kopf } = e.treppe, unten = GERUEST[e.nr - 1].bahn;
+  const { fuss, kopf } = e.treppe, unten = GERUEST[e.unter].bahn;
   return { fuss, kopf, lang: Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]), kopfU: stelleAuf(e.bahn, ...kopf), fussU: unten ? stelleAuf(unten, ...fuss) : 0 };
 });
-const rundum = (nr, u, v) => Math.abs(wegAuf(GERUEST[nr].bahn, u, v));
-function wegBis(f, { nr, treppe }, p) {
-  const zu = ([x, z]) => Math.hypot(x - f.x, z - f.z), T = TREPPEN, u = nr ? stelleAuf(GERUEST[nr].bahn, f.x, f.z) : 0;
-  const start = nr ? punktAuf(GERUEST[nr].bahn, u) : f, neben = zu([start.x, start.z]); // so weit steht man neben der Mitte des Stegs
+function wegBis(f, hier, p) {
+  const { treppe } = hier, an = hier.nr || treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = p.ebene ? GERUEST[p.ebene].pfeiler : an ?? 0;
+  if (an !== null && an !== dort) { // am anderen Pfeiler: erst ganz hinunter, dann hinüber
+    const [x, z] = TREPPEN[an * EBENEN + 1].fuss;
+    return wegBis(f, hier, { ebene: 0, x, z }) + wegBis({ x, z }, { nr: 0, treppe: false }, p);
+  }
+  // Ab hier zählen die Ebenen nur an diesem Pfeiler: 0 ist der Boden, dann 1 bis 8
+  const T = TREPPEN.slice(dort * EBENEN), bahn = (k) => GERUEST[dort * EBENEN + k].bahn, rundum = (k, a, b) => Math.abs(wegAuf(bahn(k), a, b));
+  const nr = GERUEST[hier.nr].stufe, ziel = GERUEST[p.ebene].stufe, zu = ([x, z]) => Math.hypot(x - f.x, z - f.z), u = nr ? stelleAuf(bahn(nr), f.x, f.z) : 0;
+  const start = nr ? punktAuf(bahn(nr), u) : f, neben = zu([start.x, start.z]); // so weit steht man neben der Mitte des Stegs
   const zuTreppe = (ort, v) => (!nr || zu(ort) < 1.2 ? zu(ort) : neben + rundum(nr, u, v) + ABSATZ);
   // vom Ende einer Treppe bis zum Platz, oder bis zur nächsten Treppe
-  const letztes = (ebene, von, ort) => (ebene ? rundum(ebene, von, stelleAuf(GERUEST[ebene].bahn, p.x, p.z)) : Math.hypot(p.x - ort[0], p.z - ort[1]));
+  const letztes = (ebene, von, ort) => (ebene ? rundum(ebene, von, stelleAuf(bahn(ebene), p.x, p.z)) : Math.hypot(p.x - ort[0], p.z - ort[1]));
   let d = 0;
-  if (p.ebene > nr) {
+  if (ziel > nr) {
     d = treppe ? zu(T[nr + 1].kopf) : zuTreppe(T[nr + 1].fuss, T[nr + 1].fussU) + T[nr + 1].lang;
-    for (let k = nr + 1; k < p.ebene; k++) d += rundum(k, T[k].kopfU, T[k + 1].fussU) + T[k + 1].lang + 2 * ABSATZ;
-    return d + ABSATZ + letztes(p.ebene, T[p.ebene].kopfU);
+    for (let k = nr + 1; k < ziel; k++) d += rundum(k, T[k].kopfU, T[k + 1].fussU) + T[k + 1].lang + 2 * ABSATZ;
+    return d + ABSATZ + letztes(ziel, T[ziel].kopfU);
   }
-  if (p.ebene === nr) return treppe ? zu(T[nr + 1].fuss) + ABSATZ + letztes(nr, T[nr + 1].fussU, T[nr + 1].fuss) : neben + letztes(nr, u, [f.x, f.z]);
+  if (ziel === nr) return treppe ? zu(T[nr + 1].fuss) + ABSATZ + letztes(nr, T[nr + 1].fussU, T[nr + 1].fuss) : neben + letztes(nr, u, [f.x, f.z]);
   d = treppe ? zu(T[nr + 1].fuss) + rundum(nr, T[nr + 1].fussU, T[nr].kopfU) + 2 * ABSATZ : zuTreppe(T[nr].kopf, T[nr].kopfU);
-  for (let k = nr; k > p.ebene + 1; k--) d += T[k].lang + rundum(k - 1, T[k].fussU, T[k - 1].kopfU) + 2 * ABSATZ;
-  return d + T[p.ebene + 1].lang + ABSATZ + letztes(p.ebene, T[p.ebene + 1].fussU, T[p.ebene + 1].fuss);
+  for (let k = nr; k > ziel + 1; k--) d += T[k].lang + rundum(k - 1, T[k].fussU, T[k - 1].kopfU) + 2 * ABSATZ;
+  return d + T[ziel + 1].lang + ABSATZ + letztes(ziel, T[ziel + 1].fussU, T[ziel + 1].fuss);
 }
 
 // Die nächste freie Stelle. ebene, x, z: dort stellt man sich hin. punkt: Darüber steht der Pfeil, bei anderen Ebenen erst an der Treppe
@@ -132,11 +139,12 @@ export function zielAmTurm(s) {
   const [x, y, z] = mitte(TURMTEILE[ziel.teil]);
   return { ...ziel, ...zeigeWeg(hier, ziel.ebene, { x, y: y + 0.35, z }) };
 }
-// Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin
+// Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin. drueben: Es ist am anderen Pfeiler
 function zeigeWeg(hier, ebene, punkt) {
-  if (ebene > hier.nr) { const { treppe: t } = GERUEST[hier.nr + 1], [px, pz] = hier.treppe ? t.kopf : t.fuss; punkt = { x: px, y: (hier.treppe ? t.y2 : t.y1) + 1, z: pz }; }
-  if (ebene < hier.nr) { const { treppe: t } = GERUEST[hier.nr], [px, pz] = t.kopf; punkt = { x: px, y: t.y2 + 1, z: pz }; }
-  return { punkt, hinauf: Math.sign(ebene - hier.nr) };
+  const drueben = !!hier.nr && pfeilerBei(punkt.x) !== GERUEST[hier.nr].pfeiler, hinauf = drueben ? -1 : Math.sign(GERUEST[ebene].stufe - GERUEST[hier.nr].stufe);
+  if (hinauf > 0) { const nr = hier.nr ? hier.ueber : darueber(0, punkt.x), { treppe: t } = GERUEST[nr], drauf = hier.treppe && nr === hier.ueber, [px, pz] = drauf ? t.kopf : t.fuss; punkt = { x: px, y: (drauf ? t.y2 : t.y1) + 1, z: pz }; }
+  if (hinauf < 0) { const { treppe: t } = GERUEST[hier.nr], [px, pz] = t.kopf; punkt = { x: px, y: t.y2 + 1, z: pz }; }
+  return { punkt, hinauf, drueben };
 }
 
 // ---------- Welche Sammelstation liegt am günstigsten? ----------
@@ -145,7 +153,7 @@ function zeigeWeg(hier, ebene, punkt) {
 function platzVor({ x, z, dreh, ebene = 0 }) {
   if (!ebene) return { ebene, x, z };
   const a = GERUEST[ebene].aussen;
-  return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : { ebene, x, z: a.z2 - 0.3 };
+  return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : dreh === 1 ? { ebene, x: a.x2 - 0.3, z } : { ebene, x, z: a.z2 - 0.3 };
 }
 // Der Weg zu einer Station oben am Turm, in derselben Form wie zielAmTurm
 export function wegZu(s, baute) {

@@ -2,10 +2,11 @@
 // Was zum Platz gehört, wandert mit: Ruß und Erde am Boden, lose Steine und die Bohlenwege.
 
 import * as THREE from 'three';
-import { GRENZE, STATIONEN, VOR_DEM_TURM, gedreht } from '../daten/baustelle.js';
+import { STATIONEN, VOR_DEM_TURM, gedreht } from '../daten/baustelle.js';
 import { anlagen, unterTurm } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
 import { alsStation } from '../regeln/bauen.js';
+import { bauplatz } from '../regeln/turmbau.js';
 import { brocken, kasten, modell, zufallsquelle } from './formen.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -47,7 +48,7 @@ function loseSteine([innen, aussen, n, farben, gross], saat) {
 // Bohlenwege: vor dem Ofen entlang zum Walzwerk, von dort zum Turm, dazu ein Stück vor jedem Stand.
 // Nur zum Ansehen: Man läuft und baut darauf wie auf Sand. Liegt ein Förderband (ohneWeg), bleiben nur die Stücke vor den Ständen
 const BOHLEN = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
-function bohlen(alle, ohneWeg) {
+function bohlen(alle, ohneWeg, g) {
   const z = zufallsquelle(31), teile = [], stehen = Object.values(alle);
   const vor = (st, weit) => { const [dx, dz] = gedreht(0, (st.dreh % 2 ? st.b : st.t) / 2 + weit, st.dreh); return [st.x + dx, st.z + dz]; };
   const reihe = (x1, z1, x2, z2, breit) => {
@@ -55,7 +56,7 @@ function bohlen(alle, ohneWeg) {
     for (let d = 0.12; d < l; d += 0.255) {
       const t = d / l, x = x1 + (x2 - x1) * t, zz = z1 + (z2 - z1) * t, zufall = [z(), z(), z(), z(), z(), z()];
       if (zufall[0] < 0.05) continue; // hier fehlt eine
-      if (x < GRENZE.x1 || x > GRENZE.x2 || zz > GRENZE.z2 || unterTurm({ x, z: zz, r: 0.2 }) || stehen.some((o) => abstandZu(o, x, zz).d < 0.2)) continue;
+      if (x < g.x1 || x > g.x2 || zz > g.z2 || unterTurm({ x, z: zz, r: 0.2 }) || stehen.some((o) => abstandZu(o, x, zz).d < 0.2)) continue;
       teile.push({ g: kasten(0.235, 0.03, breit * (0.94 + zufall[1] * 0.1)), f: BOHLEN[Math.floor(zufall[2] * 4)], m: 'holz', p: [x, 0.006 + zufall[3] * 0.006, zz + (zufall[4] - 0.5) * 0.06], r: [(zufall[5] - 0.5) * 0.012, w + (zufall[1] - 0.5) * 0.07, (zufall[2] - 0.5) * 0.02] });
     }
   };
@@ -90,7 +91,7 @@ export function baueAnlagen(gruppen) {
       if (belegt !== s.anlagen || gebaut !== (s.baender.length > 0)) {
         belegt = s.anlagen; gebaut = s.baender.length > 0;
         if (weg) { gruppe.remove(weg); weg.geometry.dispose(); }
-        gruppe.add(weg = bohlen(alle, gebaut));
+        gruppe.add(weg = bohlen(alle, gebaut, bauplatz(s)));
         weg.name = 'bohlen';
       }
       for (const id of Object.keys(STATIONEN)) {

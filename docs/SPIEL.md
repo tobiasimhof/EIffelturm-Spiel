@@ -202,8 +202,8 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel ist der erste von vier Pfeilern** mit 1.500 Trägern, vom Boden bis zur ersten Etage. Er hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und steht an seinem endgültigen Platz. Die drei anderen Fundamente sieht man schon.
-- Der Pfeiler besteht aus **25 Bauabschnitten**. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
+- **Im Spiel sind die zwei vorderen von vier Pfeilern**, jeder mit 1.500 Trägern, vom Boden bis zur ersten Etage. Sie haben schon ihre endgültige Größe (1 Meter = 0,32 Einheiten, 18 Einheiten hoch) und stehen an ihrem endgültigen Platz. Die hinteren Fundamente sieht man schon. Gebaut wird nacheinander, erst links, dann rechts.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 
 ### Träger einsetzen
@@ -217,7 +217,7 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 
 - Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
 - Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
-- Ist der Pfeiler fertig, bleibt die Treppe stehen.
+- Ist der Pfeiler fertig, bleibt die Treppe stehen. Am zweiten Pfeiler ist alles seitenverkehrt: Die Treppe beginnt dort vorn auf der anderen Seite, und aufhängen kann man vorn und rechts statt vorn und links.
 
 ### Springen, Abkürzen, Stürzen
 
@@ -225,17 +225,21 @@ So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neu
 - **Landen** kann man auf Treppe, Stegen, Brettern, Steinsockeln, Heuhaufen und auf den Trägern selbst. Ofen, Walzwerk, Formen und Händlerstände bleiben Hindernisse.
 - **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst ab Sprungkraft 3.
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
-- In den drei **Heuhaufen** landet man ohne Pause, auch von ganz oben.
+- In den **Heuhaufen**, drei je Pfeiler, landet man ohne Pause, auch von ganz oben.
 
-## Nach dem ersten Pfeiler
+## Der zweite Bauplatz
 
-**Geplant für v0.21.0 bis v0.24.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177).
+- Mit dem letzten Träger am ersten Pfeiler **verschwindet rechts der Zaun** samt Bäumen und Kisten. Der ganze Streifen bis hinter den zweiten Pfeiler ist frei, so tief wie der erste Bauplatz. Ein festgefahrener Weg führt hinüber, zu Fuß etwa 5 Sekunden. Auch auf dem Weg darf man bauen.
+- Dort darf **alles stehen, nur Ofen, Erz und Kohle nicht**. Sie bleiben auf dem ersten Bauplatz. Das Eisen kommt also mit Förderband oder auf der Schulter. Ein Band bis zum zweiten Pfeiler kostet etwa 65 Geld.
+- Sammelstationen und Kräne funktionieren am zweiten Pfeiler genauso. Ein Kran hebt nur zu Stationen am selben Pfeiler.
 
-1. Ist der erste Pfeiler fertig, fällt rechts der Zaun. Der ganze Streifen bis zum rechten Fundament wird frei zum Bauen, ein Weg führt hinüber.
-2. Der zweite Pfeiler hat wieder 1.500 Teile, eine eigene Treppe, Sammelstationen und Kräne. Ofen und Haufen bleiben im Anfangsgebiet, alles andere darf überall stehen.
-3. Gleichzeitig öffnet der **Händler für Arbeiter**. Arbeiter sind ab dann der einzige Weg zu mehr Tempo.
-4. Ist auch der zweite fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
-5. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
+## Wie es danach weitergeht
+
+**Geplant für v0.22.0 bis v0.24.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177).
+
+1. Mit dem zweiten Bauplatz öffnet der **Händler für Arbeiter**. Arbeiter sind ab dann der einzige Weg zu mehr Tempo.
+2. Ist auch der zweite fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
+3. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 

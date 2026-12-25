@@ -1,20 +1,17 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
 //
-// Maßstab: 1 Meter = 0,32 Einheiten. Der ganze Turm hat am Ende 18.038 Teile.
-// Jetzt gibt es den ersten von vier Pfeilern, vom Boden bis zur ersten Etage (57,6 m).
+// Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es zwei von vier Pfeilern, vom Boden bis zur ersten Etage (57,6 m).
+// Der zweite ist das Spiegelbild des ersten. Seine Teile stehen in der Liste dahinter, man baut sie danach.
 
-import { PFEILER } from './baustelle.js';
+import { MASSSTAB, PFEILER, spiegle } from './baustelle.js';
 import { GELD } from './werte.js';
 
-export const MASSSTAB = 0.32;
 export const SOCKEL_HOEHE = 0.6;
 const HOEHE = 57.6 * MASSSTAB - SOCKEL_HOEHE;
 const FELDER = 4; // große Kreuze übereinander
 const STUFEN = 4; // Stücke je Feld in den Eckstielen
 const MEHR_STEGE = 10; // so werden es glatt 1.500 Teile
 const ECKEN = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
-
-export const TURM_MITTE = { x: PFEILER.x + 50 * MASSSTAB, z: PFEILER.z - 50 * MASSSTAB };
 
 const misch = (a, b, t) => a.map((w, i) => w + (b[i] - w) * t);
 const laenge = (a, b) => Math.hypot(...a.map((w, i) => b[i] - w));
@@ -33,7 +30,7 @@ function kante(stiel, k, t) {
   return [m[0] + ECKEN[k][0] * d, m[1], m[2] + ECKEN[k][1] * d];
 }
 
-// Auf dieser Höhe (y): die Mitte des Pfeilers, der Abstand der Eckstiele davon und ihre halbe Breite
+// Auf dieser Höhe (y): die Mitte des ersten Pfeilers, der Abstand der Eckstiele davon und ihre halbe Breite
 export function schnitt(y) {
   const t = Math.min(1, Math.max(0, (y - SOCKEL_HOEHE) / HOEHE)), weg = 22.5 * MASSSTAB * (1.12 * t - 0.12 * t * t);
   return { x: PFEILER.x + weg, z: PFEILER.z - weg, halb: mitteHalb(t), stiel: kastenHalb(t) };
@@ -110,7 +107,11 @@ function pfeiler() {
 }
 
 const PLAN = pfeiler();
-export const TURMTEILE = PLAN.teile;
-export const STUECK_AB = PLAN.stuecke; // nach so vielen Teilen steht das k-te Stück aller vier Eckstiele
-// Bauabschnitte: { nr, name, von, bis, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“
-export const ABSCHNITTE = PLAN.abschnitte.map((a, i) => ({ nr: i + 1, ...a, praemie: GELD.praemien[i] }));
+export const JE_PFEILER = PLAN.teile.length;
+export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler'];
+const seitenverkehrt = ([x, y, z]) => [spiegle(x), y, z];
+const gegenueber = PLAN.teile.map((t) => ({ ...t, von: seitenverkehrt(t.von), bis: seitenverkehrt(t.bis), ...(t.griff ? { griff: t.griff.map(seitenverkehrt) } : {}) }));
+export const TURMTEILE = [...PLAN.teile, ...gegenueber];
+export const STUECK_AB = PLAN.stuecke; // nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele
+// Bauabschnitte: { nr, name, pfeiler, von, bis, praemie }. Dazu gehören die Teile von „von“ bis vor „bis“
+export const ABSCHNITTE = PFEILERNAME.flatMap((_, pfeiler) => PLAN.abschnitte.map((a, i) => ({ nr: i + 1, name: a.name, pfeiler, von: a.von + pfeiler * JE_PFEILER, bis: a.bis + pfeiler * JE_PFEILER, praemie: GELD.praemien[i] })));

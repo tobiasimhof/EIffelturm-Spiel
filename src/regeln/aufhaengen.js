@@ -1,9 +1,9 @@
 // Sammelstationen und Kräne außen an einen Steg hängen: wo ist dort Platz?
 //
-// Was oben hängt, hat eine Ebene (ebene: 1 bis 8). Fehlt sie, steht es am Boden. Die freien Strecken stehen in geruest.js.
+// Was oben hängt, hat eine Ebene (ebene, siehe geruest.js). Fehlt sie, steht es am Boden. Die freien Strecken stehen in geruest.js.
 
 import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
-import { EBENEN, GERUEST, ort } from '../daten/geruest.js';
+import { GERUEST, amSteg } from '../daten/geruest.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
 
 const LUECKE = 0.1, RAND = 0.03;
@@ -13,10 +13,10 @@ export const kannHaengen = (art) => AM_STEG.includes(art);
 export function stelleAmSteg(ebene, art, x, z, passt = () => true) {
   const { b, t } = BAUARTEN[art];
   let gut = null;
-  for (const { i, dreh, von, bis, n } of GERUEST[ebene]?.haengt ?? []) {
-    const a = Math.ceil((von + b / 2 + RAND) * 10), e = Math.floor((bis - b / 2 - RAND) * 10);
+  for (const h of GERUEST[ebene]?.haengt ?? []) {
+    const { dreh, von, bis, n } = h, a = Math.ceil((von + b / 2 + RAND) * 10), e = Math.floor((bis - b / 2 - RAND) * 10);
     for (let k = a; k <= e; k++) {
-      const [px, pz] = ort(i, n + t / 2 + RAND, k / 10), d = Math.hypot(px - x, pz - z);
+      const [px, pz] = amSteg(h, n + t / 2 + RAND, k / 10), d = Math.hypot(px - x, pz - z);
       if (gut && d >= gut.d) continue;
       const stelle = { x: px, z: pz, dreh, ebene, d };
       if (passt(stelle)) gut = stelle;
@@ -31,7 +31,7 @@ const MAST = { b: 0.5, t: 0.5 };
 export function warumNichtOben(s, a, andere) {
   if (!kannHaengen(a.art)) return 'Das geht nur unten am Boden';
   if (!stehtEbene(s, a.ebene)) return 'So hoch reicht der Turm noch nicht';
-  if (a.art === 'kran' && a.ebene >= EBENEN) return 'Höher geht es nicht mehr';
+  if (a.art === 'kran' && !GERUEST[a.ebene].ueber) return 'Höher geht es nicht mehr';
   const platz = stelleAmSteg(a.ebene, a.art, a.x, a.z);
   if (!platz || platz.d > 0.02) return 'Hier passt es nicht';
   for (const o of andere) {

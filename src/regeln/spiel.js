@@ -5,7 +5,8 @@
 // Klicken löst genau einen Handgriff aus, am Haufen einen Schlag. Halten muss man nur beim Walzen.
 
 import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
-import { START, STATIONEN, ERSTE_FORM } from '../daten/baustelle.js';
+import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js';
+import { stufeVon } from '../daten/geruest.js';
 import { anlage, anlagen } from './anlagen.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
 import { GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
@@ -16,7 +17,7 @@ import { ausgelernt, hoechstens, merkeZuSchwer, tragkraft, uebe, zeigtPark } fro
 import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
 import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
-import { fertig, setzeEin } from './turmbau.js';
+import { fertig, setzeEin, zweiterOffen } from './turmbau.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
@@ -264,7 +265,7 @@ export function hinweisAn(s, st) {
 function kranHinweis(s, kran) {
   const { von, nach, fehlt } = verbindung(s, kran), ziel = kran.hub && nach.find((b) => b.id === kran.hub.nach);
   if (fehlt) return `Kran: ${fehlt}`;
-  if (ziel && kran.hand) return `Kran: hebt ${mehrere(kran.menge, '1 Träger', 'Träger')} auf Ebene ${ziel.ebene}`;
+  if (ziel && kran.hand) return `Kran: hebt ${mehrere(kran.menge, '1 Träger', 'Träger')} auf Ebene ${stufeVon(ziel)}`;
   return nach.every((b) => !platzIn(s, b)) ? 'Kran: oben ist alles voll' : von.traeger ? 'Kran: wartet, bis genug Träger da sind' : 'Kran: unten liegen keine Träger';
 }
 // Ein Greifarm nimmt Träger, aber es gibt noch keine Sammelstation, zu der er sie bringen könnte
@@ -355,10 +356,10 @@ const amHaufen = (s, art) => stationenInReichweite(s.figur, [anlage(s, art)]).le
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
-  if (s.bau && s.figur.y > 1) return { ziel: null, text: 'Schau vorn oder links über das Seil am Steg' };
+  if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau vorn oder ${pfeilerBei(s.figur.x) ? 'rechts' : 'links'} über das Seil am Steg` };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an oder zweig von einer Rinne ab') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : 'Fang dort an, wo das Band beginnen soll' };
-  if (fertig(s)) return { ziel: null, text: 'Der erste Pfeiler steht! Bald geht es weiter.' };
+  if (fertig(s)) return { ziel: null, text: 'Beide Pfeiler stehen! Bald geht es weiter.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);
@@ -375,6 +376,8 @@ export function naechsterSchritt(s) {
     case 'traeger': {
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
       if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
+      if (z.drueben) return { ziel: 'turm', am: z, text: 'Dieser Pfeiler steht: Geh hinunter und hinüber zum anderen' };
+      if (zweiterOffen(s) && pfeilerBei(s.figur.x) !== pfeilerBei(z.x)) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum zweiten Pfeiler` };
       return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die Treppe hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
     }
   }
@@ -385,7 +388,7 @@ export function naechsterSchritt(s) {
   const nimmMit = { ziel: 'walzwerk', text: s.walzwerk.traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' };
   // In einer Sammelstation liegt genug für einen Gang
   const lager = s.bauten.filter((b) => b.art === 'sammel' && b.traeger > 0), volle = lager.filter((b) => b.traeger >= tragkraft(s));
-  const ausDemLager = (liste) => { const b = bestesLager(s, liste); return { ziel: zuForm(b), text: b.ebene ? `Hol Träger auf Ebene\u00a0${b.ebene}` : 'Hol Träger aus der Sammelstation', ...(b.ebene ? { am: wegZu(s, b) } : {}) }; };
+  const ausDemLager = (liste) => { const b = bestesLager(s, liste); return { ziel: zuForm(b), text: b.ebene ? `Hol Träger auf Ebene\u00a0${stufeVon(b)}` : 'Hol Träger aus der Sammelstation', ...(b.ebene ? { am: wegZu(s, b) } : {}) }; };
   // Oben lohnt es sich, auf den Kran zu warten
   const kommt = ebeneVon(s).nr > 0 && !volle.some((b) => b.ebene) && bringtHinauf(s)[0];
   if (kommt) return { ziel: zuForm(kommt), text: 'Warte auf den Kran', am: wegZu(s, kommt) };

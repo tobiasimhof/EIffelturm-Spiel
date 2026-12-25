@@ -198,21 +198,22 @@ export function materialStoff(werte, { amBoden = true, inWelt = false } = {}) {
 }
 
 // Der Boden: ein grobes Bild für alles und ein feines für die Baustelle, dazu aus der Nähe Körner und kleine Mulden.
-// feld: { x, z, l }: linke hintere Ecke und Kantenlänge des feinen Bildes
-export function bodenStoff(bild, feines, feld) {
+// feld: { x, z, l }: linke hintere Ecke und Kantenlänge des feinen Bildes. Ohne die beiden zählt nur das eine Bild
+export function bodenStoff(bild, feines = null, feld = null) {
   const mat = new THREE.MeshStandardMaterial({ map: bild, roughness: 1 });
   mat.onBeforeCompile = (s) => {
-    s.uniforms.feines = { value: feines };
-    s.uniforms.feld = { value: new THREE.Vector3(feld.x, feld.z, feld.l) };
+    if (feines) { s.uniforms.feines = { value: feines }; s.uniforms.feld = { value: new THREE.Vector3(feld.x, feld.z, feld.l) }; }
     s.vertexShader = ersetze(s.vertexShader, [['#include <common>', '#include <common>\nvarying vec3 vWelt;'], ['#include <project_vertex>', '#include <project_vertex>\nvWelt = (modelMatrix * vec4(transformed, 1.)).xyz;']]);
     s.fragmentShader = ersetze(s.fragmentShader, [
       ['#include <common>', `#include <common>\nvarying vec3 vWelt; uniform sampler2D feines; uniform vec3 feld; float hoch = 0.;${RAUSCH}${KIPPE}`],
       ['#include <map_fragment>', `#include <map_fragment>
 {
+#ifdef FEINES_BILD
   vec2 u = (vWelt.xz - feld.xy) / feld.z;
   vec3 f = texture2D(feines, vec2(u.x, 1. - u.y)).rgb;
   float rand = min(min(u.x, 1. - u.x), min(u.y, 1. - u.y));
   diffuseColor.rgb = mix(diffuseColor.rgb, f, smoothstep(0., .03, rand));
+#endif
 #ifdef FEIN
   vec3 w = vec3(vWelt.x, 0., vWelt.z);
   float weit = length(vViewPosition), nah = smoothstep(16., 3., weit);
@@ -226,7 +227,7 @@ export function bodenStoff(bild, feines, feld) {
       ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifdef FEIN\nnormal = kippe(-vViewPosition, normal, hoch);\n#endif'],
     ]);
   };
-  mat.defines = { ...mat.defines };
+  mat.defines = { ...mat.defines, ...(feines ? { FEINES_BILD: '' } : {}) };
   return merke(mat);
 }
 

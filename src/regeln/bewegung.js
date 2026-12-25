@@ -23,8 +23,8 @@ export function abstandZu(o, x, z) {
   return wx < wz ? { d: -wx, nx: Math.sign(lx) || 1, nz: 0 } : { d: -wz, nx: 0, nz: Math.sign(lz) || 1 };
 }
 
-// Steckt die Figur in etwas drin, kommt sie auf dem kürzesten Weg heraus
-export function schiebeHeraus(figur, hindernisse) {
+// Steckt die Figur in etwas drin, kommt sie auf dem kürzesten Weg heraus. grenze: weiter geht es nicht
+export function schiebeHeraus(figur, hindernisse, grenze = GRENZE) {
   for (let runde = 0; runde < 3; runde++) {
     for (const o of hindernisse) {
       const a = abstandZu(o, figur.x, figur.z);
@@ -34,8 +34,8 @@ export function schiebeHeraus(figur, hindernisse) {
       }
     }
   }
-  figur.x = klemme(figur.x, GRENZE.x1, GRENZE.x2);
-  figur.z = klemme(figur.z, GRENZE.z1, GRENZE.z2);
+  figur.x = klemme(figur.x, grenze.x1, grenze.x2);
+  figur.z = klemme(figur.z, grenze.z1, grenze.z2);
 }
 
 // Alle Stationen in Reichweite, die nächste zuerst. y: So hoch steht sie, nur auf derselben Höhe kommt man heran

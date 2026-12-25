@@ -14,6 +14,7 @@ import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { WARE } from './daten/angebot.js';
 import { BAUARTEN } from './daten/baustelle.js';
+import { PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
@@ -366,9 +367,12 @@ function meldeEreignisse() {
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
       anzeige.praemie(x.praemie);
-      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes am Turm: ${weiterMit.name}` : 'Der erste Pfeiler steht!']], 'gold');
+      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit?.pfeiler === a.pfeiler ? `Als Nächstes am Turm: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} steht!`]], 'gold');
     }
-    if (x.typ === 'pfeiler-fertig') klang.spiele('glocke');
+    if (x.typ === 'pfeiler-fertig') {
+      klang.spiele('glocke');
+      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler.', 'Der ganze Streifen gehört jetzt dir: Du kannst überall bauen. Nur Ofen und Haufen bleiben auf dem ersten Bauplatz.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
+    }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
@@ -384,8 +388,9 @@ function meldeEreignisse() {
     }
     if (x.typ === 'ebene') {
       klang.spiele('hinstellen');
-      if (x.nr === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
-      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.nr}.`]);
+      if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', ['Sammelstationen und Kräne hängst du an diesem Pfeiler vorn und rechts an den Steg.']);
+      else if (x.stufe === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
+      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.stufe}.`]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
   }

@@ -1,6 +1,6 @@
 // Formen, Maschinen und ganze Anlagen hinstellen, umstellen und wieder ins Lager legen. Oben am Turm: aufhaengen.js
 
-import { BAUARTEN, GRENZE, SOCKEL, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
+import { BAUARTEN, GRENZE, SOCKEL, STATIONEN, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
 import { FREIHALTEN, GERUEST } from '../daten/geruest.js';
 import { BAND, FIGUR, GREIFARM } from '../daten/werte.js';
 import { darfRinne } from './ausbau.js';
@@ -8,6 +8,7 @@ import { anlage, anlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.j
 import { kannHaengen, mastGeht, stegHier, stelleAmSteg, warumNichtOben } from './aufhaengen.js';
 import { abstandZu } from './bewegung.js';
 import { aufRaster, dasBeste, hilfslinien, stellenAmBand, stellenInLinie, strecken } from './einrasten.js';
+import { bauplatz } from './turmbau.js';
 
 const LUECKE = 0.1;
 
@@ -50,9 +51,9 @@ export const liegtImWeg = (s, band) => band.zellen.some((c) => imWegVon(s, alsZe
 
 // Liegt hier schon ein Förderband?
 const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some((c) => ueberlappt(a, alsZelle(c), luecke)));
-const draussen = (a) => { const b = a.r ?? a.b / 2, t = a.r ?? a.t / 2; return a.x - b < GRENZE.x1 || a.x + b > GRENZE.x2 || a.z - t < GRENZE.z1 || a.z + t > GRENZE.z2; };
+const draussen = (a, g) => { const b = a.r ?? a.b / 2, t = a.r ?? a.t / 2; return a.x - b < g.x1 || a.x + b > g.x2 || a.z - t < g.z1 || a.z + t > g.z2; };
 // Passt an diese Stelle ein Bandstück? Bänder dürfen dicht an allem vorbei, die Figur läuft darüber.
-export const zelleFrei = (s, x, z) => { const a = alsZelle([x, z]); return !draussen(a) && !imWegVon(s, a) && !aufBand(s, a, -0.02); };
+export const zelleFrei = (s, x, z) => { const a = alsZelle([x, z]); return !draussen(a, bauplatz(s)) && !imWegVon(s, a) && !aufBand(s, a, -0.02); };
 
 // Alles, wovon ein Greifarm an dieser Stelle nehmen könnte, das Nächste zuerst. Am Ausgang zählt die Stelle, wo die Ware liegt
 const zurQuelle = (st, x, z) => (st.raus?.length ? Math.hypot(x - st.raus[0].ort[0], z - st.raus[0].ort[1]) : abstandZu(st, x, z).d);
@@ -67,7 +68,8 @@ export function warumNicht(s, baute, x, z, dreh, ebene = 0) {
   if (drin) return null; // steht mit auf der Anlage
   // Zieht eine Anlage um, brauchen auch ihre Maschinen Platz
   const teile = baute.anlage ? [a, ...s.bauten.filter((b) => BAUARTEN[b.art].an === baute.anlage && !BAUARTEN[b.art].drin).map((b) => alsStation(angebaut(b, a)))] : [a];
-  if (teile.some(draussen)) return nein;
+  if (teile.some((o) => draussen(o, bauplatz(s)))) return nein;
+  if (STATIONEN[baute.anlage]?.bleibt && draussen(a, GRENZE)) return `${STATIONEN[baute.anlage].name}: nur auf dem ersten Bauplatz`;
   if (baute.anlage && teile.some(unterTurm)) return 'Unter dem Turm ist dafür kein Platz';
   if (teile.some((o) => aufBand(s, o, 0))) return 'Hier liegt ein Förderband';
   if (baute.art === 'kran' && !mastGeht(x, z, stationenOben(s))) return 'Der Mast braucht nach oben freien Platz';
@@ -167,7 +169,7 @@ export function zielOrtOben(s, x, z) {
   if (!ebene) return nein('Stell dich dafür auf einen Steg');
   const frei = stelleAmSteg(ebene, baute.art, x, z, (p) => passt(s, baute, p.x, p.z, p.dreh, ebene));
   if (frei?.d < 2.5) return { ...frei, y: GERUEST[ebene].y, linien: [], passt: true, warum: null };
-  return nein(baute.art === 'kran' && ebene === GERUEST.length - 1 ? 'Höher geht es nicht mehr' : 'Aufhängen kannst du vorn und links, außen am Steg');
+  return nein(baute.art === 'kran' && !GERUEST[ebene].ueber ? 'Höher geht es nicht mehr' : `Aufhängen kannst du vorn und ${GERUEST[ebene].pfeiler ? 'rechts' : 'links'}, außen am Steg`);
 }
 
 // Formen kann man quer stellen, Anlagen und Sammelstationen in alle vier Richtungen drehen. Der Rest hat feste Plätze

@@ -1,8 +1,11 @@
-// Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun
+// Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun.
+// Steht der erste Pfeiler, verschwindet rechts der Zaun samt Bäumen, und der Bauplatz reicht bis hinter den zweiten.
 
 import * as THREE from 'three';
-import { GRENZE, STATIONEN, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
-import { TURM_MITTE } from '../daten/turm.js';
+import { GRENZE, GRENZE_ZWEI, STATIONEN, TURM_MITTE, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
+import { JE_PFEILER } from '../daten/turm.js';
+import { zweiterOffen } from '../regeln/turmbau.js';
+import { baufeld, baufeldZwei, FELD, FELD_ZWEI } from './baufeld.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
 
@@ -40,55 +43,10 @@ function wolken() {
   return gruppe;
 }
 
-// Das Gelände der Baustelle, noch einmal viermal so fein: Wagenspuren, Fußspuren, Asche und Schutt
-const FELD = { x: -12.5, z: -18.5, l: 26 };
-const WEGE = [
-  [[0, 7.6], [0.1, 4], [1.6, 1.6], [6, 1.15], [10.6, 1.2]], // Wagen zu den Händlern
-  [[-0.3, 7.6], [-0.9, 4.6], [-3.6, 2.6], [-5.6, 2.9]], // zum Erz
-  [[-1.4, 3.6], [-3.4, 1.3], [-4.9, -1.2], [-5.6, -4.6], [-7.6, -5.4]], // zur Kohle
-  [[4.6, 1.3], [4.5, -2], [3.4, -5.2], [2.8, -8.6]], // zum Pfeiler
-];
-const GAENGE = [[[-5.8, 1.1], [-4.2, 0.4], [-3.4, 0.2]], [[-5.8, -2.9], [-5, -1], [-4.2, 0.2]], [[-3.4, 0.2], [-0.9, 0.15], [2.3, 0.2]], [[2.3, 0.2], [0.8, -1.4], [0.7, -4]], [[2.3, 0.4], [6.4, 0.6], [9.2, 0.6]], [[-0.8, 4.6], [-2.5, 2.4], [-5.8, 1.6]], [[6.9, 0.8], [7.6, 2.4], [8.2, 4.2]]];
-function baufeld(grob, X, Z, k) {
-  const n = 2048, m = n / FELD.l, b = document.createElement('canvas'), z = zufallsquelle(77);
-  b.width = b.height = n;
-  const c = b.getContext('2d');
-  c.drawImage(grob, X(FELD.x), Z(FELD.z), FELD.l * k, FELD.l * k, 0, 0, n, n);
-  c.setTransform(m, 0, 0, m, -FELD.x * m, -FELD.z * m); // ab hier in Metern
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  const dunkel = (x, y, r, farbe, wie) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${farbe},${wie})`); g.addColorStop(0.55, `rgba(${farbe},${wie * 0.7})`); g.addColorStop(1, `rgba(${farbe},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  // Grobe und feine Flecken im Sand
-  const alles = () => [FELD.x + z() * FELD.l, FELD.z + z() * FELD.l];
-  for (let i = 0; i < 260; i++) { const [x, y] = alles(); dunkel(x, y, 0.5 + z() * 1.3, z() < 0.55 ? '150,112,68' : '244,224,184', 0.1 + z() * 0.12); }
-  // Wege, auf denen man läuft: festgetreten, mit Fußspuren
-  const punkte = (weg, schritt) => { const kurve = new THREE.CatmullRomCurve3(weg.map(([x, y]) => new THREE.Vector3(x, 0, y))), l = kurve.getLength(), aus = []; for (let i = 0; i <= l / schritt; i++) { const u = Math.min(1, (i * schritt) / l), p = kurve.getPointAt(u), t = kurve.getTangentAt(u); aus.push([p.x, p.z, t.x, t.z]); } return aus; };
-  const spur = (ps, seite, breite, farbe) => { c.strokeStyle = farbe; c.lineWidth = breite; c.beginPath(); ps.forEach(([x, y, tx, ty], i) => { const a = x - ty * seite, d = y + tx * seite; if (i) c.lineTo(a, d); else c.moveTo(a, d); }); c.stroke(); };
-  for (const g of GAENGE) { const ps = punkte(g, 0.2); spur(ps, 0, 1.0, 'rgba(158,118,72,.13)'); spur(ps, 0.05, 0.6, 'rgba(150,110,66,.14)'); }
-  for (const g of GAENGE) for (let r = 0; r < 3; r++) punkte(g, 0.27).forEach(([x, y, tx, ty], i) => {
-    if (z() < 0.25) return;
-    const s = (r - 1) * 0.24 + (i % 2 ? 0.055 : -0.055) + (z() - 0.5) * 0.06, w = Math.atan2(ty, tx) + (z() - 0.5) * 0.3 + (r % 2 ? Math.PI : 0), a = x - ty * s, d = y + tx * s;
-    c.save(); c.translate(a, d); c.rotate(w);
-    c.fillStyle = 'rgba(116,82,46,.30)'; c.beginPath(); c.ellipse(0.02, 0, 0.044, 0.022, 0, 0, 7); c.ellipse(-0.045, 0, 0.022, 0.018, 0, 0, 7); c.fill();
-    c.restore();
-  });
-  // Wagenspuren: zwei Rinnen, in der Mitte die Hufe
-  for (const weg of WEGE) {
-    const ps = punkte(weg, 0.12);
-    for (const seite of [-0.33, 0.33]) {
-      spur(ps, seite, 0.2, 'rgba(146,106,62,.16)'); spur(ps, seite, 0.085, 'rgba(112,78,44,.34)');
-      spur(ps, seite - 0.065, 0.03, 'rgba(248,230,192,.30)');
-    }
-    ps.forEach(([x, y], i) => { if (i % 3 === 0) { c.strokeStyle = 'rgba(112,80,46,.28)'; c.lineWidth = 0.02; c.beginPath(); c.arc(x + (z() - 0.5) * 0.2, y + (z() - 0.5) * 0.2, 0.035, z() * 6, z() * 6 + 4.5); c.stroke(); } });
-  }
-  // Kleine Kiesel überall
-  for (let i = 0; i < 2600; i++) { const [x, y] = alles(), r = 0.008 + z() * 0.018; c.fillStyle = 'rgba(110,82,52,.35)'; c.beginPath(); c.ellipse(x + r * 0.5, y + r * 0.4, r * 1.2, r * 0.8, 0, 0, 7); c.fill(); c.fillStyle = ['rgba(236,220,190,.8)', 'rgba(188,164,128,.8)', 'rgba(164,150,136,.8)'][i % 3]; c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0, 0, 7); c.fill(); }
-  return b;
-}
-
 // Lose Steine überall
-function schutt() {
-  const z = zufallsquelle(53), teile = [];
-  for (let i = 0; i < 150; i++) { const x = GRENZE.x1 + z() * (GRENZE.x2 - GRENZE.x1), y = GRENZE.z1 + z() * (GRENZE.z2 - GRENZE.z1), r = 0.012 + z() * 0.03; teile.push({ g: brocken(r), f: ['#cdb894', '#a99880', '#bfae92', '#94877a'][i % 4], m: 'stein', p: [x, r * 0.4, y], r: [z() * 3, z() * 3, 0], s: [1, 0.7, 1] }); }
+function schutt(g, n, saat) {
+  const z = zufallsquelle(saat), teile = [];
+  for (let i = 0; i < n; i++) { const x = g.x1 + z() * (g.x2 - g.x1), y = g.z1 + z() * (g.z2 - g.z1), r = 0.012 + z() * 0.03; teile.push({ g: brocken(r), f: ['#cdb894', '#a99880', '#bfae92', '#94877a'][i % 4], m: 'stein', p: [x, r * 0.4, y], r: [z() * 3, z() * 3, 0], s: [1, 0.7, 1] }); }
   return modell(teile);
 }
 
@@ -232,12 +190,16 @@ function vieleVon(vorlage, orte, schatten) {
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
   const wolkenGruppe = wolken();
-  gruppe.add(himmel(), wolkenGruppe, ...boden(), schutt(), ...haeuser(), ...seine());
+  gruppe.add(himmel(), wolkenGruppe, ...boden(), schutt(GRENZE, 150, 53), ...haeuser(), ...seine());
+  // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht
+  const vorher = new THREE.Group(), nachher = new THREE.Group();
+  gruppe.add(vorher, nachher);
 
   const z = zufallsquelle(12), R = 0.9;
-  const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R };
+  const { x1, x2, z1, z2 } = { x1: GRENZE.x1 - R, x2: GRENZE.x2 + R, z1: GRENZE.z1 - R, z2: GRENZE.z2 + R }, x3 = GRENZE_ZWEI.x2 + R;
+  const imNeuen = ({ x, z: zz }, mehr = 2) => x > x2 - 0.5 && x < x3 + mehr && zz > z1 - mehr && zz < z2 + mehr;
   // Zaun rundum, vorn mit einer Lücke für die Zufahrt
-  const zaun = [], hoch = [1, 1.7, 1];
+  const zaun = [], rechts = [], neuer = [], hoch = [1, 1.7, 1];
   const nx = Math.round(x2 - x1), nz = Math.round(z2 - z1);
   for (let i = 0; i < nx; i++) {
     const x = x1 + (i + 0.5) * ((x2 - x1) / nx);
@@ -246,9 +208,14 @@ export function baueUmgebung(szene, modelle) {
   }
   for (let i = 0; i < nz; i++) {
     const y = z1 + (i + 0.5) * ((z2 - z1) / nz);
-    zaun.push({ x: x1 + 0.48, z: y, w: Math.PI / 2, s: hoch }, { x: x2 + 0.48, z: y, w: Math.PI / 2, s: hoch });
+    zaun.push({ x: x1 + 0.48, z: y, w: Math.PI / 2, s: hoch });
+    rechts.push({ x: x2 + 0.48, z: y, w: Math.PI / 2, s: hoch });
+    neuer.push({ x: x3 + 0.48, z: y, w: Math.PI / 2, s: hoch });
   }
+  for (let i = 0, n = Math.round(x3 - x2); i < n; i++) for (const zz of [z1, z2]) neuer.push({ x: x2 + (i + 0.5) * ((x3 - x2) / n), z: zz + 0.48, s: hoch });
   gruppe.add(...vieleVon(modelle.fence_planks, zaun, true));
+  vorher.add(...vieleVon(modelle.fence_planks, rechts, true));
+  nachher.add(...vieleVon(modelle.fence_planks, neuer, true));
 
   // Bäume: Allee am Ufer, lockere Gruppen an den Seiten
   const sorten = { tree_default: [], tree_oak: [], tree_fat: [] };
@@ -259,7 +226,13 @@ export function baueUmgebung(szene, modelle) {
     const x = i % 2 ? x2 + 3 + z() * 42 : x1 - 3 - z() * 16, y = -50 + z() * 74, s = 1.9 + z() * 1.2;
     if (!imTurm(x, y)) setze(x, y, s);
   }
-  for (const [n, orte] of Object.entries(sorten)) gruppe.add(...vieleVon(modelle[n], orte, false));
+  // Jede Sorte in zwei Rutschen: was stehen bleibt und was im neuen Bauplatz steht
+  const verteile = (vorlage, orte) => {
+    const weg = orte.filter((p) => imNeuen(p)), bleibt = orte.filter((p) => !imNeuen(p));
+    if (bleibt.length) gruppe.add(...vieleVon(vorlage, bleibt, false));
+    if (weg.length) vorher.add(...vieleVon(vorlage, weg, false));
+  };
+  for (const [n, orte] of Object.entries(sorten)) verteile(modelle[n], orte);
 
   const gras = [], busch = [];
   for (let i = 0; i < 130; i++) {
@@ -269,14 +242,53 @@ export function baueUmgebung(szene, modelle) {
     if (Math.abs(p.x) < 3 && p.z > 4) continue;
     (i % 4 ? gras : busch).push({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   }
-  gruppe.add(...vieleVon(modelle.grass_large, gras, false), ...vieleVon(modelle.plant_bushLarge, busch, false));
-  gruppe.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }, { x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
+  verteile(modelle.grass_large, gras);
+  verteile(modelle.plant_bushLarge, busch);
+  gruppe.add(...vieleVon(modelle.log_stack, [{ x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
+  vorher.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }], true));
+  // Am neuen Zaun wächst auch wieder etwas
+  const mehrGras = Array.from({ length: 60 }, () => (z() < 0.4 ? { x: x3 + 0.8 + z() * 4, z: z1 + z() * (z2 - z1) } : { x: x2 + z() * (x3 - x2), z: z() < 0.5 ? z2 + 0.9 + z() * 4 : z1 - 0.7 - z() * 3 })).map((p) => ({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 }));
+  nachher.add(...vieleVon(modelle.grass_large, mehrGras, false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
 
   // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
-  const kram = [];
-  for (const [x, zz, w] of [[15.55, 3.5, 0.1], [15.52, 2.7, 0], [-10.4, -12, 0.1]]) kram.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
-  for (const [x, zz] of [[15.5, -6.3], [15.52, -5.7], [-10.4, 5.3]]) kram.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
-  gruppe.add(modell(kram), standschatten([[15.55, 3.5, 0.6, 0.6], [15.52, 2.7, 0.6, 0.6], [-10.4, -12, 0.6, 0.6], [15.5, -6.3, 0.5, 0.5], [15.52, -5.7, 0.5, 0.5], [-10.4, 5.3, 0.5, 0.5]]));
+  const kram = (kisten, faesser) => {
+    const teile = [];
+    for (const [x, zz, w] of kisten) teile.push({ g: kasten(0.62, 0.55, 0.62), f: '#b0835a', p: [x, 0.28, zz], r: [0, w, 0] }, { g: kasten(0.66, 0.06, 0.66), f: '#8d6446', p: [x, 0.42, zz], r: [0, w, 0] });
+    for (const [x, zz] of faesser) teile.push({ g: rolle(0.24, 0.6, 9), f: '#96694a', p: [x, 0.3, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.44, zz] }, { g: rolle(0.255, 0.05, 9), f: '#565467', p: [x, 0.16, zz] });
+    return [modell(teile), standschatten([...kisten.map(([x, zz]) => [x, zz, 0.6, 0.6]), ...faesser.map(([x, zz]) => [x, zz, 0.5, 0.5])])];
+  };
+  gruppe.add(...kram([[-10.4, -12, 0.1]], [[-10.4, 5.3]]));
+  vorher.add(...kram([[15.55, 3.5, 0.1], [15.52, 2.7, 0]], [[15.5, -6.3], [15.52, -5.7]]));
+  nachher.add(...kram([[x3 - 0.4, 3.5, 0.1], [x3 - 0.4, 2.7, 0], [28.4, z1 + 0.3, 0.2]], [[x3 - 0.4, -6.3], [x3 - 0.4, -5.7], [27.7, z1 + 0.35]]));
+
+  // Der neue Boden liegt hauchdünn über dem alten. Gemalt wird er kurz bevor man ihn braucht
+  let neuerBoden = null;
+  function maleBoden() {
+    const bild = new THREE.CanvasTexture(baufeldZwei()), f = FELD_ZWEI, mat = bodenStoff(bild);
+    bild.colorSpace = THREE.SRGBColorSpace; bild.anisotropy = 4;
+    Object.assign(mat, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+    neuerBoden = new THREE.Mesh(new THREE.PlaneGeometry(f.l, f.t).rotateX(-Math.PI / 2), mat);
+    neuerBoden.position.set(f.x + f.l / 2, 0.003, f.z + f.t / 2);
+    neuerBoden.receiveShadow = true;
+    neuerBoden.visible = false;
+    gruppe.add(neuerBoden);
+  }
   szene.add(gruppe);
-  return { zeige(dt) { wolkenGruppe.rotation.y += dt * 0.003; } };
+  let stand = null, da = 0; // 0: Zaun zu, 1: offen
+  return {
+    // Wo gerade der Zaun fällt, für den Staub
+    zaunorte: rechts.filter((_, i) => i % 2).map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)),
+    zeige(dt, s) {
+      wolkenGruppe.rotation.y += dt * 0.003;
+      if (!neuerBoden && s.platziert > JE_PFEILER - 60) maleBoden();
+      const offen = zweiterOffen(s), vor = da;
+      da = !offen ? 0 : stand !== s ? 1 : Math.min(1, da + dt / 3); // gerade geladen: ohne Bewegung
+      if (da === vor && stand === s) return;
+      stand = s;
+      vorher.visible = da < 1; nachher.visible = da > 0;
+      vorher.position.y = -7 * da * da; // Zaun und Bäume verschwinden im Boden
+      nachher.position.y = -2.2 * (1 - da) ** 2;
+      if (neuerBoden) { neuerBoden.visible = da > 0; neuerBoden.material.opacity = Math.min(1, da * 1.6); }
+    },
+  };
 }

@@ -2,8 +2,8 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ABSCHNITTE, TURMTEILE } from '../src/daten/turm.js';
-import { fertig, naechsterSchritt, neuesSpiel } from '../src/regeln/spiel.js';
+import { ABSCHNITTE, JE_PFEILER } from '../src/daten/turm.js';
+import { fertig, neuesSpiel } from '../src/regeln/spiel.js';
 import { kaufe, koennen } from '../src/regeln/ausbau.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
 
@@ -51,8 +51,8 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   };
   const opt = { kauft: true, kaeufe, maxSekunden: 12 * 3600, dt: 1 / 20 };
   const halb = spieleBis(ziel(1100), opt), bis = halb.spielzeit;
-  const s = spieleBis(fertig, { ...opt, s: halb });
-  const abstand = kaeufe.map((k, i) => k.min - (kaeufe[i - 1]?.min ?? 0)), amEnde = (s.spielzeit - bis) / (TURMTEILE.length - 1100);
+  const s = spieleBis(ziel(JE_PFEILER), { ...opt, s: halb });
+  const abstand = kaeufe.map((k, i) => k.min - (kaeufe[i - 1]?.min ?? 0)), amEnde = (s.spielzeit - bis) / (JE_PFEILER - 1100);
   if (process.env.LISTE) console.log(kaeufe.map((k, i) => `${k.min.toFixed(1)} min (+${abstand[i].toFixed(1)}) ${k.name} (${k.preis}), ${k.traeger} Träger`).join('\n'));
   console.log(`   erster Kauf nach ${kaeufe[0].min.toFixed(1)} min, Automatisieren ab ${mittel.toFixed(0)} min, Pfeiler fertig nach ${(s.spielzeit / 3600).toFixed(1)} Stunden, ${kaeufe.length} Käufe, längste Pause ${Math.max(...abstand).toFixed(1)} min, am Ende ${amEnde.toFixed(1)} s je Träger`);
   assert.ok(kaeufe[0].min > 1 && kaeufe[0].min < 2.5, 'der erste Kauf kommt schnell');
@@ -67,6 +67,9 @@ test('der ganze Pfeiler: 40 bis 55 Minuten Handarbeit, dann Maschinen, nie eine 
   // Jede Prämie der Anfangsphase kann man sofort ausgeben
   for (const a of ABSCHNITTE.filter((x) => x.bis < 250)) assert.ok(kaeufe.some((k) => k.traeger >= a.bis && k.traeger < a.bis + 5), `nach „${a.name}“ gibt es gleich etwas Neues`);
   assert.ok(amEnde < 4.5, `am Ende ${amEnde} s je Träger`);
-  assert.equal(s.platziert, TURMTEILE.length);
-  assert.equal(naechsterSchritt(s).ziel, null);
+  assert.equal(s.platziert, JE_PFEILER);
+  // Am zweiten Pfeiler geht es gleich weiter, auch wenn noch alles vom ersten Bauplatz kommt
+  const seit = s.spielzeit;
+  spieleBis(ziel(JE_PFEILER + 25), { ...opt, s });
+  console.log(`   die ersten 25 Träger am zweiten Pfeiler: ${((s.spielzeit - seit) / 25).toFixed(1)} s je Träger, bevor dort etwas steht`);
 });

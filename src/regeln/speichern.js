@@ -9,12 +9,12 @@ import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
-import { gesetzte } from './turmbau.js';
-import { EBENEN } from '../daten/geruest.js';
+import { bauplatz, gesetzte } from './turmbau.js';
+import { GERUEST } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { WARE } from '../daten/angebot.js';
 import { BAND } from '../daten/werte.js';
-import { GRENZE, BAUARTEN } from '../daten/baustelle.js';
+import { BAUARTEN } from '../daten/baustelle.js';
 
 const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
@@ -34,25 +34,25 @@ const ganz = (w, max = 1e9) => Math.floor(zahl(w, 0, max, 0));
 const liste = (w) => (Array.isArray(w) ? w : []);
 
 const WAREN = ['erz', 'kohle', 'block', 'traeger'];
-// Ein Band ist nur gültig, wenn jedes Stück im Raster liegt und an das vorige anschließt
-function lesBand(b, id) {
-  const zellen = liste(b?.zellen).slice(0, 200);
+// Ein Band ist nur gültig, wenn jedes Stück im Raster liegt und an das vorige anschließt. g: so weit reicht der Bauplatz
+function lesBand(b, id, g) {
+  const zellen = liste(b?.zellen).slice(0, 600);
   const gut = zellen.length > 0 && zellen.every((c, i) => Array.isArray(c) && c.length === 2 && c.every((w) => Number.isFinite(w) && Number.isInteger(w / BAND.zelle))
-    && c[0] > GRENZE.x1 && c[0] < GRENZE.x2 && c[1] > GRENZE.z1 && c[1] < GRENZE.z2
+    && c[0] > g.x1 && c[0] < g.x2 && c[1] > g.z1 && c[1] < g.z2
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
   if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
   return { id, zellen, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
-function lesBaute(b, id) {
+function lesBaute(b, id, g) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
-  const aus = { id, art: b.art, x: zahl(b.x, GRENZE.x1, GRENZE.x2, NaN), z: zahl(b.z, GRENZE.z1, GRENZE.z2, NaN), dreh: b.dreh % 4 || 0 };
+  const aus = { id, art: b.art, x: zahl(b.x, g.x1, g.x2, NaN), z: zahl(b.z, g.z1, g.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
   if (b.art === 'sammel') aus.traeger = ganz(b.traeger, 1000);
   if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) });
   // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
-  if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene <= EBENEN) {
+  if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
     const p = stelleAmSteg(b.ebene, b.art, aus.x, aus.z);
     Object.assign(aus, p?.d < 0.05 ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
   }
@@ -90,7 +90,7 @@ export function entpacke(text) {
   s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0), dauer: zahl(roh.ofen?.dauer, 1, 60, 5) };
   s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
   let id = 1;
-  const alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 120).map((b) => lesBaute(b, id++)).filter(Boolean);
+  const platz = bauplatz(s), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => lesBaute(b, id++, platz)).filter(Boolean);
   const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
@@ -98,14 +98,14 @@ export function entpacke(text) {
     for (const b of s.lager) delete b.ebene;
     s.naechsteId = id;
   }
-  s.baender = liste(roh.baender).slice(0, 400).map((b) => lesBand(b, id++)).filter(Boolean);
+  s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter(Boolean);
   // Was gerade durch eine Gießrinne floss, ist wieder im Ofen
   for (const b of s.baender) if (b.rinne) { s.ofen.fluessig += b.fluessig; delete b.fluessig; }
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
   const neu = roh.fassung >= 17 ? [] : NEU_MIT_17;
-  s.anlagen = liesAnlagen(roh.anlagen, neu);
+  s.anlagen = liesAnlagen(roh.anlagen, platz, neu);
   rueckeMaschinen(s);
   if (!(roh.fassung >= 16)) seilzugWeg(s, roh.anlagen?.seilzug);
   // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage
@@ -119,14 +119,14 @@ export function entpacke(text) {
   s.ereignisse.length = 0;
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
-    x: zahl(roh.figur?.x, GRENZE.x1, GRENZE.x2, s.figur.x),
-    z: zahl(roh.figur?.z, GRENZE.z1, GRENZE.z2, s.figur.z),
+    x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),
+    z: zahl(roh.figur?.z, platz.z1, platz.z2, s.figur.z),
     y: zahl(roh.figur?.y, 0, 30, 0),
     blick: zahl(roh.figur?.blick, -10, 10, s.figur.blick),
   };
   // Oben am Turm steht man wieder dort. Wer gerade sprang oder fiel, steht auf dem, was darunter ist
   s.figur.y = grund(s, s.figur.x, s.figur.z, s.figur.y + 0.1).y;
-  if (s.figur.y < 0.08) schiebeHeraus(s.figur, alleHindernisse(s));
+  if (s.figur.y < 0.08) schiebeHeraus(s.figur, alleHindernisse(s), platz);
   // Eine Form, die abkühlt, aber keine Zeit mehr hat, ist fertig
   for (const f of formen(s)) if (f.zustand === 'kuehlt' && f.rest <= 0) f.zustand = 'fertig';
   return s;

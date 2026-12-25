@@ -1,16 +1,22 @@
 // Wo auf der Baustelle was steht. x = links/rechts, z = vorn/hinten.
 // r = Radius (rund) oder b = Breite (x) und t = Tiefe (z). h = Höhe für die Kamera.
 
+export const MASSSTAB = 0.32; // 1 Meter = 0,32 Einheiten
 export const PFEILER = { x: 2.6, z: -10.6, halb: 4 }; // Mitte und halbe Breite des ersten Pfeilers am Boden
+export const TURM_MITTE = { x: PFEILER.x + 50 * MASSSTAB, z: PFEILER.z - 50 * MASSSTAB };
+// Der zweite Pfeiler steht rechts gegenüber und ist das Spiegelbild des ersten
+export const spiegle = (x) => 2 * TURM_MITTE.x - x;
+export const pfeilerBei = (x) => (x < TURM_MITTE.x ? 0 : 1); // zu welchem gehört diese Stelle?
 
 // Die großen Anlagen mit ihrem Platz am Anfang. Man kann sie verschieben und drehen, dann steht der neue Platz im Spielstand.
 // rein: Bandstücke, von denen aus ein Förderband hineinführt, raus: wo etwas herauskommt,
 // rinne: Stücke, an denen eine Gießrinne anfangen kann. Alles von der Mitte aus
 // gesehen, solange nichts gedreht ist: x, z und die Richtung nach außen. wen: für „Such einen Platz für …“
+// bleibt: steht immer auf dem ersten Bauplatz, von dort kommt das Eisen für alle Pfeiler
 const AM_ANFANG = {
-  erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', x: -7, z: 1.3, r: 1.05, h: 0.9 },
-  kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
-  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
+  erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', bleibt: true, x: -7, z: 1.3, r: 1.05, h: 0.9 },
+  kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', bleibt: true, x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
+  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', bleibt: true, x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
@@ -39,10 +45,9 @@ export function mitSeiten({ rein = [], raus = [], rinne = [], ...st }, { x, z, d
 
 export const STATIONEN = Object.fromEntries(Object.entries(AM_ANFANG).map(([id, st]) => [id, aufgestellt(id, st)]));
 
-// Die vier Steinsockel des Pfeilers sind nur im Weg, dazwischen kann man durchlaufen
-export const SOCKEL = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b], i) => ({
-  schluessel: `sockel-${i}`, art: 'stein', x: PFEILER.x + a * (PFEILER.halb - 0.45), z: PFEILER.z + b * (PFEILER.halb - 0.45), b: 1.7, t: 1.7, h: 0.6,
-}));
+// Die vier Steinsockel jedes Pfeilers sind nur im Weg, dazwischen kann man durchlaufen
+export const SOCKEL = [PFEILER.x, spiegle(PFEILER.x)].flatMap((x) => [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => [x + a * (PFEILER.halb - 0.45), PFEILER.z + b * (PFEILER.halb - 0.45)]))
+  .map(([x, z], i) => ({ schluessel: `sockel-${i}`, art: 'stein', x, z, b: 1.7, t: 1.7, h: 0.6 }));
 
 // Was man kauft und selbst hinstellt. an: gehört fest zu dieser Anlage und wandert mit ihr.
 // plaetze: wo es dort stehen kann (von der Mitte aus, die Anlage nicht gedreht). drin: braucht keinen eigenen Platz am Boden
@@ -65,3 +70,5 @@ export const START = { x: -0.8, y: 0, z: 4.6, blick: Math.PI }; // y: so hoch st
 
 // Weiter kann man nicht laufen (Zaun). Hinten rechts ist Platz, weil sich der Pfeiler dorthin neigt
 export const GRENZE = { x1: -10, x2: 15, z1: -23, z2: 6.5 };
+// So weit reicht der Bauplatz, sobald der erste Pfeiler steht: der ganze Streifen bis hinter den zweiten (turmbau.js, bauplatz)
+export const GRENZE_ZWEI = { ...GRENZE, x2: spiegle(GRENZE.x1) };

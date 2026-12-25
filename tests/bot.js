@@ -11,7 +11,7 @@ import { beginneBau, brichBauAb, hindernisseUeberall, passt, stationenUeberall, 
 import { bandAnfang, bandZelle, beginneBand, legeBand, setzeAnfang } from '../src/regeln/transport.js';
 import { anlage } from '../src/regeln/anlagen.js';
 import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
-import { BAUARTEN, GRENZE } from '../src/daten/baustelle.js';
+import { BAUARTEN, GRENZE, GRENZE_ZWEI } from '../src/daten/baustelle.js';
 import { GERUEST } from '../src/daten/geruest.js';
 
 const LUFT = 0.34; // so viel Abstand hält der Weg zu Hindernissen
@@ -43,11 +43,12 @@ export function wegpunkt(von, ziel, hindernisse) {
   const knapp = new Map(andere.map((o) => [o, Math.min(LUFT - 0.06, nah(o) - 0.02)]));
   const frei = (a, b) => !andere.some((o) => versperrt(a, b, o, a === von ? knapp.get(o) : LUFT - 0.06));
   if (frei(von, ziel)) return ziel;
+  const g = Math.max(von.x, ziel.x) > GRENZE.x2 ? GRENZE_ZWEI : GRENZE;
   const punkte = andere.flatMap((o) => {
     if (o.r) return Array.from({ length: 8 }, (_, i) => ({ x: o.x + Math.cos(i * Math.PI / 4) * (o.r + LUFT) * 1.09, z: o.z + Math.sin(i * Math.PI / 4) * (o.r + LUFT) * 1.09 }));
     const hb = o.b / 2 + LUFT, ht = o.t / 2 + LUFT;
     return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => ({ x: o.x + i * hb, z: o.z + j * ht }));
-  }).filter((p) => p.x >= GRENZE.x1 && p.x <= GRENZE.x2 && p.z >= GRENZE.z1 && p.z <= GRENZE.z2); // nicht außen am Zaun entlang
+  }).filter((p) => p.x >= g.x1 && p.x <= g.x2 && p.z >= g.z1 && p.z <= g.z2); // nicht außen am Zaun entlang
   const knoten = [von, ...punkte, ziel];
   const kosten = knoten.map(() => Infinity), vor = [], offen = new Set(knoten.keys());
   kosten[0] = 0;

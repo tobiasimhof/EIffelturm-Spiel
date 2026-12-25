@@ -1,6 +1,6 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { TURMTEILE } from '../daten/turm.js';
+import { JE_PFEILER, PFEILERNAME } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
@@ -17,7 +17,7 @@ const TRAEGT = {
   block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'),
 };
 const prozent = (w) => `${(w * 100).toFixed(1)}%`;
-const GESAMT = TURMTEILE.length.toLocaleString('de-DE');
+const ZAHL = (n) => n.toLocaleString('de-DE');
 
 export function baueAnzeige() {
   const alt = {};
@@ -111,9 +111,10 @@ export function baueAnzeige() {
     // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
-      setze('traeger', `${s.platziert.toLocaleString('de-DE')} / ${GESAMT}`);
-      const a = abschnittVon(s);
-      setze('abschnitt', a ? a.name : 'Erster Pfeiler');
+      const a = abschnittVon(s), p = a?.pfeiler ?? PFEILERNAME.length - 1;
+      setze('pfeiler', `Pfeiler ${p + 1}:`);
+      setze('traeger', `${ZAHL(s.platziert - p * JE_PFEILER)} / ${ZAHL(JE_PFEILER)}`);
+      setze('abschnitt', a ? a.name : 'Alle Abschnitte');
       setze('abschnitt-zahl', a ? `${s.platziert - a.von} / ${a.bis - a.von}` : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);

@@ -74,9 +74,9 @@ async function spiele(anzahl) {
     if (!ende) assert.deepEqual(texte, ['Block auf den Tisch legen', 'Block durch die Walze ziehen (halten)', 'Block herausnehmen', 'Eisen herauslassen', 'Erz losschlagen', 'In den Ofen werfen', 'In die Form gießen', 'Kohle losschlagen', 'Rühren und schmelzen', 'Träger einsetzen', 'Träger nehmen']);
     const geld = ende ? '951' : '1'; // am Ende mit der Prämie für den letzten Abschnitt
     await seite.waitForFunction((g) => document.getElementById('geld').textContent === g, geld);
-    assert.equal(await seite.textContent('#traeger'), `${ende ? '1.500' : 1} / 1.500`);
-    if (ende) assert.match(await seite.textContent('#ziel'), /Der erste Pfeiler steht!/);
-    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ende ? ['Erster Pfeiler', 'fertig'] : ['Die vier Füße', '1 / 16']);
+    // Nach dem letzten Träger zählt es am zweiten Pfeiler von vorn
+    assert.deepEqual([await seite.textContent('#pfeiler'), await seite.textContent('#traeger')], ende ? ['Pfeiler 2:', '0 / 1.500'] : ['Pfeiler 1:', '1 / 1.500']);
+    assert.deepEqual([await seite.textContent('#abschnitt'), await seite.textContent('#abschnitt-zahl')], ['Die vier Füße', `${ende ? 0 : 1} / 16`]);
     // Neu laden: Der Spielstand ist noch da
     await t.oeffne();
     assert.equal(await seite.textContent('#spielen'), 'Weiterspielen');

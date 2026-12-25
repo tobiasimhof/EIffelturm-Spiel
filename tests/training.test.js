@@ -311,9 +311,9 @@ test('Sprungkraft 1 bis 5: Bretter mit rotem Rand erreicht man ab Stufe 3', () =
   const schafft = (stufe, e, b) => {
     const x = neuesSpiel(), hindernisse = alleHindernisse(x), ziel = { x: (b.x1 + b.x2) / 2, z: (b.z1 + b.z2) / 2 };
     x.platziert = TURMTEILE.length; x.sprung.stufe = stufe;
-    const unten = GERUEST[e.nr - 1];
+    const unten = GERUEST[e.unter];
     for (const vor of [0.5, 0.7, 0.9]) {
-      Object.assign(x.figur, { x: b.x2 + vor, z: ziel.z, y: unten.y }); delete x.figur.luft;
+      Object.assign(x.figur, { x: e.pfeiler ? b.x1 - vor : b.x2 + vor, z: ziel.z, y: unten.y }); delete x.figur.luft;
       for (let i = 0; i < 90; i++) { const dx = ziel.x - x.figur.x, dz = ziel.z - x.figur.z, nah = Math.hypot(dx, dz) < 0.08; laufe(x, nah ? 0 : dx, nah ? 0 : dz, DT, hindernisse, i === 0); }
       if (Math.abs(x.figur.y - b.y) < 0.01) return true;
     }
