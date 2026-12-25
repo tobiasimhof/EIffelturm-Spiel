@@ -2,6 +2,20 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.14.1 bis v0.18.0
+
+- Das Rauschen beim Laufen ist weg. Alles sieht flüssig aus und fühlt sich so an.
+- **Fenster beim Händler:** Die Aufteilung in Seiten zum Anklicken ist genau das, was gewünscht war.
+- **Doppelte Greifer:** Es ist unklar, was sie zwischen zwei Formen tun. Bisher nimmt der Greifarm abwechselnd links und rechts, das gefällt sehr gut.
+- **Gießrinne:** Sie lässt sich nur in eine Richtung bauen. Beim Versuch, woanders weiterzubauen, kommt ein Förderband. Man kann nicht auswählen, ob man Rinne oder Band legt.
+- **Wunsch:** Bauen mit Esc beenden statt mit B.
+- **Springen:** Über Formen kommt man nicht hinüber. Liegt das an der Sprungkraft?
+- **Kran:** sieht gut aus und erfüllt seinen Zweck. Auf die vierte Ebene hebt er noch nicht, das passende Upgrade war nicht zu finden.
+- **Laufband und Sprungglocke:** machen Spaß, gerade weil sie so unterschiedlich sind.
+- Insgesamt gefällt das Spiel sehr, sehr gut.
+
+**Nachgeprüft:** siehe v0.18.1 in `VERSIONEN.md`.
+
 ## 24.12.2026 zu v0.14.0, zweiter Teil: Ofen und neue Ziele
 
 - Unklar war, wie heißes Eisen vom Ofen auf ein Band oder in die Formen kommt. → Gießrinne (v0.15.0).

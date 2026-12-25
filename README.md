@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.18.0 vom 25.12.2026 |
-| **Letzter Schritt** | Kran: hebt Träger von einer Sammelstation am Boden zu Sammelstationen, die man oben an die Stege hängt. |
-| **Nächster Schritt** | offen. Zur Wahl stehen der Händler mit den Arbeitern, der zweite Bereich oder Kleinigkeiten aus den Rückmeldungen. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.18.1 vom 25.12.2026 |
+| **Letzter Schritt** | v0.18.1: Rückmeldung zu v0.15.0 bis v0.18.0 und Plan für die nächsten zwei Versionen (nur Doku). |
+| **Nächster Schritt** | v0.18.2: vier Fehler beheben. Danach v0.19.0: Rinne und Band auswählen, Rinne verzweigen, mit Esc fertig. **Beides wartet auf Tobias' OK.** Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -18,14 +18,13 @@
 ## Offene Fragen
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
-2. **Gießrinne (neu in v0.15.0):** Findet man ohne Erklärung heraus, dass sie vorn am Ofen beginnt? Reichen zwei Rinnen?
+2. **Gießrinne:** Sie lässt sich noch nicht verzweigen, und Rinne oder Band lässt sich nicht auswählen. Der Plan dafür ist v0.19.0.
 3. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
 4. **Sammelstation (neu in v0.16.0):** Der Pfeiler dauert jetzt länger, weil nichts mehr von allein eingebaut wird. Fühlt sich das gut an, oder soll Stärke über 5 hinausgehen? Mit dem Kran ist es wieder deutlich schneller.
-5. **Laufband und Sprungglocke (neu in v0.17.0):** Ist der Takt auf dem Laufband gut zu treffen, auch mit dem Stift? Passt die Glocke, oder soll man lieber wirklich über etwas hinüberspringen?
-6. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
-7. **Kran (neu in v0.18.0):** Gefällt er so? Findet man heraus, dass man die zweite Sammelstation oben auf dem Steg mit Q aufhängt? Der Plan sah vor dem Bau ein Bild vor, Tobias hat ihn stattdessen über Nacht bauen lassen. Er lässt sich einzeln wieder herausnehmen.
-8. **Name** des Spiels
-9. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+5. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
+6. **Kran:** Er gefällt und bleibt. Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben?
+7. **Name** des Spiels
+8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 
