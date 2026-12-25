@@ -1,19 +1,21 @@
 // Was man selbst hinstellt: Formen und Maschinen. Dazu der Umriss beim Hinstellen.
 
 import * as THREE from 'three';
-import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
+import { AM_STEG, BAUARTEN, STATIONEN } from '../daten/baustelle.js';
 import { ANFANG, GREIFARM } from '../daten/werte.js';
 import { GERUEST } from '../daten/geruest.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hakenVon } from '../regeln/kran.js';
 import { schwenktZu } from '../regeln/transport.js';
+import { neuerOfen, neuesWalzwerk } from '../regeln/werke.js';
+import { bodenUnter } from './anlagen.js';
 import { greifarm } from './baender.js';
 import { kasten, modell } from './formen.js';
 import { buehne, kran } from './kran.js';
 import { ruehrmaschine, walzmotor } from './maschinen.js';
 import { sammelstation } from './lager.js';
 import { glut, hof, schein, standschatten } from './stoffe.js';
-import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
+import { EISEN, EISEN2, HOLZ, HOLZ2, baueOfen, baueWalzwerk } from './stationen.js';
 
 const FORMSAND = '#a98a5c', MULDE = '#7d6340';
 function form() {
@@ -82,17 +84,21 @@ export function weltBalken() {
 }
 
 // anlagen: die Modelle der Anlagen. Maschinen hängen an ihrer und wandern so mit
-export function baueBauten(waren, anlagen) {
+export function baueBauten(waren, anlagen, traegerGeo) {
+  // Gekaufte Öfen und Walzwerke. leer: So sieht man es beim Hinstellen
+  const werk = (modell, leer) => ({ gruppe: modell.gruppe, modell, zeige: (b, an, dt, k = ANFANG) => modell.zeige(b.art ? b : leer, k, dt) });
   const gruppe = new THREE.Group(), steht = new Map();
-  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger), kran: () => kran(waren.traeger) };
+  const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger), kran: () => kran(waren.traeger),
+    ofen: () => werk(baueOfen({ eingebaut: true }), neuerOfen()), walzwerk: () => werk(baueWalzwerk(traegerGeo, { eingebaut: true }), neuesWalzwerk()) };
   // Was ein Modell außer der Baute noch wissen muss
-  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? schwenktZu(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : undefined);
+  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? schwenktZu(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : STATIONEN[b.art] ? koennen(s) : undefined);
   // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
   const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot
   const gut = new THREE.MeshBasicMaterial({ color: '#6fbf4a', transparent: true, opacity: 0.55, depthWrite: false });
   const schlecht = new THREE.MeshBasicMaterial({ color: '#d5452c', transparent: true, opacity: 0.5, depthWrite: false });
-  const umrisse = Object.fromEntries(Object.keys(BAUARTEN).map((art) => {
+  // Jeder entsteht erst, wenn man ihn zum ersten Mal braucht
+  const umrisse = {}, umriss = (art) => {
     const o = NEU[art]();
     o.zeige({}, false, 0);
     const huelle = new THREE.Group(), m = BAUARTEN[art];
@@ -104,8 +110,8 @@ export function baueBauten(waren, anlagen) {
     huelle.userData = { o, unten };
     huelle.visible = false;
     gruppe.add(huelle);
-    return [art, huelle];
-  }));
+    return huelle;
+  };
   const rauchOrt = new THREE.Vector3();
   let stand = null;
   // Hilfslinien am Boden: woran sich eine Form beim Hinstellen ausrichtet
@@ -121,6 +127,9 @@ export function baueBauten(waren, anlagen) {
 
   return {
     gruppe,
+    // Die gekauften Öfen und Walzwerke: { baute, modell }, und das Modell zu einer Baute
+    get werke() { return [...steht.values()].filter((m) => m.modell); },
+    modell: (baute) => steht.get(baute.id)?.modell ?? null,
     // ort: wohin man gerade zielt, oder null. rauch(p): Rauchwolke an dieser Stelle
     zeige(s, dt, { ort, kamera, laeuft, rauch }) {
       for (const [id, m] of steht) if (!s.bauten.includes(m.baute)) { m.gruppe.removeFromParent(); m.balken.gruppe.removeFromParent(); steht.delete(id); }
@@ -130,6 +139,7 @@ export function baueBauten(waren, anlagen) {
           if (m) { m.gruppe.removeFromParent(); m.balken.gruppe.removeFromParent(); }
           m = { ...NEU[b.art](), baute: b, balken: weltBalken() };
           (anlagen[BAUARTEN[b.art].an] ?? gruppe).add(m.gruppe);
+          if (m.modell) m.gruppe.add(...bodenUnter(b.art));
           gruppe.add(m.balken.gruppe);
           steht.set(b.id, m);
         }
@@ -141,6 +151,13 @@ export function baueBauten(waren, anlagen) {
         const an = b.art === 'kran' ? !!b.hub : !!laeuft[b.art];
         m.zeige(b, an, dt, zusatz(s, b, stand !== s));
         if (an && m.rauch && (b.art !== 'kran' || koennen(s).last > ANFANG.last)) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);
+        if (m.modell) {
+          m.gruppe.updateMatrixWorld(); // von hier steigen Rauch und Funken auf
+          if (b.art === 'ofen') rauch(m.modell.schornstein, b.id, !!(b.schmilzt || b.fluessig));
+          m.gruppe.localToWorld(m.balken.gruppe.position.set(0, 1.15, 0.95));
+          m.balken.zeige(b.schmilzt ? 1 - b.rest / b.dauer + 0.001 : 0, kamera, 2.9);
+          continue;
+        }
         m.balken.gruppe.position.set(b.x, 0.62, b.z);
         m.balken.zeige(b.zustand === 'kuehlt' ? 1 - b.rest / (b.dauer ?? ANFANG.abkuehlen) + 0.001 : 0, kamera);
       }
@@ -155,8 +172,10 @@ export function baueBauten(waren, anlagen) {
       });
       kreis.visible = !!ort && s.bau?.baute.art === 'greifarm';
       if (kreis.visible) kreis.position.set(ort.x, 0.04, ort.z);
+      const nimmt = ort && s.bau && !s.bau.baute.anlage ? s.bau.baute.art : null; // Anlagen zeigt anlagen.js
+      if (nimmt) umrisse[nimmt] ??= umriss(nimmt);
       for (const [art, o] of Object.entries(umrisse)) {
-        o.visible = !!ort && s.bau?.baute.art === art;
+        o.visible = art === nimmt;
         if (!o.visible) continue;
         o.position.set(ort.x, ort.y ?? 0, ort.z);
         o.rotation.y = (ort.dreh ?? 0) * Math.PI / 2;
@@ -166,6 +185,7 @@ export function baueBauten(waren, anlagen) {
           const w = hakenVon(s, { art, x: ort.x, z: ort.z, dreh: ort.dreh, ebene: ort.ebene }), y = ort.y ?? 0, dreh = o.rotation.y;
           o.userData.o.zeige({}, false, 0, { w: { ...w, oben: w.oben - y, y: w.y - y, winkel: w.winkel - dreh, last: 0 }, sofort: true });
         }
+        if (o.userData.o.modell) o.userData.o.zeige({}, false, 0, koennen(s));
         o.scale.x = spiegel(ort.nr);
         const stoff = ort.passt ? gut : schlecht;
         o.traverse((k) => { if (k.isInstancedMesh && !k.userData.umriss) k.visible = false; else if (k.isMesh) { k.material = stoff; k.castShadow = false; } });

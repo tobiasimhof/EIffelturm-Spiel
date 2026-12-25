@@ -9,6 +9,7 @@ import { ANFANG } from '../daten/werte.js';
 import { GROSS, alleOrte, arbeiterNr, freiePlaetze, lehrplaetze, ortVon, streikt, tempoAn } from '../regeln/arbeiter.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatSchlauch } from '../regeln/streik.js';
+import { inhaltVon } from '../regeln/werke.js';
 import { platte, kasten, kugel, modell, rolle, verschmelze } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { schild } from './haendler.js';
@@ -178,9 +179,9 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
     if (streikt(a)) return 'streikt';
     if (a.beruf === 'monteur') return !a.gang ? 'wartet' : a.gang.phase === 'nimmt' || a.gang.phase === 'setzt' ? 'hebt' : a.gang.traegt ? 'traegt' : 'laeuft';
     const b = st.baute;
-    if (a.beruf === 'ofen') return s.ofen.schmilzt ? 'schuert' : 'wartet';
+    if (a.beruf === 'ofen') return inhaltVon(s, st).schmilzt ? 'schuert' : 'wartet';
     if (a.beruf === 'kuehlen') return b.zustand === 'kuehlt' ? 'pustet' : 'wartet';
-    if (a.beruf === 'walzwerk') return s.walzwerk.lauf > 0 || s.arbeit?.id === 'walzen' ? 'kurbelt' : 'wartet';
+    if (a.beruf === 'walzwerk') return inhaltVon(s, st).lauf > 0 || (!b && s.arbeit?.id === 'walzen') ? 'kurbelt' : 'wartet';
     if (a.beruf === 'greifarm') return b.rest > 0 ? 'hebel' : 'wartet';
     return b.hub ? 'kurbelt' : 'wartet';
   }

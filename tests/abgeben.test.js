@@ -9,6 +9,7 @@ import { beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, naechstesAusL
 import { strecken } from '../src/regeln/einrasten.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { ANGEBOT } from '../src/daten/angebot.js';
+import { JE_PFEILER } from '../src/daten/turm.js';
 
 const reich = () => Object.assign(neuesSpiel(), { geld: 5000, automatik: true, warBeimHaendler: true, gekauft: ['transport-1', 'plan-ruehren', 'plan-walzen', 'plan-kran', 'rinne'] });
 const gleich = (a, b) => Math.abs(a - b) < 1e-6;
@@ -16,7 +17,7 @@ const gleich = (a, b) => Math.abs(a - b) < 1e-6;
 const band = (z, von, bis, id = 900, mehr = {}) => ({ id, zellen: Array.from({ length: Math.round((bis - von) * 2) + 1 }, (_, i) => [von + i / 2, z]), ware: [], ...mehr });
 
 test('Verkaufen: genau so viel zurück, wie das letzte Stück gekostet hat, für alles, was man kaufen und hinstellen kann', () => {
-  const s = reich();
+  const s = Object.assign(reich(), { platziert: 2 * JE_PFEILER }); // Alles darf man mehrmals kaufen
   for (const w of ANGEBOT.filter((x) => x.bringt)) {
     const vorher = s.geld, preise = [];
     const mal = Math.min(3, w.hoechstens);

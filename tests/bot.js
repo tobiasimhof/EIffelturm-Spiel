@@ -1,7 +1,7 @@
 // Spielt nur mit den Regeln, ohne Grafik: sucht den Weg zum nächsten Ziel, klickt oder hält dort E,
 // kauft immer das Günstigste und stellt es auf.
 
-import { neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
+import { formen, neuesSpiel, schritt, naechsterSchritt, stationHier } from '../src/regeln/spiel.js';
 import { abstandZu } from '../src/regeln/bewegung.js';
 import { grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
 import { imWeg, kletterpunkt } from './kletterer.js';
@@ -145,7 +145,7 @@ export function stelleAllesAuf(s) {
 }
 // Greifarme, Sammelstationen und Kräne kauft er nur, solange sein Plan noch welche braucht, die Rinne erst, wenn er sie auch ganz verlegen kann
 function willKaufen(s) {
-  const fehlt = (art) => (offenerPlan(s).some((p) => nachPlan(p) === art) || naechsterKranschritt(s)?.art === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel'), kran: fehlt('kran') };
+  const fehlt = (art) => (offenerPlan(s).some((p) => nachPlan(p) === art) || naechsterKranschritt(s)?.art === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel'), kran: fehlt('kran'), 'noch-ein-ofen': false, 'noch-ein-walzwerk': false, form: formen(s).length + s.lager.filter((b) => b.art === 'form').length < PLAETZE.length }; // ihm reicht die erste Fabrik
   return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => (braucht[w.id] ?? true) && (w.id !== 'rinne' || s.geld >= preisVon(s, w) + 26)).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 

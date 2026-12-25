@@ -98,7 +98,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest();
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
-  const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen);
+  const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
   const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
@@ -121,6 +121,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const geraet = (uebt) => Object.keys(STATIONEN).find((id) => STATIONEN[id].uebt === uebt);
   const punkt = new THREE.Vector3(), ziel2 = new THREE.Vector3();
   let stand = null;
+  // Wo ein Ofen oder Walzwerk glüht, auch ein gekauftes. st: Station oder Eintrag aus werke()
+  const modellVon = (st) => (st.baute && bauten.modell(st.baute)) || stationen[st.art];
   const arbeiterAnOrt = (id) => { const a = stand && arbeiterNr(stand, id); return a ? ortVon(stand, a) : null; };
   // Wo trifft der Blick den Haufen? Der ist ungefähr eine halbe Kugel. Schaut man vorbei: vorn in die Mitte
   function treffer(st, b, e) {
@@ -179,8 +181,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         punkt.set(e.x, e.y + 0.05, e.z);
         if (e.heu) effekte.brockenBei(punkt, [0, 0], HEU, 26, 0.03); else effekte.staubBei(punkt, 10);
       }
-      if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
-      if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
+      if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(modellVon(e.werk ?? e.station).maul, 10);
+      if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(modellVon(e.station).maul, 3, 0.7);
       if (e.typ === 'nass') { const o = arbeiterAnOrt(e.wer); if (o) effekte.tropfenBei(punkt.set(o.x, o.y + 0.4, o.z), 14); }
       if (e.typ === 'eingeteilt') effekte.staubBei(punkt.copy(e.ort), 8);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' || e.typ === 'gegossen' ? e.baute : null;
@@ -198,7 +200,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       stationen.zeige(s, dt, arbeitet);
       bauten.zeige(s, dt, {
         ort, kamera, laeuft: { ruehrmaschine: s.ofen.schmilzt > 0, walzmotor: s.walzwerk.bloecke > 0 },
-        rauch: (p, id) => effekte.schornstein(p, dt, false, id),
+        rauch: (p, id, stark = false) => effekte.schornstein(p, dt, stark, id),
       });
       baender.zeige(s, dt, zug);
       wegweiser.zeige(s, dt, kamera, ort);
@@ -233,6 +235,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         funkenZeit = 0.12;
         if (s.ofen.schmilzt) effekte.funkenBei(stationen.ofen.maul, 1, 0.8);
         if (was === 'walzen' || (s.walzwerk.lauf > 0)) effekte.funkenBei(stationen.walzwerk.spalt, 2, 0.8);
+        for (const { baute: b, modell } of bauten.werke) if (b.schmilzt) effekte.funkenBei(modell.maul, 1, 0.8); else if (b.lauf > 0) effekte.funkenBei(modell.spalt, 2, 0.8);
       }
       effekte.zeige(dt);
       // Der Pfeil steht über dem Ziel. Kommt man näher, rückt er davor auf Augenhöhe. Schaut man es an, ist er weg

@@ -8,6 +8,8 @@ import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { haengeAn, hebeBandAuf } from './transport.js';
+import { verbinde } from './rinne.js';
+import { inhaltVon } from './werke.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
 import { bauplatz, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
@@ -51,11 +53,17 @@ function lesBand(b, id, g) {
   return { id, zellen, ...ab, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
+// Was in einem Ofen oder auf einem Walzwerk liegt
+const lesOfen = (o) => ({ erz: ganz(o?.erz), kohle: ganz(o?.kohle), fluessig: ganz(o?.fluessig, 99), schmilzt: ganz(o?.schmilzt, 99), rest: zahl(o?.rest, 0, 60, 0), dauer: zahl(o?.dauer, 1, 60, 5) });
+const lesWalzwerk = (w) => ({ bloecke: ganz(w?.bloecke), traeger: ganz(w?.traeger), lauf: 0 });
+
 function lesBaute(b, id, g) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
   const aus = { id, art: b.art, x: zahl(b.x, g.x1, g.x2, NaN), z: zahl(b.z, g.z1, g.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
   if (b.art === 'sammel') aus.traeger = ganz(b.traeger, 1000);
+  if (b.art === 'ofen') Object.assign(aus, lesOfen(b));
+  if (b.art === 'walzwerk') Object.assign(aus, lesWalzwerk(b));
   if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) });
   // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
   if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
@@ -122,8 +130,8 @@ export function entpacke(text) {
   s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
-  s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0), dauer: zahl(roh.ofen?.dauer, 1, 60, 5) };
-  s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
+  s.ofen = lesOfen(roh.ofen);
+  s.walzwerk = lesWalzwerk(roh.walzwerk);
   let id = 1;
   const platz = bauplatz(s), neueNr = new Map(), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => { neueNr.set(b?.id, id); return lesBaute(b, id++, platz); }).filter(Boolean);
   const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
@@ -134,8 +142,6 @@ export function entpacke(text) {
     s.naechsteId = id;
   }
   s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter(Boolean);
-  // Was gerade durch eine Gießrinne floss, ist wieder im Ofen
-  for (const b of s.baender) if (b.rinne) { s.ofen.fluessig += b.fluessig; delete b.fluessig; }
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
@@ -145,6 +151,8 @@ export function entpacke(text) {
   const zurueck = roh.fassung >= 18 ? 0 : [...new Set(liste(roh.gekauft))].reduce((summe, w) => summe + (Object.hasOwn(WEGGEFALLEN, w) ? WEGGEFALLEN[w] : 0), 0);
   s.geld += zurueck;
   s.anlagen = liesAnlagen(roh.anlagen, platz, neu);
+  // Was gerade durch eine Gießrinne floss, ist wieder in ihrem Ofen
+  for (const { band: b, ofen } of verbinde(s)) { (ofen ? inhaltVon(s, ofen) : s.ofen).fluessig += b.fluessig; delete b.fluessig; }
   rueckeMaschinen(s);
   if (!(roh.fassung >= 16)) seilzugWeg(s, roh.anlagen?.seilzug);
   // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage

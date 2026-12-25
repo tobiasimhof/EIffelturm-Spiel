@@ -109,9 +109,25 @@ export function netz(s) {
     for (const w of wege) if (wegAb(band, 0).some((st) => st.schluessel !== w.von.schluessel && NIMMT[st.art].includes(w.art))) { w.ziele.push(aufBand(band, 0)); versorgt.add(band); }
   }
 
-  // Was der Spieler nicht mehr selbst machen muss
-  n.allein = { formen: new Set(), giessen: new Set(n.rinnen.filter((r) => r.am).flatMap((r) => r.wege.map((f) => f.baute))) };
-  for (const w of n.arme.flatMap((a) => a.wege)) if (w.art === 'block') n.allein.formen.add(w.von.baute); else if (w.von.art !== 'sammel') n.allein[w.art] = true;
+  // Alle Stationen, zu denen ein Greifarm etwas auf einem seiner Wege bringt
+  const wege = n.arme.flatMap((a) => a.wege);
+  for (const w of wege) w.zu = [...new Map(w.ziele.flatMap((z) => z.zu).filter((st) => st.schluessel !== w.von.schluessel && NIMMT[st.art].includes(w.art)).map((st) => [st.schluessel, st])).values()];
+  // Öfen oder Walzwerke, die sich ihren Nachschub teilen, gehören zu einem Kreis: Dann zählt, was dort allen zusammen fehlt (transport.js).
+  // n.kreise: „Ware|Station“ → { stationen }
+  n.kreise = new Map();
+  for (const { art, zu } of wege) {
+    if (art === 'traeger') continue;
+    const alle = new Set(zu.flatMap((st) => n.kreise.get(`${art}|${st.schluessel}`)?.stationen ?? [st])), kreis = { stationen: [...new Map([...alle].map((st) => [st.schluessel, st])).values()] };
+    for (const st of kreis.stationen) n.kreise.set(`${art}|${st.schluessel}`, kreis);
+  }
+  n.kreisVon = (art, zu) => { for (const st of zu) { const kreis = n.kreise.get(`${art}|${st.schluessel}`); if (kreis) return kreis; } return null; };
+  n.zuBand = new Map(baender.map((b) => [b, wegAb(b, 0)]));
+
+  // Was der Spieler nicht mehr selbst machen muss. formen: leert ein Greifarm. giessen: füllt eine Gießrinne. rinneAm: Öfen, an denen eine beginnt.
+  // geholt: Walzwerke, von denen ein Greifarm die Träger nimmt. versorgt: „Ware|Station“, wenn dort etwas ankommt
+  const amOfen = n.rinnen.filter((r) => r.am && r.wege.length);
+  n.allein = { formen: new Set(), giessen: new Set(amOfen.flatMap((r) => r.wege.map((f) => f.baute))), rinneAm: new Set(amOfen.map((r) => r.am.schluessel)), geholt: new Set(), versorgt: new Set(n.kreise.keys()) };
+  for (const w of wege) if (w.art === 'block') n.allein.formen.add(w.von.baute); else if (w.von.art !== 'sammel') { n.allein[w.art] = true; if (w.von.art === 'walzwerk') n.allein.geholt.add(w.von.schluessel); }
   n.hinweise = hinweiseFuer(s, n);
   gemerkt.set(s, n);
   return n;

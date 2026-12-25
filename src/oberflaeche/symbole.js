@@ -4,6 +4,7 @@ const E = '#565467', E2 = '#3d3b4a', H = '#a9764c', H2 = '#7f5536', M = '#d9a441
 const o = (d, f, mehr = '') => `<path d="${d}" fill="${f}" ${mehr}/>`;
 const l = (d, f, b = 3) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${b}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const k = (x, y, r, f) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const plus = `<circle cx="38" cy="38" r="9" fill="#fff6e0" stroke="${E2}" stroke-width="2"/>${l('M34 38h8M38 34v8', E2, 2.5)}`; // noch eins davon
 const zahl = (n) => `<circle cx="38" cy="38" r="9" fill="#fff6e0" stroke="${E2}" stroke-width="2"/><text x="38" y="42.5" text-anchor="middle" font-size="13" font-weight="700" fill="${E2}">${n}</text>`;
 
 const traeger = (y) => o(`M6 ${y}h36v4H6zM6 ${y + 9}h36v4H6z`, R) + o(`M6 ${y + 4}h36v5H6z`, '#6f4638');
@@ -40,6 +41,7 @@ const SYMBOLE = {
   'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
   greifarm: kran,
   form, ruehrmaschine: kessel('#c07a4f'), walzmotor: kessel('#5f7f6a'),
+  'noch-ein-ofen': ofen + plus, 'noch-ein-walzwerk': walzen + plus,
   'ofen-2': ofen + zahl(2), 'ofen-3': o('M33 4h7v20h-7z', '#a0573e') + o('M32 3h9v3h-9z', '#c9bda6') + ofen + zahl(3),
   'ofen-4': ofen + o('M1 27h11v3H1zM1 38h11v3H1z', H) + o('M2 30h9l-1.5 4 1.5 4H2l1.5-4z', '#83523a') + zahl(4), 'ofen-5': o('M33 2h7v22h-7zM8 2h7v22H8z', '#a0573e') + o('M32 1h9v3h-9zM7 1h9v3H7z', '#c9bda6') + ofen + zahl(5),
   'walze-2': walzen + zahl(2), 'walze-3': o('M7 4h5v40H7zM36 4h5v40h-5z', '#5f7f6a') + walzen + zahl(3), 'walze-4': walzen + schwungrad(12, 13) + zahl(4), 'walze-5': walzen + schwungrad(11, 13) + schwungrad(37, 13) + zahl(5),

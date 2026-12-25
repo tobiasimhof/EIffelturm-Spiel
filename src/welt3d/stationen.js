@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
+import { ruehrwerk, walzmotor } from './maschinen.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatBaute } from '../regeln/bauen.js';
 import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
@@ -50,7 +51,8 @@ function haufen(st, farben, saat) {
   };
 }
 
-function ofen() {
+// eingebaut: ein gekaufter Ofen. Er hat ein Rührwerk an der Seite statt der Rührstange, und sein Feuer beleuchtet die Umgebung nicht (das kostet viel)
+export function baueOfen({ eingebaut = false } = {}) {
   const g = new THREE.Group();
   const teile = [
     { g: kasten(1.9, 0.18, 1.6), f: STEIN2, p: [0, 0.09, 0] },
@@ -106,13 +108,16 @@ function ofen() {
   const bad = new THREE.Mesh(kasten(0.9, 0.05, 0.4), badStoff);
   bad.position.set(0, 0.335, 0.535);
   const bett = new THREE.Mesh(verschmelze(Array.from({ length: 16 }, () => ({ g: brocken(0.045 + z() * 0.045), p: [(z() - 0.5) * 0.76, 0.33 + z() * 0.05, 0.36 + z() * 0.12], r: [z() * 3, z() * 3, 0] }))), bettStoff);
-  const licht = new THREE.PointLight('#ff8a3a', 3, 5, 1.6), boden = schein(3.4, 2.4), dunst = hof(1.9);
-  licht.position.set(0, 0.7, 1.05);
+  const licht = eingebaut ? null : new THREE.PointLight('#ff8a3a', 3, 5, 1.6), boden = schein(3.4, 2.4), dunst = hof(1.9);
+  licht?.position.set(0, 0.7, 1.05);
   boden.position.z = 1.15;
   dunst.position.set(0, 0.62, 0.72);
-  g.add(feuer, bad, bett, licht, boden, dunst);
+  g.add(feuer, bad, bett, boden, dunst);
+  if (licht) g.add(licht);
 
   // Rührstange: lehnt am Ofen, bis man sie selbst in die Hand nimmt (haende.js)
+  const werk = eingebaut ? ruehrwerk() : null;
+  if (werk) g.add(werk.gruppe);
   const stange = modell([
     { g: rolle(0.022, 1.3, 10), f: EISEN, r: [Math.PI / 2, 0, 0], p: [0, 0, 0.45] },
     { g: kasten(0.16, 0.05, 0.05), f: EISEN2, p: [0, 0, -0.2] },
@@ -120,7 +125,7 @@ function ofen() {
   ], stoffEisen);
   stange.position.set(0.98, 0.62, 0.3);
   stange.rotation.set(Math.PI / 2 - 0.12, 0, 0);
-  g.add(stange);
+  if (!eingebaut) g.add(stange);
 
   // Zweiter Schornstein, sobald man ihn gekauft hat
   const zweiter = modell([
@@ -185,47 +190,54 @@ function ofen() {
     vorrat.push(o);
     g.add(o);
   }
+  // Was im Kasten liegt oder klein ist, wirft keinen eigenen Schatten: Man sieht ihn nicht, und bei vier Öfen kostet es viel
+  for (const teil of [...haufen2, ...vorrat, balg, ...(werk ? [werk.gruppe] : [])]) teil.traverse((o) => { o.castShadow = false; });
 
   let zeit = 0;
+  // Beim Hinstellen bekommt das Modell andere Farben (bauten.js). Darum merkt es sich seine eigenen
+  const feuerWerte = feuer.material.uniforms, bodenStoff = boden.material, dunstStoff = dunst.material;
   return {
     gruppe: g,
     // Stellen in der Welt, die mit dem Ofen mitwandern
     get schornstein() { return inWelt(g, -0.35, 3.45, -0.28); },
     get maul() { return inWelt(g, 0, 0.5, 0.6); },
-    zeige(s, dt) {
+    // o: was darin liegt. k: was man kann (koennen in ausbau.js)
+    zeige(o, k, dt) {
       zeit += dt;
-      const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer : 0;
-      const voll = s.ofen.fluessig || s.ofen.schmilzt;
-      const { ofen: stufe, lager } = koennen(s);
+      const schmilzt = o.schmilzt ? 1 - o.rest / o.dauer : 0;
+      const voll = o.fluessig || o.schmilzt;
+      const { ofen: stufe, lager } = k;
+      werk?.zeige(o, !!o.schmilzt, dt);
       kegel.visible = flamme.visible = stufe > 5;
-      if (stufe > 5) flamme.scale.set(1 + Math.sin(zeit * 17) * 0.12, 0.8 + Math.sin(zeit * 11) * 0.2 + (s.ofen.schmilzt ? 0.4 : 0), 1);
+      if (stufe > 5) flamme.scale.set(1 + Math.sin(zeit * 17) * 0.12, 0.8 + Math.sin(zeit * 11) * 0.2 + (o.schmilzt ? 0.4 : 0), 1);
       const kiste = lager > 50 ? 2 : lager > ANFANG.lager ? 1 : 0;
-      kaesten.forEach((o, i) => { o.visible = i === kiste; });
-      haufen2.forEach((o, nr) => {
-        const menge = nr ? s.ofen.kohle : s.ofen.erz, hoch = Math.min(1, menge / lager) * (HOEHEN[kiste] - 0.1);
-        o.visible = menge > 6;
-        o.position.y = 1.36 + hoch;
-        o.userData.sockel.scale.y = hoch + 0.03;
+      kaesten.forEach((h, i) => { h.visible = i === kiste; });
+      haufen2.forEach((h, nr) => {
+        const menge = nr ? o.kohle : o.erz, hoch = Math.min(1, menge / lager) * (HOEHEN[kiste] - 0.1);
+        h.visible = menge > 6;
+        h.position.y = 1.36 + hoch;
+        h.userData.sockel.scale.y = hoch + 0.03;
       });
       anbau.visible = stufe >= 2; zweiter.visible = stufe === 3 || stufe === 4; balg.visible = stufe >= 4; dritter.visible = stufe >= 5;
-      const druck = 0.75 + (s.ofen.schmilzt ? Math.sin(zeit * 6) * 0.25 : 0);
+      const druck = 0.75 + (o.schmilzt ? Math.sin(zeit * 6) * 0.25 : 0);
       balgFalten.scale.y = druck; balgDeckel.position.y = 0.21 * druck + 0.02; balgDeckel.rotation.z = (1 - druck) * 0.25;
       const flackern = 0.85 + Math.sin(zeit * 11) * 0.08 + Math.sin(zeit * 23.7) * 0.07;
-      const hitze = s.ofen.fluessig ? 1 : 0.35 + schmilzt * 0.65;
-      feuer.material.uniforms.zeit.value = zeit; feuer.material.uniforms.hitze.value = hitze;
+      const hitze = o.fluessig ? 1 : 0.35 + schmilzt * 0.65;
+      feuerWerte.zeit.value = zeit; feuerWerte.hitze.value = hitze;
       for (const u of klappen) { u.zeit.value = zeit; u.hitze.value = hitze * 0.6; }
-      licht.intensity = (0.7 + hitze * 1.3) * flackern;
-      boden.material.opacity = (0.08 + hitze * 0.27) * flackern;
-      dunst.material.opacity = (0.1 + hitze * 0.26) * flackern;
+      if (licht) licht.intensity = (0.7 + hitze * 1.3) * flackern;
+      bodenStoff.opacity = (0.08 + hitze * 0.27) * flackern;
+      dunstStoff.opacity = (0.1 + hitze * 0.26) * flackern;
       bettStoff.userData.heiss((0.42 + hitze * 0.4) * flackern);
       bad.visible = !!voll;
       badStoff.userData.heiss(0.35 + hitze * 0.6);
-      vorrat.forEach((o, i) => { const menge = i < 6 ? s.ofen.erz : s.ofen.kohle; o.visible = i % 6 < menge && menge <= 6; });
+      vorrat.forEach((h, i) => { const menge = i < 6 ? o.erz : o.kohle; h.visible = i % 6 < menge && menge <= 6; });
     },
   };
 }
 
-function walzwerk(traegerGeo) {
+// eingebaut: ein gekauftes Walzwerk, der Walzmotor steht schon darauf
+export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
   const g = new THREE.Group();
   const teile = [
     { g: kasten(1.7, 0.14, 1.1), f: HOLZ2, p: [0, 0.07, 0] },
@@ -312,13 +324,18 @@ function walzwerk(traegerGeo) {
     stapel.push(o);
     g.add(o);
   }
+  const motorTeil = eingebaut ? walzmotor() : null;
+  if (motorTeil) { motorTeil.gruppe.position.set(0.66, 0, -0.4); motorTeil.gruppe.traverse((o) => { o.castShadow = false; }); g.add(motorTeil.gruppe); }
   let winkel = 0;
+  const bodenStoff = boden.material, dunstStoff = dunst.material;
   return {
     gruppe: g,
     get spalt() { return inWelt(g, 0, 0.65, 0); },
-    zeige(s, dt, haelt) {
-      const motor = s.walzwerk.bloecke > 0 && hatBaute(s, 'walzmotor'), k = koennen(s);
-      const w = motor ? Math.max(0.01, s.walzwerk.lauf / k.walzen) : s.arbeit?.id === 'walzen' ? s.arbeit.fortschritt : 0;
+    // t: was darauf liegt. selbst: Der Walzmotor zieht. arbeit: was man gerade selbst macht, und ob man die Taste hält
+    zeige(t, k, dt, { selbst = eingebaut, arbeit = null, haelt = false } = {}) {
+      const motor = t.bloecke > 0 && selbst;
+      const w = motor ? Math.max(0.01, t.lauf / k.walzen) : arbeit?.id === 'walzen' ? arbeit.fortschritt : 0;
+      motorTeil?.zeige(t, motor, dt);
       if (w > 0 && (haelt || motor)) winkel += dt * 4;
       walzen[0].rotation.z = -winkel; walzen[1].rotation.z = winkel;
       raeder[0].rotation.z = -winkel; raeder[1].rotation.z = winkel + Math.PI / 12;
@@ -326,7 +343,7 @@ function walzwerk(traegerGeo) {
       kurbel.visible = !haelt; // dreht man selbst, hat man sie in den Händen (haende.js)
       ringe.visible = k.walze >= 2; gestell.visible = k.walze >= 3; rad1.visible = k.walze >= 4; rad2.visible = k.walze >= 5;
       rad1.rotation.z = rad2.rotation.z = winkel;
-      const n = w > 0 ? Math.min(motor ? k.walze : k.walze - s.walzwerk.traeger, s.walzwerk.bloecke) : 0, breit = Math.min(0.2, 0.6 / n);
+      const n = w > 0 ? Math.min(motor ? k.walze : k.walze - t.traeger, t.bloecke) : 0, breit = Math.min(0.2, 0.6 / n);
       laufen.forEach((o, i) => {
         o.visible = i < n;
         o.scale.set(0.42 + w * 0.5, 1.2 - w * 0.4, (1 - w * 0.25) * breit * 4.6);
@@ -335,20 +352,25 @@ function walzwerk(traegerGeo) {
       blockStoff.userData.heiss(0.75 - w * 0.35);
       dunst.visible = boden.visible = n > 0;
       dunst.position.x = -0.5 + w * 0.9;
-      dunst.material.opacity = 0.34 - w * 0.14; boden.material.opacity = 0.22 - w * 0.1;
-      stapel.forEach((o, i) => { o.visible = i < s.walzwerk.traeger; });
-      wartet.forEach((o, i) => { o.visible = i < s.walzwerk.bloecke - n; });
+      dunstStoff.opacity = 0.34 - w * 0.14; bodenStoff.opacity = 0.22 - w * 0.1;
+      stapel.forEach((o, i) => { o.visible = i < t.traeger; });
+      wartet.forEach((o, i) => { o.visible = i < t.bloecke - n; });
     },
   };
 }
 
 export function baueStationen(traegerGeo) {
-  const teile = { erz: haufen(STATIONEN.erz, FARBE_ERZ, 3), kohle: haufen(STATIONEN.kohle, FARBE_KOHLE, 11), ofen: ofen(), walzwerk: walzwerk(traegerGeo) };
+  const teile = { erz: haufen(STATIONEN.erz, FARBE_ERZ, 3), kohle: haufen(STATIONEN.kohle, FARBE_KOHLE, 11), ofen: baueOfen(), walzwerk: baueWalzwerk(traegerGeo) };
   const gruppe = new THREE.Group();
   gruppe.add(...Object.values(teile).map((t) => t.gruppe));
   return {
     gruppe,
     ...teile,
-    zeige(s, dt, haelt) { for (const t of Object.values(teile)) t.zeige(s, dt, haelt); },
+    zeige(s, dt, haelt) {
+      const k = koennen(s);
+      teile.erz.zeige(s, dt); teile.kohle.zeige(s, dt);
+      teile.ofen.zeige(s.ofen, k, dt);
+      teile.walzwerk.zeige(s.walzwerk, k, dt, { selbst: hatBaute(s, 'walzmotor'), arbeit: s.arbeit, haelt });
+    },
   };
 }

@@ -1,9 +1,9 @@
 // Wo geht etwas hinein, wo kommt etwas heraus? Für die Pfeile am Boden, sobald man ein Band zieht oder etwas hinstellt.
 // Hinein geht es nur an den Eingängen. Haufen und Formen kann man von jeder Seite leeren, dort ist der Pfeil ein Vorschlag.
 
+import { STATIONEN } from '../daten/baustelle.js';
 import { darfBand, darfRinne } from './ausbau.js';
-import { GIBT, alleStationen, alsStation, armSchonDa, quellenBei, zelleFrei } from './bauen.js';
-import { anlage } from './anlagen.js';
+import { GIBT, alleStationen, alleVon, alsStation, armSchonDa, quellenBei, zelleFrei } from './bauen.js';
 import { amOfen } from './rinne.js';
 import { NIMMT, armBei, armZuviel, artenBeimZiehen, bandZelle, wegeVonArm } from './transport.js';
 
@@ -29,16 +29,16 @@ const heraus = (p, text) => ({ x: p.x, z: p.z, dx: p.dx, dz: p.dz, rein: false, 
 // Die Tafeln am Boden, die immer da sind, sobald man Bänder ziehen darf: { x, z, dx, dz (wohin der Pfeil zeigt), rein }
 export function tafeln(s) {
   if (!darfBand(s)) return [];
-  const rinne = darfRinne(s) && !s.baender.some((b) => b.rinne && amOfen(s, b));
+  const schon = new Set(s.baender.map((b) => b.rinne && amOfen(s, b)?.schluessel)), rinne = (st) => st.art === 'ofen' && darfRinne(s) && !schon.has(st.schluessel);
   return alleStationen(s).filter((st) => st.rein && st.art !== 'sammel').flatMap((st) => [
     ...eingaengeVon(st).filter((p) => zelleFrei(s, p.x, p.z)).map((p) => hinein(p, NIMMT[st.art])),
-    ...((GIBT[st.art] || (rinne && st.art === 'ofen')) && st.raus.length ? [ausgangVon(st)].filter((p) => zelleFrei(s, p.x, p.z)).map((p) => heraus(p, '')) : []),
+    ...((GIBT[st.art] || rinne(st)) && st.raus.length ? [ausgangVon(st)].filter((p) => zelleFrei(s, p.x, p.z)).map((p) => heraus(p, '')) : []),
   ]);
 }
 
 // Liste von { x, z, dx, dz (wohin der Pfeil zeigt), rein, text }. ort: wo die Anlage gerade landen würde, die man umstellt
 export function anschluesse(s, ort = null) {
-  if (s.bau?.baute.anlage) {
+  if (s.bau && STATIONEN[s.bau.baute.art]) { // eine Anlage, oder ein weiterer Ofen oder ein weiteres Walzwerk
     if (!ort) return [];
     const st = alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh });
     return [...eingaengeVon(st).map((p) => hinein(p, NIMMT[st.art])), ...(st.raus.length ? [heraus(ausgangVon(st), GIBT[st.art] ? `${waren([GIBT[st.art]])} heraus` : 'Hier arbeitest du')] : [])];
@@ -67,8 +67,8 @@ export function anschluesse(s, ort = null) {
   if (s.bau) { if (s.bau.baute.art === 'greifarm') ausgaenge(); eingaenge(Object.keys(NAME)); return aus; }
   if (s.bandbau.rinne) {
     // Vorn am Ofen beginnt die Gießrinne
-    const a = !s.bandbau.von && anlage(s, 'ofen').rinne.find(({ zelle: [x, z] }) => frei({ x, z }));
-    return a ? [heraus({ x: a.zelle[0], z: a.zelle[1], dx: a.n[0], dz: a.n[1] }, 'Rinne hier anfangen')] : [];
+    const an = s.bandbau.von ? [] : alleVon(s, 'ofen').map((st) => st.rinne.find(({ zelle: [x, z] }) => frei({ x, z }))).filter(Boolean);
+    return an.map((a) => heraus({ x: a.zelle[0], z: a.zelle[1], dx: a.n[0], dz: a.n[1] }, 'Rinne hier anfangen'));
   }
   if (!s.bandbau.von) {
     // Ein Greifarm ohne Band: Genau dort geht es los

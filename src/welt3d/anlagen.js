@@ -45,6 +45,15 @@ function loseSteine([innen, aussen, n, farben, gross], saat) {
   }));
 }
 
+// Der Boden unter einer Anlage oder einem gekauften Ofen oder Walzwerk. Gleiche teilen sich ihr Bild
+const boeden = {};
+export function bodenUnter(id) {
+  if (!BODEN[id]) return [];
+  const saat = 60 + 2 * Object.keys(BODEN).indexOf(id);
+  boeden[id] ??= [bodenFleck(BODEN[id], saat), ...(BODEN[id].steine ? [loseSteine(BODEN[id].steine, saat + 1)] : [])];
+  return boeden[id].map((o) => o.clone());
+}
+
 // Bohlenwege: vor dem Ofen entlang zum Walzwerk, von dort zum Turm, dazu ein Stück vor jedem Stand.
 // Nur zum Ansehen: Man läuft und baut darauf wie auf Sand. Liegt ein Förderband (ohneWeg), bleiben nur die Stücke vor den Ständen
 const BOHLEN = ['#a08058', '#8f6f4c', '#ab8c64', '#99784f'];
@@ -75,8 +84,7 @@ function bohlen(alle, ohneWeg, g) {
 // gruppen: das Modell jeder Anlage, vorn ist +z
 export function baueAnlagen(gruppen) {
   const gruppe = new THREE.Group();
-  let saat = 60;
-  for (const [id, b] of Object.entries(BODEN)) { gruppen[id].add(bodenFleck(b, saat++)); if (b.steine) gruppen[id].add(loseSteine(b.steine, saat++)); }
+  for (const id of Object.keys(BODEN)) gruppen[id].add(...bodenUnter(id));
   const kiste = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.3, depthWrite: false }));
   const kanten = new THREE.LineSegments(new THREE.EdgesGeometry(kiste.geometry), new THREE.LineBasicMaterial());
   kiste.add(kanten);

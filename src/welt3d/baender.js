@@ -3,7 +3,6 @@
 
 import * as THREE from 'three';
 import { BAND, GREIFARM } from '../daten/werte.js';
-import { anlage } from '../regeln/anlagen.js';
 import { koennen } from '../regeln/ausbau.js';
 import { anschlussVon, rinneVon } from '../regeln/transport.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
@@ -184,7 +183,7 @@ export function baueBaender(waren) {
   // Eine Rinne ist auch zu sehen, wenn sie nicht am Ofen anfängt. Dann fließt nur nichts
   function legeRinne(s, b) {
     const { am, vor, formen, kinder } = rinneVon(s, b), eins = b.zellen.length === 1, [x, z] = b.zellen[0], woher = vor?.rinne.band.zellen[vor.i];
-    const n = am?.n ?? (woher && [(x - woher[0]) / Z, (z - woher[1]) / Z]) ?? (eins ? [-1, 0] : [b.zellen[1][0] > x ? 1 : b.zellen[1][0] < x ? -1 : 0, b.zellen[1][1] > z ? 1 : b.zellen[1][1] < z ? -1 : 0]);
+    const n = am?.raus[0].n ?? (woher && [(x - woher[0]) / Z, (z - woher[1]) / Z]) ?? (eins ? [-1, 0] : [b.zellen[1][0] > x ? 1 : b.zellen[1][0] < x ? -1 : 0, b.zellen[1][1] > z ? 1 : b.zellen[1][1] < z ? -1 : 0]);
     const zellen = [[x - n[0] * Z, z - n[1] * Z], ...b.zellen];
     bahn.set(b, { zellen, ab: 1, mehr: 0, steigt: null, am, vor, kinder });
     b.zellen.forEach((c, k) => {
@@ -199,11 +198,11 @@ export function baueBaender(waren) {
       stuecke[eck > 1e-6 ? 'rinneVorn' : eck < -1e-6 ? 'rinneHinten' : danach ? 'rinne' : 'rinneEnde'].setze(c[0], 0, c[1], winkel(dx, dz));
     });
     for (const f of formen) stuecke.ablauf.setze(b.zellen[f.i][0], 0, b.zellen[f.i][1], winkel(...f.n));
-    if (am) { const m = beckenOrt(s); stuecke.trichter.setze(m.x, 0, m.z, m.w); }
+    if (am) { const m = beckenOrt(am); stuecke.trichter.setze(m.x, 0, m.z, m.w); }
   }
   // Das Becken liegt mittig zwischen Ofen und den ersten Stücken, für beide Rinnen gemeinsam
-  function beckenOrt(s) {
-    const o = anlage(s, 'ofen'), [{ ort, n }] = o.raus;
+  function beckenOrt(ofen) {
+    const [{ ort, n }] = ofen.raus;
     return { x: ort[0] + n[0] * 0.37, z: ort[1] + n[1] * 0.37, w: winkel(...n) };
   }
 
@@ -215,7 +214,7 @@ export function baueBaender(waren) {
       zeit = (zeit + dt * koennen(s).band) % 1;
       const weiter = zeit;
       faden.beginne(); becken.beginne();
-      let laeuftAus = false;
+      const laeuftAus = new Set();
       pfeile.beginne();
       for (const f of Object.values(fracht)) f.beginne();
       for (const b of s.baender) {
@@ -225,9 +224,9 @@ export function baueBaender(waren) {
         const von = vor?.rinne.band.ware.length ? -1 : Math.max(vor ? -1 : 0, Math.floor(b.ware.at(-1).ort)), bis = Math.min(b.zellen.length - 1, Math.max(abzweig, Math.round(b.ware[0].ort)));
         for (let i = von; i < bis; i++) { const l = lageAuf(zellen, ab + i + 0.5), [c, d] = [zellen[ab + i], zellen[ab + i + 1]]; faden.setze(l.x, RINNE_HOCH - 0.005, l.z, winkel(d[0] - c[0], d[1] - c[1])); }
         for (const w of b.ware) { const l = lageAuf(zellen, ab + w.ort); fracht.eisen.setze(l.x, RINNE_HOCH, l.z, l.w); }
-        laeuftAus ||= !!am && b.ware.at(-1).ort < 0.6;
+        if (am && b.ware.at(-1).ort < 0.6) laeuftAus.add(am);
       }
-      if (laeuftAus) { const m = beckenOrt(s); becken.setze(m.x, RINNE_HOCH - 0.003, m.z, m.w); }
+      for (const ofen of laeuftAus) { const m = beckenOrt(ofen); becken.setze(m.x, RINNE_HOCH - 0.003, m.z, m.w); }
       faden.fertig(); becken.fertig();
       for (const b of s.baender) {
         if (b.rinne) continue;
