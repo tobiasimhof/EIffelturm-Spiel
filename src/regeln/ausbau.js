@@ -2,6 +2,7 @@
 
 import { ANFANG } from '../daten/werte.js';
 import { ANGEBOT, WARE } from '../daten/angebot.js';
+import { zweiterOffen } from './turmbau.js';
 
 const hatGekauft = (s, id) => s.gekauft.includes(id);
 
@@ -35,11 +36,13 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 // So viele Stück darf man zurzeit haben
 export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.hoechstens;
 
+// Automatisieren darf man noch nicht, oder es gibt noch keine Arbeiter
+export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || (w.arbeiter && !zweiterOffen(s)) || false;
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
   if (w.hoechstens) { if (stueckzahl(s, w) >= grenzeVon(s, w)) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
   else if (hatGekauft(s, w.id)) return 'gekauft';
-  if (w.spaeter && !s.automatik) return 'gesperrt';
+  if (zuFrueh(s, w)) return 'gesperrt';
   if (w.braucht?.some((id) => !hatGekauft(s, id))) return 'gesperrt';
   return s.geld >= preisVon(s, w) ? 'kaufbar' : 'teuer';
 }

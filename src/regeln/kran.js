@@ -9,6 +9,7 @@ import { ANGEBOT } from '../daten/angebot.js';
 import { pfeilerBei } from '../daten/baustelle.js';
 import { GERUEST, darueber, stufeVon } from '../daten/geruest.js';
 import { KRAN } from '../daten/werte.js';
+import { tempoAn } from './arbeiter.js';
 import { obenFrei } from './aufhaengen.js';
 import { koennen } from './ausbau.js';
 import { alsStation, bauText, rette } from './bauen.js';
@@ -134,7 +135,7 @@ export function laufeKraene(s, dt) {
     if (b.hub) {
       let ziel = nach.find((x) => x.id === b.hub.nach);
       if (!von || !ziel) { leereHaken(s, b); continue; } // unterwegs umgebaut
-      b.hub.t += dt;
+      b.hub.t += dt * tempoAn(s, `baute-${b.id}`);
       if (b.hub.t < dauer(zeiten(s, b, von, ziel, b.hub.zurueck))) continue;
       if (b.hub.zurueck) { b.hub = null; continue; }
       const m = Math.min(b.menge, platzIn(s, ziel));

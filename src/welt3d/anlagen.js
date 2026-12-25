@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { STATIONEN, VOR_DEM_TURM, gedreht } from '../daten/baustelle.js';
-import { anlagen, unterTurm } from '../regeln/anlagen.js';
+import { anlagen, gibtEs, unterTurm } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
 import { alsStation } from '../regeln/bauen.js';
 import { bauplatz } from '../regeln/turmbau.js';
@@ -68,7 +68,7 @@ function bohlen(alle, ohneWeg, g) {
     if (Math.abs(sz - oz) > 0.8) reihe(ab, oz + Math.sign(sz - oz) * 0.5, ab, sz, 0.8);
     if (Math.abs(sx - ab) > 0.8) reihe(ab, sz, sx, sz, 0.8);
   }
-  for (const st of [alle.werkzeuge, alle.upgrades]) { const [x, zz] = vor(st, 0.67), [dx, dz] = gedreht(1.3, 0, st.dreh); reihe(x - dx, zz - dz, x + dx, zz + dz, 0.8); }
+  for (const st of [alle.werkzeuge, alle.upgrades, alle.arbeiter, alle.schule].filter(Boolean)) { const [x, zz] = vor(st, 0.67), [dx, dz] = gedreht(1.3, 0, st.dreh); reihe(x - dx, zz - dz, x + dx, zz + dz, 0.8); }
   return modell(teile);
 }
 
@@ -82,19 +82,21 @@ export function baueAnlagen(gruppen) {
   kiste.add(kanten);
   kiste.renderOrder = 4;
   gruppe.add(kiste);
-  let belegt = null, weg = null, gebaut = false; // gebaut: Es liegt schon ein Förderband oder eine Gießrinne
+  let belegt = null, weg = null, gebaut = false, viele = 0; // gebaut: Es liegt schon ein Förderband oder eine Gießrinne
   return {
     gruppe,
     // ort: wohin die Anlage kommt, die man gerade umstellt
     zeige(s, ort) {
-      const alle = anlagen(s), nimmt = ort && s.bau?.baute.anlage;
-      if (belegt !== s.anlagen || gebaut !== (s.baender.length > 0)) {
-        belegt = s.anlagen; gebaut = s.baender.length > 0;
+      const alle = Object.fromEntries(Object.entries(anlagen(s)).filter(([, st]) => gibtEs(s, st))), zahl = Object.keys(alle).length, nimmt = ort && s.bau?.baute.anlage;
+      if (belegt !== s.anlagen || gebaut !== (s.baender.length > 0) || viele !== zahl) {
+        belegt = s.anlagen; viele = zahl; gebaut = s.baender.length > 0;
         if (weg) { gruppe.remove(weg); weg.geometry.dispose(); }
         gruppe.add(weg = bohlen(alle, gebaut, bauplatz(s)));
         weg.name = 'bohlen';
       }
       for (const id of Object.keys(STATIONEN)) {
+        gruppen[id].visible = !!alle[id];
+        if (!alle[id]) continue; // gibt es erst später
         const { x, z, dreh } = id === nimmt ? { ...ort, dreh: s.bau.dreh } : alle[id];
         gruppen[id].position.set(x, 0, z);
         gruppen[id].rotation.y = dreh * Math.PI / 2;

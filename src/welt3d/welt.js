@@ -12,6 +12,7 @@ import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
+import { baueArbeiter, baueSchule } from './arbeiter.js';
 import { baueTrainingspark } from './park.js';
 import { baueBaender } from './baender.js';
 import { baueWegweiser } from './wegweiser.js';
@@ -23,13 +24,14 @@ import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
 import { stelleFein } from './stoffe.js';
-import { rolle, kasten, verschmelze } from './formen.js';
+import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
 export const MODELLE = {
   figur: 'mini-characters/character-worker',
   haendler: 'mini-characters/character-male-b',
   ingenieurin: 'mini-characters/character-female-d',
+  werber: 'mini-characters/character-male-d',
   tree_oak: 'nature-kit/tree_oak',
   tree_default: 'nature-kit/tree_default',
   tree_fat: 'nature-kit/tree_fat',
@@ -87,10 +89,11 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const stationen = baueStationen(traegerGeo);
   const waren = baueWaren(traegerGeo);
   const baender = baueBaender(waren), wegweiser = baueWegweiser();
-  const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
+  const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin, arbeiter: geladen.werber });
+  const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest();
-  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen };
+  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
@@ -99,7 +102,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, turm.gruppe, geruest.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, turm.gruppe, geruest.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -172,6 +175,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
+      if (e.typ === 'eingeteilt') effekte.staubBei(punkt.copy(e.ort), 8);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' || e.typ === 'gegossen' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
@@ -193,10 +197,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       wegweiser.zeige(s, dt, kamera, ort);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       park.zeige(s, dt);
+      schule.zeige(s);
+      arbeiter.zeige(s, dt, { pusten: (p, blick) => effekte.hauchBei(p, blick) });
       geruest.zeige(s, dt);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
-        gelandet: (p) => { effekte.funkenBei(p, 18, 0.9); gelandet(p); },
+        gelandet: (p, von) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von); },
         geschafft: (orte) => {
           for (const p of orte) effekte.schnipselBei(p, 13);
           // Auch direkt vor einem

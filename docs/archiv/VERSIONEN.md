@@ -4,15 +4,28 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.21.0 sind fertig. v0.22.0 und v0.23.0 haben das OK und entstehen direkt danach.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
+**Stand: v0.8.0 bis v0.22.0 sind fertig. v0.23.0 hat das OK und entsteht direkt danach.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
 
-1. **v0.22.0 – Arbeiter:** Ein dritter Händler bietet kleine Arbeiter an, die man in Maschinen einsetzt. Sie ersetzen die Tempo-Upgrades. Dazu die Ausbildung und Monteure, die selbst Träger einsetzen.
-2. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
-3. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
-
-**Gemessen für den Plan** (nachgebaute Fabrik, Träger je Minute): heute mit allen Tempo-Upgrades 55, ohne sie 30. Mit Arbeitern an allen Maschinen und 20 % mehr Tempo 35, mit 50 % 43, mit 100 % 55, mit 200 % 72. Der erste Pfeiler dauert ohne die Upgrades für den Bot 137 statt 135 Minuten. Ein langes Förderband bringt dieselbe Menge, nur später.
+1. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
+2. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.22.0 – Arbeiter und Ausbildung (25.12.2026)
+
+**Plan (Entscheidungen Nr. 169 bis 175):** Am Ende des ersten Pfeilers läuft die Fabrik allein. Mit dem zweiten braucht man mehr Eisen, und dafür kommen Arbeiter. Sie ersetzen die Upgrades, die Maschinen schneller machen. Jede Maschine braucht ihren eigenen, man setzt sie selbst ein und sieht sie arbeiten.
+
+**Was** ([Bild](entwuerfe/v0.22.0-arbeiter.jpg))
+- **Dritter Stand** mit drei Leuten im Angebot, alle 3 Minuten neu. Vier Seltenheiten, erkennbar an der Helmfarbe, jeder mit französischem Namen.
+- **Sechs Berufe:** Schmelzer, Kühler, Walzer, Greifarmführer, Kranführer und Monteur. Man trägt sie in den Händen und setzt sie mit E in ihre Maschine. Dort kurbeln, schüren, pusten und schalten sie.
+- **Ausbildung** neben dem Stand: Ambosse und eine Bank für Ersatzleute. Fünf Stufen, kostet nur Zeit. Zweiter und dritter Lehrplatz im Techbaum auf der neuen Seite „Arbeiter“.
+- **Monteure** holen Träger aus ihrer Sammelstation, laufen über Treppe und Stege und setzen sie selbst ein.
+- **Fenster „Meine Mannschaft“** mit allen Leuten nach Berufen. Schaut man einen Arbeiter an und drückt E, öffnet sich gleich seine Karte.
+- **Weggefallen:** Heißer Wind, Winderhitzer, Geölte Walzen, Lange Kurbel, Feuchter Sand, Kühlwasser, Flinke Greifarme, Dampfgreifer. Die Dampfwinde hebt weiter 20 Träger, aber nicht mehr schneller. Wer etwas davon hatte, bekommt das Geld zurück.
+
+**Gemessen:** Fabrik aus dem Bot-Spielstand 30 Träger je Minute ohne Arbeiter, 35 mit Standard-Leuten an allen 20 Plätzen, 54 voll ausgebildet, 73 mit mythischen. Der erste Pfeiler steht für den Bot nach 2,0 Stunden. 20 Arbeiter kosten rund 26.000 Dreiecke, etwa ein Zehntel mehr als ohne sie. Nur ihr Rumpf wirft Schatten, das spart wieder etwas. Auf dem Tablet kann Claude nicht messen.
+
+**Geprüft:** 118 Regel-Tests, neu `arbeiter` (Angebot, Einsetzen, Tauschen, Ausbilden, Monteure, Speichern, Rückzahlung). 14 Browser-Läufe, neu `arbeiter` mit Tastatur, Maus und Stift. Bilder von allen Berufen, Fenstern und Händen angesehen. Der Test-Bot spart jetzt erst für die ganze Gießrinne und springt am Steg neben einem Kran hinunter statt dagegen.
 
 ## v0.21.0 – Der zweite Pfeiler (25.12.2026)
 

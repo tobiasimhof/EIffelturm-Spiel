@@ -11,7 +11,8 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `bauten.js`: Formen, Greifarme, Maschinen und der Umriss beim Hinstellen
 - `baender.js`: Förderbänder mit Rampen, was darauf fährt, die Vorschau beim Ziehen und der Greifarm
 - `wegweiser.js`: Pfeile, Tafeln und Schilder: Eingang, Ausgang und was einem Band noch fehlt
-- `haendler.js`: die beiden Stände
+- `haendler.js`: die drei Stände
+- `arbeiter.js`: die kleinen Arbeiter mit ihren Bewegungen, die Ausbildung mit Ambossen und Bank
 - `park.js`: der Trainingspark mit Hanteln
 - `geraete.js`: Laufband und Sprungglocke
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt

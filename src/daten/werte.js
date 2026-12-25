@@ -28,6 +28,7 @@ export const ANFANG = {
   hebt: 2, // über so viele Ebenen hebt ein Kran
   last: 10, // so viele Träger hebt er auf einmal
   winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
+  lehre: 1, // so viele Arbeiter lernen gleichzeitig
 };
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
@@ -76,7 +77,7 @@ export const BAND = {
   preis: 1, // Geld je Bandstück, bezahlt beim Ziehen. Beim Aufheben gibt es alles zurück.
 };
 export const GREIFARM = {
-  weit: 1.3, // Radius: So weit reicht er rundum, zum Nehmen und zum Ablegen. Er wächst nicht, Verbesserungen machen ihn schneller
+  weit: 1.3, // Radius: So weit reicht er rundum, zum Nehmen und zum Ablegen. Er wächst nicht, ein Arbeiter macht ihn schneller
 };
 // Gießrinnen verlegt man genauso wie Förderbänder
 export const RINNE = {

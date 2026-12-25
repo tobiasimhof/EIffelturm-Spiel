@@ -1,7 +1,7 @@
 // Alles, was es bei den Händlern gibt.
 //
 // braucht: was man vorher haben muss. wirkt: welche Werte aus werte.js (ANFANG) sich ändern.
-// spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js).
+// spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt.
 // bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
 // Mit „hoechstens“ kann man etwas mehrmals kaufen, „anfangs“ ist die Grenze vor dem Automatisieren.
 // Der Preis steht dann als Liste da, oder jedes weitere Stück kostet „teurer“ mehr.
@@ -9,14 +9,16 @@
 
 export const HAENDLER = {
   werkzeuge: { name: 'Werkzeuge und Maschinen', gruss: 'Gutes Werkzeug spart dir Kraft.' },
+  arbeiter: { name: 'Arbeiter', gruss: 'Gute Leute machen jede Maschine schneller.' },
   upgrades: { name: 'Upgrades', gruss: 'Such dir aus, was zu dir passt.' },
 };
 
 // Der Techbaum: Seiten mit ihren Spalten
 export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
-  fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', tempo: 'Walze', maschinen: 'Maschinen', transport: 'Transport' } },
+  fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', maschinen: 'Maschinen', transport: 'Transport' } },
   turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran' } },
+  leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung' } },
 };
 
 // Der Weg vom Erz zum Turm. Die Erklärung zeigt, wo ein Kauf hilft.
@@ -27,17 +29,13 @@ export const WERTE = {
   schlaege: ['Schläge für 1 kg', ''],
   hol: ['Erz oder Kohle je Gang', 'kg'],
   ofen: ['Blöcke je Schmelze', ''],
-  schmelzen: ['Eine Schmelze', 's'],
   lager: ['Vorrat je Sorte im Ofen', 'kg'],
   walze: ['Blöcke auf einmal walzen', ''],
-  abkuehlen: ['Abkühlen in der Form', 's'],
-  walzen: ['Einmal durch die Walze', 's'],
-  arm: ['Einmal umladen', 's'],
   platz: ['Träger je Sammelstation', ''],
   band: ['Bandstücke je Sekunde', ''],
   hebt: ['Ebenen nach oben', ''],
   last: ['Träger auf einmal heben', ''],
-  winde: ['Meter je Sekunde hinauf', ''],
+  lehre: ['Lehrplätze', ''],
 };
 
 export const ANGEBOT = [
@@ -90,32 +88,16 @@ export const ANGEBOT = [
     text: 'Ein höherer Kasten auf dem Ofen. Greifarme und Bänder füllen ihn weiter auf, bis 30 kg Erz und 30 kg Kohle darin liegen.', tipp: 'Läuft der Ofen trotzdem leer, kommt zu wenig an: Stell einen zweiten Greifarm an den Haufen.', neu: 'Der Ofen fasst 30 kg Erz und 30 kg Kohle' },
   { id: 'lager-2', bei: 'upgrades', spalte: 'hitze', name: 'Vorratsbunker', preis: 110, spaeter: true, braucht: ['lager-1'], wirkt: { lager: 100 }, hilft: ['holen', 'schmelzen'],
     text: 'Ein großer Bunker mit Eisenbändern. 100 kg von jeder Sorte reichen für 100 Träger.', neu: 'Der Ofen fasst 100 kg Erz und 100 kg Kohle' },
-  { id: 'wind-1', bei: 'upgrades', spalte: 'hitze', name: 'Heißer Wind', preis: 90, spaeter: true, wirkt: { schmelzen: 4 }, hilft: ['schmelzen'],
-    text: 'Vorgewärmte Luft macht das Feuer heißer. Jede Schmelze ist schneller fertig.', neu: 'Schmelzen dauert nur noch 4 Sekunden' },
-  { id: 'wind-2', bei: 'upgrades', spalte: 'hitze', name: 'Winderhitzer', preis: 170, spaeter: true, braucht: ['wind-1'], wirkt: { schmelzen: 3 }, hilft: ['schmelzen'],
-    text: 'Ein Kessel, der den Wind glühend heiß macht. Schneller schmilzt es nirgends in Paris.', neu: 'Schmelzen dauert nur noch 3 Sekunden' },
   { id: 'rinne', bei: 'upgrades', spalte: 'giessen', name: 'Gießrinne', preis: 70, spaeter: true, braucht: ['transport-1'], hilft: ['giessen'],
     text: 'Das flüssige Eisen läuft von allein in die Formen. Leg sie mit Taste B vom Ofen dicht an den Formen vorbei. Von jedem Stück kannst du abzweigen, so läuft sie in mehrere Richtungen. Jedes Stück kostet 2 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Zum Abzweigen klickst du beim Legen auf eine Stelle der Rinne und führst sie von dort weiter.', neu: 'Taste B: Wähle Gießrinne und fang vorn am Ofen an' },
   { id: 'ofen-6', bei: 'upgrades', spalte: 'giessen', name: 'Hochofen', preis: 220, spaeter: true, braucht: ['rinne', 'ofen-5'], wirkt: { ofen: 8 }, hilft: ['schmelzen', 'giessen'],
     text: 'Acht Blöcke in einer Schmelze. Das schafft nur die Gießrinne weg, in die Kelle passt nicht mehr als bisher.', tipp: 'Lohnt sich ab acht Formen an der Rinne.', neu: 'Schmilzt 8 Blöcke auf einmal' },
-  { id: 'kuehl-1', bei: 'upgrades', spalte: 'giessen', name: 'Feuchter Sand', preis: 55, spaeter: true, wirkt: { abkuehlen: 4 }, hilft: ['abkuehlen'],
-    text: 'Feuchter Sand zieht die Hitze schneller heraus. Das gilt für alle deine Formen.', neu: 'Abkühlen dauert nur noch 4 Sekunden' },
-  { id: 'kuehl-2', bei: 'upgrades', spalte: 'giessen', name: 'Kühlwasser', preis: 95, spaeter: true, braucht: ['kuehl-1'], wirkt: { abkuehlen: 3 }, hilft: ['abkuehlen'],
-    text: 'Wasser aus der Seine kühlt alle deine Formen.', neu: 'Abkühlen dauert nur noch 3 Sekunden' },
-  { id: 'tempo-1', bei: 'upgrades', spalte: 'tempo', name: 'Geölte Walzen', preis: 45, spaeter: true, wirkt: { walzen: 3 }, hilft: ['walzen'],
-    text: 'Die Walzen laufen leichter, und du musst kürzer halten.', neu: 'Walzen dauert nur noch 3 Sekunden' },
-  { id: 'tempo-2', bei: 'upgrades', spalte: 'tempo', name: 'Lange Kurbel', preis: 80, spaeter: true, braucht: ['tempo-1'], wirkt: { walzen: 2 }, hilft: ['walzen'],
-    text: 'Mehr Hebel, weniger Mühe: Das Walzen geht noch schneller, später auch mit dem Walzmotor.', neu: 'Walzen dauert nur noch 2 Sekunden' },
   { id: 'plan-ruehren', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Rührmaschine', preis: 60, spaeter: true, hilft: ['schmelzen'],
     text: 'Der Bauplan für eine Maschine, die den Ofen von allein startet. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'plan-walzen', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Walzmotor', preis: 80, spaeter: true, braucht: ['plan-ruehren'], hilft: ['walzen'],
     text: 'Der Bauplan für eine Maschine, die ohne dich walzt. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },
   { id: 'transport-1', bei: 'upgrades', spalte: 'transport', name: 'Förderband', preis: 30, spaeter: true, hilft: ['holen', 'tragen'],
     text: 'Was auf dem Band liegt, fährt von allein zur nächsten Station. Du legst es mit Taste B, Stück für Stück oder in einem Zug. Am Ofen und am Walzwerk dockt es von selbst an. Jedes Stück kostet 1 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Damit etwas auf das Band kommt, brauchst du am Anfang einen Greifarm.', neu: 'Band ziehen mit Taste B. Greifarme und Sammelstationen gibt es jetzt beim Händler für Werkzeuge' },
-  { id: 'transport-2', bei: 'upgrades', spalte: 'transport', name: 'Flinke Greifarme', preis: 80, spaeter: true, braucht: ['transport-1'], wirkt: { arm: 1 }, hilft: ['holen', 'tragen'],
-    text: 'Alle deine Greifarme arbeiten doppelt so schnell.', neu: 'Alle Greifarme sind doppelt so schnell' },
-  { id: 'transport-3', bei: 'upgrades', spalte: 'transport', name: 'Dampfgreifer', preis: 140, spaeter: true, braucht: ['transport-2'], wirkt: { arm: 0.5 }, hilft: ['holen', 'tragen'],
-    text: 'Dampf treibt jetzt alle deine Greifarme an. Sie sind noch einmal doppelt so schnell, so schafft einer auch viele Formen.', neu: 'Alle Greifarme sind noch einmal doppelt so schnell' },
   { id: 'band-1', bei: 'upgrades', spalte: 'transport', name: 'Flotte Bänder', preis: 100, spaeter: true, braucht: ['transport-1'], wirkt: { band: 4 }, hilft: ['holen', 'tragen'],
     text: 'Alle deine Förderbänder fahren fast doppelt so schnell. So passt auch mehr darüber.', neu: 'Alle Förderbänder fahren schneller' },
   { id: 'platz-1', bei: 'upgrades', spalte: 'sammeln', name: 'Höhere Rungen', preis: 60, spaeter: true, braucht: ['transport-1'], wirkt: { platz: 25 }, hilft: ['tragen'],
@@ -130,8 +112,15 @@ export const ANGEBOT = [
     text: 'Der Mast wächst, sobald weiter oben eine Sammelstation hängt. Das gilt für alle deine Kräne.', neu: 'Kräne heben 3 Ebenen hoch' },
   { id: 'kran-3', bei: 'upgrades', spalte: 'kran', name: 'Riesenmast', preis: 140, spaeter: true, braucht: ['kran-2'], wirkt: { hebt: 4 }, hilft: ['tragen'],
     text: 'Noch höher trägt ein Mast sich nicht. Für die obersten Ebenen hängst du einen zweiten Kran an den Steg, der dort weiterhebt.', neu: 'Kräne heben 4 Ebenen hoch' },
-  { id: 'winde', bei: 'upgrades', spalte: 'kran', name: 'Dampfwinde', preis: 120, spaeter: true, braucht: ['plan-kran'], wirkt: { last: 20, winde: 1.8 }, hilft: ['tragen'],
-    text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel, und das schneller.', neu: 'Kräne heben 20 Träger auf einmal, und schneller' },
+  { id: 'winde', bei: 'upgrades', spalte: 'kran', name: 'Dampfwinde', preis: 120, spaeter: true, braucht: ['plan-kran'], wirkt: { last: 20 }, hilft: ['tragen'],
+    text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel auf einmal.', neu: 'Kräne heben 20 Träger auf einmal' },
+  { id: 'lehre-2', bei: 'upgrades', spalte: 'lehre', name: 'Zweiter Lehrplatz', preis: 250, arbeiter: true, wirkt: { lehre: 2 }, hilft: [],
+    text: 'Ein zweiter Amboss in der Ausbildung. So lernen zwei Arbeiter gleichzeitig.', neu: 'Zwei Arbeiter lernen gleichzeitig' },
+  { id: 'lehre-3', bei: 'upgrades', spalte: 'lehre', name: 'Dritter Lehrplatz', preis: 450, arbeiter: true, braucht: ['lehre-2'], wirkt: { lehre: 3 }, hilft: [],
+    text: 'Noch ein Amboss. Mehr passen nicht auf den Platz.', neu: 'Drei Arbeiter lernen gleichzeitig' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));
+
+// Diese Verbesserungen gab es bis v0.21.0. Seitdem machen Arbeiter die Maschinen schneller, und wer sie hatte, bekommt das Geld zurück
+export const WEGGEFALLEN = { 'wind-1': 90, 'wind-2': 170, 'kuehl-1': 55, 'kuehl-2': 95, 'tempo-1': 45, 'tempo-2': 80, 'transport-2': 80, 'transport-3': 140 };

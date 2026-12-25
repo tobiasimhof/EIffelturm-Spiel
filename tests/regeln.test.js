@@ -198,13 +198,15 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   const s = neuesSpiel();
   s.geld = 1e6;
   s.automatik = true;
+  assert.equal(lageVon(s, WARE['lehre-2']), 'gesperrt', 'Lehrplätze gibt es erst mit den Arbeitern');
+  s.platziert = JE_PFEILER;
   // Sammelstationen gibt es fast beliebig viele, eine genügt hier
   for (let r = 0; r < 60; r++) for (const w of ANGEBOT) if (w.id !== 'sammel' || !anzahl(s, 'sammel')) kaufe(s, w.id);
   for (const w of ANGEBOT) {
     assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)) || w.id === 'sammel', w.id);
     assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || Object.values(SEITEN).filter((x) => x.spalten[w.spalte]).length === 1), w.id);
     for (const k of Object.keys(w.wirkt ?? {})) assert.ok(k in ANFANG && WERTE[k], k);
-    assert.ok(w.text.length > 30 && w.hilft.length && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);
+    assert.ok(w.text.length > 30 && (w.hilft.length || w.arbeiter) && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);
   }
   for (const w of ANGEBOT) assert.ok(w.neu?.length > 10 || w.bringt, `${w.id} braucht eine Meldung nach dem Kauf`);
   stelleAllesAuf(s);
@@ -656,9 +658,9 @@ test('Bauen: zwischen Band und Rinne wechseln und beim Rinnenlegen neu ansetzen'
   assert.equal(bandAnfang(s, -3, 3)?.rinne ?? false, false, 'ein Band verlängert keine Rinne');
 });
 
-test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum und wird nur schneller', () => {
-  const lauf = (...ids) => {
-    const s = mitAllem('transport-1', ...ids);
+test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum, und ein Arbeiter macht ihn schneller', () => {
+  const lauf = (selten, stufe) => {
+    const s = mitAllem('transport-1');
     Object.assign(s, { geld: 60, warBeimHaendler: true });
     s.bauten = [2, 3, 4].map((z, i) => ({ id: 50 + i, art: 'form', x: -0.9, z, dreh: 0, zustand: 'fertig', rest: 0 }));
     s.figur.x = 8; s.umbau++;
@@ -667,6 +669,7 @@ test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum und w
     assert.equal(bauText(s, ort), 'Hier hinstellen (nimmt Blöcke aus 3 Formen)');
     assert.ok(stelleHin(s, ort));
     const arm = s.bauten.at(-1);
+    if (selten) s.arbeiter = [{ id: 90, beruf: 'greifarm', selten, stufe, name: 'Luc', platz: `baute-${arm.id}`, lernt: null, zurueck: null }];
     assert.ok(zieh(s, [1, 3], [1.1, -1.3]));
     assert.equal(hinweisAn({ ...s }, alsStation(arm)), 'Greifarm: lädt Blöcke aus 3 Formen um');
     const folge = [];
@@ -674,7 +677,7 @@ test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum und w
     for (; sek < 30 && s.bauten.some((f) => f.zustand === 'fertig'); sek += 0.05) { schritt(s, 0.05, null); s.bauten.forEach((f) => { if (f.art === 'form' && f.zustand === 'leer' && !folge.includes(f.id)) folge.push(f.id); }); assert.ok((arm.menge ?? 0) <= 1, 'immer nur ein Block'); }
     return { sek, folge: folge.length, s, arm };
   };
-  const erst = lauf(), flink = lauf('transport-2'), dampf = lauf('transport-2', 'transport-3');
+  const erst = lauf(), flink = lauf('standard', 5), dampf = lauf('mythisch', 5);
   assert.deepEqual([erst.folge, flink.folge, dampf.folge], [3, 3, 3]);
   assert.ok(flink.sek < erst.sek * 0.6 && dampf.sek < flink.sek * 0.75, `${erst.sek} → ${flink.sek} → ${dampf.sek}`);
   // Auch wenn die erste Form immer gleich wieder voll ist, kommen die anderen dran
@@ -688,10 +691,11 @@ test('Greifarm: reicht von Anfang an rundum, bedient mehrere Formen reihum und w
   assert.equal(bauText(s, zielOrt(s, 5, 3)), 'Hier gibt es nichts zu holen');
 });
 
-test('Mehr Nachschub: größeres Lager am Ofen, schnellere Greifer und flotte Bänder', () => {
+test('Mehr Nachschub: größeres Lager am Ofen, ein Arbeiter am Greifarm und flotte Bänder', () => {
   const lauf = (...ids) => {
     const s = mitArm(-5.6, 0.6);
     s.gekauft = [...s.gekauft, ...ids];
+    if (ids.length) s.arbeiter = [{ id: 90, beruf: 'greifarm', selten: 'mythisch', stufe: 5, name: 'Luc', platz: `baute-${s.bauten.find((b) => b.art === 'greifarm').id}`, lernt: null, zurueck: null }];
     assert.ok(zieh(s, [-5, 0.3], [-4.3, -1.3]));
     warte(s, 40);
     const da = s.ofen.erz + unterwegs(s).erz;
@@ -699,12 +703,12 @@ test('Mehr Nachschub: größeres Lager am Ofen, schnellere Greifer und flotte B�
     warte(s, 160);
     return { da, voll: s.ofen.erz + unterwegs(s).erz, s };
   };
-  const vorher = lauf(), nachher = lauf('lager-1', 'transport-2', 'transport-3', 'band-1');
+  const vorher = lauf(), nachher = lauf('lager-1', 'band-1');
   assert.deepEqual([vorher.voll, nachher.voll], [12, 30]);
   assert.ok(nachher.da >= 30 && vorher.da <= 12);
   assert.match(hinweisAn({ ...nachher.s, automatik: true, ofen: { ...nachher.s.ofen, schmilzt: 1, rest: 3 } }, S.ofen), /Vorrat: \d+ Erz, 0 Kohle \(Platz für je 30\)/);
   // Hält er gerade etwas und man stellt ihn um, ist es noch da. In älteren Spielständen können es zwei Stücke sein
-  const { s } = lauf('lager-1', 'transport-3'), arm = s.bauten.at(-1);
+  const { s } = lauf('lager-1'), arm = s.bauten.at(-1);
   s.ofen.erz = 0;
   for (let i = 0; i < 100 && !arm.hand; i++) schritt(s, 0.05, null);
   assert.equal(arm.menge, 1);
@@ -714,8 +718,9 @@ test('Mehr Nachschub: größeres Lager am Ofen, schnellere Greifer und flotte B�
   assert.equal(s.ofen.erz + unterwegs(s).erz, summe);
 });
 
-test('Hochofen: 8 Blöcke je Schmelze, die Kelle fasst weiter 5, heißer Wind macht ihn schneller', () => {
-  const s = mitAllem(...['ofen-2', 'ofen-3', 'ofen-4', 'ofen-5', 'ofen-6', 'wind-1', 'wind-2']);
+test('Hochofen: 8 Blöcke je Schmelze, die Kelle fasst weiter 5, ein Schmelzer macht ihn schneller', () => {
+  const s = mitAllem(...['ofen-2', 'ofen-3', 'ofen-4', 'ofen-5', 'ofen-6']);
+  s.arbeiter = [{ id: 90, beruf: 'ofen', selten: 'super', stufe: 2, name: 'Luc', platz: 'ofen', lernt: null, zurueck: null }]; // +70 %
   s.bauten.push(...Array.from({ length: 8 }, (_, i) => ({ id: 60 + i, art: 'form', x: 5 + (i % 2) * 2, z: 2 + (i >> 1), dreh: 0, zustand: 'leer', rest: 0 })));
   Object.assign(s.ofen, { erz: 9, kohle: 9 });
   mach(s, S.ofen, 'schmelzen');
@@ -729,6 +734,8 @@ test('Hochofen: 8 Blöcke je Schmelze, die Kelle fasst weiter 5, heißer Wind ma
 test('Umbauen: Jede Anlage lässt sich versetzen und drehen, ihr Inhalt und ihre Maschinen kommen mit', () => {
   const s = neuesSpiel();
   s.bauten = []; // Platz schaffen
+  assert.equal(hebeAnlageAuf(s, 'schule'), false, 'was es noch nicht gibt, kann man nicht umstellen');
+  s.platziert = JE_PFEILER;
   s.lager.push({ id: 8, art: 'ruehrmaschine' }, { id: 9, art: 'walzmotor' });
   for (const id of ['ofen', 'walzwerk']) { beginneBau(s); assert.ok(stelleHin(s, zielOrt(s, S[id].x, S[id].z))); }
   Object.assign(s.ofen, { erz: 3 }); Object.assign(s.walzwerk, { traeger: 1 });

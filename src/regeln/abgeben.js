@@ -4,6 +4,7 @@
 // Weggelegtes drängt sich nicht auf: Q stellt zuerst um, was man genau anschaut (umstellbar in main.js).
 
 import { ANGEBOT } from '../daten/angebot.js';
+import { verliertPlatz } from './arbeiter.js';
 import { koennen, preisVon, stueckzahl } from './ausbau.js';
 import { ausLager, leereGreifer, rette } from './bauen.js';
 
@@ -14,6 +15,7 @@ export const kannEinlagern = (s) => !!inDerHand(s) && (!!s.bau.alt || !s.bau.bau
 export function lagereEin(s) {
   if (!kannEinlagern(s)) return false;
   const { baute } = s.bau;
+  verliertPlatz(s, baute);
   for (const was of ['x', 'z', 'nr', 'ebene']) delete baute[was];
   s.lager.push(Object.assign(baute, { weg: true }));
   s.bau = null;
@@ -33,6 +35,7 @@ export function verkaufe(s) {
   const geld = erloes(s);
   if (geld === null) return false;
   const { baute } = s.bau;
+  verliertPlatz(s, baute);
   leereGreifer(s, baute);
   if (baute.art === 'form' && baute.zustand !== 'leer') rette(s, 'block');
   // Träger kommen in die anderen Sammelstationen. Was dort nicht hineinpasst, liegt wieder am Walzwerk

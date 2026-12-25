@@ -103,17 +103,17 @@ export function baueTurm(traegerGeo) {
   return {
     gruppe,
     get leuchtet() { return leuchtet > 0; },
-    // Ein Träger ist eingesetzt. kamera: Aus ihren Händen gleitet er los
+    // Ein Träger ist eingesetzt. kamera: Aus ihren Händen gleitet er los, oder aus denen eines Monteurs (e.von)
     ereignis(e, kamera) {
       if (e.typ === 'abschnitt') feier = e.abschnitt;
       if (e.typ !== 'platziert') return;
       const o = kamera && haende.find((x) => !x.visible);
       if (!o) { sitzt(e.teil); return; }
       o.visible = true;
-      fluege.push({ teil: e.teil, o, t: 0, p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) });
+      fluege.push({ teil: e.teil, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
     },
     // stelle: der Platz, auf den man gerade schaut. am: dorthin führt der Pfeil (beides Nummern oder null).
-    // gelandet(ort): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
+    // gelandet(ort, von): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
     zeige(s, dt, { stelle = null, am = null, gelandet, geschafft }) {
       zeit += dt;
       if (stand !== s || drin + fluege.length !== s.platziert) allesNeu(s);
@@ -124,7 +124,7 @@ export function baueTurm(traegerGeo) {
       }
       for (const f of fluege) {
         f.t += dt / 0.3;
-        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil)); continue; }
+        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil), f.von); continue; }
         const w = f.t * f.t * (3 - 2 * f.t);
         teilLage(TURMTEILE[f.teil], m).decompose(p, q, g);
         f.o.position.lerpVectors(f.p, p, w);

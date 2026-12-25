@@ -9,6 +9,7 @@ import { GERUEST } from '../daten/geruest.js';
 import { GELD } from '../daten/werte.js';
 
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
+export const pfeilerFertig = (s) => Math.floor(s.platziert / JE_PFEILER); // so viele stehen ganz
 // Steht der erste Pfeiler, ist der Zaun rechts weg, und man baut und läuft bis hinter den zweiten
 export const zweiterOffen = (s) => s.platziert >= JE_PFEILER;
 export const bauplatz = (s) => (zweiterOffen(s) ? GRENZE_ZWEI : GRENZE);
@@ -40,14 +41,14 @@ function lage(s) {
 export const offeneTeile = (s) => lage(s).offen;
 export const naechsteTeile = (s) => lage(s).dran; // Strang → Nummer des Teils
 
-// Ein Teil sitzt
-export function setzeEin(s, teil) {
+// Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }
+export function setzeEin(s, teil, von = null) {
   if (fertig(s) || istGesetzt(s, teil)) return false;
   const a = abschnittVon(s);
   s.gesetzt = [...gesetzte(s), teil];
   s.platziert += 1;
   s.geld += GELD.jeTraeger;
-  s.ereignisse.push({ typ: 'platziert', menge: 1, geld: GELD.jeTraeger, teil });
+  s.ereignisse.push({ typ: 'platziert', menge: 1, geld: GELD.jeTraeger, teil, von });
   if (s.platziert >= a.bis) {
     s.gesetzt = [];
     s.geld += a.praemie;

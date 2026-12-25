@@ -183,3 +183,5 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 177 | 25.12.2026 | Pfeiler, Arbeiter und Streik werden drei Versionen direkt hintereinander (v0.21.0 bis v0.23.0). Getestet wird, wenn alles drin ist. Die letzten zwei Pfeiler werden v0.24.0. | Jeder Teil lässt sich einzeln zurücknehmen. |
 | 178 | 25.12.2026 | Die Pfeiler werden nacheinander gebaut. Erst wenn die ersten 1.500 Träger sitzen, sind am zweiten Pfeiler Stellen frei. Er ist das Spiegelbild des ersten. | Es bleibt einfach: Man weiß immer, wo es weitergeht. Der echte Turm ist auch spiegelgleich. |
 | 179 | 25.12.2026 | Weit entfernte Pfeiler und Stege werden einfacher gezeichnet. | Zwei Pfeiler sollen das Tablet nicht mehr belasten als vorher einer. |
+| 180 | 25.12.2026 | Wo eine Form etwas zum Herausnehmen hat, geht das vor dem Ansehen des Kühlers. | Sonst öffnet man beim schnellen Arbeiten ständig aus Versehen das Fenster. |
+| 181 | 25.12.2026 | Die Dampfwinde bleibt, hebt aber nur noch mehr auf einmal. Schneller wird der Kran nur mit einem Kranführer. | Tempo kommt ab jetzt nur von Arbeitern, außer bei den Förderbändern (Nr. 169). |

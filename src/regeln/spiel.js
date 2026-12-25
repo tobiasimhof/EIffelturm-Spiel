@@ -7,7 +7,9 @@
 import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js';
 import { stufeVon } from '../daten/geruest.js';
-import { anlage, anlagen } from './anlagen.js';
+import { BERUFE } from '../daten/arbeiter.js';
+import { anlage, offeneAnlagen } from './anlagen.js';
+import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
 import { GIBT, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
@@ -17,12 +19,14 @@ import { ausgelernt, hoechstens, merkeZuSchwer, tragkraft, uebe, zeigtPark } fro
 import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
 import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
+import { laufeMonteure } from './monteur.js';
 import { fertig, setzeEin, zweiterOffen } from './turmbau.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
-// Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke
-export const FASSUNG = 17;
+// Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
+// mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
+export const FASSUNG = 18;
 
 export function neuesSpiel() {
   return {
@@ -41,7 +45,10 @@ export function neuesSpiel() {
     parkBis: null, // bis zu diesem Träger zeigt der Hinweis den Weg zum Trainingspark. null: noch nie gebraucht
     los: { erz: 0, kohle: 0 }, // so viel vom nächsten Kilo ist schon losgeschlagen (0 bis 1)
     pause: 0, // Sekunden bis zum nächsten Schlag
-    hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger', menge }
+    hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger' | 'arbeiter', menge }
+    arbeiter: [], // siehe arbeiter.js
+    markt: { rest: 0, leute: [] }, // wer sich gerade anwerben lässt, und wie viele Sekunden bis zu den Nächsten
+    kenntArbeiter: false, // war man schon einmal beim Werber? Bis dahin zeigt der Hinweis den Weg
     ofen: { erz: 0, kohle: 0, fluessig: 0, schmilzt: 0, rest: 0, dauer: 5 },
     walzwerk: { bloecke: 0, traeger: 0, lauf: 0 }, // lauf: Fortschritt des Walzmotors in Sekunden
     anlagen: {}, // welche Anlagen nicht mehr an ihrem Anfangsplatz stehen (anlagen.js)
@@ -90,6 +97,20 @@ const mehrere = (n, einer, viele) => (n > 1 ? `${n} ${viele}` : einer);
 // Jede Aktion: wann sie geht und was sie bewirkt. Mit „dauer“ muss man halten, sonst reicht ein Klick.
 // Mit „schlag“ zählt jeder Klick nur ein Stück weiter, mit „uebung“ kommt es auf den richtigen Moment an. An jeder Station gilt die erste Aktion, die gerade möglich ist.
 const AKTIONEN = [
+  ...Object.values(BERUFE).map(({ art }) => ({
+    id: 'einteilen', art,
+    text: (s, k, st) => { const a = passender(s, st), da = arbeiterAn(s, st.schluessel); return da ? `Tauschen: ${wer(a)} statt ${wer(da)}` : `${a.name} hier einsetzen`; },
+    geht: (s, st) => traegt(s, 'arbeiter') && !!passender(s, st),
+    tu: (s, st) => teileEin(s, st),
+  })),
+  { id: 'ansehen', art: 'arbeiter', text: (s, k, st) => `${arbeiterNr(s, st.wer).name} ansehen`, geht: () => true, tu: (s, st) => s.ereignisse.push({ typ: 'mannschaft', wer: st.wer }) },
+  {
+    id: 'ausbilden', art: 'schule', text: (s) => { const a = lernt(s); return `${a.name} ausbilden: ${lehrzeit(a) / 60} min bis Stufe ${a.stufe + 1}`; },
+    geht: (s) => traegt(s, 'arbeiter') && !!lernt(s),
+    tu: (s) => bildeAus(s, lernt(s).id),
+  },
+  { id: 'hinsetzen', art: 'schule', text: 'Auf die Bank setzen', geht: (s) => traegt(s, 'arbeiter'), tu: (s) => setzeAufBank(s) },
+  { id: 'mannschaft', art: 'schule', text: 'Meine Mannschaft ansehen', geht: (s) => !s.hand, tu: (s) => s.ereignisse.push({ typ: 'mannschaft', wer: null }) },
   ...['erz', 'kohle'].map((art) => ({
     id: `${art}-schlagen`, art, schlag: true, text: art === 'erz' ? 'Erz losschlagen' : 'Kohle losschlagen',
     geht: (s, st, k) => platzFuer(s, art, k.hol),
@@ -148,7 +169,7 @@ const AKTIONEN = [
     tu: (s) => { s.walzwerk.bloecke += s.hand.menge; s.hand = null; },
   },
   {
-    id: 'walzen', art: 'walzwerk', dauer: (k) => k.walzen,
+    id: 'walzen', art: 'walzwerk', dauer: (k, s) => k.walzen / tempoAn(s, 'walzwerk'),
     text: (s, k) => `${mehrere(walzbar(s, k), 'Block', 'Blöcke')} durch die Walze ziehen`,
     geht: (s, st, k) => !motor(s) && !s.hand && walzbar(s, k) > 0,
     tu: (s, st, k) => {
@@ -182,10 +203,13 @@ const AKTIONEN = [
   {
     id: 'sprechen', art: 'haendler', text: 'Ansehen, was es gibt',
     geht: () => true,
-    tu: (s, st) => { s.warBeimHaendler = true; s.ereignisse.push({ typ: 'haendler', haendler: st.haendler }); },
+    tu: (s, st) => { s.warBeimHaendler = true; if (st.haendler === 'arbeiter') s.kenntArbeiter = true; s.ereignisse.push({ typ: 'haendler', haendler: st.haendler }); },
   },
 ];
 
+// Wer von denen, die man trägt, könnte jetzt etwas lernen?
+const lernt = (s) => s.hand.wer.map((id) => arbeiterNr(s, id)).find((a) => a && !warumNichtLernen(s, a)) ?? null;
+const wer = (a) => `${a.name} (Stufe ${a.stufe})`;
 // So viele Blöcke gehen beim nächsten Zug durch, und so viele Träger kann man jetzt mitnehmen
 const walzbar = (s, k) => Math.min(tischFrei(s, k), s.walzwerk.bloecke);
 // Es liegen Blöcke bereit, aber die fertigen Träger sind im Weg
@@ -210,6 +234,11 @@ export function aktionAn(s, st) {
 // Schaut man nur ungefähr hin, zählt zuerst, wo man etwas tun kann. Ohne Blick gilt die nächste.
 export function stationHier(s, strahl = null) {
   const da = stationenUeberall(s), gesehen = strahl && imBlick(s.figur, da, strahl);
+  // Schaut man mit freien Händen genau auf einen Arbeiter, ist er gemeint
+  // Gibt es an der Form etwas zu holen, geht das vor: Sonst träfe man beim schnellen Arbeiten ständig den Kühler
+  const holt = gesehen?.[0]?.w === 0 && gesehen[0].station.art === 'form' && aktionAn(s, gesehen[0].station);
+  const mann = strahl && !s.hand && !holt ? arbeiterImBlick(s, strahl, gesehen[0]?.w === 0 ? gesehen[0] : null) : null;
+  if (mann) return mann;
   // Mit einem Träger in der Hand geht der Turm vor, außer man schaut genau auf eine Station, an der noch mehr liegen
   const turm = turmstelle(s, strahl), genau = gesehen?.[0]?.w === 0 ? aktionAn(s, gesehen[0].station) : null;
   if (turm?.teil != null && (!genau || genau.id === 'ablegen')) return turm;
@@ -235,7 +264,9 @@ const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraf
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
   if (st.art === 'turm') return ZU_WEIT[st.grund] ?? null;
-  if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest)} s`;
+  if (s.hand?.art === 'arbeiter') return falschHier(s, st);
+  if (st.art === 'schule') return 'Hier lernen Arbeiter. Dafür brauchst du freie Hände';
+  if (st.art === 'form' && st.baute.zustand === 'kuehlt') return `Kühlt ab: noch ${Math.ceil(st.baute.rest / tempoAn(s, st.schluessel))} s`;
   if (st.art === s.hand?.art && (st.art === 'erz' || st.art === 'kohle')) return `Mehr als ${s.hand.menge} kg kannst du nicht tragen`;
   if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return zuSchwer(s, 'Block', 'Blöcke');
   if (st.art === 'walzwerk' && s.hand?.art === 'traeger' && s.walzwerk.traeger) return zuSchwer(s, 'Träger', 'Träger');
@@ -247,7 +278,7 @@ export function hinweisAn(s, st) {
   if (st.art === 'kran') return kranHinweis(s, st.baute);
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
-    if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest)} s${vorrat(s)}`;
+    if (s.ofen.schmilzt) return `Schmilzt: noch ${Math.ceil(s.ofen.rest / tempoAn(s, 'ofen'))} s${vorrat(s)}`;
     if (s.ofen.fluessig) return laeuftAllein(s).giessen.size && freieFormen(s) ? 'Das Eisen läuft durch die Rinne' : 'Gerade ist keine Form frei';
     if (!s.ofen.erz && !s.ofen.kohle) return 'Der Ofen braucht Erz und Kohle';
     return s.ofen.erz ? 'Es fehlt noch Kohle' : 'Es fehlt noch Erz';
@@ -261,6 +292,12 @@ export function hinweisAn(s, st) {
     return wege.length ? `Greifarm: lädt ${nimmtWas(wege.map((w) => w.von.art))} um` : `Zieh von hier ein Band ${zumZiel(GIBT[quellenBei(s, st.x, st.z)[0]?.art]) ?? 'zum Ziel'}: Taste B`;
   }
   return null;
+}
+// Mit einem Arbeiter in der Hand an der falschen Station
+function falschHier(s, st) {
+  if (!berufAn(st)) return null;
+  const a = arbeiterNr(s, s.hand.wer[0]);
+  return s.hand.menge > 1 ? `Keiner von ihnen arbeitet hier. Du brauchst: ${BERUFE[berufAn(st)].name}` : `${a.name} (${BERUFE[a.beruf].name}) gehört ${BERUFE[a.beruf].an}`;
 }
 function kranHinweis(s, kran) {
   const { von, nach, fehlt } = verbindung(s, kran), ziel = kran.hub && nach.find((b) => b.id === kran.hub.nach);
@@ -279,7 +316,7 @@ export function laufenLassen(s, dt) {
   s.spielzeit += dt;
   const k = koennen(s);
   if (s.ofen.schmilzt) {
-    s.ofen.rest -= dt;
+    s.ofen.rest -= dt * tempoAn(s, 'ofen');
     if (s.ofen.rest <= 0) {
       s.ofen.fluessig += s.ofen.schmilzt;
       Object.assign(s.ofen, { schmilzt: 0, rest: 0 });
@@ -291,7 +328,7 @@ export function laufenLassen(s, dt) {
   }
   for (const f of formen(s)) {
     if (f.zustand !== 'kuehlt') continue;
-    f.rest -= dt;
+    f.rest -= dt * tempoAn(s, `baute-${f.id}`);
     if (f.rest <= 0) {
       Object.assign(f, { zustand: 'fertig', rest: 0 });
       s.ereignisse.push({ typ: 'abgekuehlt', baute: f });
@@ -299,8 +336,10 @@ export function laufenLassen(s, dt) {
   }
   laufeTransport(s, dt);
   laufeKraene(s, dt);
+  laufeArbeiter(s, dt);
+  laufeMonteure(s, dt);
   if (motor(s) && s.walzwerk.bloecke > 0 && s.walzwerk.traeger < MENGEN.tisch) {
-    s.walzwerk.lauf += dt;
+    s.walzwerk.lauf += dt * tempoAn(s, 'walzwerk');
     if (s.walzwerk.lauf >= k.walzen) {
       s.walzwerk.lauf = 0;
       const menge = Math.min(k.walze, s.walzwerk.bloecke);
@@ -330,7 +369,7 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
   }
   if (s.arbeit?.id !== aktion.id || s.arbeit.schluessel !== st.schluessel) s.arbeit = { id: aktion.id, schluessel: st.schluessel, fortschritt: 0 };
   if (haelt) {
-    s.arbeit.fortschritt += dt / aktion.dauer(k);
+    s.arbeit.fortschritt += dt / aktion.dauer(k, s);
     if (s.arbeit.fortschritt >= 1) {
       s.arbeit = null;
       aktion.tu(s, st, k);
@@ -352,6 +391,14 @@ const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, 
 const zuForm = (f) => `baute-${f.id}`;
 const amHaufen = (s, art) => stationenInReichweite(s.figur, [anlage(s, art)]).length > 0;
 
+// Man trägt Arbeiter: zum nächsten freien Platz, an den einer von ihnen passt
+function wohinMit(s) {
+  const leute = s.hand.wer.map((id) => arbeiterNr(s, id)), frei = [...new Set(leute.map((a) => a.beruf))].flatMap((b) => freiePlaetze(s, b)), st = naechste(s, frei);
+  if (!st) return { ziel: 'schule', text: `Kein Platz frei: ${leute.length > 1 ? 'Bring sie' : `Bring ${leute[0].name}`} zur Ausbildung oder tausch jemanden aus` };
+  const a = leute.find((x) => x.beruf === berufAn(st));
+  return { ziel: st.schluessel, text: `Setz ${a.name} ${BERUFE[a.beruf].an}`, ...(st.ebene ? { am: wegZu(s, st.baute) } : {}) };
+}
+
 // Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
@@ -364,6 +411,7 @@ export function naechsterSchritt(s) {
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);
   switch (s.hand?.art) {
+    case 'arbeiter': return wohinMit(s);
     case 'erz': case 'kohle':
       // Solange man noch am Haufen steht, kann man weiter aufladen
       if (menge < k.hol && amHaufen(s, s.hand.art)) return { ziel: s.hand.art, text: `Schlag weiter: ${menge} von ${k.hol} kg` };
@@ -382,6 +430,7 @@ export function naechsterSchritt(s) {
     }
   }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };
+  if (!s.kenntArbeiter && leistbar(s)) return { ziel: 'arbeiter', text: 'Neu: Stell am dritten Stand deinen ersten Arbeiter ein' };
   if (zeigtPark(s)) return { ziel: 'hantel', text: 'Mehr auf einmal tragen? Trainier im Trainingspark' };
   if (darfBand(s) && !s.baender.length && s.geld >= BAND_REICHT * BAND.preis && s.bauten.some((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length && !ohneSammel(s, b))) return { ziel: null, text: 'Zieh ein Band vom Greifarm zum Ziel: Taste B' };
   if (darfRinne(s) && !s.baender.some((b) => b.rinne) && s.geld >= BAND_REICHT * RINNE.preis) return { ziel: 'ofen', text: 'Leg eine Gießrinne vom Ofen zu den Formen: Taste B' };
@@ -421,4 +470,4 @@ export function naechsterSchritt(s) {
 }
 
 // Zeigt über dem Händler an, dass man sich etwas leisten kann
-export const lohntBesuch = (s) => Object.values(anlagen(s)).filter((st) => st.art === 'haendler' && kaufbarBei(s, st.haendler).length).map((st) => st.schluessel);
+export const lohntBesuch = (s) => offeneAnlagen(s).filter((st) => st.art === 'haendler' && (st.haendler === 'arbeiter' ? leistbar(s) : kaufbarBei(s, st.haendler).length)).map((st) => st.schluessel);

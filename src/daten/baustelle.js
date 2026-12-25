@@ -20,6 +20,9 @@ const AM_ANFANG = {
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  // Arbeiter und ihre Ausbildung. ab: Gibt es erst, wenn so viele Pfeiler stehen
+  arbeiter: { art: 'haendler', haendler: 'arbeiter', name: 'Werber', wen: 'den Stand', ab: 1, x: 17.3, z: -1, b: 2, t: 1.1, h: 1.7 },
+  schule: { art: 'schule', name: 'Ausbildung', wen: 'die Ausbildung', ab: 1, x: 20.9, z: -1.1, b: 3.4, t: 1.4, h: 1.2 },
   // Der Trainingspark. uebt: was man dort trainiert
   hantel: { art: 'geraet', uebt: 'staerke', name: 'Hantel', wen: 'die Hantel', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
   laufband: { art: 'geraet', uebt: 'tempo', name: 'Laufband', wen: 'das Laufband', x: 10.7, z: 5.2, b: 1.1, t: 1.9, h: 1 },

@@ -13,6 +13,8 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `kran.js`: Kräne: welche Stationen sie verbinden, wo der Haken ist, heben
 - `rinne.js`: Gießrinne: wo sie anfängt, wie Äste zusammenhängen, welche Formen daneben stehen, wie das Eisen fließt
 - `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile und Tafeln am Boden
+- `arbeiter.js`: Arbeiter: Angebot, einstellen, einsetzen, tauschen, ausbilden, wie viel schneller ihre Maschine wird
+- `monteur.js`: Monteure: Weg über Boden, Treppen und Stege, Träger holen und einsetzen
 - `training.js`: Trainingspark: Hantel, Laufband und Sprungglocke, XP und was die Stufen bringen
 - `turmbau.js`: welche Teile sitzen, Geld dafür, Prämie für fertige Bauabschnitte
 - `einsetzen.js`: welches Teil man meint, ob man herankommt und wo der Pfeil hinzeigt
@@ -22,4 +24,4 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `speichern.js`: Spielstand in Text und zurück
 - `umzug.js`: ältere Spielstände an die neuen Plätze und Eingänge anpassen
 
-Arbeiter und Bestzeit kommen später dazu.
+Die Bestzeit kommt später dazu.

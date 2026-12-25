@@ -8,6 +8,8 @@ import { koennen } from '../regeln/ausbau.js';
 import { ANFANG, FIGUR } from '../daten/werte.js';
 import { ANGEBOT } from '../daten/angebot.js';
 import { tragkraft } from '../regeln/training.js';
+import { arbeiterNr } from '../regeln/arbeiter.js';
+import { baueTruppe } from './arbeiter.js';
 import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
 import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandEisen } from './formen.js';
 import { glut } from './stoffe.js';
@@ -171,6 +173,10 @@ export function baueHaende(traegerGeo) {
   setze(tr, V(-0.32, -0.225, 0.44), V(-0.5, -0.7, 0.1), V(-0.17, 0, 1));
   traeger.add(buendel, tr);
 
+  // Arbeiter trägt man vor sich her. Sie schauen einen an und strampeln
+  const leute = neu('arbeiter'), al = arm(1), ar = arm(-1), truppe = baueTruppe(8);
+  leute.add(truppe.gruppe, al, ar);
+
   // Beim Walzen drehen beide Hände an der Kurbel. Sie sieht von jeder Seite der Walze gleich aus
   const kurbel = neu('kurbel'), ul = arm(1), ur = arm(-1), griff = modell([{ g: rolle(0.021, 0.34, 8), f: '#8a5a34', r: [0, 0, Math.PI / 2] }, { g: rolle(0.027, 0.03, 8), f: '#4b4a55', r: [0, 0, Math.PI / 2], p: [0.17, 0, 0] }, { g: rolle(0.027, 0.03, 8), f: '#4b4a55', r: [0, 0, Math.PI / 2], p: [-0.17, 0, 0] }], stoffEisen);
   const hebel = modell([{ g: kasten(0.036, 0.2, 0.026), f: '#4b4a55', p: [0, -0.085, 0] }, { g: rolle(0.034, 0.05, 8), f: '#5d5b68', r: [0, 0, Math.PI / 2], p: [0, -0.18, 0] }], stoffEisen);
@@ -254,6 +260,12 @@ export function baueHaende(traegerGeo) {
           o.position.set((i % 3 - (dort - 1) / 2) * 0.12, -0.265 + lage * 0.073, 0.54);
         });
         if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
+      } else if (zeigt === 'arbeiter') {
+        const n = art === 'arbeiter' ? menge : 0, vorn = Math.min(4, n), breit = vorn * 0.076 + 0.02;
+        if (n) {
+          truppe.zeige(s.hand.wer.map((id, i) => { const reihe = Math.floor(i / 4), dort = Math.min(4, n - reihe * 4); return { a: arbeiterNr(s, id), gross: 0.7, x: (i % 4 - (dort - 1) / 2) * 0.152, y: -0.41 + reihe * 0.06, z: 0.6 + reihe * 0.13, blick: Math.PI + (i % 2 ? 0.25 : -0.25), art: 'haengt', t: zeit + i * 0.7 }; }));
+          setze(al, y.set(breit, -0.31, 0.58).clone(), LINKS, VOR); setze(ar, y.set(-breit, -0.31, 0.58).clone(), RECHTS, VOR);
+        }
       } else if (zeigt === 'hantel') {
         const u = Math.min(1, hub / (geschafft ? 0.55 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
         const soweit = geschafft ? weich(Math.min(1, u / 0.3)) * (1 - weich(Math.max(0, (u - 0.5) / 0.5))) * 0.24 : Math.sin(Math.PI * u) * 0.07;

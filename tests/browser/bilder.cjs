@@ -12,7 +12,7 @@ const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3,
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
 const bis = (name, n) => Array.from({ length: n - 1 }, (_, i) => `${name}-${i + 2}`);
 const HAND = [...bis('schlag', 5), ...bis('trag', 4), ...bis('ofen', 5), ...bis('walze', 5)]; // alles aus der Anfangsphase
-const ALLES = [...HAND, 'tempo-1', 'tempo-2', 'kuehl-1', 'plan-ruehren', 'plan-walzen', 'transport-1'];
+const ALLES = [...HAND, 'plan-ruehren', 'plan-walzen', 'transport-1'];
 const NEUES = [...ALLES, 'rinne'];
 const RINNE = { ...band(20, [-3, 0], [-2, 0]), rinne: true }; RINNE.zellen.push(...[0.5, 1, 1.5, 2, 2.5].map((d) => [-2, -d])); RINNE.ware = [{ art: 'eisen', ort: 5.4, ziel: 3 }, { art: 'eisen', ort: 2.6, ziel: 1 }];
 const rinne = (id, ...zellen) => ({ id, zellen, ware: [], rinne: true });
@@ -21,6 +21,17 @@ const zeile = (z, von, bisX) => Array.from({ length: Math.round(Math.abs(bisX - 
 const AESTE = [{ ...rinne(20, [-3, 0], [-3, 0.5], [-3, 1], [-3, 1.5], [-3, 2], [-3, 2.5], [-3, 3]), ware: [{ art: 'eisen', ort: 2.2, ziel: 3 }] }, { ...rinne(21, ...zeile(1.5, -2.5, 0.5)), ware: [{ art: 'eisen', ort: 4.6, ziel: 2 }] }, { ...rinne(22, ...zeile(3, -3.5, -5.5)), ware: [{ art: 'eisen', ort: 1.4, ziel: 4 }] }];
 const AN_AESTEN = [f(1, -1.4, 0.65), f(2, 0.2, 0.65), f(3, -1.4, 2.35), f(4, -5, 3.85)];
 const KRAN = [...ALLES, 'plan-kran', 'platz-1'];
+const leut = (id, beruf, platz, selten = 'standard', stufe = 1, name = 'Luc', bart = true, mehr = {}) => ({ id, beruf, platz, selten, stufe, name, bart, lernt: null, zurueck: null, ...mehr });
+// Der erste Pfeiler steht, und an fast jeder Maschine arbeitet jemand
+const LEUTE = {
+  platziert: 1530, automatik: true, kenntArbeiter: true, geld: 900, gekauft: [...ALLES, 'plan-kran', 'platz-1'],
+  bauten: [f(1, -0.9, -1.2, 'kuehlt', 4), f(2, -0.9, -2.2, 'kuehlt', 3), f(3, -0.9, -3.2, 'kuehlt', 4.5), f(4, -0.8, 0.4), arm(8, 3.96, -1.5), { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 },
+    { ...sammel(9, 2, -3.75, 23) }, { id: 10, art: 'kran', x: 2.85, z: -4.95, dreh: 0, wartet: 0, hand: 'traeger', menge: 10, hub: { zurueck: false, nach: 12, t: 0.5 } }, { ...sammel(12, 2, -5.74, 4), ebene: 1 }, sammel(13, 32.5, -4.5, 18)],
+  arbeiter: [leut(100, 'ofen', 'ofen', 'premium', 3, 'Gaston'), leut(101, 'kuehlen', 'baute-1', 'standard', 2, 'Pierre'), leut(102, 'kuehlen', 'baute-2', 'super', 4, 'Colette', false), leut(103, 'walzwerk', 'walzwerk', 'standard', 1, 'Marcel'),
+    leut(104, 'greifarm', 'baute-8', 'premium', 2, 'Odette', false), leut(105, 'kran', 'baute-10', 'mythisch', 5, 'Achille'), leut(106, 'monteur', 'baute-13', 'standard', 1, 'Henri'), leut(107, 'monteur', 'baute-13', 'super', 1, 'Yvette', false),
+    leut(108, 'greifarm', null, 'standard', 1, 'Louis', true, { lernt: 40 }), leut(109, 'kuehlen', null, 'premium', 2, 'Marie', false, { lernt: 100 }), leut(110, 'kuehlen', null, 'standard', 1, 'Hugo'), leut(111, 'walzwerk', null, 'mythisch', 1, 'Simone', false), leut(112, 'kuehlen', null, 'super', 1, 'Basile')],
+  markt: { rest: 131, leute: [{ beruf: 'monteur', selten: 'standard', name: 'Émile', bart: true }, { beruf: 'kuehlen', selten: 'mythisch', name: 'Margot', bart: false }, { beruf: 'ofen', selten: 'premium', name: 'Bernard', bart: true }] },
+};
 const AUSSEN = [0, -6.22, -7.38, -8.52, -9.63, -10.71, -11.77, -12.8, -14.25]; // Vorderkante der Stege
 const oben = (id, ebene, x, traeger = 0) => ({ ...sammel(id, x, AUSSEN[ebene] + 0.48, traeger), ebene });
 const kran = (id, x, z, hub = null) => ({ id, art: 'kran', x, z, dreh: 0, wartet: 0, hand: hub ? 'traeger' : null, menge: hub ? 10 : 0, hub: hub && { zurueck: false, ...hub } });
@@ -52,6 +63,20 @@ const BILDER = {
   'techbaum-baustelle': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 90, automatik: true, gekauft: ALLES, taste: 'e', seite: 'turm', ware: 'platz-1' },
   'sammel-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 90, automatik: true, gekauft: ALLES, taste: 'e', ware: 'sammel' },
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
+  // Arbeiter: der Stand, das Fenster, die Ausbildung und alle sechs Berufe bei der Arbeit
+  werber: { hin: [18.6, 1, -1], figur: { x: 18.4, z: 2.6 }, ...LEUTE, zahlen: true },
+  'leute-neu': { hin: 'arbeiter', figur: { x: 17.3, z: 0 }, ...LEUTE, geld: 640, taste: 'e', klickt: '[data-neu="1"]' },
+  'leute-mannschaft': { hin: 'schule', figur: { x: 20.6, z: 0 }, ...LEUTE, hand: null, taste: 'e', klickt: '[data-wer="102"]' },
+  schule: { hin: [20.9, 0.5, -1.2], figur: { x: 20.9, z: 0.9 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2'] },
+  'techbaum-leute': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'lehre-2' },
+  'leute-ofen': { hin: [-3.1, 1.45, -1], figur: { x: -2.2, z: 0.7 }, ...LEUTE, ofen: { schmilzt: 5, rest: 4, dauer: 5 } },
+  'leute-formen': { hin: [-0.9, 0.3, -2], figur: { x: 0.5, z: -1.3 }, ...LEUTE },
+  'leute-walze': { hin: [2.75, 0.5, -1.1], figur: { x: 3.6, z: 0.6 }, ...LEUTE, walzwerk: { bloecke: 5 } },
+  'leute-greifarm': { hin: [3.96, 0.3, -1.4], figur: { x: 5.2, z: -0.5 }, ...LEUTE },
+  'leute-kran': { hin: [2.85, 0.4, -4.8], figur: { x: 3.9, z: -3.4 }, ...LEUTE },
+  'leute-monteur': { hin: [32.5, 0.4, -5.2], figur: { x: 32, z: -2.6 }, ...LEUTE, laeuftWeiter: 2.4 },
+  'leute-steg': { hin: [5.8, 2, -5.9], figur: { x: 5.2, z: -3 }, ...LEUTE, platziert: 1100, gesetzt: [], bauten: [f(1, -0.9, -1.2), sammel(9, 2, -3.75, 25), { ...sammel(12, 3, -5.74, 20), ebene: 1 }], arbeiter: [leut(106, 'monteur', 'baute-9', 'standard', 1, 'Henri'), leut(107, 'monteur', 'baute-12', 'super', 1, 'Yvette', false)], laeuftWeiter: 3.4 },
+  'leute-tragen': { hin: [-0.9, 0.2, -2.2], figur: { x: 0.6, z: -0.6 }, ...LEUTE, hand: { art: 'arbeiter', menge: 3, wer: [110, 111, 112] } },
   // Am Turm: Träger selbst einsetzen, Treppe, Stege, Abkürzungen
   fuesse: { hin: [-0.9, 0.7, -7], figur: { x: -0.3, z: -4.2 }, platziert: 3, hand: { art: 'traeger', menge: 1 } },
   einsetzen: { hin: [6.35, 2.27, -7.5], figur: { x: 5.2, z: -5.5 }, platziert: 75, hand: { art: 'traeger', menge: 3 }, staerke: { stufe: 3, xp: 0 } },
@@ -128,9 +153,8 @@ const BILDER = {
   'arm-stellen': { hin: [0.4, 0, 1.9], figur: { x: 1.9, z: 4.4 }, gekauft: ALLES, bauten: [f(1, -0.9, 1, 'fertig'), f(2, -0.9, 2, 'fertig'), f(3, -0.9, 3, 'fertig')], lager: [{ id: 9, art: 'greifarm' }], bau: true },
   'arm-drei': { hin: [0, 0.4, 1.9], figur: { x: 2.2, z: 3.9 }, gekauft: ALLES, bauten: [f(1, -0.9, 1, 'fertig'), f(2, -0.9, 2, 'kuehlt', 2), f(3, -0.9, 3, 'fertig'), { ...arm(9, 0.4, 2), hand: 'block', weg: 2, rest: 0.8, dauer: 1 }], baender: [{ id: 21, zellen: [[1, 2], [1, 1.5], [1, 1], [1, 0.5], [1, 0], [1, -0.5], [1, -1], [1, -1.5]], ware: [{ art: 'block', ort: 3 }] }] },
   'auf-form': { hin: [-1, 0, -3], figur: { x: 0.6, y: 0.3, z: 1 }, gekauft: ALLES, bauten: [f(1, 0.6, 1), f(2, -0.9, 1), f(3, -0.9, -1.2, 'fertig')] },
-  hochofen: { hin: [-3.5, 2.3, -1.4], figur: { x: -5.2, z: 1.6 }, gekauft: [...NEUES, 'ofen-6', 'wind-1', 'wind-2', 'lager-1', 'lager-2'], ofen: { erz: 70, kohle: 40, schmilzt: 8, rest: 2 } },
-  'ofen-lager': { hin: [-3.05, 1.3, -1.25], figur: { x: -1.6, z: 0.6 }, gekauft: [...NEUES, 'wind-1', 'lager-1'], ofen: { erz: 25, kohle: 12, schmilzt: 3, rest: 2 } },
-  'techbaum-greifer': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: [...ALLES, 'transport-2'], taste: 'e', ware: 'transport-3' },
+  hochofen: { hin: [-3.5, 2.3, -1.4], figur: { x: -5.2, z: 1.6 }, gekauft: [...NEUES, 'ofen-6', 'lager-1', 'lager-2'], ofen: { erz: 70, kohle: 40, schmilzt: 8, rest: 2 } },
+  'ofen-lager': { hin: [-3.05, 1.3, -1.25], figur: { x: -1.6, z: 0.6 }, gekauft: [...NEUES, 'lager-1'], ofen: { erz: 25, kohle: 12, schmilzt: 3, rest: 2 } },
   'techbaum-fabrik': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 308, automatik: true, gekauft: ALLES, taste: 'e', ware: 'rinne' },
   // Kran: am Boden, oben am Steg, über vier Ebenen, als Kette, beim Hinstellen und bei den Händlern
   kran: { hin: [2.4, 4.2, -6], figur: { x: 0.2, z: 3.6 }, gekauft: KRAN, platziert: 420, bauten: [sammel(9, 2, -3.75, 23), kran(10, 2.85, -4.95, { nach: 12, t: 5.6 }), oben(11, 1, 2.1, 4), oben(12, 2, 3, 7)] },
@@ -205,6 +229,8 @@ const BILDER = {
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }
         if (BILDER[name].seite) await seite.click(`[data-seite="${BILDER[name].seite}"]`);
         if (ware) await seite.click(`[data-ware="${ware}"]`);
+        if (BILDER[name].klickt) await seite.click(BILDER[name].klickt);
+        if (BILDER[name].laeuftWeiter) { await seite.evaluate(() => { window.__spiel.tempo = 1; }); await seite.waitForTimeout(BILDER[name].laeuftWeiter * 1000); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
         if (kauf) { await seite.keyboard.up(taste); await seite.click('#kaufen'); await seite.click('#handel-zu'); }
         // Beim Losschlagen läuft es fast normal schnell, sonst sieht man weder Schwung noch Brocken
         if (klopfe) await seite.evaluate(() => { const s = window.__spiel; s.tempo = 0.4; const hand = s.stand.hand && { ...s.stand.hand }; s.uhr = setInterval(() => { s.stand.los.erz = 0.4; s.stand.hand = hand && { ...hand }; for (const a of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(a, { code: 'KeyE', key: 'e' })); }, 120); });

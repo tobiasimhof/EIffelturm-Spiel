@@ -4,7 +4,7 @@ import { BAUARTEN, GRENZE, SOCKEL, STATIONEN, aufgestellt, gedreht, mitSeiten } 
 import { FREIHALTEN, GERUEST } from '../daten/geruest.js';
 import { BAND, FIGUR, GREIFARM } from '../daten/werte.js';
 import { darfRinne } from './ausbau.js';
-import { anlage, anlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
+import { anlage, gibtEs, offeneAnlagen, rasterPlaetze, unterTurm, versetze } from './anlagen.js';
 import { kannHaengen, mastGeht, stegHier, stelleAmSteg, warumNichtOben } from './aufhaengen.js';
 import { abstandZu } from './bewegung.js';
 import { aufRaster, dasBeste, hilfslinien, stellenAmBand, stellenInLinie, strecken } from './einrasten.js';
@@ -27,7 +27,7 @@ export function alsStation(b) {
 const steht = (s) => { const weg = s.bau?.baute.anlage; return s.bauten.filter((b) => !BAUARTEN[b.art].drin && !b.ebene && (!weg || BAUARTEN[b.art].an !== weg)); };
 // Alles, was am Boden steht
 export function alleStationen(s) {
-  const weg = s.bau?.baute.anlage, da = Object.values(anlagen(s));
+  const weg = s.bau?.baute.anlage, da = offeneAnlagen(s);
   return [...(weg ? da.filter((st) => st.schluessel !== weg) : da), ...steht(s).map(alsStation)];
 }
 export const alleHindernisse = (s) => [...alleStationen(s), ...SOCKEL];
@@ -219,7 +219,7 @@ export function hebeAuf(s, baute) {
 
 // Eine ganze Anlage aufnehmen, um sie woanders hinzustellen. Ihr Inhalt und ihre Maschinen kommen mit
 export function hebeAnlageAuf(s, id) {
-  if (s.bau || s.bandbau || s.hand) return false;
+  if (s.bau || s.bandbau || s.hand || !gibtEs(s, anlage(s, id))) return false;
   const { x, z, dreh } = anlage(s, id);
   s.bau = { baute: { art: id, anlage: id }, dreh, alt: { x, z, dreh } };
   s.arbeit = null;

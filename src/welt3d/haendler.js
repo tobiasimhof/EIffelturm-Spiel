@@ -1,10 +1,11 @@
-// Die beiden Stände auf der Baustelle mit ihren Händlern
+// Die Stände auf der Baustelle mit ihren Händlern. Den dritten gibt es erst, wenn der erste Pfeiler steht
 
 import * as THREE from 'three';
 import { kasten, rolle, modell } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
 import { behaelter, werkzeug } from './dinge.js';
+import { SELTEN } from '../daten/arbeiter.js';
 
 export function schild(text) {
   const b = document.createElement('canvas');
@@ -67,6 +68,7 @@ export function baueHaendler(figuren) {
   const staende = {
     werkzeuge: stand('Werkzeuge', '#b5532f', figuren.werkzeuge),
     upgrades: stand('Upgrades', '#4f7690', figuren.upgrades),
+    arbeiter: stand('Arbeiter', '#5d8a3c', figuren.arbeiter),
   };
   // Ausgestellt: Spitzhacke und Eimer auf der Theke, die Schubkarre daneben
   const s1 = werkzeug(3), s2 = behaelter(3), karre = behaelter(5);
@@ -85,6 +87,11 @@ export function baueHaendler(figuren) {
     { g: rolle(0.03, 0.36, 8), f: '#e9dbbd', p: [0.1, 0.6, 0.32], r: [Math.PI / 2, 0, 0.4] },
     { g: kasten(0.03, 0.03, 0.03), f: EISEN2, p: [-0.62, 0.6, 0.28] },
   ]));
+  // Helme in den Farben der vier Seltenheiten, der Vertrag und ein Tintenfass
+  staende.arbeiter.gruppe.add(modell([
+    ...Object.values(SELTEN).flatMap(({ farbe }, i) => { const x = -0.78 + i * 0.26; return [{ g: new THREE.SphereGeometry(0.085, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), f: farbe, p: [x, 0.572, 0.38] }, { g: rolle(0.105, 0.014, 14), f: farbe, p: [x, 0.572, 0.39] }, { g: kasten(0.026, 0.028, 0.15), f: farbe, p: [x, 0.645, 0.38] }]; }),
+    { g: kasten(0.26, 0.01, 0.2), f: '#fff6e0', p: [0.42, 0.572, 0.38], r: [0, 0.2, 0] }, { g: rolle(0.035, 0.06, 8), f: EISEN2, p: [0.68, 0.595, 0.34] }, { g: kasten(0.008, 0.16, 0.02), f: '#f4ead5', p: [0.69, 0.68, 0.34], r: [0, 0, -0.35] },
+  ]));
   gruppe.add(...Object.values(staende).map((s) => s.gruppe));
   let zeit = 0;
   const wo = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -93,6 +100,7 @@ export function baueHaendler(figuren) {
     zeige(dt, figur, lohnt, kamera) {
       zeit += dt;
       for (const [id, s] of Object.entries(staende)) {
+        if (!s.gruppe.visible) continue;
         s.mixer.update(dt);
         // Die Händler schauen einen an, wenn man in der Nähe ist
         const { x: dx, z: dz } = s.gruppe.worldToLocal(wo.set(figur.x, 0, figur.z));
