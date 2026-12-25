@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.29.0 und v0.30.0
+
+- **Öfen anschließen** klappt jetzt viel besser. Bisher reicht das Geld für zwei Öfen.
+- **Aufbau von Tobias:** sechs Formen je Ofen, ein Greifarm am Erz.
+- **Rührmaschine und Walzmotor** sind am neuen Ofen und am neuen Walzwerk nicht zu sehen, und nachkaufen kann man sie nicht. Wunsch: Einmal gekauft, soll die Maschine überall dabei sein.
+- **Die Brücke** kam nicht sofort, sondern erst nach ein bis zwei Versuchen.
+
+**Daraus wurde:** v0.30.1 (Ursachen gesucht) und der Plan für v0.31.0 (Nr. 217 und 218).
+
 ## 25.12.2026 – zum Plan für v0.29.0
 
 - **Brücken** findet Tobias am wichtigsten: Bänder einfach über andere ziehen und so alles miteinander verbinden. Die automatische Verteilung wäre dann vielleicht gar nicht nötig.
