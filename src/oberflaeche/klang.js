@@ -23,7 +23,7 @@ export const GERAEUSCHE = {
 };
 
 export function baueKlang(laut) {
-  let ctx = null, haupt = null, feuer = null;
+  let ctx = null, haupt = null, feuer = null, wasser = null;
   const puffer = {}, zuletzt = {};
   const api = {
     // Browser erlauben Ton erst nach einem Klick oder Tastendruck
@@ -45,6 +45,12 @@ export function baueKlang(laut) {
       tief.type = 'lowpass'; tief.frequency.value = 420;
       feuer = ctx.createGain(); feuer.gain.value = 0;
       q.connect(tief).connect(feuer).connect(haupt); q.start();
+      // Wasser aus dem Schlauch: dasselbe Rauschen schneller abgespielt, davon die Mitten
+      const w = ctx.createBufferSource(), band = ctx.createBiquadFilter();
+      w.buffer = rausch; w.loop = true; w.playbackRate.value = 4;
+      band.type = 'bandpass'; band.frequency.value = 1500; band.Q.value = 0.6;
+      wasser = ctx.createGain(); wasser.gain.value = 0;
+      w.connect(band).connect(wasser).connect(haupt); w.start();
       await Promise.all(Object.values(GERAEUSCHE).flatMap((g) => g.dateien).map(async (f) => {
         try { puffer[f] = await ctx.decodeAudioData(await (await fetch(`${ORDNER}${f}.ogg`)).arrayBuffer()); } catch (e) { console.warn('Geräusch fehlt:', f, e); }
       }));
@@ -70,6 +76,8 @@ export function baueKlang(laut) {
     },
     // naehe: 1 direkt davor, 0 außer Hörweite. Zum Rand hin wird es schnell leiser
     feuer(naehe) { if (feuer) feuer.gain.value += (naehe * naehe * 0.55 - feuer.gain.value) * 0.1; },
+    // Das Wasser läuft, solange man spritzt
+    wasser(an) { if (wasser) wasser.gain.value += ((an ? 0.9 : 0) - wasser.gain.value) * (an ? 0.25 : 0.35); },
     lautstaerke(w) { laut = w; if (haupt) haupt.gain.value = w; },
     pause(an) { if (ctx) an ? ctx.suspend() : ctx.resume(); },
     geladen: () => Object.keys(puffer).length,

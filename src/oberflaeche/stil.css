@@ -133,6 +133,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #hand[data-art=kelle] i { background: var(--glut2); border-radius: 0 0 11px 11px; }
 #hand[data-art=block] i { background: #a4432a; }
 #hand[data-art=traeger] i { background: #8a5a48; height: 10px; width: 30px; }
+#hand[data-art=schlauch] i { background: #8fc7dd; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg) scale(.9); }
 #hand[data-art=arbeiter] i { background: #f3c433; height: 14px; border-radius: 12px 12px 2px 2px; }
 
 /* Startbild, Menü und Händler */
@@ -236,7 +237,7 @@ button.warnung { background: #a93522; color: #fff; }
 .mannschaft section { margin-bottom: 14px; } .mannschaft section h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; } .mannschaft section h3 .klein { font-family: var(--text); font-weight: 400; }
 .leute { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 9px; }
 .mann { display: flex; align-items: center; gap: 9px; padding: 6px 8px; text-align: left; font: 14px/1.2 var(--text); background: #fff6dc; box-shadow: 0 2px 0 var(--eisen); } .mann .bild { width: 42px; height: 42px; padding: 2px; flex: none; } .mann b { display: block; font: 700 16px/1.1 var(--kopf); }
-.mann[data-lage=lehre] { background: #dfe9f2; } .mann[data-lage=bank], .mann[data-lage=hand] { background: var(--papier2); border-style: dashed; } .mann[aria-pressed=true] { outline: 4px solid var(--glut2); outline-offset: 1px; }
+.mann[data-lage=lehre] { background: #dfe9f2; } .mann[data-lage=streik] { background: #f7dccf; border-color: #b3261e; } .mann[data-lage=streik] small { color: #a11f18; font-weight: 700; } .mann[data-lage=bank], .mann[data-lage=hand] { background: var(--papier2); border-style: dashed; } .mann[aria-pressed=true] { outline: 4px solid var(--glut2); outline-offset: 1px; }
 .stufen { display: flex; gap: 3px; margin: 4px 0 3px; } .stufen i { width: 9px; height: 9px; border-radius: 50%; background: #d6c7a6; } .stufen .an { background: var(--glut); }
 #mann { flex: 1; display: flex; flex-direction: column; } #mann .kopf { display: flex; align-items: center; gap: 13px; margin-bottom: 12px; } #mann .kopf .bild { width: 74px; height: 74px; flex: none; } #mann .kopf h3 { font-size: 23px; margin: 0; } #mann .kopf span { margin-right: 8px; }
 .schub { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 0 0 5px; padding: 0; } .schub li { display: grid; justify-items: center; padding: 4px 0 5px; border-radius: 5px; background: var(--papier2); color: var(--tinte2); } .schub small { font-size: 11px; white-space: nowrap; } .schub b { font: 700 14px/1.1 var(--kopf); white-space: nowrap; } .schub .hat { background: #f6d9b4; } .schub .an { background: var(--glut); color: #fff; }

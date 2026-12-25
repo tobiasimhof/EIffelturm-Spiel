@@ -5,6 +5,7 @@ import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
+import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
@@ -18,6 +19,7 @@ const TRAEGT = {
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
   block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'),
   arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? `${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
+  schlauch: () => 'Wasserschlauch',
 };
 const prozent = (w) => `${(w * 100).toFixed(1)}%`;
 const ZAHL = (n) => n.toLocaleString('de-DE');
@@ -112,7 +114,7 @@ export function baueAnzeige() {
       o.style.setProperty('--dreh', rechts ? '90deg' : '-90deg');
     },
     // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
-    zeige(s, { schritt, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
+    zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       const a = abschnittVon(s), p = a?.pfeiler ?? PFEILERNAME.length - 1;
       setze('pfeiler', `Pfeiler ${p + 1}:`);
@@ -141,12 +143,12 @@ export function baueAnzeige() {
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.text);
-      const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, leute = !bau && !zug && s.hand?.art === 'arbeiter', weg = leute || (!!bau && kannEinlagern(s));
+      const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, leute = !bau && !zug && ['arbeiter', 'schlauch'].includes(s.hand?.art), weg = leute || (!!bau && kannEinlagern(s));
       zeige('abgeben', fuer !== null || !!anderes || weg);
       zeige('verkaufen', fuer !== null);
       if (fuer !== null) setze('verkaufen-preis', `+${fuer}`);
       zeige('einlagern', weg);
-      setze('einlagern-text', leute ? 'Auf die Bank' : 'Ins Lager');
+      setze('einlagern-text', !leute ? 'Ins Lager' : s.hand.art === 'schlauch' ? 'Schlauch loslassen' : 'Auf die Bank');
       zeige('anderes', !!anderes);
       if (anderes) setze('anderes-text', `Lieber: ${BAUARTEN[anderes.art].name}`);
       if (bau) {
@@ -190,16 +192,16 @@ export function baueAnzeige() {
       if (hinweis) setze('info', hinweis);
       if (aktion) {
         setze('tun-text', aktion.text);
-        zeige('tun-halten', !!aktion.dauer);
-        const w = Math.round((s.arbeit?.fortschritt ?? 0) * 100);
+        zeige('tun-halten', !!(aktion.dauer || aktion.strahl));
+        const w = Math.round((aktion.strahl ? wieNass(s, station) : s.arbeit?.fortschritt ?? 0) * 100);
         if (alt.w !== w) { alt.w = w; el('tun-balken').style.width = `${w}%`; }
         if (alt.haelt !== haelt) { alt.haelt = haelt; el('tun').classList.toggle('haelt', haelt); }
       }
       zeige('klick', klick);
       // Der Punkt in der Mitte: wird zum Ring, wenn man hier etwas tun kann. Der Ring füllt sich beim Schlagen und Walzen
-      const ring = aktion ? 'an' : bau || zug ? (nein ? 'nein' : 'an') : '';
+      const ring = aktion ? (aktion.strahl && !station.wer.length ? '' : 'an') : bau || zug ? (nein ? 'nein' : 'an') : '';
       if (alt.ring !== ring) { alt.ring = ring; el('punkt').className = ring; }
-      const voll = Math.round((aktion?.dauer ? s.arbeit?.fortschritt ?? 0 : aktion?.schlag ? s.los[aktion.art] : 0) * 100);
+      const voll = Math.round((aktion?.dauer ? s.arbeit?.fortschritt ?? 0 : aktion?.schlag ? s.los[aktion.art] : aktion?.strahl ? wieNass(s, station) : 0) * 100);
       if (alt.voll !== voll) { alt.voll = voll; el('punkt').style.setProperty('--voll', `${voll}%`); }
     },
   };

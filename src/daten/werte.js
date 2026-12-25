@@ -29,6 +29,7 @@ export const ANFANG = {
   last: 10, // so viele Träger hebt er auf einmal
   winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
   lehre: 1, // so viele Arbeiter lernen gleichzeitig
+  ruhe: 5, // Minuten, die bis zum nächsten Streik mindestens vergehen (streik.js)
 };
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.

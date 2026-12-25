@@ -3,7 +3,7 @@
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
-import { HOECHSTE, plaetzeFuer } from './arbeiter.js';
+import { HOECHSTE, plaetzeFuer, streikt } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
@@ -15,6 +15,7 @@ import { GERUEST } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
+import { STREIK } from '../daten/streik.js';
 import { BAND } from '../daten/werte.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 
@@ -74,15 +75,20 @@ function lesArbeiter(roh, s, neueNr) {
     if (!m) return null;
     const stufe = Math.max(1, ganz(a.stufe, HOECHSTE)), lernt = stufe < HOECHSTE && Number.isFinite(a.lernt) ? zahl(a.lernt, 0.1, LEHRE.dauer[stufe - 1], 0.1) : null, platz = lernt === null ? nr(a.platz) : null;
     if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); if (lager) lager.traeger++; else s.walzwerk.traeger++; }
-    return { id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck) };
+    return {
+      id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck),
+      ...(roh.streik?.an === true && platz && ['an', 'nass'].includes(a.streik) ? { streik: a.streik } : {}), ...(a.eifer > 0 ? { eifer: zahl(a.eifer, 0, STREIK.eifer, 0) } : {}),
+    };
   }).filter(Boolean);
   s.markt = { rest: zahl(roh.markt?.rest, 0, MARKT.neu, 0), leute: liste(roh.markt?.leute).slice(0, MARKT.leute).map((l) => mensch(l) || null) };
   s.kenntArbeiter = roh.kenntArbeiter === true;
+  if (roh.streik) s.streik = { an: roh.streik.an === true, anteil: zahl(roh.streik.anteil, 0, 1, 0), wahl: ganz(roh.streik.wahl, STREIK.laenger.length - 1), naechster: zahl(roh.streik.naechster, 0, STREIK.weiter, STREIK.weiter) };
 }
 // Gibt es den Platz noch, und ist er nicht doppelt vergeben? Sonst wartet er auf der Bank
 function pruefeArbeiter(s) {
   const da = new Map(Object.keys(BERUFE).map((b) => [b, new Set(plaetzeFuer(s, b).map((st) => st.schluessel))]));
   for (const a of s.arbeiter) if (a.platz && !da.get(a.beruf).delete(a.platz)) a.platz = null;
+  if (!s.arbeiter.some(streikt)) s.streik.an = false;
 }
 
 // Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist. Das gilt auch für alles vor v0.5.0:

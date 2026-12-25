@@ -8,12 +8,12 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.22.0 vom 25.12.2026 |
-| **Letzter Schritt** | v0.22.0: Arbeiter und Ausbildung. Der dritte Stand öffnet, wenn der erste Pfeiler steht. |
-| **Nächster Schritt** | v0.23.0 Streik mit Löschwagen und Kantine. **OK von Tobias liegt vor.** Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.23.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.23.0: Streik mit Löschwagen, Schlauch und Kantine. Damit sind zweiter Pfeiler, Arbeiter und Streik zusammen spielbar. |
+| **Nächster Schritt** | Tobias testet v0.21.0 bis v0.23.0. Danach v0.24.0: die letzten zwei Pfeiler. Plan oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
@@ -21,8 +21,9 @@
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Weitere Öfen:** Braucht man sie mit vier Pfeilern? Zeigt sich beim Spielen.
 4. **Kran:** Er gefällt und bleibt. Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben?
-5. **Name** des Spiels
-6. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+5. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
+6. **Name** des Spiels
+7. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

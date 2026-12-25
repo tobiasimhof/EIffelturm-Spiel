@@ -36,6 +36,7 @@ export const WERTE = {
   hebt: ['Ebenen nach oben', ''],
   last: ['Träger auf einmal heben', ''],
   lehre: ['Lehrplätze', ''],
+  ruhe: ['Ruhe bis zum nächsten Streik, mindestens', 'min'],
 };
 
 export const ANGEBOT = [
@@ -118,6 +119,8 @@ export const ANGEBOT = [
     text: 'Ein zweiter Amboss in der Ausbildung. So lernen zwei Arbeiter gleichzeitig.', neu: 'Zwei Arbeiter lernen gleichzeitig' },
   { id: 'lehre-3', bei: 'upgrades', spalte: 'lehre', name: 'Dritter Lehrplatz', preis: 450, arbeiter: true, braucht: ['lehre-2'], wirkt: { lehre: 3 }, hilft: [],
     text: 'Noch ein Amboss. Mehr passen nicht auf den Platz.', neu: 'Drei Arbeiter lernen gleichzeitig' },
+  { id: 'kantine', bei: 'upgrades', spalte: 'lehre', name: 'Kantine', preis: 320, arbeiter: true, wirkt: { ruhe: 10 }, hilft: [],
+    text: 'Warmes Essen für alle, direkt auf der Baustelle. Beim echten Turm hat das 1888 auch geholfen. Bis zum nächsten Streik dauert es 10 bis 15 Minuten statt 5 bis 10.', neu: 'Streiks kommen nur noch alle 10 bis 15 Minuten' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));

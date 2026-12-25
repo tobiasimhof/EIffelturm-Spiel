@@ -170,7 +170,9 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
     const weiter = naechsterSchritt(s), id = will?.bei ?? (willTrainieren() ?? weiter.ziel);
     const soll = stationenUeberall(s).find((st) => st.schluessel === id);
-    const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
+    // Steht er eng zwischen zwei Dingen, schaut er wie ein Mensch das richtige an und nicht das nächste
+    const eng = !!soll && id !== 'turm' && s.figur.y < 0.1 && !soll.y && abstandZu(soll, s.figur.x, s.figur.z).d < 0.3;
+    const hier = eng ? soll : stationHier(s), dort = !!soll && hier?.schluessel === id;
     if (dort && will) {
       kaeufe.push({ name: will.name, preis: preisVon(s, will), min: s.spielzeit / 60, traeger: s.platziert });
       kaufe(s, will.id);

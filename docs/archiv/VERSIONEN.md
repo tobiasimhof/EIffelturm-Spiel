@@ -4,12 +4,28 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.22.0 sind fertig. v0.23.0 hat das OK und entsteht direkt danach.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
+**Stand: v0.8.0 bis v0.23.0 sind fertig. Tobias testet jetzt v0.21.0 bis v0.23.0 zusammen.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
 
-1. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
-2. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
+1. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.23.0 – Streik (25.12.2026)
+
+**Plan (Entscheidung Nr. 176):** Arbeiter machen die Fabrik schnell. Damit man sich trotzdem ab und zu kümmern muss, streiken sie. Das soll witzig sein, zu Paris passen und schnell zu lösen sein.
+
+**Was** ([Bild](entwuerfe/v0.23.0-streik.jpg))
+- **Der Streik** kommt nach 5, 8 oder 10 Minuten Ruhe. Einer fängt an, alle 20 Sekunden macht der Nächste mit. Maschinen laufen ohne Schub weiter, Monteure hören auf. Streikende stehen mit einem Schild „GRÈVE“ an ihrer Maschine, in „Meine Mannschaft“ sind ihre Karten rot.
+- **Löschwagen der Polizei:** fährt die Zufahrt herauf und stellt sich quer in den Eingang, ein Polizist steht daneben. Eigener Entwurf aus einfachen Körpern.
+- **Schlauch:** am Wagen holen, hinschauen und E halten. Der Schlauch liegt dort am Boden, wo man gelaufen ist. Mit dem Stift folgt das Wasser der Spitze.
+- **Danach** 30 Sekunden lang 50 Prozent schneller.
+- **Kantine** im Techbaum (320) verlängert die Ruhe auf 10 bis 15 Minuten und steht dann an der Ausbildung.
+- **Speichern:** Lädt man mitten im Streik, geht er weiter. Der Schlauch hängt dann wieder am Wagen.
+- **Zeichnen:** Funken, Schnipsel und Wassertropfen werden nur noch gezeichnet, wenn sie gerade fliegen.
+
+**Gemessen:** Mit zwei fast fertigen Pfeilern und 20 Arbeitern sind es 257.000 Dreiecke statt 265.000 in v0.22.0, beim Streik mit Löschwagen 252.000 (die Monteure tragen dann nichts). Auf dem Tablet kann Claude nicht messen, und wie das Wasser klingt, auch nicht.
+
+**Geprüft:** 125 Regel-Tests, neu `streik` (Uhr mit und ohne Kantine, Ansteckung, Tempo, nass spritzen, Schlauch loslassen, Laden). 15 Browser-Läufe, neu `streik` mit Tastatur und Stift. Bilder angesehen. Der Test-Bot schaut jetzt das Richtige an, wenn er eng zwischen zwei Stationen steht. Vorher blieb er dort in einem ausgewürfelten Spielstand hängen, im Spiel selbst kam man weiter. Zwei ältere Browser-Läufe (`umbau`, `abgeben`) hingen vom Zufall ab und prüfen jetzt genauer.
 
 ## v0.22.0 – Arbeiter und Ausbildung (25.12.2026)
 

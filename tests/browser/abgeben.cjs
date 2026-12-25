@@ -113,7 +113,8 @@ const { starte } = require('./hilfe.cjs');
     await t.foto('abgeben-volle-lager');
     const mehr = Math.max(...voll) - Math.max(...leer);
     assert.ok(mehr > 15000 && mehr < 26000, `volle Lager mit Schatten: ${mehr} Dreiecke mehr. Bis v0.19.1 waren es zehnmal so viele`);
-    assert.ok(voll[0] !== voll[1] && voll[0] === voll[2] && voll[1] === voll[3], `Schatten nur bei jedem zweiten Bild (${voll})`);
+    const gleich = (a, b) => Math.abs(a - b) < 500; // Rauch und Funken schwanken ein wenig
+    assert.ok(!gleich(voll[0], voll[1]) && gleich(voll[0], voll[2]) && gleich(voll[1], voll[3]), `Schatten nur bei jedem zweiten Bild (${voll})`);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Einlagern, verkaufen und einrasten');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Abgeben', e, await s(() => JSON.stringify([window.__spiel.stand.figur, window.__spiel.stand.bau, window.__spiel.stand.lager, ...['tun-text', 'umstellen-text', 'anderes-text'].map((i) => document.getElementById(i).textContent)])), t.fehler); await t.foto('fehler-abgeben'); }

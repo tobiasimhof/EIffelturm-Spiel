@@ -192,10 +192,19 @@ export function baueHaende(traegerGeo) {
   const faeuste = neu('faeuste'), fl = arm(1), fr = arm(-1);
   faeuste.add(fl, fr);
 
+  // Der Schlauch: vorn das Strahlrohr aus Messing, dahinter hängt er nach unten weg
+  const schlauch = neu('schlauch'), sl = arm(1), sr = arm(-1), rohr = new THREE.Group(), hinten = V(-0.33, -0.23, 0.2), vorn = V(-0.19, -0.1, 0.62);
+  const bogen = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0, 0, 0), V(0, -0.004, -0.09), V(-0.03, -0.05, -0.2), V(-0.08, -0.2, -0.28), V(-0.12, -0.5, -0.3)]), 16, 0.036, 10);
+  rohr.add(modell([{ g: rolle(0.021, 0.2, 14, 0.036), f: '#d9a441', p: [0, 0, 0.36], r: [Math.PI / 2, 0, 0] }, { g: rolle(0.026, 0.03, 14), f: '#b98328', p: [0, 0, 0.455], r: [Math.PI / 2, 0, 0] }, { g: rolle(0.041, 0.035, 14), f: '#d9a441', p: [0, 0, 0.25], r: [Math.PI / 2, 0, 0] }, { g: rolle(0.041, 0.035, 14), f: '#d9a441', p: [0, 0, 0.02], r: [Math.PI / 2, 0, 0] }], stoffEisen),
+    modell([{ g: rolle(0.036, 0.24, 14), f: '#8d3b2c', p: [0, 0, 0.135], r: [Math.PI / 2, 0, 0] }, { g: bogen, f: '#d9c79c' }]));
+  richte(rohr, y.subVectors(vorn, hinten).clone(), QUER);
+  schlauch.add(rohr, sl, sr);
+
   // Eigene Stoffe: Dieselben in zwei Szenen mit verschiedenem Licht müsste die Grafikkarte jedes Mal umrechnen
   const eigene = new Map([[stoff, stoffHand], [stoffEisen, stoffHandEisen]]);
   szene.traverse((o) => { if (o.isMesh) { o.material = eigene.get(o.material) ?? o.material; o.castShadow = o.receiveShadow = false; o.frustumCulled = false; } });
 
+  let druck = 0; // steigt, solange Wasser aus dem Schlauch kommt
   let kraft = 0, faustHoch = 0; // wie weit man zum Sprung ausholt, und wie hoch die Faust beim Sprung ist
   let hub = 9, geschafft = false, hoch = 0; // seit wann die Hantel hochgeht, ob ganz, und wie hoch sie gerade ist
   let zeigt = null, tief = 1, schlag = 9, greif = 9, ruhe = 0, zeit = 0, dreh = 0, amHaufen = 0, haufenRest = 0;
@@ -210,7 +219,7 @@ export function baueHaende(traegerGeo) {
     // Hantel stemmen: ganz hoch oder nur ein Stück, dann sackt sie ab
     stemme(ganz) { hub = 0; geschafft = ganz; },
     // auge: die Kamera der Welt
-    zeige(s, dt, { auge, arbeitet, haufen, gang, wackeln }) {
+    zeige(s, dt, { auge, arbeitet, haufen, gang, wackeln, spritzt }) {
       const k = koennen(s), stufe = STUFEN.indexOf(k.schlaege), menge = s.hand?.menge ?? 0, art = s.hand?.art;
       zeit += dt; schlag += dt; greif += dt; hub += dt;
       // Kurz woanders hinschauen heißt noch nicht, dass man mit dem Losschlagen aufhört
@@ -266,6 +275,13 @@ export function baueHaende(traegerGeo) {
           truppe.zeige(s.hand.wer.map((id, i) => { const reihe = Math.floor(i / 4), dort = Math.min(4, n - reihe * 4); return { a: arbeiterNr(s, id), gross: 0.7, x: (i % 4 - (dort - 1) / 2) * 0.152, y: -0.41 + reihe * 0.06, z: 0.6 + reihe * 0.13, blick: Math.PI + (i % 2 ? 0.25 : -0.25), art: 'haengt', t: zeit + i * 0.7 }; }));
           setze(al, y.set(breit, -0.31, 0.58).clone(), LINKS, VOR); setze(ar, y.set(-breit, -0.31, 0.58).clone(), RECHTS, VOR);
         }
+      } else if (zeigt === 'schlauch') {
+        // Der Druck rüttelt am Rohr
+        druck = THREE.MathUtils.damp(druck, spritzt ? 1 : 0, 14, dt);
+        const wackelt = Math.sin(zeit * 71) * 0.0035 * druck, zurueck = druck * -0.03;
+        rohr.position.set(hinten.x + wackelt, hinten.y + Math.sin(zeit * 53) * 0.0035 * druck, hinten.z + zurueck);
+        const auf = (w) => y.lerpVectors(hinten, vorn, w).add(x.set(wackelt, 0, zurueck)).clone();
+        setze(sr, auf(0.14), RECHTS, V(1, 0.25, 0.1)); setze(sl, auf(0.5), LINKS, V(1, -0.25, -0.1));
       } else if (zeigt === 'hantel') {
         const u = Math.min(1, hub / (geschafft ? 0.55 : 0.5)), weich = (w) => w * w * (3 - 2 * w);
         const soweit = geschafft ? weich(Math.min(1, u / 0.3)) * (1 - weich(Math.max(0, (u - 0.5) / 0.5))) * 0.24 : Math.sin(Math.PI * u) * 0.07;

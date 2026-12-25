@@ -16,9 +16,12 @@ class Schwarm {
     if (farbe) { this.netz.setColorAt(nr, farbe); this.netz.instanceColor.needsUpdate = true; }
     t.p.copy(p); t.v.copy(v); Object.assign(t, { rest: dauer, dauer, groesse, fall, wachse });
   }
+  // Gezeichnet wird nur, was gerade fliegt
   zeige(dt) {
+    let bis = 0;
     this.teile.forEach((t, i) => {
       if (t.rest > 0) {
+        bis = i + 1;
         t.rest -= dt;
         t.v.y -= t.fall * dt;
         t.p.addScaledVector(t.v, dt);
@@ -28,7 +31,8 @@ class Schwarm {
       const g = t.rest > 0 ? (t.wachse ? t.groesse * (1 + (1 - a) * t.wachse) * Math.min(1, a * 3) : t.groesse * a) : 0;
       this.netz.setMatrixAt(i, this.m.makeScale(g, g, g).setPosition(t.p));
     });
-    this.netz.instanceMatrix.needsUpdate = true;
+    if (bis || this.netz.count) this.netz.instanceMatrix.needsUpdate = true;
+    this.netz.count = bis;
   }
 }
 
@@ -46,7 +50,10 @@ export function baueEffekte() {
   const weiss = new THREE.Color('#ffffff');
   for (let i = 0; i < 70; i++) steine.netz.setColorAt(i, weiss);
   gruppe.add(funken.netz, rauch.netz, steine.netz, schnipsel.netz);
-  const v = new THREE.Vector3(), r = () => Math.random() - 0.5;
+  // Wasser aus dem Schlauch
+  const wasser = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cdeefb', emissive: '#5fa9c9', emissiveIntensity: 0.35, roughness: 0.2, transparent: true, opacity: 0.82 }), 240);
+  gruppe.add(wasser.netz);
+  const ab = new THREE.Vector3(), v = new THREE.Vector3(), r = () => Math.random() - 0.5;
   const rauchZeit = {}; // je Schornstein
   return {
     gruppe,
@@ -70,6 +77,24 @@ export function baueEffekte() {
     hauchBei(p, blick) {
       for (let i = 0; i < 2; i++) rauch.neu(p, v.set(Math.sin(blick) * 0.75 + r() * 0.18, -0.12 + r() * 0.12, Math.cos(blick) * 0.75 + r() * 0.18), 0.55, 0.022, 0, 2.2);
     },
+    // Ein Strahl von p nach ziel. Die Tropfen fliegen in einem flachen Bogen und spritzen dort auseinander
+    // Alle, die seit dem letzten Bild losgeflogen sind, sind schon verschieden weit. So bleibt der Strahl auch bei wenigen Bildern geschlossen
+    strahlBei(p, ziel, dt) {
+      const n = Math.min(80, Math.max(1, Math.round(dt * 260))), vor = () => dt * Math.random();
+      for (let i = 0; i < n; i++) {
+        const l = Math.max(0.3, p.distanceTo(ziel)), dauer = l / 12, fall = 3;
+        v.subVectors(ziel, p).divideScalar(dauer);
+        v.y += (fall * dauer) / 2;
+        v.x += r() * 1.1; v.y += r() * 1.1; v.z += r() * 1.1;
+        const w = vor();
+        wasser.neu(ab.copy(p).addScaledVector(v, -w), v, dauer * (0.8 + Math.random() * 0.35) + w, 0.013 + Math.random() * 0.008, fall, 3.4);
+      }
+      for (let i = 0; i < Math.ceil(n / 3); i++) { const w = vor(); wasser.neu(ab.copy(ziel).addScaledVector(v.set(r() * 2.6, 0.7 + Math.random() * 1.5, r() * 2.6), -w), v, 0.3 + Math.random() * 0.2 + w, 0.03, 7); }
+    },
+    // Wer nass ist, tropft
+    tropfenBei(p, anzahl = 1) {
+      for (let i = 0; i < anzahl; i++) wasser.neu(p, v.set(r() * 0.5, r() * 0.3, r() * 0.5), 0.45, 0.018, 5);
+    },
     schornstein(p, dt, stark, wer = 'ofen') {
       rauchZeit[wer] = (rauchZeit[wer] ?? 0) - dt;
       if (rauchZeit[wer] > 0) return;
@@ -79,6 +104,6 @@ export function baueEffekte() {
     schnipselBei(p, anzahl) {
       for (let i = 0; i < anzahl; i++) schnipsel.neu(p, v.set(r() * 3.2, 1.2 + Math.random() * 2.2, r() * 3.2), 2.6 + Math.random() * 1.4, 0.075 + Math.random() * 0.04, 1.9);
     },
-    zeige(dt) { funken.zeige(dt); rauch.zeige(dt); steine.zeige(dt); schnipsel.zeige(dt); },
+    zeige(dt) { funken.zeige(dt); wasser.zeige(dt); rauch.zeige(dt); steine.zeige(dt); schnipsel.zeige(dt); },
   };
 }

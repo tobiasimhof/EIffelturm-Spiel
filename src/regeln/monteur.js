@@ -11,7 +11,7 @@ import { alleHindernisse } from './bauen.js';
 import { bisZurBaustelle, platzVor, punktAuf, standplaetze, stelleAuf, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
 import { fertig, istGesetzt, offeneTeile, setzeEin } from './turmbau.js';
-import { ortVon, stehBleiben, tempoAn } from './arbeiter.js';
+import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
 const SEITLICH = 0.22; // so weit geht er an etwas Hohem vorbei
 const lagerVon = (s, a) => s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === a.platz) ?? null;
@@ -146,11 +146,11 @@ function arbeite(s, a, dt) {
   }
 }
 export function laufeMonteure(s, dt) {
-  for (const a of s.arbeiter) if (a.beruf === 'monteur' && a.platz) arbeite(s, a, dt);
+  for (const a of s.arbeiter) if (a.beruf === 'monteur' && a.platz && !streikt(a)) arbeite(s, a, dt);
 }
 
 // So viele Träger setzt er in der Minute ein, wenn seine Station nie leer ist
 export function jeMinute(s, a) {
-  const lager = lagerVon(s, a), weg = lager && bisZurBaustelle(s, lager);
+  const lager = streikt(a) ? null : lagerVon(s, a), weg = lager && bisZurBaustelle(s, lager);
   return weg < Infinity && lager ? 60 * tempoAn(s, a.platz) / (2 * MONTEUR.griff + (2 * weg) / MONTEUR.tempo) : 0;
 }

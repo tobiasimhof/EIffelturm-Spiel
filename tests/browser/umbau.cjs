@@ -115,7 +115,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await geheZu(0.6, 3); await t.blicke([-1.4, 0.4, -1.5]);
     await s(() => { window.__spiel.tempo = 4; });
-    await bis(() => { const x = window.__spiel.stand; return x.bauten.some((b) => b.traeger > 0) && x.ofen.fluessig >= 1; });
+    await bis(() => { const x = window.__spiel.stand; return x.bauten.some((b) => b.traeger > 0) && x.bauten.some((b) => b.art === 'form' && b.zustand === 'kuehlt'); }); // Eisen ist geschmolzen und durch die Rinne in eine Form gelaufen
     await t.foto('umbau-fabrik');
     assert.deepEqual(t.fehler, []);
     console.log('ok: Anlagen umstellen');

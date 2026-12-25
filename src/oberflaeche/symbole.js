@@ -51,6 +51,7 @@ const SYMBOLE = {
   winde: kessel('#5f7f6a') + o('M28 27h20v20H28z', '#fff6e0') + o('M30 31h16v2H30zM30 35h16v2H30zM30 40h16v2H30zM30 44h16v2H30z', R) + o('M30 33h16v2H30zM30 42h16v2H30z', '#6f4638'),
   'band-1': bandstueck + l('M5 8h7M3 14h9M5 20h7M17 14h15m0 0-5-5m5 5-5 5', G, 3),
   'lehre-2': amboss + zahl(2), 'lehre-3': amboss + zahl(3),
+  kantine: o('M4 38h40v5H4z', H2) + o('M9 20h26v14a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5z', E) + `<ellipse cx="22" cy="20" rx="14" ry="4" fill="${E2}"/><ellipse cx="22" cy="20" rx="11" ry="2.6" fill="#d9853b"/>` + l('M25 19 38 5', M, 3) + l('M5 25h4M35 25h4', E2, 3) + l('M15 13c-2-3 2-4 0-8M22 12c-2-3 2-4 0-8', '#b9b3bf', 2.2),
   'plan-ruehren': plan(kessel('#e0a583')), 'plan-walzen': plan(kessel('#9cc2a8')),
 };
 export const symbol = (id) => `<svg viewBox="0 0 48 48" aria-hidden="true">${SYMBOLE[id] ?? ''}</svg>`;

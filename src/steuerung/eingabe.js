@@ -132,9 +132,9 @@ export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
     ist: (t) => gedrueckt.has(t),
     // Beim Verlegen eines Bandes zeichnen Stift und Finger, statt die Kamera zu drehen
     malen(an) { if (malt !== an) { malt = an; punkt = null; } },
-    // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt. ansatz: Hier hat er gerade aufgesetzt, um zu zeichnen
+    // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt. halt: Hier drückt er gerade. ansatz: Hier hat er gerade aufgesetzt, um zu zeichnen
     hole() {
-      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp, ansatz };
+      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp, halt: zieht?.haelt ? { x: zieht.x, y: zieht.y } : null, ansatz };
       dx = dy = 0; tipp = ansatz = null; geklickt.clear();
       if (punktWeg) { punkt = null; punktWeg = false; }
       return r;

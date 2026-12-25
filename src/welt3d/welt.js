@@ -6,6 +6,7 @@ import { STATIONEN, gedreht } from '../daten/baustelle.js';
 import { lohntBesuch } from '../regeln/spiel.js';
 import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
+import { arbeiterNr, ortVon } from '../regeln/arbeiter.js';
 import { zweiterOffen } from '../regeln/turmbau.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueAnlagen } from './anlagen.js';
@@ -13,6 +14,7 @@ import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
 import { baueHaendler } from './haendler.js';
 import { baueArbeiter, baueSchule } from './arbeiter.js';
+import { baueLoeschwagen } from './loeschwagen.js';
 import { baueTrainingspark } from './park.js';
 import { baueBaender } from './baender.js';
 import { baueWegweiser } from './wegweiser.js';
@@ -32,6 +34,7 @@ export const MODELLE = {
   haendler: 'mini-characters/character-male-b',
   ingenieurin: 'mini-characters/character-female-d',
   werber: 'mini-characters/character-male-d',
+  polizist: 'mini-characters/character-male-c',
   tree_oak: 'nature-kit/tree_oak',
   tree_default: 'nature-kit/tree_default',
   tree_fat: 'nature-kit/tree_fat',
@@ -91,6 +94,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const baender = baueBaender(waren), wegweiser = baueWegweiser();
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin, arbeiter: geladen.werber });
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
+  const loeschwagen = baueLoeschwagen(geladen.polizist);
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest();
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
@@ -102,7 +106,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, turm.gruppe, geruest.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -115,7 +119,9 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const HEU = ['#e0bd5c', '#ecca70', '#c99f42'].map((f) => new THREE.Color(f));
   let zeit = 0, funkenZeit = 0, mitHaenden = false, richtung = [0, 0]; // richtung: vom Haufen zur Figur
   const geraet = (uebt) => Object.keys(STATIONEN).find((id) => STATIONEN[id].uebt === uebt);
-  const punkt = new THREE.Vector3();
+  const punkt = new THREE.Vector3(), ziel2 = new THREE.Vector3();
+  let stand = null;
+  const arbeiterAnOrt = (id) => { const a = stand && arbeiterNr(stand, id); return a ? ortVon(stand, a) : null; };
   // Wo trifft der Blick den Haufen? Der ist ungefähr eine halbe Kugel. Schaut man vorbei: vorn in die Mitte
   function treffer(st, b, e) {
     const y = st.r / st.h, px = b.x - st.x, py = b.y * y, pz = b.z - st.z, dy = b.ry * y;
@@ -175,15 +181,16 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(stationen.ofen.maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(stationen.ofen.maul, 3, 0.7);
+      if (e.typ === 'nass') { const o = arbeiterAnOrt(e.wer); if (o) effekte.tropfenBei(punkt.set(o.x, o.y + 0.4, o.z), 14); }
       if (e.typ === 'eingeteilt') effekte.staubBei(punkt.copy(e.ort), 8);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' || e.typ === 'gegossen' ? e.baute : null;
       if (form) effekte.dampfBei(punkt.set(form.x, 0.4, form.z), 7);
     },
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
     // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt. ich: Man sieht durch die Augen der Figur.
-    // station: was man gerade anschaut. gang: wie der Kopf wippt. am: die nächste freie Stelle am Turm (zielAmTurm)
-    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera }) {
-      zeit += dt;
+    // spritzt: Aus dem Schlauch kommt gerade Wasser. station: was man gerade anschaut. gang: wie der Kopf wippt. am: die nächste freie Stelle am Turm (zielAmTurm)
+    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false }) {
+      zeit += dt; stand = s;
       mitHaenden = ich && !s.bau && !s.bandbau;
       umgebung.zeige(dt, s);
       schattenBei(s);
@@ -198,7 +205,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       park.zeige(s, dt);
       schule.zeige(s);
-      arbeiter.zeige(s, dt, { pusten: (p, blick) => effekte.hauchBei(p, blick) });
+      arbeiter.zeige(s, dt, { pusten: (p, blick) => effekte.hauchBei(p, blick), tropfen: (p) => effekte.tropfenBei(p) });
+      loeschwagen.zeige(s, dt, { staub: (p) => effekte.staubBei(p, 2) });
+      if (spritzt) {
+        const { strahl: r, weit } = station;
+        effekte.strahlBei(kamera.localToWorld(punkt.set(0.2, -0.105, -0.66)), ziel2.set(r.x + r.rx * weit, r.y + r.ry * weit, r.z + r.rz * weit), dt);
+      }
       geruest.zeige(s, dt);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
@@ -211,7 +223,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         },
       });
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: this.hoehe(s), haufen: haufen && anlage(s, haufen) });
-      if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln });
+      if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln, spritzt });
       gruppen.ofen.localToWorld(ofenBalken.gruppe.position.set(0, 1.15, 0.95));
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;

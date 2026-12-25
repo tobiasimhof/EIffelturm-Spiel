@@ -19,7 +19,7 @@ import { GERUEST } from '../src/daten/geruest.js';
 import { JE_PFEILER, TURMTEILE } from '../src/daten/turm.js';
 
 const VORN = 16; // die vier Füße stehen schon
-const spiel = (platziert = JE_PFEILER, mehr = {}) => Object.assign(neuesSpiel(), { platziert, automatik: true, gekauft: ['transport-1', 'plan-kran'], geld: 5000, warBeimHaendler: true, ...mehr });
+const spiel = (platziert = JE_PFEILER, mehr = {}) => Object.assign(neuesSpiel(), { platziert, automatik: true, gekauft: ['transport-1', 'plan-kran'], geld: 5000, warBeimHaendler: true, streik: { an: false, anteil: -99, wahl: 0, naechster: 0 }, ...mehr }); // streik: Hier kommt keiner dazwischen (streik.test.js)
 let id = 200;
 function stelle(s, art, ort, mehr = {}) {
   s.lager.unshift({ id: ++id, art, ...mehr });
