@@ -18,7 +18,8 @@ import { fertig, setzeEin } from './turmbau.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
-export const FASSUNG = 16; // mit v0.16.0 wurde aus dem Seilzug eine Sammelstation. Ältere Spielstände ziehen um (umzug.js)
+// Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke
+export const FASSUNG = 17;
 
 export function neuesSpiel() {
   return {
@@ -32,6 +33,8 @@ export function neuesSpiel() {
     warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin
     automatik: false, // darf man schon Maschinen kaufen?
     staerke: { stufe: 1, xp: 0 }, // so viele Blöcke oder Träger trägt man (training.js)
+    tempo: { stufe: 1, xp: 0 }, // wie schnell man läuft
+    sprung: { stufe: 1, xp: 0 }, // wie hoch man springt
     parkBis: null, // bis zu diesem Träger zeigt der Hinweis den Weg zum Trainingspark. null: noch nie gebraucht
     los: { erz: 0, kohle: 0 }, // so viel vom nächsten Kilo ist schon losgeschlagen (0 bis 1)
     pause: 0, // Sekunden bis zum nächsten Schlag
@@ -50,7 +53,7 @@ export function neuesSpiel() {
     figur: { ...START },
     liegt: 0, // Sekunden, bis man sich nach einem tiefen Sturz aufgerappelt hat
     arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
-    uebung: null, // solange man an der Hantel steht: Zeiger und grüner Bereich (training.js)
+    uebung: null, // solange man an einem Gerät im Trainingspark steht (training.js)
     ereignisse: [], // für Geräusche und Effekte, wird von außen geleert
   };
 }
@@ -172,7 +175,7 @@ const AKTIONEN = [
     geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
     tu: (s, st) => { if (setzeEin(s, st.teil)) gib(s); },
   },
-  { id: 'stemmen', art: 'hantel', uebung: true, text: 'Hantel stemmen', geht: (s) => !s.hand && !ausgelernt(s) },
+  { id: 'ueben', art: 'geraet', uebung: true, text: (s, k, st) => UEBT[st.uebt][0], geht: (s, st) => !s.hand && !ausgelernt(s, st.uebt) },
   {
     id: 'sprechen', art: 'haendler', text: 'Ansehen, was es gibt',
     geht: () => true,
@@ -215,6 +218,13 @@ export function stationHier(s, strahl = null) {
 const SCHON = { erz: 'Du trägst schon Erz', kohle: 'Du trägst schon Kohle', kelle: 'Erst die Kelle ausgießen', block: 'Der Block muss zum Walzwerk', traeger: 'Der Träger gehört an den Turm' };
 const ZU_WEIT = { weit: 'Geh näher heran', hoch: 'Zu hoch: Steig hinauf oder spring', tief: 'Zu tief: Geh eine Ebene hinunter' };
 
+// Im Trainingspark: was man dort tut, und was dort steht, wenn es nichts mehr zu lernen gibt
+const UEBT = {
+  staerke: ['Drück im grünen Bereich', `Stärker geht es nicht: Du trägst ${HOECHSTENS} auf einmal`],
+  tempo: ['Drück bei jedem Schritt', 'Schneller geht es nicht'],
+  sprung: ['Halten und im Grünen loslassen', 'Höher geht es nicht'],
+};
+
 // Man kann nicht noch mehr davon nehmen
 const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraft(s)} ${viele}` : `1 ${einer}`} kannst du nicht tragen${ausgelernt(s) ? '' : '. Training macht dich stärker'}`;
 
@@ -227,7 +237,7 @@ export function hinweisAn(s, st) {
   if (st.art === s.hand?.art && (st.art === 'erz' || st.art === 'kohle')) return `Mehr als ${s.hand.menge} kg kannst du nicht tragen`;
   if (st.art === 'form' && s.hand?.art === 'block' && st.baute.zustand === 'fertig') return zuSchwer(s, 'Block', 'Blöcke');
   if (st.art === 'walzwerk' && s.hand?.art === 'traeger' && s.walzwerk.traeger) return zuSchwer(s, 'Träger', 'Träger');
-  if (st.art === 'hantel') return s.hand ? 'Zum Trainieren brauchst du freie Hände' : ausgelernt(s) ? `Stärker geht es nicht: Du trägst ${HOECHSTENS} auf einmal` : null;
+  if (st.art === 'geraet') return s.hand ? 'Zum Trainieren brauchst du freie Hände' : ausgelernt(s, st.uebt) ? UEBT[st.uebt][1] : null;
   if (st.art === 'sammel') {
     const voll = `${st.baute.traeger ?? 0} von ${koennen(s).platz} Trägern`;
     return s.hand && s.hand.art !== 'traeger' ? `Hier liegen nur Träger (${voll})` : platzIn(s, st.baute) ? `Sammelstation: ${voll}` : `Voll: ${voll}`;
@@ -300,7 +310,7 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
   if (!aktion?.dauer) s.arbeit = null;
   if (!aktion?.uebung) s.uebung = null; // Wer weggeht, fängt beim nächsten Mal wieder mit dem breiten Bereich an
   if (!aktion || s.liegt) return false;
-  if (aktion.uebung) return uebe(s, dt, klick, vor);
+  if (aktion.uebung) return uebe(s, dt, st.uebt, { klick, haelt, vor });
   const k = koennen(s);
   if (!aktion.dauer) {
     if (!klick || (aktion.schlag && s.pause > 0)) return false;

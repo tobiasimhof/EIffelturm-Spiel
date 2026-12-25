@@ -3,7 +3,8 @@
 import { TURMTEILE } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
-import { brauchtXp, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
+import { LAUFBAND } from '../daten/werte.js';
+import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
@@ -45,6 +46,18 @@ export function baueAnzeige() {
     m.hidden = false;
     m.classList.remove('da'); void m.offsetWidth; m.classList.add('da');
   }
+  // Die Fußspuren auf dem Laufband. Jede behält ihr Bild, bis sie links hinausläuft
+  const spuren = Array.from({ length: 5 }, () => { const o = document.createElement('i'); o.className = 'spur'; el('skala').append(o); return o; });
+  function zeigeSpuren(u) {
+    const da = fussspuren(u);
+    spuren.forEach((o, i) => {
+      const x = da.find((e) => e.nr % 5 === i);
+      o.hidden = !x;
+      if (!x) return;
+      o.style.left = prozent(x.ort);
+      o.className = `spur ${x.nr % 2 ? 'links' : 'rechts'} ${x.gut ? 'gut' : x.vorbei ? 'vorbei' : ''}`;
+    });
+  }
   return {
     // Kurz sagen, was neu ist: [[Name, was es bringt], …]. art: 'gold' für eine Prämie
     melde(titel, zeilen, art = '') { wartet.push({ titel, zeilen, art }); naechsteMeldung(); },
@@ -61,10 +74,10 @@ export function baueAnzeige() {
       el('geldkasten').append(o);
       setTimeout(() => o.remove(), art ? 2600 : 1100);
     },
-    // Getroffen: „+3 XP“ steigt kurz über dem Zeiger auf
+    // Getroffen: „+3 XP“ steigt kurz über dem grünen Bereich auf
     xpPlus(xp) {
       const o = document.createElement('span');
-      o.className = 'xp-plus'; o.textContent = `+${xp} XP`; o.style.left = el('skala-zeiger').style.left;
+      o.className = 'xp-plus'; o.textContent = `+${xp} XP`; o.style.left = alt.uebt === 'tempo' ? prozent(LAUFBAND.ziel) : el('skala-zeiger').style.left;
       el('tun-uebung').append(o);
       setTimeout(() => o.remove(), 800);
     },
@@ -130,22 +143,27 @@ export function baueAnzeige() {
         const los = Math.round(s.los[aktion.art] * 100);
         if (alt.los !== los) { alt.los = los; el('schlag-balken').style.width = `${los}%`; }
       }
-      // An der Hantel: Skala, Zeiger und wie viel XP noch fehlen
+      // Im Trainingspark: Skala, grüner Bereich und wie viel XP noch fehlen. Dazu ein Zeiger (Hantel),
+      // Fußspuren (Laufband) oder ein Balken, der sich füllt (Sprungglocke)
       const u = aktion?.uebung ? s.uebung : null;
       zeige('tun-uebung', !!u);
       if (u) {
         const lage = u.erfolg && u.her < 0.25 ? 'treffer' : u.erfolg === false && u.sperre > 0 ? 'daneben' : '';
-        if (alt.lage !== lage) { alt.lage = lage; el('skala').className = lage; }
-        const gut = `${prozent(u.mitte - u.breit / 2)}|${prozent(u.breit)}`;
+        if (alt.lage !== lage || alt.uebt !== u.uebt) { Object.assign(alt, { lage, uebt: u.uebt }); el('skala').className = `${u.uebt} ${lage}`; }
+        const [mitte, breit] = u.uebt === 'tempo' ? [LAUFBAND.ziel, 2 * LAUFBAND.breit * LAUFBAND.abstand] : [u.mitte, u.breit], gut = `${prozent(mitte - breit / 2)}|${prozent(breit)}`;
         if (alt.gut !== gut) { alt.gut = gut; [el('skala-gut').style.left, el('skala-gut').style.width] = gut.split('|'); }
         setze('skala-wert', `+${wertVon(u)}`);
-        const ort = prozent(zeigerOrt(u));
-        if (alt.ort !== ort) { alt.ort = ort; el('skala-zeiger').style.left = ort; }
-        setze('uebung-stufe', `Stärke ${s.staerke.stufe}`);
-        setze('uebung-xp', `${s.staerke.xp} von ${brauchtXp(s)} XP bis Stärke ${s.staerke.stufe + 1}`);
-        const xp = prozent(s.staerke.xp / brauchtXp(s));
-        if (alt.xp !== xp) { alt.xp = xp; el('uebung-balken').style.width = xp; }
-        aktion = { ...aktion, text: lage === 'daneben' ? 'Daneben' : 'Drück im grünen Bereich' };
+        if (u.uebt === 'tempo') zeigeSpuren(u);
+        else {
+          // Nach dem Sprung bleibt stehen, wie weit man ausgeholt hat
+          const ort = u.uebt === 'sprung' && u.kraft === null && s.figur.luft ? alt.ort ?? '0%' : prozent(zeigerOrt(u));
+          if (alt.ort !== ort) { alt.ort = ort; el('skala-zeiger').style.left = ort; el('skala-fuellung').style.width = ort; }
+        }
+        const { stufe, xp } = s[u.uebt], name = KOENNEN[u.uebt], noetig = brauchtXp(s, u.uebt), teil = prozent(xp / noetig);
+        setze('uebung-stufe', `${name} ${stufe}`);
+        setze('uebung-xp', `${xp} von ${noetig} XP bis ${name} ${stufe + 1}`);
+        if (alt.xp !== teil) { alt.xp = teil; el('uebung-balken').style.width = teil; }
+        if (lage === 'daneben') aktion = { ...aktion, text: u.uebt === 'sprung' ? (u.zuviel ? 'Zu lang gehalten' : 'Zu kurz gehalten') : u.uebt === 'tempo' ? 'Aus dem Takt' : 'Daneben' };
       }
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }

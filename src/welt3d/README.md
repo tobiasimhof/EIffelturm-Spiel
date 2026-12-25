@@ -12,6 +12,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `wegweiser.js`: Pfeile, Tafeln und Schilder: Eingang, Ausgang und was einem Band noch fehlt
 - `haendler.js`: die beiden Stände
 - `park.js`: der Trainingspark mit Hanteln
+- `geraete.js`: Laufband und Sprungglocke
 - `dinge.js`: Werkzeug, Korb, Eimer, Schubkarre, Kelle, Träger und was auf den Bändern liegt
 - `traeger.js`, `turm.js`: der Träger, der Turm, die weiße Struktur
 - `lager.js`: die Sammelstation mit Stapel und Zahlentafel

@@ -58,7 +58,7 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.stand.ofen.schmilzt === 1);
 
     // Auch ein Stand und der Trainingspark ziehen um. Danach kauft man dort wie immer
-    for (const [id, name, von, nach] of [['werkzeuge', 'Stand umstellen', [6.4, 0.5], [3, 3.4]], ['hantel', 'Trainingspark umstellen', [8.2, 4], [10.5, 2.4]]]) {
+    for (const [id, name, von, nach] of [['werkzeuge', 'Stand umstellen', [6.4, 0.5], [3, 3.4]], ['hantel', 'Hantel umstellen', [8.2, 4], [10.5, 2.4]]]) {
       await geheZu(...von); await t.blicke(id);
       await steht('umstellen-text', name);
       await drueck('q');

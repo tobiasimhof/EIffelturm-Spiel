@@ -7,6 +7,7 @@ import { SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
 import { schiebeHeraus } from './bewegung.js';
+import { lauftempo, springeAb } from './training.js';
 import { istGesetzt } from './turmbau.js';
 
 const KOPF = 1; // so viel Platz braucht man über den Füßen
@@ -81,7 +82,7 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
   s.liegt = Math.max(0, (s.liegt ?? 0) - dt);
   const laeuft = l > 1e-3 && !s.liegt;
   if (laeuft) {
-    const weg = FIGUR.tempo * dt * Math.min(1, l) / l;
+    const weg = lauftempo(s) * dt * Math.min(1, l) / l;
     let x = f.x + rx * weg, z = f.z + rz * weg;
     if (stoesstAn(s, x, z, f.y) && !stoesstAn(s, f.x, f.z, f.y)) {
       if (!stoesstAn(s, x, f.z, f.y)) z = f.z; else { x = f.x; if (stoesstAn(s, x, z, f.y)) z = f.z; }
@@ -90,7 +91,7 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
   }
   schiebeHeraus(f, imWeg(s, f.y, hindernisse));
   if (!f.luft) {
-    if (springt && !s.liegt) { f.luft = { vy: Math.sqrt(2 * FIGUR.schwere * FIGUR.sprung), ab: f.y }; s.ereignisse.push({ typ: 'gesprungen' }); } else {
+    if (springt && !s.liegt) springeAb(s); else {
       const { y } = grund(s, f.x, f.z, f.y + FIGUR.stufe);
       if (y >= f.y - 0.3) f.y = y; else f.luft = { vy: 0, ab: f.y };
       return laeuft;

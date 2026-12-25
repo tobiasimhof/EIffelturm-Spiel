@@ -151,3 +151,7 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 145 | 24.12.2026 | E nimmt an der Sammelstation, solange die Hand Platz hat, erst danach legt E ab. | Eine Taste reicht. Meist will man nehmen, denn füllen sollen die Bänder. |
 | 146 | 24.12.2026 | Greifarme dürfen Sammelstationen leeren, aber zwischen zwei Stationen nur in eine Richtung. | So lassen sich Ketten bauen, zum Beispiel später zum Kran, ohne dass Träger im Kreis fahren. |
 | 147 | 24.12.2026 | Der Walzmotor wartet bei 20 Trägern auf dem Tisch. | Sonst wäre der Walztisch ein unendliches Lager, und größere Sammelstationen wären nutzlos. |
+| 148 | 25.12.2026 | Die Sprungkraft trainiert man an einer Glocke: ausholen, loslassen, hochspringen, anschlagen. Ändert Nr. 103 (irgendwo hinüberspringen). | Nach jedem Sprung über ein Hindernis müsste man sich umdrehen. An der Glocke geht es sofort weiter. Wirklich hinüber springt man am Turm. |
+| 149 | 25.12.2026 | Jedes Gerät hat ein anderes Spiel: Hantel treffen, Laufband im Takt drücken, Glocke halten und loslassen. Die Regeln für Serien, Fehler und XP sind gleich. | Abwechslung, ohne dass man jedes Mal alles neu lernen muss. |
+| 150 | 25.12.2026 | Tempo bringt 8 % je Stufe, höchstens 32 %. Sprunghöhe 0,65 bis 1,3, rote Bretter ab Stufe 3. | Spürbar, aber auf schmalen Brettern noch zu steuern. Die Bretter sollen nicht erst ganz am Ende gehen. |
+| 151 | 25.12.2026 | Neue Geräte suchen sich in alten Spielständen selbst einen freien Platz. | Niemand soll wegen eines Updates seine Fabrik umräumen müssen. |

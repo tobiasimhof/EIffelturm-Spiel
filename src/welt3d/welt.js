@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { gedreht } from '../daten/baustelle.js';
+import { STATIONEN, gedreht } from '../daten/baustelle.js';
 import { lohntBesuch } from '../regeln/spiel.js';
 import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
@@ -75,7 +75,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin });
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest();
-  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, hantel: park.gruppe };
+  const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
@@ -96,6 +96,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const FARBEN = Object.fromEntries([['erz', FARBE_ERZ], ['kohle', FARBE_KOHLE]].map(([k, f]) => [k, f.map((c) => new THREE.Color(c))]));
   const HEU = ['#e0bd5c', '#ecca70', '#c99f42'].map((f) => new THREE.Color(f));
   let zeit = 0, funkenZeit = 0, mitHaenden = false, richtung = [0, 0]; // richtung: vom Haufen zur Figur
+  const geraet = (uebt) => Object.keys(STATIONEN).find((id) => STATIONEN[id].uebt === uebt);
   const punkt = new THREE.Vector3();
   // Wo trifft der Blick den Haufen? Der ist ungefähr eine halbe Kugel. Schaut man vorbei: vorn in die Mitte
   function treffer(st, b, e) {
@@ -138,11 +139,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       } else if (e.typ === 'losgebrochen') {
         // Das Kilo selbst: zwei dicke Brocken
         effekte.brockenBei(punkt, richtung, FARBEN[e.art], 2, 0.085);
-      } else if (e.typ === 'gestemmt') {
-        haende.stemme(e.treffer);
-        // Daneben: Die Hantel setzt hart auf
-        if (!e.treffer) effekte.staubBei(gruppen.hantel.localToWorld(punkt.set(0, 0.15, -0.45)), 2);
-      } else if (e.typ === 'staerker') effekte.schnipselBei(gruppen.hantel.localToWorld(punkt.set(0, 1.5, 0)), 60);
+      } else if (e.typ === 'geuebt') {
+        if (e.uebt === 'staerke') haende.stemme(e.treffer);
+        if (e.uebt === 'sprung' && e.treffer) park.laeute();
+        // Daneben: Die Hantel setzt hart auf, oder man stolpert
+        if (!e.treffer) effekte.staubBei(gruppen[geraet(e.uebt)].localToWorld(punkt.set(0, 0.15, -0.45)), 2);
+      } else if (e.typ === 'gelernt') effekte.schnipselBei(gruppen[geraet(e.uebt)].localToWorld(punkt.set(0, 1.5, 0)), 60);
       else if (e.typ === 'erledigt') { figur.greif(); haende.greif(); }
       if (e.typ === 'gelandet' && (e.heu || e.tief > 1.2)) {
         punkt.set(e.x, e.y + 0.05, e.z);
@@ -169,7 +171,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       baender.zeige(s, dt, zug);
       wegweiser.zeige(s, dt, kamera, ort);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
-      park.zeige(s);
+      park.zeige(s, dt);
       geruest.zeige(s, dt);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,

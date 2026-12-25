@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.16.0 vom 24.12.2026 |
-| **Letzter Schritt** | v0.16.0: Sammelstation statt Seilzug. Bänder bringen die Träger bis vor den Turm, eingesetzt wird jeder von Hand. |
-| **Nächster Schritt** | v0.17.0: Laufband und Sprungkraft im Trainingspark, danach v0.18.0: Kran. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.17.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.17.0: Laufband für das Tempo und Sprungglocke für die Sprungkraft, jeder Wert mit eigenem Level. |
+| **Nächster Schritt** | v0.18.0: Kran von Lager zu Lager. Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, B Förderband oder Gießrinne legen, Esc Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -20,11 +20,12 @@
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Gießrinne (neu in v0.15.0):** Findet man ohne Erklärung heraus, dass sie vorn am Ofen beginnt? Reichen zwei Rinnen?
 3. **Umbauen und Bänder:** Fühlt sich das Legen Stück für Stück gut an, auch mit dem Stift? Findet man Eingang und Ausgang sofort?
-4. **Sammelstation (neu in v0.16.0):** Der Pfeiler dauert jetzt deutlich länger, weil nichts mehr von allein eingebaut wird. Fühlt sich das gut an, oder soll Stärke über 5 hinausgehen?
-5. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
-6. **Kran (v0.18.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
-7. **Name** des Spiels
-8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+4. **Sammelstation (neu in v0.16.0):** Der Pfeiler dauert jetzt länger, weil nichts mehr von allein eingebaut wird. Fühlt sich das gut an, oder soll Stärke über 5 hinausgehen?
+5. **Laufband und Sprungglocke (neu in v0.17.0):** Ist der Takt auf dem Laufband gut zu treffen, auch mit dem Stift? Passt die Glocke, oder soll man lieber wirklich über etwas hinüberspringen?
+6. **Nach dem ersten Pfeiler:** Welche Bereiche kommen dann, und wie helfen Arbeiter beim Einsetzen? Tobias' Idee: ein Aufzug in der Mitte, wenn sich die vier Pfeiler verbinden. Die Richtung steht in [`docs/SPIEL.md`](docs/SPIEL.md), Einzelheiten vorher mit „Grill Me“ klären.
+7. **Kran (v0.18.0):** Er hebt nur senkrecht, Bänder machen den Rest. Das braucht vorher ein Bild, damit Tobias es sich vorstellen kann.
+8. **Name** des Spiels
+9. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

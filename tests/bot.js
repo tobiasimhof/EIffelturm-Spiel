@@ -125,10 +125,15 @@ function willKaufen(s) {
 }
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.
-// waehle: was er als Nächstes kauft (sonst das Günstigste). trainiert: Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt.
+// waehle: was er als Nächstes kauft (sonst das Günstigste). trainiert: Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt,
+// und geht aufs Laufband, sobald er automatisieren darf.
 // trifft: So oft trifft er dabei den grünen Bereich (1 = immer)
 export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen, trainiert = true, trifft = 1 } = {}) {
-  const willTrainieren = () => trainiert && !s.hand && !will && !ausgelernt(s) && koennen(s).walze > tragkraft(s);
+  const willTrainieren = () => {
+    if (!trainiert || s.hand || will) return null;
+    if (!ausgelernt(s) && koennen(s).walze > tragkraft(s)) return 'hantel';
+    return s.automatik && !ausgelernt(s, 'tempo') ? 'laufband' : null;
+  };
   let versuche = 0, treffer = 0;
   // Fehlte ihm beim Ziehen Geld, versucht er es erst mit mehr Geld wieder
   const willZiehen = () => !!offenerPlan(s)[0]?.von && darfBand(s) && s.geld > (s.geldBeimZiehen ?? 2);
@@ -138,7 +143,7 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     if (s.platziert !== stand) { stand = s.platziert; zuletzt = s.spielzeit; }
     if (s.spielzeit - zuletzt > 300) throw new Error(`Seit 5 Minuten kein Träger mehr, der Bot steckt fest: ${naechsterSchritt(s).text} ${JSON.stringify(s)}`);
     if (kauft && !s.hand && !will) { if (s.lager.length || willZiehen()) stelleAllesAuf(s); will = waehle(s); }
-    const weiter = naechsterSchritt(s), id = will?.bei ?? (willTrainieren() ? 'hantel' : weiter.ziel);
+    const weiter = naechsterSchritt(s), id = will?.bei ?? (willTrainieren() ?? weiter.ziel);
     const soll = alleStationen(s).find((st) => st.schluessel === id);
     const hier = stationHier(s), dort = !!soll && hier?.schluessel === id;
     if (dort && will) {
@@ -160,6 +165,13 @@ export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpie
     laufe(s, punkt ? punkt.x - s.figur.x : 0, punkt ? punkt.z - s.figur.z : 0, dt, alleHindernisse(s), !!punkt?.springt);
     if (sitztGleich) {
       if (schritt(s, dt, hier, { klick: s.spielzeit >= klickBei })) klickBei = s.spielzeit + KLICK;
+      s.ereignisse.length = 0;
+      continue;
+    }
+    if (dort && id === 'laufband') { // bei jedem Schritt klicken
+      const u = s.uebung;
+      schritt(s, dt, hier, { klick: !!u && u.sperre <= 0 && Math.abs(u.ort - u.nr) < 0.1 });
+      zuletzt = s.spielzeit;
       s.ereignisse.length = 0;
       continue;
     }
