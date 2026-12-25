@@ -3,9 +3,9 @@
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
-import { HOECHSTE, plaetzeFuer, streikt } from './arbeiter.js';
+import { HOECHSTE, darfEinstellen, plaetzeFuer, streikt } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
-import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
+import { FUER_ARBEITER, insLager, liesAnlagen, neueGeraete, raeumePlatz, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { haengeAn, hebeBandAuf } from './transport.js';
 import { verbinde } from './rinne.js';
@@ -19,12 +19,12 @@ import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
 import { BAND } from '../daten/werte.js';
-import { BAUARTEN } from '../daten/baustelle.js';
+import { BAUARTEN, HINTER_DEM_ZAUN } from '../daten/baustelle.js';
 
 const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
 // Diese Anlagen gab es in älteren Spielständen noch nicht
-const NEU_MIT_17 = ['laufband', 'glocke'], NEU_MIT_18 = ['arbeiter', 'schule'];
+const NEU_MIT_17 = ['laufband', 'glocke'];
 
 export function packe(s) {
   const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, liegt, ...stand } = s;
@@ -146,11 +146,14 @@ export function entpacke(text) {
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
   lesArbeiter(roh, s, neueNr);
-  const neu = [...(roh.fassung >= 17 ? [] : NEU_MIT_17), ...(roh.fassung >= 18 || !zweiterOffen(s) ? [] : NEU_MIT_18)];
+  // Bis v0.26.0 gab es Arbeiter erst mit dem ersten Pfeiler. Wer sie schon hatte, behält ihre Stände, wo sie sind
+  const drueben = roh.fassung === 18 && zweiterOffen(s);
+  s.mitArbeitern = drueben || roh.mitArbeitern === true;
+  const neu = [...(roh.fassung >= 17 ? [] : NEU_MIT_17), ...(s.mitArbeitern || !darfEinstellen(s) ? [] : FUER_ARBEITER)];
   // Bis v0.21.0 gab es Verbesserungen für das Tempo. Das Geld kommt zurück
   const zurueck = roh.fassung >= 18 ? 0 : [...new Set(liste(roh.gekauft))].reduce((summe, w) => summe + (Object.hasOwn(WEGGEFALLEN, w) ? WEGGEFALLEN[w] : 0), 0);
   s.geld += zurueck;
-  s.anlagen = liesAnlagen(roh.anlagen, platz, neu);
+  s.anlagen = liesAnlagen(drueben ? { ...HINTER_DEM_ZAUN, ...roh.anlagen } : roh.anlagen, platz, [...neu, ...(darfEinstellen(s) ? [] : FUER_ARBEITER)]);
   // Was gerade durch eine Gießrinne floss, ist wieder in ihrem Ofen
   for (const { band: b, ofen } of verbinde(s)) { (ofen ? inhaltVon(s, ofen) : s.ofen).fluessig += b.fluessig; delete b.fluessig; }
   rueckeMaschinen(s);
@@ -158,9 +161,7 @@ export function entpacke(text) {
   // Bis v0.13.0 ging jedes Band überall hinein, wo es endete, und große Maschinen standen neben ihrer Anlage
   if (!roh.anlagen) zieheUm(s);
   neueGeraete(s, neu);
-  // Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
-  for (const b of s.bauten.filter((x) => stehtImWeg(s, x))) insLager(s, b);
-  for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
+  raeumePlatz(s);
   haengeAn(s); // Bis v0.23.0 ließ sich kein Band abzweigen. Was dicht neben einem anderen anfängt, hängt jetzt dran
   // Was gerade am Kran hing, liegt wieder unten
   for (const b of kraene(s)) leereHaken(s, b);

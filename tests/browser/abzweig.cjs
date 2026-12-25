@@ -3,12 +3,13 @@
 const assert = require('node:assert/strict');
 const { starte } = require('./hilfe.cjs');
 
-// Der erste Pfeiler steht. Vom Walzwerk läuft ein Band nach rechts zu einer Station, zwei andere warten noch auf ihren Anschluss
+// Der erste Pfeiler steht. Vom Walzwerk läuft ein Band nach rechts zu einer Station, zwei andere warten noch auf ihren Anschluss.
+// Die Stände für Arbeiter stehen wie in Spielständen bis v0.26.0 hinter dem Zaun, sonst wären sie den Bändern im Weg
 function bereite() {
   const x = window.__spiel.stand, zellen = [];
   for (let z = -1.5; z >= -2.5; z -= 0.5) zellen.push([4.5, z]);
   for (let i = 5; i <= 14; i += 0.5) zellen.push([i, -2.5]);
-  Object.assign(x, { platziert: 1500, automatik: true, geld: 40, warBeimHaendler: true, naechsteId: 60, baender: [{ id: 50, zellen, ware: [] }], bauten: [x.bauten[0], { id: 51, art: 'greifarm', x: 3.96, z: -1.5, dreh: 0, rest: 0, hand: null }, ...[[15, -2.25], [12, 1.75], [12, -6.25]].map(([a, b], i) => ({ id: 52 + i, art: 'sammel', x: a, z: b, dreh: 0, traeger: 0 }))] });
+  Object.assign(x, { platziert: 1500, mitArbeitern: true, anlagen: { arbeiter: { x: 17.3, z: -1, dreh: 0 }, schule: { x: 20.9, z: -1.1, dreh: 0 } }, automatik: true, geld: 40, warBeimHaendler: true, naechsteId: 60, baender: [{ id: 50, zellen, ware: [] }], bauten: [x.bauten[0], { id: 51, art: 'greifarm', x: 3.96, z: -1.5, dreh: 0, rest: 0, hand: null }, ...[[15, -2.25], [12, 1.75], [12, -6.25]].map(([a, b], i) => ({ id: 52 + i, art: 'sammel', x: a, z: b, dreh: 0, traeger: 0 }))] });
   x.gekauft.push('transport-1', 'platz-1');
   x.walzwerk.traeger = 90;
   x.umbau++;

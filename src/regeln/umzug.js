@@ -5,9 +5,9 @@ import { BAUARTEN, STATIONEN, VOR_DEM_TURM } from '../daten/baustelle.js';
 import { BAND } from '../daten/werte.js';
 import { anlage, anlagen, versetze } from './anlagen.js';
 import { darfBand } from './ausbau.js';
-import { GIBT, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
-import { abstandZu } from './bewegung.js';
-import { NIMMT, bandWeg, wegeVonArm } from './transport.js';
+import { GIBT, alleHindernisse, alleStationen, liegtImWeg, passt, plaetzeAn, quellenBei, rette, stehtImWeg, stellenFuerArm, zelleFrei } from './bauen.js';
+import { abstandZu, schiebeHeraus } from './bewegung.js';
+import { NIMMT, bandWeg, hebeBandAuf, wegeVonArm } from './transport.js';
 import { bauplatz } from './turmbau.js';
 
 const ALT_NAH = 0.7, ALT_WEIT = 1; // so weit reichten die Greifarme damals
@@ -29,7 +29,7 @@ export function liesAnlagen(roh, g, neu = []) {
 
 // Ist der Platz für ein neues Gerät schon belegt, kommt es an den nächsten freien. Umräumen muss deswegen niemand
 export function neueGeraete(s, neu) {
-  const { figur } = s, g = bauplatz(s);
+  const { figur, bau } = s, g = bauplatz(s);
   s.figur = { ...figur, x: 99 }; // steht nicht im Weg
   for (const id of neu) {
     const { x, z } = STATIONEN[id], baute = { art: id, anlage: id }, orte = [];
@@ -40,6 +40,23 @@ export function neueGeraete(s, neu) {
     if (ort) versetze(s, id, { x: ort.x, z: ort.z, dreh: 0 });
   }
   s.figur = figur;
+  s.bau = bau;
+}
+
+// Die ersten 500 Träger sitzen: Der Stand für Arbeiter und die Ausbildung kommen dazu. Ist dort schon gebaut, rücken sie ein Stück weiter
+export const FUER_ARBEITER = ['arbeiter', 'schule'];
+export function stelleStaende(s) {
+  neueGeraete(s, FUER_ARBEITER.filter((id) => !s.anlagen[id]));
+  raeumePlatz(s, FUER_ARBEITER);
+  if (s.figur.y < 0.08) schiebeHeraus(s.figur, alleHindernisse(s), bauplatz(s)); // falls man gerade dort steht
+  s.mitArbeitern = true;
+  s.umbau++;
+  s.ereignisse.push({ typ: 'arbeiter-da' });
+}
+// Steht etwas dort, wo jetzt eine Station ist: Bauten kommen ins Lager, Bänder gibt es als Geld zurück
+export function raeumePlatz(s, nur) {
+  for (const b of s.bauten.filter((x) => stehtImWeg(s, x, nur))) insLager(s, b);
+  for (const b of s.baender.filter((x) => liegtImWeg(s, x, nur))) hebeBandAuf(s, b);
 }
 
 export function insLager(s, b) {

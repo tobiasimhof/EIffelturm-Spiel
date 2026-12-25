@@ -43,7 +43,7 @@ const amErz = (schlag, trag, menge) => ({ figur: { x: -5.6, z: 1.7 }, los: { erz
 
 // Ein Band vom Walzwerk, das sich in drei Richtungen teilt. menge: so viele Träger auf jedem Stück Weg
 const lang = (id, ecken, mehr = {}) => { const zellen = [ecken[0]]; for (const [x, z] of ecken.slice(1)) while (zellen.at(-1)[0] !== x || zellen.at(-1)[1] !== z) { const [a, b] = zellen.at(-1); zellen.push([a + Math.sign(x - a) / 2, b + Math.sign(z - b) / 2]); } return { id, zellen, ware: Array.from({ length: Math.floor(zellen.length / 2.4) }, (_, i) => ({ art: 'traeger', ort: zellen.length - 1.3 - i * 2.4 })).filter((w) => w.ort >= 0), ...mehr }; };
-const ABZWEIG = { gekauft: ALLES, platziert: 1500, geld: 60, walzwerk: { traeger: 20 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 15, -2.25, 6), sammel(11, 12, 1.75, 5), sammel(12, 12, -6.25, 6)],
+const ABZWEIG = { gekauft: ALLES, platziert: 1500, anlagen: { arbeiter: { x: 17.3, z: -1, dreh: 0 }, schule: { x: 20.9, z: -1.1, dreh: 0 } }, geld: 60, walzwerk: { traeger: 20 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 15, -2.25, 6), sammel(11, 12, 1.75, 5), sammel(12, 12, -6.25, 6)],
   baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [14, -2.5]]), lang(21, [[12, -2], [12, 1]], { ab: [12, -2.5] }), lang(22, [[12, -3], [12, -5.5]], { ab: [12, -2.5] })] };
 
 // Zwei Öfen und zwei Walzwerke, jeder Ofen mit eigener Gießrinne. Schafft rund 50 Träger je Minute
@@ -86,18 +86,18 @@ const BILDER = {
   maschinen: { hin: [0.3, 0.5, -1.5], figur: { x: 0.6, z: 1.6 }, bauten: VIELE, gekauft: ALLES, ofen: { schmilzt: 3, rest: 3 }, walzwerk: { bloecke: 3, traeger: 2 }, hand: { art: 'traeger', menge: 3 }, platziert: 700 },
   // Arbeiter: der Stand, das Fenster, die Ausbildung und alle sechs Berufe bei der Arbeit
   werber: { hin: [18.6, 1, -1], figur: { x: 18.4, z: 2.6 }, ...LEUTE, zahlen: true },
-  'leute-neu': { hin: 'arbeiter', figur: { x: 17.3, z: 0 }, ...LEUTE, geld: 640, taste: 'e', klickt: '[data-neu="1"]' },
-  'leute-mannschaft': { hin: 'schule', figur: { x: 20.6, z: 0 }, ...LEUTE, hand: null, taste: 'e', klickt: '[data-wer="102"]' },
+  'leute-neu': { hin: 'arbeiter', figur: { x: 12, z: 0.4 }, ...LEUTE, geld: 640, taste: 'e', klickt: '[data-neu="1"]' },
+  'leute-mannschaft': { hin: 'schule', figur: { x: 12.1, z: -3.1 }, ...LEUTE, hand: null, taste: 'e', klickt: '[data-wer="102"]' },
   // Streik: der Löschwagen am Eingang, wer nicht mehr arbeitet, und der Wasserstrahl
   'streik-eingang': { hin: [0, 0.75, 7.8], figur: { x: -0.4, z: 4.1 }, ...LEUTE, ...streik([101, 102]), hand: null, laeuftWeiter: 3 },
   'streik-weit': { hin: [0, 1, 7.8], figur: { x: 4.5, z: -0.5 }, ...LEUTE, ...streik([101, 102]), hand: null, laeuftWeiter: 3 },
   'streik-spritzen': { hin: [-0.6, 0.35, -2.1], figur: { x: 1.4, z: -0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'schlauch', menge: 1 }, taste: 'e', laeuftWeiter: 0.5 },
   'streik-schlauch': { hin: [-0.8, 0.35, -2.2], figur: { x: 0.8, z: 0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'schlauch', menge: 1 } },
   'streik-schild': { hin: [-0.42, 0.35, -1.2], figur: { x: 0.35, z: -0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'erz', menge: 1 } },
-  'streik-karte': { hin: 'schule', figur: { x: 20.6, z: 0 }, ...LEUTE, ...streik([101, 104, 107]), hand: null, taste: 'e', klickt: '[data-wer="101"]' },
+  'streik-karte': { hin: 'schule', figur: { x: 12.1, z: -3.1 }, ...LEUTE, ...streik([101, 104, 107]), hand: null, taste: 'e', klickt: '[data-wer="101"]' },
   kantine: { hin: [21.5, 0.8, -1.4], figur: { x: 21.2, z: 0.5 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2', 'lehre-3', 'kantine'] },
   'techbaum-kantine': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'kantine' },
-  schule: { hin: [20.9, 0.5, -1.2], figur: { x: 20.9, z: 0.9 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2'] },
+  schule: { hin: [12.4, 0.5, -4.3], figur: { x: 12.4, z: -2.2 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2'] },
   'techbaum-leute': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'lehre-2' },
   'leute-ofen': { hin: [-3.1, 1.45, -1], figur: { x: -2.2, z: 0.7 }, ...LEUTE, ofen: { schmilzt: 5, rest: 4, dauer: 5 } },
   'leute-formen': { hin: [-0.9, 0.3, -2], figur: { x: 0.5, z: -1.3 }, ...LEUTE },
@@ -234,6 +234,10 @@ const BILDER = {
   'hinten-frei': { hin: [18.6, 1.5, -40], figur: { x: 18.6, z: -17 }, platziert: 3000, bauten: VIELE },
   hinten: { hin: [19.5, 4, -42], figur: { x: 18.6, z: -21 }, platziert: 4500, jePfeiler: [1500, 1500, 1100, 400], bauten: VIELE, zahlen: true, hand: { art: 'traeger', menge: 3 } },
   'hinten-steg': { hin: [34.4, 4.9, -47.2], figur: { x: 31.2, y: 5.06, z: -45.2 }, platziert: 3430, jePfeiler: [1500, 1500, 0, 430], gekauft: KRAN, bauten: [sammel(9, 35.2, -49.45, 23), kran(10, 34.35, -48.25, { nach: 12, t: 6.7 }), { ...sammel(12, 34.2, -46.72, 7), dreh: 2, ebene: 26 }] },
+  // Arbeiter ab 500 Trägern: die Stände auf dem ersten Bauplatz, mit der Meldung
+  'frueh-arbeiter': { hin: [10.2, 0.6, -1.5], figur: { x: 9.6, z: 3.4 }, platziert: 500, mitArbeitern: false, automatik: true, geld: 320, gekauft: ALLES, bauten: VIELE },
+  'frueh-schule': { hin: 'schule', figur: { x: 10.4, z: -1.9 }, platziert: 620, automatik: true, geld: 320, gekauft: ALLES, bauten: VIELE, arbeiter: [leut(100, 'ofen', null, 'premium', 2, 'Gaston'), leut(101, 'kuehlen', null, 'standard', 1, 'Colette', false, { lernt: 40 })] },
+  'frueh-weit': { hin: [6, 1.2, -4], figur: { x: 2, z: 5.6 }, platziert: 700, automatik: true, geld: 320, gekauft: ALLES, bauten: VIELE, zahlen: true },
   // Weitere Öfen und Walzwerke: im Betrieb, von nah, beim Hinstellen und beim Händler
   halle: { hin: [0, 0.2, -0.6], figur: { x: 1.6, z: 7.6 }, zahlen: true, ...HALLE },
   'halle-ofen': { hin: [-3.25, 0.7, 3.25], figur: { x: -0.9, z: 5.2 }, ...HALLE },
@@ -277,6 +281,7 @@ const BILDER = {
         await seite.evaluate(({ hin, taste, bau, plus, zahlen, ware, zieh, bot, klopfe, kauf, abgeben, baut, stemmt, uebt, drueckt, haelt, springt, walze, setzt, faellt, dann, dreht, seite, ...b }) => {
           const s = window.__spiel;
           s.tempo = 0.05;
+          s.stand.mitArbeitern = b.platziert >= 500; // sonst steht die Meldung zu den Arbeitern im Bild
           for (const [k, v] of Object.entries(b)) s.stand[k] = typeof v === 'object' && !Array.isArray(v) && s.stand[k] ? { ...s.stand[k], ...v } : v;
           s.stand.umbau = 99; // Bänder neu zeichnen
         }, BILDER[name]);

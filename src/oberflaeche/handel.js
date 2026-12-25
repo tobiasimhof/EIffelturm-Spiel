@@ -2,6 +2,7 @@
 // Beim dritten Händler steht dort die Mannschaft (mannschaft.js).
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
+import { ARBEITER_AB } from '../daten/baustelle.js';
 import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
 import { fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
@@ -111,7 +112,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
       : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? 'Mehr gibt es, sobald der nächste Pfeiler steht' : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
-        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ' mit den Arbeitern' : ''}, sobald der erste Pfeiler steht.</span>`
+        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : ', sobald der erste Pfeiler steht'}.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }

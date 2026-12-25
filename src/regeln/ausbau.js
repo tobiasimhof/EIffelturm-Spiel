@@ -2,8 +2,8 @@
 
 import { ANFANG } from '../daten/werte.js';
 import { ANGEBOT, WARE } from '../daten/angebot.js';
-import { STATIONEN } from '../daten/baustelle.js';
-import { pfeilerFertig, zweiterOffen } from './turmbau.js';
+import { ARBEITER_AB, STATIONEN } from '../daten/baustelle.js';
+import { pfeilerFertig } from './turmbau.js';
 import { NEUES_WERK } from './werke.js';
 
 const hatGekauft = (s, id) => s.gekauft.includes(id);
@@ -39,7 +39,7 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s)] || w.hoechstens;
 
 // Automatisieren darf man noch nicht, es steht noch kein Pfeiler, oder es gibt noch keine Arbeiter
-export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.arbeiter && !zweiterOffen(s)) || false;
+export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.arbeiter && s.platziert < ARBEITER_AB) || false;
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
   if (zuFrueh(s, w)) return 'gesperrt';

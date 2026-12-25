@@ -7,14 +7,13 @@
 // Trägt man Arbeiter, stehen sie in s.hand: { art: 'arbeiter', menge, wer: [id, …] }
 
 import { BERUFE, LEHRE, MARKT, NAMEN, SCHULE, SELTEN } from '../daten/arbeiter.js';
-import { gedreht } from '../daten/baustelle.js';
+import { ARBEITER_AB, gedreht } from '../daten/baustelle.js';
 import { STREIK } from '../daten/streik.js';
 import { koennen } from './ausbau.js';
 import { stationenUeberall } from './bauen.js';
 import { trifft } from './blick.js';
 import { platzVor } from './einsetzen.js';
 import { tragkraft } from './training.js';
-import { zweiterOffen } from './turmbau.js';
 
 export const HOECHSTE = LEHRE.dauer.length + 1;
 export const berufAn = (st) => Object.keys(BERUFE).find((b) => BERUFE[b].art === st.art) ?? null;
@@ -188,7 +187,7 @@ export function neueLeute(s) {
   }
   return leute;
 }
-export const darfEinstellen = zweiterOffen; // Mit dem ersten Pfeiler kommt der dritte Händler
+export const darfEinstellen = (s) => s.platziert >= ARBEITER_AB; // Dann kommt der dritte Händler
 // nr: der wievielte im Angebot. Gibt die Nummer des neuen Arbeiters zurück, sonst null
 export function stelleEin(s, nr) {
   const l = s.markt.leute[nr];

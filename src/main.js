@@ -17,7 +17,7 @@ import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, se
 import { inhaltVon, werke } from './regeln/werke.js';
 import { WARE } from './daten/angebot.js';
 import { BERUFE } from './daten/arbeiter.js';
-import { BAUARTEN, STATIONEN } from './daten/baustelle.js';
+import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { haengeSeiten } from './daten/geruest.js';
 import { PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
@@ -393,6 +393,11 @@ function meldeEreignisse() {
       anzeige.praemie(x.praemie);
       anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, weiterMit ? `Als Nächstes ${a.pfeiler > 1 ? `an Pfeiler ${a.pfeiler + 1}` : 'am Turm'}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} steht!`]], 'gold');
     }
+    if (x.typ === 'arbeiter-da') {
+      klang.spiele('glocke', { hoehe: 1.1 });
+      anzeige.melde(`${ARBEITER_AB} Träger sitzen!`, ['Neu neben den Händlern: Am dritten Stand stellst du Arbeiter ein. Jeder macht eine Maschine schneller, zum Beispiel ein Schmelzer den Ofen.', 'Alle paar Minuten stehen andere zur Wahl. Mit etwas Glück ist jemand richtig Gutes dabei.', 'In der Nähe ist auch die Ausbildung. Dort lernen sie dazu.'], 'gold');
+      speichereStand(s);
+    }
     if (x.typ === 'pfeiler-fertig') {
       klang.spiele('glocke');
       if (x.pfeiler < 2) klang.spiele('hinstellen', { hoehe: 0.6 }); // der Zaun fällt
@@ -404,7 +409,7 @@ function meldeEreignisse() {
     // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
     if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
-    if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], 'Dafür kommen Arbeiter, sobald der erste Pfeiler steht. Sie machen jede Maschine schneller.'], 'gold'); speichereStand(s); }
+    if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], `Dafür kommen Arbeiter, sobald ${ARBEITER_AB} Träger am Turm sitzen. Sie machen jede Maschine schneller.`], 'gold'); speichereStand(s); }
     meldeArbeiter(x);
     meldeStreik(x);
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
@@ -429,7 +434,7 @@ function meldeEreignisse() {
 const eingearbeitet = new Set();
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
-  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller. Und beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
+  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
   if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben, Öfen und Walzwerke je vier.'];
   return fertig(s) ? ['Alle vier Pfeiler reichen bis zur ersten Etage. Bald geht es weiter nach oben.'] : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
 }

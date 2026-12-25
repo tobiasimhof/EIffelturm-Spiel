@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.26.0 vom 25.12.2026 |
-| **Letzter Schritt** | v0.26.0: bis zu vier Öfen und vier Walzwerke. Ein größerer Ofen braucht dafür je Schmelze länger. |
-| **Nächster Schritt** | v0.27.0: Arbeiter schon ab 500 eingesetzten Trägern. Tobias' OK liegt vor, der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.27.0 vom 25.12.2026 |
+| **Letzter Schritt** | v0.27.0: Arbeiter gibt es schon ab 500 eingesetzten Trägern. Davor v0.26.0: bis zu vier Öfen und vier Walzwerke. |
+| **Nächster Schritt** | Rückmeldung zu v0.26.0 und v0.27.0 abwarten. Danach geht es an allen vier Pfeilern weiter nach oben. Der Ausblick steht in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -23,7 +23,7 @@
 3. **Vier Pfeiler (v0.25.0):** Bleibt es am Tablet flüssig? Findet man sich an zwei Pfeilern gleichzeitig zurecht?
 4. **Weitere Öfen (v0.26.0):** Lohnt sich jeder neue Ofen und jedes neue Walzwerk spürbar? Passen die Preise? Bleibt es am Tablet flüssig, wenn alles steht?
 5. **Kran:** Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben? Sind 4 und später 8 Kräne genug?
-6. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
+6. **Arbeiter und Streik:** Lohnt sich ein Arbeiter schon am ersten Pfeiler, oder sollten die ersten billiger sein? Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 7. **Name** des Spiels
 8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
