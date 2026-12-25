@@ -4,45 +4,65 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.25.0 sind fertig. Tobias testet v0.25.0.** Einzelheiten: Entscheidungen Nr. 167 bis 197.
+**Stand: v0.8.0 bis v0.25.0 sind fertig. Tobias testet v0.25.0.** Einzelheiten: Entscheidungen Nr. 167 bis 200.
 
 ### Plan: mehr Fabrik (v0.26.0)
 
-**Ziel von Tobias (Nr. 189):** Arbeiter und Automatisieren bringen erst Tempo. Dann baut man an mehreren Pfeilern gleichzeitig, eine Fabrik reicht nicht mehr, und man braucht mehr Öfen und Walzwerke.
+**Ziel von Tobias (Nr. 189 und 198):** Man baut viel und holt immer mehr aus der Fabrik heraus. So gibt es am Anfang und in der Mitte des Spiels ständig etwas zu tun. Irgendwann ist die Fabrik ausgereizt, und dann baut man nur noch den Rest zu Ende. Weitere Öfen und Walzwerke müssen sich dafür wirklich lohnen.
 
-**Status:** Der erste Teil, die letzten zwei Pfeiler, ist mit v0.25.0 fertig. Wo Öfen und Walzwerke stehen und wie viele es gibt, ist entschieden (Nr. 190 und 191). Der Rest ist ein Vorschlag von Claude. **Vor dem Programmieren die offene Frage unten klären und das OK abwarten.**
+**Status:** Tobias findet die Idee gut und möchte, dass der Ofen dafür angepasst wird. Wo Öfen und Walzwerke stehen und wie viele es gibt, ist entschieden (Nr. 190 und 191). **Die Zahlen unten sind ein Vorschlag von Claude, das OK zum Bauen fehlt noch.**
 
-**v0.26.0 – Weitere Öfen und Walzwerke**
-- Kaufen kann man sie bei „Werkzeuge und Maschinen“, sobald der zweite Pfeiler steht. Bis zu vier Öfen und vier Walzwerke, jedes teurer als das davor.
+**1. Ein Ofen reicht für ein Walzwerk**
+- Je mehr ein Ofen auf einmal schmilzt, desto länger braucht er künftig. Jede Ausbaustufe schafft weiterhin mehr als die davor:
+
+| | Anfang | Größerer Ofen | Zweiter Schornstein | Großer Blasebalg | Riesenofen | Hochofen |
+|---|---|---|---|---|---|---|
+| Blöcke je Schmelze | 1 | 2 | 3 | 4 | 5 | 8 |
+| Sekunden, heute | 5 | 5 | 5 | 5 | 5 | 5 |
+| Sekunden, neu | 5 | 6,5 | 8 | 9 | 10 | 13,3 |
+| Blöcke je Minute, neu | 12 | 18 | 22 | 27 | 30 | 36 (heute 96) |
+
+- Ein Walzwerk mit seinem Greifarm schafft 30 Träger je Minute. So bringt jeder Kauf etwas, und Ofen und Walzwerk wechseln sich als Engpass ab:
+
+| Öfen und Walzwerke | 1 und 1 | 1 und 2 | 2 und 2 | 2 und 3 | 3 und 3 | 3 und 4 | 4 und 4 |
+|---|---|---|---|---|---|---|---|
+| Träger je Minute, ohne Arbeiter | 30 | 36 | 60 | 72 | 90 | 108 | 120 |
+
+- Mit voll ausgebildeten Standard-Leuten sind es am Ende rund 220, mit mythischen rund 290. Die Reihe ist gerechnet, gemessen ist bisher nur eine Fabrik (30, 55 und 73).
+- **Heute** versorgt ein Hochofen drei Walzwerke. Ofen drei und vier brächten nichts. Mit zwei Walzwerken je Ofen (Claudes früherer Vorschlag) bliebe das so.
+
+**Gemessen mit dem Bot** (Kopie des Spiels, nur die Schmelzzeiten geändert)
+- **Der erste Pfeiler bleibt genau gleich:** Automatisieren nach 42 Minuten, fertig nach 2,0 Stunden. Von Hand ist der Ofen nie der Engpass.
+- **Eine laufende Fabrik** bleibt gleich schnell, wenn ihr Schmelzer so gut ist wie die anderen: 30 ohne Arbeiter, 55 voll ausgebildet, 73 mythisch.
+- **Ohne Schmelzer** sinkt eine sonst voll ausgebildete Fabrik von 55 auf 36. Heute bringt der Schmelzer gar nichts, danach lohnt er sich.
+
+**2. Kaufen und Aufstellen**
+- Bei „Werkzeuge und Maschinen“. **Vorschlag:** der zweite Ofen und das zweite Walzwerk schon, wenn der erste Pfeiler steht, die übrigen mit dem zweiten. Ändert Nr. 168 und 189, dort kommen sie erst mit den letzten Pfeilern. Grund: So wächst die Fabrik schon in der Mitte des Spiels.
 - Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Umstellen mit Q wie alles andere.
 - Rührmaschine und Walzmotor sind bei den neuen schon eingebaut. Verbesserungen aus dem Techbaum gelten für alle.
 - Jeder Ofen und jedes Walzwerk hat einen eigenen Platz für einen Arbeiter und einen eigenen Vorrat. An jedes Walzwerk passt ein Greifarm (Nr. 188).
-- Die Grenzen steigen mit: Formen von 12 auf 24, Greifarme von 12 auf 30. Bei den Kränen ist das mit v0.25.0 schon geschehen.
-- **Preise als Startwert,** danach mit dem Bot messen: Walzwerk 400, 700 und 1.000, Ofen 500, 900 und 1.400. Zusammen 4.900, etwas mehr als ein ganzer Pfeiler einbringt (rund 4.450 mit allen Prämien).
+- Die Grenzen steigen mit: Formen von 12 auf 24, Greifarme von 12 auf 30.
+- **Preise als Startwert:** Walzwerk 400, 700 und 1.000, Ofen 500, 900 und 1.400, zusammen 4.900. Dazu kommen für den vollen Ausbau rund 2.900 für Formen und Greifarme. Die Pfeiler zwei bis vier bringen zusammen rund 13.400. Es bleibt also genug für Arbeiter und Kräne.
 
-**Gemessen für diesen Plan** (Stücke je Minute, ohne Arbeiter)
-
-| | ohne Verbesserung | ganz ausgebaut |
-|---|---|---|
-| Ofen mit Rührmaschine | 12 | 58, als Hochofen 93 |
-| Walzwerk mit Walzmotor | 15 | 74 |
-| Greifarm | 30 | 30, mit dem besten Greifarmführer gerechnet 90 |
-| Förderband | 142 | mehr mit „Flotte Bänder“ |
-
-- **Folge:** Eng wird es zuerst am Greifarm hinter dem Walzwerk. Ein zweites Walzwerk verdoppelt also wirklich.
-- **Ein Hochofen reicht aber für drei Walzwerke.** Der zweite Ofen lohnt sich erst ab dem vierten Walzwerk, der dritte und vierte kaum. Das passt noch nicht zum Ziel, siehe die Frage unten.
-- Gerechnet: Für je 30 Träger braucht man ohne Arbeiter vier Greifarme (Erz, Kohle, Formen, Walzwerk). Für 120 sind es 16, deshalb die höhere Grenze.
-
-**Offene Frage an Tobias: Wie werden weitere Öfen nötig?** *Empfehlung:* Ein Ofen kann höchstens zwei Walzwerke versorgen, dann braucht man für vier Walzwerke zwei Öfen, mit guten Arbeitern mehr. Dafür schmilzt der Hochofen etwas weniger als heute. *Andere Möglichkeit:* Es bleibt, wie es ist, und Öfen drei und vier sind Luxus.
+**Weitere Messwerte** (Stücke je Minute, ohne Arbeiter): Walzwerk mit Walzmotor 15, ausgebaut 74. Greifarm 30, mit dem besten Greifarmführer 90. Förderband 142.
 
 **Technik, für Claude**
 - **Mehrere Öfen und Walzwerke:** `s.ofen` und `s.walzwerk` gibt es bisher genau einmal, am häufigsten in `spiel.js` (62 Stellen) und `welt3d/stationen.js` (18). Jede Station braucht ihren eigenen Zustand. Zuerst nur umbauen, ohne dass sich im Spiel etwas ändert, und alle Tests laufen lassen. Kennungen wie `ofen-2` sind schon Karten im Techbaum, neue Stationen brauchen andere Namen.
 - **Zeichnen:** Vier fertige Pfeiler kosten im ungünstigsten Bild rund 541.000 Dreiecke mit Schatten. Viel Luft ist nicht mehr. Vor dem Bauen messen, was drei weitere Öfen und Walzwerke mit Rauch und Glut kosten.
+- **Schmelzzeit:** reine Datenänderung, `schmelzen` kommt in `angebot.js` zu `wirkt` von `ofen-2` bis `ofen-6` dazu.
 - **Prüfen:** Der Bot spielt bisher einen Pfeiler. Für Preise und Tempo muss er weiterspielen können, mindestens in einem fertig aufgebauten Spielstand.
 
 **Danach, als eigene Version:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
+### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
+
+Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
+
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.25.1 – Plan für mehr Fabrik nachgerechnet, Grafik eingeplant (25.12.2026, nur Doku)
+
+**Was:** Tobias' Ziel für den Spielverlauf festgehalten (Nr. 198), den Plan für v0.26.0 darauf ausgerichtet und mit dem Bot nachgemessen (Nr. 199). Die Grafik für die fertige Fassung ist jetzt fest eingeplant (Nr. 200), mit zehn Techniken und einer Reihenfolge. Am Spiel ändert sich nichts.
 
 ## v0.25.0 – Die letzten zwei Pfeiler (25.12.2026)
 

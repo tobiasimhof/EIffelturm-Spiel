@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – Grafik und Ziel für v0.26.0
+
+- **Grafik:** Tobias hat ein Video mit zehn Grafiktechniken gesehen und möchte sie in der fertigen Fassung nutzen. Das Spiel ist für den PC, der schafft das. Es soll fest im Plan stehen.
+- **v0.26.0:** Die Idee gefällt. Man soll viel bauen und die Produktion immer weiter steigern, damit es am Anfang und in der Mitte ständig etwas zu tun gibt. Am Ende bleibt nur noch der letzte Rest.
+- **Ofen:** Sein Ausstoß soll so angepasst werden, dass sich mehr Öfen und mehr Walzwerke lohnen.
+- **v0.25.0** probiert Tobias als Nächstes aus.
+
+**Daraus wurde:** Entscheidungen Nr. 198 bis 200, der nachgerechnete Plan oben in `VERSIONEN.md` und der Abschnitt zur Grafik in `SPIEL.md`.
+
 ## 25.12.2026 – zu v0.21.0 bis v0.24.0, und OK für v0.25.0
 
 - **v0.21.0 bis v0.24.0** liefen gut.

@@ -8,9 +8,10 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.25.0 vom 25.12.2026 |
-| **Letzter Schritt** | v0.25.0: Die letzten zwei Pfeiler, an beiden baut man gleichzeitig. Dazu mehr Kräne (3, dann 4, dann 8) und ein klarer Hinweis zum Abzweigen von Bändern. |
-| **Nächster Schritt** | Rückmeldung von Tobias zu v0.25.0 abfragen. Dann den Plan für v0.26.0 (weitere Öfen und Walzwerke) besprechen: Er steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), **eine Frage ist offen, das OK zum Bauen fehlt noch.** |
+| **Aktuelle Version** | v0.25.1 vom 25.12.2026 |
+| **Letzter Schritt** | v0.25.1: Plan für v0.26.0 nachgerechnet und Grafik eingeplant (nur Doku). Letzte Änderung am Spiel ist v0.25.0: die letzten zwei Pfeiler, an beiden baut man gleichzeitig. |
+| **Nächster Schritt** | Rückmeldung von Tobias zu v0.25.0 abfragen. Der Plan für v0.26.0 (weitere Öfen und Walzwerke) steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), **das OK zum Bauen fehlt noch.** |
+| **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -20,7 +21,7 @@
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Vier Pfeiler (v0.25.0):** Bleibt es am Tablet flüssig? Findet man sich an zwei Pfeilern gleichzeitig zurecht?
-4. **Weitere Öfen (v0.26.0):** Wie werden sie wirklich nötig? Empfehlung im Plan.
+4. **Weitere Öfen (v0.26.0):** Passen die neuen Schmelzzeiten? Gibt es den zweiten Ofen und das zweite Walzwerk schon nach dem ersten Pfeiler?
 5. **Kran:** Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben? Sind 4 und später 8 Kräne genug?
 6. **Arbeiter und Streik:** Stimmen Preise, Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 7. **Name** des Spiels
