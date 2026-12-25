@@ -1,13 +1,17 @@
 // Träger am Turm verbauen, Geld dafür bekommen und Prämien für fertige Bauabschnitte
 //
-// s.platziert zählt alle Träger. Fertige Abschnitte sind immer ganz. Im aktuellen darf man frei wählen, wo man
+// s.platziert zählt alle Träger, erst die am ersten Pfeiler, dann die am zweiten. Fertige Abschnitte sind immer ganz. Im aktuellen darf man frei wählen, wo man
 // weitermacht: s.gesetzt sind die Nummern der Teile, die darin schon sitzen.
 
-import { ABSCHNITTE, TURMTEILE } from '../daten/turm.js';
+import { GRENZE, GRENZE_ZWEI } from '../daten/baustelle.js';
+import { ABSCHNITTE, JE_PFEILER, TURMTEILE } from '../daten/turm.js';
 import { GERUEST } from '../daten/geruest.js';
 import { GELD } from '../daten/werte.js';
 
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
+// Steht der erste Pfeiler, ist der Zaun rechts weg, und man baut und läuft bis hinter den zweiten
+export const zweiterOffen = (s) => s.platziert >= JE_PFEILER;
+export const bauplatz = (s) => (zweiterOffen(s) ? GRENZE_ZWEI : GRENZE);
 // Der Bauabschnitt, an dem gerade gebaut wird. Ist alles fertig, gibt es keinen mehr
 export const abschnittVon = (s) => ABSCHNITTE.find((a) => s.platziert < a.bis) ?? null;
 
@@ -50,7 +54,7 @@ export function setzeEin(s, teil) {
     s.ereignisse.push({ typ: 'abschnitt', abschnitt: a, praemie: a.praemie });
   }
   const ebene = GERUEST.find((e) => e.nr && e.ab === s.platziert);
-  if (ebene) s.ereignisse.push({ typ: 'ebene', nr: ebene.nr });
-  if (fertig(s)) s.ereignisse.push({ typ: 'pfeiler-fertig' });
+  if (ebene) s.ereignisse.push({ typ: 'ebene', stufe: ebene.stufe, pfeiler: ebene.pfeiler });
+  if (s.platziert % JE_PFEILER === 0) s.ereignisse.push({ typ: 'pfeiler-fertig', pfeiler: a.pfeiler });
   return true;
 }

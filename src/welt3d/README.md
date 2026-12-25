@@ -3,7 +3,8 @@
 Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und entscheidet nichts selbst.
 
 - `welt.js`: baut alles auf, Licht, Pfeil zum Ziel
-- `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun
+- `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun. Auch, was beim Öffnen des zweiten Bauplatzes verschwindet und dazukommt
+- `baufeld.js`: malt den Sandboden beider Bauplätze mit Wegen und Spuren
 - `stationen.js`: Haufen, Ofen, Walzwerk
 - `anlagen.js`: stellt alle großen Anlagen an ihren Platz, auch beim Umstellen, dazu Bodenflecken und Bohlenwege
 - `maschinen.js`: Rührmaschine und Walzmotor
@@ -17,7 +18,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `traeger.js`, `turm.js`: der Träger, der Turm, die weiße Struktur
 - `lager.js`: die Sammelstation mit Stapel und Zahlentafel
 - `kran.js`: der Kran mit Mast, Ausleger und Haken, dazu die Bühne unter allem, was am Steg hängt
-- `geruest.js`: Stege, Treppen, Seile, Bretter und Heuhaufen am Pfeiler
+- `geruest.js`: Stege, Treppen, Seile, Bretter und Heuhaufen an den Pfeilern, je Ebene genau und einfach (für die Ferne)
 - `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger, Hantel
 - `figur.js`: die Spielfigur. Im Spiel wirft sie nur den Schatten, auf dem Startbild sieht man sie
 - `effekte.js`: Funken, Rauch, Brocken und Staub

@@ -1,11 +1,13 @@
-// Das Holzgerüst um den Pfeiler: Stege rundherum, Treppen dazwischen und Bretter als Abkürzung. Nur Maße, kein 3D.
+// Das Holzgerüst um jeden Pfeiler: Stege rundherum, Treppen dazwischen und Bretter als Abkürzung. Nur Maße, kein 3D.
+// Gebaut wird es hier für den ersten, am zweiten steht das Spiegelbild (unten).
 //
 // Der Pfeiler neigt sich nach rechts hinten. Vorn und links liegt jeder Steg deshalb weiter innen als der darunter,
 // rechts und hinten weiter außen. Die Treppen laufen im Kreis: vorn, rechts, hinten, links und wieder vorn.
 
-import { STUECK_AB, schnitt, stueckOben } from './turm.js';
+import { pfeilerBei, spiegle } from './baustelle.js';
+import { JE_PFEILER, STUECK_AB, schnitt, stueckOben } from './turm.js';
 
-export const EBENEN = 8;
+export const EBENEN = 8; // so viele Stege hat jeder Pfeiler
 const BREIT = 1; // Breite der Stege
 const TREPPE = 0.62, TREPPE_AUSSEN = 0.9; // Breite der Treppen über einem Steg und außen daneben
 const STEIL = 0.745; // Höhe je Länge einer Treppe
@@ -16,7 +18,7 @@ export const DICK = 0.07; // so dick sind die Bohlen
 const SEITEN = [{ n: [0, 1], d: [1, 0] }, { n: [1, 0], d: [0, -1] }, { n: [0, -1], d: [-1, 0] }, { n: [-1, 0], d: [0, 1] }];
 const vorneOderLinks = (i) => i === 0 || i === 3; // hier weicht der Turm zurück
 // Aus Abstand nach außen und Weg entlang wird ein Ort, aus zwei Bereichen ein Rechteck
-export const ort = (i, n, d) => { const { n: N, d: D } = SEITEN[i]; return [N[0] * n + D[0] * d, N[1] * n + D[1] * d]; };
+const ort = (i, n, d) => { const { n: N, d: D } = SEITEN[i]; return [N[0] * n + D[0] * d, N[1] * n + D[1] * d]; };
 function flaeche(i, [n1, n2], [d1, d2], y, mehr = {}) {
   const [xa, za] = ort(i, n1, d1), [xb, zb] = ort(i, n2, d2);
   return { x1: Math.min(xa, xb), x2: Math.max(xa, xb), z1: Math.min(za, zb), z2: Math.max(za, zb), y, ...mehr };
@@ -117,13 +119,34 @@ function baue() {
   return ebenen;
 }
 
-// Ebene 0 ist der Boden. ab: nach so vielen Trägern steht sie. treppe, flaechen, seile und bretter kommen mit ihr dazu.
+// Dieselbe Ebene am zweiten Pfeiler
+function gegenueber(e) {
+  const rechteck = (r) => ({ ...r, x1: spiegle(r.x2), x2: spiegle(r.x1) }), punkt = ([x, z]) => [spiegle(x), z], alle = (liste) => liste.map(rechteck);
+  const { treppe: t } = e;
+  return {
+    ...e, nr: e.nr + EBENEN, ab: e.ab + JE_PFEILER, innen: rechteck(e.innen), aussen: rechteck(e.aussen), bahn: rechteck(e.bahn), amTurm: rechteck(e.amTurm),
+    flaechen: alle(e.flaechen), bretter: alle(e.bretter), seile: e.seile.map((f) => ({ ...rechteck(f), von: punkt(f.von), bis: punkt(f.bis) })),
+    haengt: e.haengt.map((h) => ({ ...h, dreh: h.dreh === 3 ? 1 : h.dreh, gegenueber: true })),
+    treppe: { ...rechteck(t), start: punkt(t.start), richtung: [-t.richtung[0], t.richtung[1]], fuss: punkt(t.fuss), kopf: punkt(t.kopf) },
+  };
+}
+// Ebene 0 ist der Boden, 1 bis 8 sind die Stege am ersten Pfeiler, 9 bis 16 die am zweiten.
+// ab: nach so vielen Trägern steht sie. treppe, flaechen, seile und bretter kommen mit ihr dazu.
 // haengt: freie Strecken außen am Steg (von und bis entlang der Seite i, n: die Kante)
-export const GERUEST = baue();
+// pfeiler: 0 oder 1. stufe: der wievielte Steg an diesem Pfeiler. unter: die Ebene darunter, ueber: die darüber (null: keine)
+const BODEN_UND_EINS = baue();
+export const GERUEST = [...BODEN_UND_EINS, ...BODEN_UND_EINS.slice(1).map(gegenueber)]
+  .map((e, nr) => (nr ? { ...e, pfeiler: nr > EBENEN ? 1 : 0, stufe: (nr - 1) % EBENEN + 1, unter: nr % EBENEN === 1 ? 0 : nr - 1, ueber: nr % EBENEN ? nr + 1 : null } : { ...e, stufe: 0 }));
+// Welche Ebene kommt über dieser? Vom Boden aus hängt das davon ab, an welchem Pfeiler man ist
+export const darueber = (nr, x) => (nr ? GERUEST[nr].ueber : pfeilerBei(x) * EBENEN + 1);
+export const stufeVon = (baute) => GERUEST[baute.ebene ?? 0].stufe; // auf dem wievielten Steg etwas hängt, 0: am Boden
+// Eine Stelle außen am Steg, siehe haengt
+export function amSteg(h, n, d) { const [x, z] = ort(h.i, n, d); return [h.gegenueber ? spiegle(x) : x, z]; }
 
-// Hier landet man weich: links, vorn rechts und unter der höchsten Ebene
-export const HEUHAUFEN = [{ x: -3.9, z: -8.6 }, { x: 8.9, z: -4.7 }, { x: 13.5, z: -14.8 }].map((o) => ({ ...o, r: 1.2, h: 0.55 }));
+// Hier landet man weich: links, vorn rechts und unter der höchsten Ebene, am zweiten Pfeiler seitenverkehrt
+const HEU = [{ x: -3.9, z: -8.6 }, { x: 8.9, z: -4.7 }, { x: 13.5, z: -14.8 }];
+export const HEUHAUFEN = [...HEU, ...HEU.map((o) => ({ ...o, x: spiegle(o.x) }))].map((o) => ({ ...o, r: 1.2, h: 0.55 }));
 
 // Dort darf man nichts hinstellen, auch wenn die Treppe noch nicht steht
 const alsKasten = (f, mehr = 0) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1 + mehr, t: f.z2 - f.z1 });
-export const FREIHALTEN = [alsKasten(GERUEST[1].treppe, 1.6), ...GERUEST[1].bretter.map((b) => alsKasten(b)), ...HEUHAUFEN];
+export const FREIHALTEN = [...[1, EBENEN + 1].flatMap((nr) => [alsKasten(GERUEST[nr].treppe, 1.6), ...GERUEST[nr].bretter.map((b) => alsKasten(b))]), ...HEUHAUFEN];

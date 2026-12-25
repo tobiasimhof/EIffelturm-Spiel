@@ -156,6 +156,13 @@ const BILDER = {
   fabrik: { hin: [-1.4, 0.4, -1.5], bot: true, figur: { x: 0.6, z: 2.9 }, zahlen: true },
   halb: { hin: [2.6, 5, -10.6], figur: { x: -4, z: 5 }, platziert: 800 },
   fertig: { hin: [2.6, 6.5, -10.6], figur: { x: -7, z: 5.5 }, platziert: 1500, geld: 640, gekauft: ALLES, bauten: VIELE, zahlen: true },
+  // Der zweite Bauplatz: vorher, der Weg hinüber, der Pfeiler, Kran und Sammelstationen rechts am Steg und der Blick zurück
+  'zaun-zu': { hin: [30, 2.6, -7], figur: { x: 9.5, z: 2.6 }, platziert: 1430, bauten: VIELE },
+  hinueber: { hin: [32, 2.6, -8], figur: { x: 9.5, z: 2.6 }, platziert: 1500, bauten: VIELE, zahlen: true },
+  zweiter: { hin: [33.6, 4.6, -10.6], figur: { x: 28, z: 4 }, platziert: 2300, bauten: VIELE, zahlen: true },
+  'zweiter-steg': { hin: [27.5, 5.5, -8], figur: { x: 33, y: 5.06, z: -8.2 }, platziert: 1930, gekauft: KRAN, bauten: [sammel(9, 35, -3.75, 23), kran(10, 34.35, -4.95, { nach: 12, t: 6.7 }), oben(11, 9, 35.1, 4), oben(12, 10, 34.2, 7)], hand: { art: 'traeger', menge: 3 } },
+  'zweiter-kran': { hin: [34.6, 4.2, -6], figur: { x: 37.6, z: 2.6 }, platziert: 1930, gekauft: KRAN, bauten: [sammel(9, 35, -3.75, 23), kran(10, 34.35, -4.95, { nach: 12, t: 5.6 }), oben(11, 9, 35.1, 4), oben(12, 10, 34.2, 7)] },
+  zurueck: { hin: [4, 6, -12], figur: { x: 40, z: 3 }, platziert: 2900, bauten: VIELE, zahlen: true },
 };
 
 (async () => {
@@ -191,6 +198,8 @@ const BILDER = {
         if (BILDER[name].hin) await t.blicke(BILDER[name].hin);
         const { taste, bau, plus, ware, zieh, klopfe, kauf, abgeben } = BILDER[name];
         await seite.waitForTimeout(300);
+        // Bis der Zaun ganz weg ist
+        if (BILDER[name].platziert >= 1500) { await seite.evaluate(() => { window.__spiel.tempo = 4; }); await seite.waitForTimeout(1500); await seite.evaluate(() => { window.__spiel.tempo = 0.05; }); }
         if (bau) await seite.keyboard.press('q');
         if (BILDER[name].dann) { await seite.waitForFunction(() => !!window.__spiel.stand.bau); await t.blicke(BILDER[name].dann); for (let i = 0; i < (BILDER[name].dreht ?? 0); i++) await seite.keyboard.press('r', { delay: 60 }); }
         if (taste) { await seite.keyboard.down(taste); await seite.waitForTimeout(300); }

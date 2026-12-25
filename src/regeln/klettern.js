@@ -2,13 +2,13 @@
 //
 // figur.y ist, wie hoch man steht. figur.luft gibt es nur in der Luft: { vy: Tempo nach oben, ab: dort sprang man ab }
 
-import { GERUEST, HEUHAUFEN } from '../daten/geruest.js';
+import { GERUEST, HEUHAUFEN, darueber } from '../daten/geruest.js';
 import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
-import { istGesetzt } from './turmbau.js';
+import { bauplatz, istGesetzt } from './turmbau.js';
 
 const KOPF = 1; // so viel Platz braucht man über den Füßen
 const RAND = 0.1; // so weit darf man über einer Kante stehen
@@ -92,7 +92,7 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
     }
     Object.assign(f, { x, z, blick: Math.atan2(rx, rz) });
   }
-  schiebeHeraus(f, imWeg(s, f.y, hindernisse));
+  schiebeHeraus(f, imWeg(s, f.y, hindernisse), bauplatz(s));
   if (!f.luft) {
     if (springt && !s.liegt) springeAb(s); else {
       const { y } = grund(s, f.x, f.z, f.y + FIGUR.stufe);
@@ -116,11 +116,11 @@ function lande(s, heu) {
   s.ereignisse.push({ typ: 'gelandet', tief, heu, liegt: s.liegt, x: f.x, y: f.y, z: f.z });
 }
 
-// Auf welcher Ebene ist man? 0 ist der Boden. treppe: Man steht gerade auf der Treppe zur nächsten
+// Auf welcher Ebene ist man? 0 ist der Boden. ueber: die nächste darüber. treppe: Man steht gerade auf der Treppe dorthin
 export function ebeneVon(s) {
   const { x, z, y = 0 } = s.figur;
-  let nr = 0;
-  while (stehtEbene(s, nr + 1) && GERUEST[nr + 1].y <= y + 0.05) nr++;
-  const h = stehtEbene(s, nr + 1) ? aufTreppe(GERUEST[nr + 1].treppe, x, z) : null;
-  return { nr, treppe: h !== null && Math.abs(h - y) < 0.4 };
+  let nr = 0, ueber = darueber(0, x);
+  while (stehtEbene(s, ueber) && GERUEST[ueber].y <= y + 0.05) { nr = ueber; ueber = darueber(nr); }
+  const h = stehtEbene(s, ueber) ? aufTreppe(GERUEST[ueber].treppe, x, z) : null;
+  return { nr, ueber, treppe: h !== null && Math.abs(h - y) < 0.4 };
 }

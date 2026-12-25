@@ -1,16 +1,15 @@
 // Wie der Test-Bot am Turm läuft: Treppen hinauf, auf den Stegen herum, mit einem Sprung wieder hinunter
 
 import { GERUEST } from '../src/daten/geruest.js';
-import { SOCKEL } from '../src/daten/baustelle.js';
+import { SOCKEL, pfeilerBei } from '../src/daten/baustelle.js';
 import { alleHindernisse } from '../src/regeln/bauen.js';
 import { ebeneVon, stehtEbene } from '../src/regeln/klettern.js';
 import { punktAuf, stelleAuf, wegAuf } from '../src/regeln/einsetzen.js';
 import { wegpunkt } from './bot.js';
 
-// Am Boden: Stationen, Formen und der untere Teil der ersten Treppe, unter dem man sich stoßen würde
-const T1 = GERUEST[1].treppe;
-const TREPPE = { schluessel: 'treppe', x: T1.x1 + 0.75, z: (T1.z1 + T1.z2) / 2, b: 1.1, t: T1.z2 - T1.z1 - 0.3 };
-export const imWeg = (s) => [...alleHindernisse(s), ...(stehtEbene(s, 1) ? [TREPPE] : [])];
+// Am Boden: Stationen, Formen und der untere Teil der ersten Treppen, unter dem man sich stoßen würde
+const TREPPEN = GERUEST.filter((e) => e.stufe === 1).map(({ nr, treppe: t }) => ({ nr, schluessel: 'treppe', x: t.start[0] + t.richtung[0] * 0.75, z: (t.z1 + t.z2) / 2, b: 1.1, t: t.z2 - t.z1 - 0.3 }));
+export const imWeg = (s) => [...alleHindernisse(s), ...TREPPEN.filter((t) => stehtEbene(s, t.nr))];
 
 const weit = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const alsPunkt = ([x, z]) => ({ x, z });
@@ -21,7 +20,7 @@ function aufSteg(f, bahn, ziel) {
   if (Math.abs(wegAuf(bahn, u, stelleAuf(bahn, ziel.x, ziel.z))) < 0.2) return ziel;
   if (weit(f, hier) > 0.15) {
     // Vom Absatz unten an der nächsten Treppe geht es nur durch die Lücke im Seil
-    const n = GERUEST.find((e) => e.bahn === bahn).nr + 1, tr = GERUEST[n]?.treppe;
+    const tr = GERUEST[GERUEST.find((e) => e.bahn === bahn).ueber]?.treppe;
     if (tr) { const fuss = alsPunkt(tr.fuss), [dx, dz] = tr.richtung; if (weit(f, fuss) < 0.7 && Math.abs((f.x - fuss.x) * dx + (f.z - fuss.z) * dz) > 0.15) return fuss; }
     return hier;
   }
@@ -45,18 +44,20 @@ function ueberTreppe(f, von, nach, bahn, drauf, hindernisse) {
 
 // Der nächste Punkt auf dem Weg zu dieser Stelle am Turm (siehe zielAmTurm). am = null: hinunter auf den Boden
 export function kletterpunkt(s, am, hindernisse) {
-  const f = s.figur, { nr, treppe } = ebeneVon(s), e = GERUEST[nr];
+  const f = s.figur, { nr, ueber, treppe } = ebeneVon(s), e = GERUEST[nr];
+  if (am && nr && pfeilerBei(am.x) !== e.pfeiler) am = null; // am anderen Pfeiler: erst hinunter
   if (f.luft && !am) return { x: f.x, z: f.z + 1 };
   if (!am) { // vorn über das Seil springen
     if (!nr) return { x: f.x, z: f.z + 1 };
-    if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[nr + 1].treppe.fuss);
+    if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[ueber].treppe.fuss);
     const kante = { x: e.bahn.x1 + 1.5, z: e.bahn.z2 };
     if (Math.abs(f.z - kante.z) > 0.3 && f.z < kante.z) return aufSteg(f, e.bahn, kante);
     return { x: f.x, z: f.z + 1, springt: true };
   }
-  if (am.ebene > nr) { const t = GERUEST[nr + 1].treppe; return ueberTreppe(f, t.fuss, t.kopf, e.bahn, treppe, hindernisse); }
-  if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[nr + 1].treppe.fuss); // erst ganz hinunter
-  if (am.ebene < nr) return ueberTreppe(f, e.treppe.kopf, e.treppe.fuss, e.bahn, false, hindernisse);
+  const { stufe } = GERUEST[am.ebene];
+  if (stufe > e.stufe) { const t = GERUEST[nr ? ueber : am.ebene - stufe + 1].treppe; return ueberTreppe(f, t.fuss, t.kopf, e.bahn, treppe, hindernisse); }
+  if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[ueber].treppe.fuss); // erst ganz hinunter
+  if (stufe < e.stufe) return ueberTreppe(f, e.treppe.kopf, e.treppe.fuss, e.bahn, false, hindernisse);
   if (nr) return aufSteg(f, e.bahn, am);
   // Steckt die Stelle in einem Sockel, geht er nah heran
   const sockel = SOCKEL.find((o) => Math.abs(o.x - am.x) < o.b / 2 + 0.4 && Math.abs(o.z - am.z) < o.t / 2 + 0.4);

@@ -31,6 +31,9 @@ export function traegerEinfach() {
   ]);
 }
 
+// Aus der Ferne sieht man nur noch einen Balken. Dazu dunkler, weil die Schatten im Profil fehlen
+export const traegerFern = () => verschmelze([{ g: kasten(0.13, 0.145, 1), f: '#7d5141', p: [0, 0, 0.5] }]);
+
 const DICKE = { kante: 1.15, ring: 0.6, strebe: 0.55, kreuz: 0.95, riegel: 0.95, steg: 0.55 };
 const vor = new THREE.Vector3(0, 0, 1), dir = new THREE.Vector3();
 

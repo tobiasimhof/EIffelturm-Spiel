@@ -1,15 +1,16 @@
 // Der Turm: Sockel, eingebaute Träger und die weiße Struktur des aktuellen Abschnitts
 
 import * as THREE from 'three';
-import { ABSCHNITTE, TURMTEILE, SOCKEL_HOEHE, TURM_MITTE } from '../daten/turm.js';
+import { ABSCHNITTE, JE_PFEILER, TURMTEILE, SOCKEL_HOEHE } from '../daten/turm.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
-import { SOCKEL, PFEILER } from '../daten/baustelle.js';
+import { SOCKEL, PFEILER, TURM_MITTE } from '../daten/baustelle.js';
 import { kasten, modell, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
-import { teilLage, traegerEinfach } from './traeger.js';
+import { teilLage, traegerEinfach, traegerFern } from './traeger.js';
 
 const LEUCHTET = 2.6; // Sekunden
 const SCHEIBE = 3; // Meter
+const FERN = 17; // so weit weg reicht das einfache Modell, in Metern
 
 function sockelSteine(x, z) {
   return [
@@ -19,13 +20,13 @@ function sockelSteine(x, z) {
   ];
 }
 
-// Die drei anderen Fundamente: Hier geht es später weiter
+// Die hinteren zwei Fundamente: Hier geht es später weiter
 function andereFundamente() {
   const steine = [], dx = TURM_MITTE.x - PFEILER.x, dz = TURM_MITTE.z - PFEILER.z;
-  for (const [a, b] of [[1, -1], [1, 1], [-1, 1]]) {
-    const x = TURM_MITTE.x + a * dx, z = TURM_MITTE.z + b * dz;
+  for (const a of [1, -1]) {
+    const x = TURM_MITTE.x + a * dx, z = TURM_MITTE.z + dz;
     steine.push({ g: kasten(9.4, 0.04, 9.4), f: '#d3bb8e', p: [x, 0.0, z] });
-    for (const s of SOCKEL) steine.push(...sockelSteine(x + s.x - PFEILER.x, z + s.z - PFEILER.z));
+    for (const s of SOCKEL.slice(0, 4)) steine.push(...sockelSteine(x + s.x - PFEILER.x, z + s.z - PFEILER.z));
   }
   const o = modell(steine);
   o.castShadow = false;
@@ -33,11 +34,12 @@ function andereFundamente() {
 }
 
 export function baueTurm(traegerGeo) {
-  const gruppe = new THREE.Group(), einfach = traegerEinfach();
+  const gruppe = new THREE.Group(), einfach = traegerEinfach(), fern = traegerFern();
   gruppe.add(modell(SOCKEL.flatMap((s) => sockelSteine(s.x, s.z))), andereFundamente(), standschatten(SOCKEL.map((s) => [s.x, s.z, 1.7, 1.7])));
 
   // In Scheiben übereinander: Was darunter oder darüber aus dem Bild ist, wird nicht gezeichnet
-  const m = new THREE.Matrix4(), scheibeVon = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE)));
+  const m = new THREE.Matrix4(), lage = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE))), anzahl = Math.max(...lage) + 1;
+  const scheibeVon = lage.map((l, nr) => l + (nr < JE_PFEILER ? 0 : anzahl)); // jeder Pfeiler für sich
   const scheiben = Array.from({ length: Math.max(...scheibeVon) + 1 }, (_, i) => {
     const teile = TURMTEILE.filter((_t, nr) => scheibeVon[nr] === i), o = new THREE.InstancedMesh(einfach, stoffTurm, teile.length);
     o.castShadow = o.receiveShadow = true;
@@ -116,6 +118,10 @@ export function baueTurm(traegerGeo) {
       zeit += dt;
       if (stand !== s || drin + fluege.length !== s.platziert) allesNeu(s);
       stand = s;
+      for (const o of scheiben) {
+        const { center, radius } = o.boundingSphere, weg = center.distanceTo(p.copy(s.figur)) - radius;
+        if (Math.abs(weg - FERN) > 1) o.geometry = weg > FERN ? fern : einfach; // dazwischen bleibt es, wie es ist
+      }
       for (const f of fluege) {
         f.t += dt / 0.3;
         if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil)); continue; }

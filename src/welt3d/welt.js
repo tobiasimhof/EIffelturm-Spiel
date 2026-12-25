@@ -6,6 +6,7 @@ import { STATIONEN, gedreht } from '../daten/baustelle.js';
 import { lohntBesuch } from '../regeln/spiel.js';
 import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
+import { zweiterOffen } from '../regeln/turmbau.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -58,8 +59,9 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   szene.fog = new THREE.Fog(DUNST, 50, 190);
   szene.add(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35));
   const sonne = new THREE.DirectionalLight('#ffe3b4', 3.4);
-  sonne.position.set(-19, 38, 15);
-  sonne.target.position.set(0.6, 0, -5);
+  const sonneVon = new THREE.Vector3(-19.6, 38, 20), sonneAuf = new THREE.Vector3(0.6, 0, -5); // Richtung, und die Mitte der Schatten
+  sonne.target.position.copy(sonneAuf);
+  sonne.position.copy(sonneAuf).add(sonneVon);
   sonne.castShadow = true;
   sonne.shadow.mapSize.set(2048, 2048);
   // Reicht über die Baustelle und bis zur Spitze des Pfeilers
@@ -67,6 +69,18 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   sonne.shadow.bias = -0.0006;
   sonne.shadow.normalBias = 0.03;
   szene.add(sonne, sonne.target);
+  // Ist der zweite Bauplatz offen, wandern die Schatten mit. Immer um ganze Bildpunkte, sonst flimmern ihre Ränder
+  const quer = new THREE.Vector3().crossVectors(sonneVon, new THREE.Vector3(0, 1, 0)).normalize(), hochkant = new THREE.Vector3().crossVectors(quer, sonneVon).normalize();
+  const { left, right, top, bottom } = sonne.shadow.camera, punktB = (right - left) / 2048, punktH = (top - bottom) / 2048;
+  function schattenBei(s) {
+    const w = zweiterOffen(s) ? THREE.MathUtils.clamp((s.figur.x - 8) / 21, 0, 1) : 0, z = sonne.target.position.copy(sonneAuf);
+    if (w) {
+      z.x += w * 36;
+      const a = z.dot(quer) - sonneAuf.dot(quer), b = z.dot(hochkant) - sonneAuf.dot(hochkant);
+      z.addScaledVector(quer, Math.round(a / punktB) * punktB - a).addScaledVector(hochkant, Math.round(b / punktH) * punktH - b);
+    }
+    sonne.position.copy(z).add(sonneVon);
+  }
 
   const traegerGeo = traegerForm();
   const umgebung = baueUmgebung(szene, szenen);
@@ -132,6 +146,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {
       turm.ereignis(e, kamera);
+      if (e.typ === 'pfeiler-fertig' && !e.pfeiler) for (const p of umgebung.zaunorte) effekte.staubBei(p, 5);
       if (e.typ === 'geschlagen') {
         // Je besser das Werkzeug, desto mehr und größere Brocken
         const st = e.station, k = e.anteil, dx = e.x - st.x, dz = e.z - st.z, l = Math.hypot(dx, dz) || 1;
@@ -166,7 +181,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera }) {
       zeit += dt;
       mitHaenden = ich && !s.bau && !s.bandbau;
-      umgebung.zeige(dt);
+      umgebung.zeige(dt, s);
+      schattenBei(s);
       anlagen.zeige(s, ort);
       stationen.zeige(s, dt, arbeitet);
       bauten.zeige(s, dt, {

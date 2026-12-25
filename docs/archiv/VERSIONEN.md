@@ -4,16 +4,31 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.20.0 sind fertig. v0.21.0 bis v0.23.0 haben das OK und entstehen direkt hintereinander.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
+**Stand: v0.8.0 bis v0.21.0 sind fertig. v0.22.0 und v0.23.0 haben das OK und entstehen direkt danach.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
 
-1. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, fällt rechts der Zaun. Der ganze Streifen bis zum rechten Fundament wird frei, und dort wächst der nächste Pfeiler mit 1.500 Trägern, eigener Treppe, Sammelstationen und Kränen. Der Ofen bleibt im Anfangsgebiet.
-2. **v0.22.0 – Arbeiter:** Ein dritter Händler bietet kleine Arbeiter an, die man in Maschinen einsetzt. Sie ersetzen die Tempo-Upgrades. Dazu die Ausbildung und Monteure, die selbst Träger einsetzen.
-3. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
-4. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
+1. **v0.22.0 – Arbeiter:** Ein dritter Händler bietet kleine Arbeiter an, die man in Maschinen einsetzt. Sie ersetzen die Tempo-Upgrades. Dazu die Ausbildung und Monteure, die selbst Träger einsetzen.
+2. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
+3. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
 
 **Gemessen für den Plan** (nachgebaute Fabrik, Träger je Minute): heute mit allen Tempo-Upgrades 55, ohne sie 30. Mit Arbeitern an allen Maschinen und 20 % mehr Tempo 35, mit 50 % 43, mit 100 % 55, mit 200 % 72. Der erste Pfeiler dauert ohne die Upgrades für den Bot 137 statt 135 Minuten. Ein langes Förderband bringt dieselbe Menge, nur später.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.21.0 – Der zweite Pfeiler (25.12.2026)
+
+**Plan (Entscheidungen Nr. 167 und 168):** Der erste Pfeiler ist das Spiel bis hierher. Danach soll es ohne Bruch weitergehen: mehr Platz, der nächste Pfeiler, und das Eisen muss weiter laufen. Tobias testet erst, wenn auch Arbeiter und Streik drin sind.
+
+**Was** ([Bild](entwuerfe/v0.21.0-zweiter-pfeiler.jpg))
+- **Der Zaun geht auf:** Mit dem 1.500. Träger verschwinden rechts Zaun, Bäume und Kisten. Der Bauplatz reicht jetzt bis hinter den zweiten Pfeiler, ein breiter Weg führt hinüber (zu Fuß etwa 5 Sekunden).
+- **Der zweite Pfeiler:** 1.500 Träger, dieselben 25 Bauabschnitte und Prämien, seitenverkehrt zum ersten. Eigene Treppe, Stege, Bretter und Heuhaufen. Aufhängen kann man dort vorn und rechts.
+- **Bauen auf der neuen Fläche:** alles außer Ofen, Erz und Kohle. Das Spiel sagt es, wenn man es versucht.
+- **Pfeil und Hinweise:** führen vom fertigen Pfeiler hinunter und hinüber. Oben links steht jetzt „Pfeiler 1“ oder „Pfeiler 2“ mit dem Zähler.
+- **Schatten** wandern auf der neuen Fläche mit der Figur mit.
+- **Zeichnen:** Was weiter als rund 17 Einheiten weg ist, bekommt ein einfacheres Modell (Träger 12 statt 36 Dreiecke, Stege ohne einzelne Bohlen und Seile).
+
+**Gemessen** mit beiden fast fertigen Pfeilern: Vom Bild über beide Pfeiler blieben 341.000 statt 456.000 Dreiecke mit neuen Schatten und 236.000 statt 324.000 ohne. Das ist etwa so viel wie in v0.20.0 mit einem Pfeiler. Auf dem Tablet kann Claude nicht messen. Der Bot braucht für die ersten 25 Träger am zweiten Pfeiler 3,4 Sekunden je Stück, solange dort noch nichts steht.
+
+**Geprüft:** 105 Regel-Tests, neu `zweiter` (Zaun, Weg, wo was stehen darf, Kran, Pfeil, Laden), dazu erreicht man alle 3.000 Teile. 13 Browser-Läufe, neu `zweiter`: letzter Träger, hinüberlaufen, bauen, einsetzen, Treppe, aufhängen, laden. Bilder angesehen.
 
 ## v0.20.1 – Fragerunde zu Pfeiler 2 und Arbeitern (25.12.2026, nur Doku)
 
