@@ -75,10 +75,10 @@ export function netz(s) {
     return [...aus];
   };
   n.wegAb = wegAb;
-  // An einer Weiche geht es geradeaus oder auf einen Ast. stand: wer als Nächstes dran ist (reihum in transport.js)
+  // An einer Weiche geht es geradeaus oder auf einen Ast. stand: wer bei jeder Ware als Nächstes dran ist (reihum in transport.js)
   for (const [band, alle] of n.weichen) for (const w of alle) {
     const { rein, weiter } = n.enden.get(band);
-    w.wege = [...(w.i < band.zellen.length - 1 || rein || weiter ? [{ ast: null, zu: wegAb(band, w.i + 1, w), stand: 0 }] : []), ...w.aeste.map((ast) => ({ ast, zu: wegAb(ast, 0, w), stand: 0 }))];
+    w.wege = [...(w.i < band.zellen.length - 1 || rein || weiter ? [{ ast: null, zu: wegAb(band, w.i + 1, w), stand: {} }] : []), ...w.aeste.map((ast) => ({ ast, zu: wegAb(ast, 0, w), stand: {} }))];
   }
 
   // Jeder Greifarm: { baute, wege: [{ von, art, ziele }] }. ziele: { station } oder { band, i: auf welches Stück }, nach: wohin er schwenkt
@@ -86,7 +86,7 @@ export function netz(s) {
   const versorgt = new Set(), belegt = new Set();
   for (const b of s.bauten) {
     if (b.art !== 'greifarm') continue;
-    const wege = [], ziele = new Map(), ziel = (id, neu) => ziele.get(id) ?? ziele.set(id, { stand: 0, ...neu() }).get(id);
+    const wege = [], ziele = new Map(), ziel = (id, neu) => ziele.get(id) ?? ziele.set(id, { stand: {}, ...neu() }).get(id);
     let zuviel = false;
     const aufBand = (band, i) => ziel(`${band.id}|${i}`, () => ({ band, i, nach: band.zellen[i], zu: wegAb(band, i) }));
     for (const von of quellenBei(s, b.x, b.z)) {
@@ -128,7 +128,7 @@ export function netz(s) {
   const amOfen = n.rinnen.filter((r) => r.am && r.wege.length);
   n.allein = { formen: new Set(), giessen: new Set(amOfen.flatMap((r) => r.wege.map((f) => f.baute))), rinneAm: new Set(amOfen.map((r) => r.am.schluessel)), geholt: new Set(), versorgt: new Set(n.kreise.keys()) };
   for (const w of wege) if (w.art === 'block') n.allein.formen.add(w.von.baute); else if (w.von.art !== 'sammel') { n.allein[w.art] = true; if (w.von.art === 'walzwerk') n.allein.geholt.add(w.von.schluessel); }
-  n.hinweise = hinweiseFuer(s, n);
+  n.hinweise = [...hinweiseFuer(s, n), ...ofenHinweise(stationen, n)];
   gemerkt.set(s, n);
   return n;
 }
@@ -178,6 +178,15 @@ function hinweiseFuer(s, n) {
     muss(ende, art);
   }
   return aus;
+}
+
+// Bei mehreren Öfen verliert man leicht den Überblick: Jeder sagt an seinem Eingang, was mit dem Band noch nicht bei ihm ankommt
+function ofenHinweise(stationen, n) {
+  const oefen = stationen.filter((st) => st.art === 'ofen');
+  return oefen.length < 2 ? [] : oefen.flatMap((st) => {
+    const fehlt = NIMMT.ofen.filter((art) => !n.allein.versorgt.has(`${art}|${st.schluessel}`)), [x, z] = st.rein[0].zelle;
+    return fehlt.length ? [{ x, z, vorn: true, text: fehlt.length > 1 ? 'Hier fehlen Erz und Kohle' : `Hier fehlt noch ${fehlt[0] === 'erz' ? 'Erz' : 'Kohle'}` }] : [];
+  });
 }
 
 export const bandHinweise = (s) => netz(s).hinweise;

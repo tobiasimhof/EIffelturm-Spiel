@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zum Plan für v0.29.0
+
+- **Brücken** findet Tobias am wichtigsten: Bänder einfach über andere ziehen und so alles miteinander verbinden. Die automatische Verteilung wäre dann vielleicht gar nicht nötig.
+- **Idee:** feste Eingänge am Ofen, auf einer Seite nur Kohle, auf der anderen nur Erz, damit nichts am falschen Eingang landet.
+- **Auftrag:** Claude soll bewerten, was fürs Spiel am besten ist, und v0.29.0 und v0.30.0 dann direkt live stellen.
+
+**Daraus wurde:** Nr. 211 bis 213, v0.29.0 und der Plan für v0.30.0.
+
 ## 25.12.2026 – zu v0.26.0 und v0.27.0
 
 - **Preis:** Der erste Arbeiter für jede Station darf 50 kosten.

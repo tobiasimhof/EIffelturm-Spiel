@@ -90,7 +90,7 @@ export function baueWegweiser() {
           o.dreht.visible = !a.fehlt;
           if (!a.fehlt) o.dreht.rotation.y = Math.atan2(-a.dx, -a.dz);
           o.p.material = stoff[art];
-          o.schild.material.depthTest = !a.y; // vor dem Mast des Krans
+          o.schild.material.depthTest = !a.y && !a.vorn; // vor dem Mast des Krans und vor der Ofenwand
           o.schild.material.map = b.t; o.schild.material.needsUpdate = true;
           o.schild.userData.seite = b.seite;
         });

@@ -4,25 +4,11 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.28.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 210.
+**Stand: v0.8.0 bis v0.29.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 213.
 
-### Als Nächstes: ein Band für alle Öfen (v0.29.0, OK steht aus)
+### Als Nächstes: Bandbrücken (v0.30.0, OK liegt vor)
 
-**Problem** (Rückmeldung von Tobias): Drei oder vier Öfen lassen sich kaum anschließen. Jeder braucht Erz und Kohle, dazu geht vorn das Eisen heraus, und Bänder können sich nicht kreuzen.
-
-**Idee** ([Bild](entwuerfe/v0.29.0-plan-ein-band.jpg)): Erz und Kohle fahren gemeinsam auf einem Band an allen Öfen vorbei, an jedem zweigt es einmal ab. Die Regeln lassen das schon zu, aber niemand sagt es einem, und es verteilt schlecht.
-
-**Was sich ändert**
-1. **Verteilen berichtigen:** Bisher zählen Erz und Kohle an einer Weiche gemeinsam. Auf einem gemischten Band bekommen deshalb manche Öfen anfangs nur Erz, andere nur Kohle. Künftig zählt jede Ware für sich und geht dorthin, wo am meisten fehlt.
-2. **Erklären:** Meldung beim Kauf des zweiten Ofens, Hinweis beim Ziehen („Erz und Kohle dürfen auf dasselbe Band“), Text beim Händler. Dazu: Haufen lassen sich mit Q verschieben, und beide müssen vor dem ersten Ofen am Band liegen.
-3. **Schnellere Bänder** als weitere Stufe im Techbaum, doppelt so schnell (8 statt 4 Stück je Sekunde). Preis noch offen, Vorschlag 400, ab dem ersten fertigen Pfeiler.
-
-**Gemessen im Modell** (Hochöfen mit je 36 Blöcken je Minute, nur Öfen, Eisen sofort abgenommen)
-- Aufbau mit den Spielfunktionen: 32 Bandstücke für vier Öfen, alles angeschlossen, keine Hinweise.
-- Je zwei Greifarme an Erz und Kohle, ohne Arbeiter: heute 0 Blöcke in den ersten drei Minuten. Mit berichtigter Verteilung in einer Kopie 19 in der ersten Minute, danach gut 50 je Minute. Mehr schaffen die vier Arme kaum.
-- Bei heutigem Bandtempo versorgt ein Band zwei Öfen voll (72 je Minute), vier kommen mit mehr Armen auf 80 bis 100. Mit doppeltem Tempo und vier Greifarmen je Haufen samt Führern auf Stufe 3 laufen alle vier voll (144).
-
-**Danach, eigene Version: Bandbrücken** (v0.30.0, OK steht aus). Zieht man ein Band über ein anderes oder über eine Gießrinne, baut das Spiel dort von selbst eine kleine Brücke.
+Zieht man ein Band über ein anderes oder über eine Gießrinne, baut das Spiel dort von selbst eine kleine Brücke. Kein neues Werkzeug, auch mit dem Stift. Unten fährt alles weiter wie bisher.
 
 **Später:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
@@ -31,6 +17,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.29.0 – Ein Band für alle Öfen (25.12.2026)
+
+**Plan:** Drei und vier Öfen sollen sich ohne kilometerlange Bänder versorgen lassen (Rückmeldung von Tobias, Nr. 209 und 211). Erz und Kohle fahren dafür zusammen auf einem Band ([Bild aus dem Plan](entwuerfe/v0.29.0-plan-ein-band.jpg)). Die Regeln ließen das schon zu, aber niemand sagte es einem, und es verteilte schlecht.
+
+**Was** ([Bild](entwuerfe/v0.29.0-ein-band.jpg))
+- **Verteilen berichtigt:** An einer Weiche zählten Erz und Kohle gemeinsam. Auf einem gemischten Band bekam deshalb der eine Ofen nur Erz, der andere nur Kohle. Jetzt zählt jede Ware für sich, und wem sie bald ausgeht, der kommt zuerst dran. Das hilft auch bei getrennten Bändern.
+- **Schild am Ofen:** Ab zwei Öfen steht an jedem, was mit dem Band noch nicht bei ihm ankommt.
+- **Erklärt** wird es beim Kauf eines Ofens, im Text beim Händler und beim Ziehen, sobald ein Band mit Erz auf eins mit Kohle trifft oder umgekehrt.
+- **„Dampfantrieb“** im Techbaum: 8 statt 4 Bandstücke je Sekunde, 400 Geld, ab dem ersten fertigen Pfeiler.
+- **Keine festen Eingänge** am Ofen (Nr. 212).
+
+**Gemessen im Modell** (vier Hochöfen an einem Band mit 32 bis 34 Stück, Eisen sofort abgenommen, höchstens möglich 144 Blöcke je Minute)
+- Zwei Greifarme je Haufen, ohne Arbeiter: vorher 0 Blöcke in den ersten drei Minuten, jetzt 19 in der ersten und danach 54 bis 59 je Minute.
+- Vier Greifarme je Haufen mit Führern auf Stufe 3 und Dampfantrieb: 143 je Minute, alle vier Öfen gleich viel.
+
+**Geprüft:** 163 Regel-Tests, davon zwei neue in `tests/werke.test.js`. Die ganze Browser-Reihe in einem Lauf grün, die komplette Ausgabe durchgesehen. Bilder von Schildern, Kaufmenü und Hinweis angesehen. Dabei lagen die Schilder halb in der Ofenwand, jetzt stehen sie davor.
 
 ## v0.28.0 – Der erste Arbeiter kostet 50 (25.12.2026)
 

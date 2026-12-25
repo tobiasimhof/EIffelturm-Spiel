@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { aktionAn, hinweisAn, laufenLassen, neuesSpiel, schritt } from '../src/regeln/spiel.js';
 import { kaufe, koennen, lageVon, preisVon } from '../src/regeln/ausbau.js';
 import { alleVon, beginneBau, hebeAuf, stationenUeberall, stelleHin, warumNicht } from '../src/regeln/bauen.js';
-import { bandAnfang, bandHinweise, bandZelle, beginneBand, hebeBandAuf, legeBand, setzeAnfang } from '../src/regeln/transport.js';
+import { bandAnfang, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, setzeAnfang } from '../src/regeln/transport.js';
 import { lagereEin, verkaufe } from '../src/regeln/abgeben.js';
 import { freiePlaetze, tempoAn } from '../src/regeln/arbeiter.js';
 import { inhaltVon, werke } from '../src/regeln/werke.js';
@@ -108,6 +108,46 @@ test('Ein Band teilt sich: Beide Öfen bekommen gleich viel. Ist einer voll, geh
   warte(s, 60);
   assert.ok(s.ofen.erz <= koennen(s).lager + 3, 'nur was schon unterwegs war, kommt noch an');
   assert.ok(ofen.erz > 20, `${ofen.erz}`);
+});
+
+// Alle Öfen übereinander, links davon ein Band, an dem beide Haufen liegen
+function gemischt(...z) {
+  const s = spiel({ anlagen: { ofen: { x: -3.75, z: -1.25, dreh: 0 }, erz: { x: -7.75, z: -9.5, dreh: 0 }, kohle: { x: -7.75, z: -6.25, dreh: 0 } } });
+  s.gekauft.push('band-1');
+  const oefen = [stationenUeberall(s).find((st) => st.schluessel === 'ofen'), ...z.map((w) => stationVon(s, stelle(s, 'ofen', -3.75, w)))];
+  zieh(s, false, [-5.5, -10], [-5.5, 3], [-5, 3.5]);
+  for (const w of [-1.25, ...z]) if (w < 3) zieh(s, false, [-5.5, w - 0.25], [-5, w - 0.25]);
+  return { s, oefen };
+}
+
+test('Erz und Kohle auf einem Band: Alle vier Öfen bekommen von Anfang an beides, und keiner sagt, dass ihm etwas fehlt', () => {
+  const { s, oefen } = gemischt(-3.75, 1.25, 3.75);
+  assert.ok(bandHinweise(s).filter((h) => h.text === 'Hier fehlen Erz und Kohle').length === 4, 'noch ohne Greifarme');
+  for (const z of [-10, -9]) stelle(s, 'greifarm', -6.05, z);
+  assert.equal(bandHinweise(s).filter((h) => h.text === 'Hier fehlt noch Kohle').length, 4);
+  for (const z of [-7, -6]) stelle(s, 'greifarm', -6.05, z);
+  assert.deepEqual(bandHinweise(s), []);
+  // Beim Ziehen steht dabei, dass das Erz auf das Band mit der Kohle darf. Bei Erz zu Erz steht nichts
+  hebeBandAuf(s, s.baender[0]);
+  zieh(s, false, [-5.5, -7], [-5.5, 3], [-5, 3.5]);
+  const text = (von) => { beginneBand(s); setzeAnfang(s, bandAnfang(s, ...von)); const c = bandZelle(s, -5.5, -7, true), aus = bandText(s, c, bandWeg(s, s.bandbau.von, c)); return [aus, c]; };
+  assert.deepEqual(text([-5.5, -10]), ['Bis zum anderen Band: kostet 6. Erz und Kohle dürfen auf dasselbe Band', [-5.5, -7.5]]);
+  assert.ok(legeBand(s, s.bandbau.von, [-5.5, -7.5], true));
+  assert.deepEqual([bandHinweise(s), s.bandbau], [[], null]);
+  const da = oefen.map(() => ({ erz: 0, kohle: 0 }));
+  warte(s, 60, () => { for (const e of s.ereignisse) if (e.typ === 'angekommen' && e.art in da[0]) da[oefen.findIndex((o) => o.schluessel === e.station.schluessel)][e.art]++; s.ereignisse.length = 0; });
+  for (const d of da) assert.ok(Math.min(d.erz, d.kohle) >= 3 && Math.max(d.erz, d.kohle) <= 3 * Math.min(d.erz, d.kohle), JSON.stringify(da));
+});
+
+test('Ein Haufen hinter dem ersten Abzweig: Der Ofen davor sagt, was ihm fehlt. Bei nur einem Ofen steht nichts da', () => {
+  const { s } = gemischt(1.25);
+  stelle(s, 'greifarm', -6.05, -10);
+  s.anlagen = { ...s.anlagen, kohle: { x: -7.75, z: 0.25, dreh: 0 } }; s.umbau++;
+  stelle(s, 'greifarm', -6.05, 0.25);
+  assert.deepEqual(bandHinweise(s).filter((h) => /Hier fehlt/.test(h.text)).map((h) => [h.x, h.z, h.text]), [[-5, -1.5, 'Hier fehlt noch Kohle']]);
+  const eins = gemischt().s;
+  stelle(eins, 'greifarm', -6.05, -10);
+  assert.ok(!bandHinweise(eins).some((h) => /Hier fehl/.test(h.text)));
 });
 
 test('Zwei Gießrinnen: Jede bekommt ihr Eisen aus dem Ofen, an dem sie anfängt, und gibt es dorthin zurück', () => {
