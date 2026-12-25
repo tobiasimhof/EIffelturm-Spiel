@@ -2,6 +2,7 @@
 //
 // braucht: was man vorher haben muss. wirkt: welche Werte aus werte.js (ANFANG) sich ändern.
 // spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt.
+// ab: erst, wenn so viele Pfeiler stehen.
 // bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
 // Mit „hoechstens“ kann man etwas mehrmals kaufen, „anfangs“ ist die Grenze vor dem Automatisieren.
 // „mitPfeiler“ sind die Grenzen, solange erst 0, 1, … Pfeiler stehen. Danach gilt „hoechstens“.
@@ -30,6 +31,7 @@ export const WERTE = {
   schlaege: ['Schläge für 1 kg', ''],
   hol: ['Erz oder Kohle je Gang', 'kg'],
   ofen: ['Blöcke je Schmelze', ''],
+  schmelzen: ['Dauer einer Schmelze', 's'],
   lager: ['Vorrat je Sorte im Ofen', 'kg'],
   walze: ['Blöcke auf einmal walzen', ''],
   platz: ['Träger je Sammelstation', ''],
@@ -56,13 +58,17 @@ export const ANGEBOT = [
     text: 'Fasst 3 kg. Ein Gang zu jedem Haufen reicht dann für drei Träger.', tipp: 'Du kannst auch losgehen, wenn er noch nicht voll ist.', neu: 'Du trägst 3 kg auf einmal' },
   { id: 'trag-4', bei: 'werkzeuge', name: 'Schubkarre', preis: 32, braucht: ['trag-3'], wirkt: { hol: 5 }, hilft: ['holen'],
     text: '5 kg auf einmal, und du musst sie nicht mehr tragen, nur noch schieben.', neu: 'Du holst 5 kg auf einmal' },
-  { id: 'form', bei: 'werkzeuge', name: 'Weitere Form', preis: [15, 22, 28, 36, 42, 50, 58, 66, 74, 82, 90], anfangs: 5, hoechstens: 12, bringt: 'form', hilft: ['giessen', 'abkuehlen'],
+  { id: 'form', bei: 'werkzeuge', name: 'Weitere Form', preis: [15, 22, 28, 36, 42, 50, 58, 66, 74, 82, 90, 98, 106, 114, 122, 130, 138, 146, 154, 162, 170, 178, 186], anfangs: 5, mitPfeiler: [12, 18], hoechstens: 24, bringt: 'form', hilft: ['giessen', 'abkuehlen'],
     text: 'In jeder Form kühlt ein Block ab. Mit mehr Formen kühlen mehr Blöcke gleichzeitig, und du wartest weniger.', tipp: 'Du stellst sie selbst hin und kannst sie jederzeit umstellen.' },
   { id: 'ruehrmaschine', bei: 'werkzeuge', name: 'Rührmaschine', preis: 65, hoechstens: 1, spaeter: true, braucht: ['plan-ruehren'], bringt: 'ruehrmaschine', hilft: ['schmelzen'],
     text: 'Startet den Ofen von allein, sobald Erz und Kohle darin liegen.', tipp: 'Sie rastet vorn am Ofen ein und zieht mit ihm um.' },
   { id: 'walzmotor', bei: 'werkzeuge', name: 'Walzmotor', preis: 80, hoechstens: 1, spaeter: true, braucht: ['plan-walzen'], bringt: 'walzmotor', hilft: ['walzen'],
     text: 'Walzt alles, was auf dem Tisch liegt. Du legst die Blöcke nur noch hin und musst nicht mehr halten.', tipp: 'Er rastet hinten auf dem Walzwerk ein und zieht mit ihm um.' },
-  { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, hoechstens: 12, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
+  { id: 'noch-ein-ofen', bei: 'werkzeuge', name: 'Weiterer Ofen', preis: [500, 900, 1400], ab: 1, mitPfeiler: [1, 2], hoechstens: 4, spaeter: true, bringt: 'ofen', hilft: ['schmelzen'],
+    text: 'Ein ganzer Ofen mit eigenem Vorrat. Die Rührmaschine ist schon eingebaut, er startet also von allein. Alles, was du am Ofen verbessert hast, kann er auch.', tipp: 'Er steht nur auf dem ersten Bauplatz. Erz und Kohle bringst du mit Bändern hin: Zweig die ab, die schon liegen.' },
+  { id: 'noch-ein-walzwerk', bei: 'werkzeuge', name: 'Weiteres Walzwerk', preis: [400, 700, 1000], ab: 1, mitPfeiler: [1, 2], hoechstens: 4, spaeter: true, bringt: 'walzwerk', hilft: ['walzen'],
+    text: 'Noch ein Walzwerk mit eigenem Tisch. Der Walzmotor ist schon eingebaut. Alles, was du an der Walze verbessert hast, kann es auch.', tipp: 'Lohnt sich, sobald sich vor der ersten Walze die Blöcke stauen. Es darf überall stehen, auch auf der anderen Seite.' },
+  { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, mitPfeiler: [12, 20], hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
     text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Er reicht rundum und leert alle Formen in seinem Kreis der Reihe nach. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd. Aus jedem Walzwerk nimmt nur einer.', tipp: 'Beim Hinstellen siehst du den Kreis am Boden. Stell ihn zwischen zwei Formen, dann bedient er gleich beide. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
   { id: 'sammel', bei: 'werkzeuge', name: 'Sammelstation', preis: 25, teurer: 5, hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'sammel', hilft: ['tragen'],
     text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Mit einem Kran kannst du sie auch oben an einen Steg hängen.' },
@@ -70,14 +76,14 @@ export const ANGEBOT = [
     text: 'Hebt Träger von einer Sammelstation zu einer anderen, die höher am Turm hängt. Oben nimmst du sie dir und läufst nicht mehr jedes Mal hinunter.', tipp: 'Stell ihn außen an einen Pfeiler, neben eine Sammelstation. Dann häng eine zweite darüber an den Steg: hinaufgehen, Taste Q.' },
 
   // Händler für Upgrades: der Techbaum
-  { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2 }, hilft: ['schmelzen', 'giessen'],
-    text: 'Der Ofen schmilzt zwei Blöcke auf einmal und braucht dafür genauso lange. Auch die Kelle wird größer und füllt zwei Formen.', tipp: 'Lohnt sich, sobald du eine zweite Form hast.', neu: 'Schmilzt und gießt 2 Blöcke auf einmal' },
-  { id: 'ofen-3', bei: 'upgrades', spalte: 'ofen', name: 'Zweiter Schornstein', preis: 28, braucht: ['ofen-2'], wirkt: { ofen: 3 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2, schmelzen: 6.5 }, hilft: ['schmelzen', 'giessen'],
+    text: 'Der Ofen schmilzt zwei Blöcke auf einmal und braucht dafür nur wenig länger. Auch die Kelle wird größer und füllt zwei Formen.', tipp: 'Lohnt sich, sobald du eine zweite Form hast.', neu: 'Schmilzt und gießt 2 Blöcke auf einmal' },
+  { id: 'ofen-3', bei: 'upgrades', spalte: 'ofen', name: 'Zweiter Schornstein', preis: 28, braucht: ['ofen-2'], wirkt: { ofen: 3, schmelzen: 8 }, hilft: ['schmelzen', 'giessen'],
     text: 'Mehr Zug, mehr Hitze: drei Blöcke in einer Schmelze und in einer Kelle.', tipp: 'Lohnt sich ab drei Formen.', neu: 'Schmilzt und gießt 3 Blöcke auf einmal' },
-  { id: 'ofen-4', bei: 'upgrades', spalte: 'ofen', name: 'Großer Blasebalg', preis: 36, braucht: ['ofen-3'], wirkt: { ofen: 4 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-4', bei: 'upgrades', spalte: 'ofen', name: 'Großer Blasebalg', preis: 36, braucht: ['ofen-3'], wirkt: { ofen: 4, schmelzen: 9 }, hilft: ['schmelzen', 'giessen'],
     text: 'Bläst kräftig Luft ins Feuer. Der Ofen schafft vier Blöcke auf einmal, die Kelle auch.', tipp: 'Lohnt sich ab vier Formen.', neu: 'Schmilzt und gießt 4 Blöcke auf einmal' },
-  { id: 'ofen-5', bei: 'upgrades', spalte: 'ofen', name: 'Riesenofen', preis: 42, braucht: ['ofen-4'], wirkt: { ofen: 5 }, hilft: ['schmelzen', 'giessen'],
-    text: 'Der größte Ofen der Baustelle: fünf Blöcke in einer Schmelze und in einer Kelle.', tipp: 'Lohnt sich ab fünf Formen.', neu: 'Schmilzt und gießt 5 Blöcke auf einmal' },
+  { id: 'ofen-5', bei: 'upgrades', spalte: 'ofen', name: 'Riesenofen', preis: 42, braucht: ['ofen-4'], wirkt: { ofen: 5, schmelzen: 10 }, hilft: ['schmelzen', 'giessen'],
+    text: 'So groß, wie ein Ofen ohne Gießrinne werden kann: fünf Blöcke in einer Schmelze und in einer Kelle.', tipp: 'Lohnt sich ab fünf Formen.', neu: 'Schmilzt und gießt 5 Blöcke auf einmal' },
   { id: 'walze-2', bei: 'upgrades', spalte: 'walze', name: 'Breitere Walze', preis: 22, wirkt: { walze: 2 }, hilft: ['walzen'],
     text: 'Zwei Blöcke gehen nebeneinander durch, in der gleichen Zeit. Auch zwei fertige Träger haben auf dem Tisch Platz.', tipp: 'Wie viele Träger du auf einmal wegträgst, bestimmt deine Stärke.', neu: 'Walzt 2 Blöcke auf einmal' },
   { id: 'walze-3', bei: 'upgrades', spalte: 'walze', name: 'Stärkeres Gestell', preis: 30, braucht: ['walze-2'], wirkt: { walze: 3 }, hilft: ['walzen'],
@@ -92,7 +98,7 @@ export const ANGEBOT = [
     text: 'Ein großer Bunker mit Eisenbändern. 100 kg von jeder Sorte reichen für 100 Träger.', neu: 'Der Ofen fasst 100 kg Erz und 100 kg Kohle' },
   { id: 'rinne', bei: 'upgrades', spalte: 'giessen', name: 'Gießrinne', preis: 70, spaeter: true, braucht: ['transport-1'], hilft: ['giessen'],
     text: 'Das flüssige Eisen läuft von allein in die Formen. Leg sie mit Taste B vom Ofen dicht an den Formen vorbei. Von jedem Stück kannst du abzweigen, so läuft sie in mehrere Richtungen. Jedes Stück kostet 2 Geld, beim Aufheben bekommst du es zurück.', tipp: 'Zum Abzweigen klickst du beim Legen auf eine Stelle der Rinne und führst sie von dort weiter.', neu: 'Taste B: Wähle Gießrinne und fang vorn am Ofen an' },
-  { id: 'ofen-6', bei: 'upgrades', spalte: 'giessen', name: 'Hochofen', preis: 220, spaeter: true, braucht: ['rinne', 'ofen-5'], wirkt: { ofen: 8 }, hilft: ['schmelzen', 'giessen'],
+  { id: 'ofen-6', bei: 'upgrades', spalte: 'giessen', name: 'Hochofen', preis: 220, spaeter: true, braucht: ['rinne', 'ofen-5'], wirkt: { ofen: 8, schmelzen: 13.3 }, hilft: ['schmelzen', 'giessen'],
     text: 'Acht Blöcke in einer Schmelze. Das schafft nur die Gießrinne weg, in die Kelle passt nicht mehr als bisher.', tipp: 'Lohnt sich ab acht Formen an der Rinne.', neu: 'Schmilzt 8 Blöcke auf einmal' },
   { id: 'plan-ruehren', bei: 'upgrades', spalte: 'maschinen', name: 'Bauplan Rührmaschine', preis: 60, spaeter: true, hilft: ['schmelzen'],
     text: 'Der Bauplan für eine Maschine, die den Ofen von allein startet. Die Maschine selbst kaufst du danach beim Händler für Werkzeuge.', neu: 'Die Maschine gibt es jetzt beim Händler für Werkzeuge' },

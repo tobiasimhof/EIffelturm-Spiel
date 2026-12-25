@@ -7,16 +7,17 @@ import { bodenpunkt, imBlick } from './regeln/blick.js';
 import { lagereEin, tauscheImLager, verkaufe } from './regeln/abgeben.js';
 import { darfRinne, kaufe } from './regeln/ausbau.js';
 import { abschnittVon, fertig } from './regeln/turmbau.js';
-import { alleHindernisse, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
+import { alleHindernisse, alleVon, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
+import { inhaltVon, werke } from './regeln/werke.js';
 import { WARE } from './daten/angebot.js';
 import { BERUFE } from './daten/arbeiter.js';
-import { BAUARTEN } from './daten/baustelle.js';
+import { BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { haengeSeiten } from './daten/geruest.js';
 import { PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
@@ -216,7 +217,7 @@ function bauOrt() {
     const strahl = kamera.strahl(), dort = zielOrtOben(s, ...bodenpunkt({ ...strahl, y: strahl.y - s.figur.y }, 2.6));
     return { ...dort, text: aufstellText(s, dort) };
   }
-  const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, s.bau.baute.anlage ? 4.6 : 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
+  const [x, z] = kamera.laufrichtung(1, 0), [px, pz] = kamera.boden(0, 0, STATIONEN[s.bau.baute.art] ? 4.6 : 3.4), max = Math.max(1, Math.hypot(px - s.figur.x, pz - s.figur.z));
   const hohe = alleHindernisse(s).filter((o) => o.h >= 1);
   const frei = (w) => !hohe.some((o) => Math.abs(s.figur.x + x * w - o.x) < o.b / 2 && Math.abs(s.figur.z + z * w - o.z) < o.t / 2);
   let weit = 0.6;
@@ -265,6 +266,10 @@ function ziehBand(e, haelt) {
   }
   hielt = haelt;
 }
+
+// So weit ist man von einem Ofen oder Walzwerk weg, und vom nächsten Walzwerk, das gerade läuft
+const entfernt = (st) => { const o = st.baute ?? anlage(s, st.art); return Math.hypot(s.figur.x - o.x, s.figur.y, s.figur.z - o.z); };
+const walztBei = (stand) => Math.min(...werke(stand, 'walzwerk').filter((st) => inhaltVon(stand, st).lauf > 0).map(entfernt));
 
 const imBild = (p) => [(p.x / innerWidth) * 2 - 1, 1 - (p.y / innerHeight) * 2]; // aus Pixeln
 
@@ -332,7 +337,7 @@ function spielzug(dt) {
   schrittTon -= dt;
   if (laeuft && !s.figur.luft && schrittTon <= 0) { schrittTon = FIGUR.schritt / schneller(s); klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt'); }
   arbeitTon -= dt;
-  if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || s.walzwerk.lauf > 0)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.25 }); }
+  if (arbeitTon <= 0 && ((arbeitet && s.arbeit?.id === 'walzen') || walztBei(s) < Infinity)) { arbeitTon = 0.5; klang.spiele('blech', { hoehe: 0.6, leiser: arbeitet ? 0.6 : 0.3 / (1 + walztBei(s) / 8) }); }
   const aktion = station && aktionAn(s, station), haufen = aktion?.schlag ? station.art : null, spritzt = haelt && !!aktion?.strahl;
   return { laeuft, arbeitet, station, haelt, haufen, spritzt };
 }
@@ -374,7 +379,7 @@ function meldeEreignisse() {
     }
     if (x.typ === 'zu-schwer') anzeige.melde('Mehr kannst du noch nicht tragen', ['An der Hantel im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.']);
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
-    if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 });
+    if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 / (1 + entfernt(x.werk) / 8) });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
     // Bandstücke kosten beim Ziehen und bringen beim Aufheben ihr Geld zurück
     if (x.typ === 'aufgehoben') { klang.spiele('geld', { leiser: 0.7 }); speichereStand(s); }
@@ -424,8 +429,8 @@ function meldeEreignisse() {
 const eingearbeitet = new Set();
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
-  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller. Und du darfst einen vierten Kran kaufen.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
-  if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben.'];
+  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller. Und beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
+  if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben, Öfen und Walzwerke je vier.'];
   return fertig(s) ? ['Alle vier Pfeiler reichen bis zur ersten Etage. Bald geht es weiter nach oben.'] : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
 }
 function meldeArbeiter(x) {
@@ -479,8 +484,7 @@ function bild(jetzt) {
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
   klang.wasser(!!zug.spritzt);
   if (zustand === 'handel') { laufenLassen(s, dt * tempo); meldeEreignisse(); handel.zeige(); }
-  const feuer = anlage(s, 'ofen');
-  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.hypot(s.figur.x - feuer.x, s.figur.y, s.figur.z - feuer.z) / 6) : 0);
+  klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.min(...alleVon(s, 'ofen').map(entfernt)) / 6) : 0);
   gesichert += dt;
   if (gesichert > 10 && zustand !== 'start') { gesichert = 0; speichereStand(s); }
 

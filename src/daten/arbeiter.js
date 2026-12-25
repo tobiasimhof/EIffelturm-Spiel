@@ -3,9 +3,9 @@
 // art: an welcher Station man ihn einsetzt. platz: „ein Greifarm“, viele: „Greifarme“. drittel: kostet nur ein Drittel, davon braucht man viele.
 // hemd: Farbe, an der man den Beruf erkennt. kiste: Er steht auf einer. ort: wo er dort steht, von der Mitte der Station aus (x, Höhe, z) und wohin er schaut (0 = nach vorn)
 export const BERUFE = {
-  ofen: { art: 'ofen', hemd: '#a8472c', name: 'Schmelzer', platz: 'der Ofen', an: 'an den Ofen', viele: 'Ofen', bringt: 'Schmelzen', ort: { x: -0.24, y: 1.33, z: 0.56, blick: 0.25 } },
+  ofen: { art: 'ofen', hemd: '#a8472c', name: 'Schmelzer', platz: 'ein Ofen', an: 'an einen Ofen', viele: 'Öfen', bringt: 'Schmelzen', ort: { x: -0.24, y: 1.33, z: 0.56, blick: 0.25 } },
   kuehlen: { art: 'form', hemd: '#4f97b8', name: 'Kühler', platz: 'eine Form', an: 'an eine Form', viele: 'Formen', bringt: 'Abkühlen', drittel: true, ort: { x: 0.6, y: 0.3, z: 0.2, blick: -1.95 } },
-  walzwerk: { art: 'walzwerk', hemd: '#4f7a5f', name: 'Walzer', platz: 'das Walzwerk', an: 'an das Walzwerk', viele: 'Walzwerk', bringt: 'Walzen', ort: { x: 0.52, y: 0.26, z: 0.68, blick: -1.75 }, kiste: true },
+  walzwerk: { art: 'walzwerk', hemd: '#4f7a5f', name: 'Walzer', platz: 'ein Walzwerk', an: 'an ein Walzwerk', viele: 'Walzwerke', bringt: 'Walzen', ort: { x: 0.52, y: 0.26, z: 0.68, blick: -1.75 }, kiste: true },
   greifarm: { art: 'greifarm', hemd: '#8d5a3a', name: 'Greifarmführer', platz: 'ein Greifarm', an: 'an einen Greifarm', viele: 'Greifarme', bringt: 'Umladen', drittel: true, ort: { x: 0.17, y: 0.1, z: 0.3, blick: Math.PI } },
   kran: { art: 'kran', hemd: '#b98a2e', name: 'Kranführer', platz: 'ein Kran', an: 'an einen Kran', viele: 'Kräne', bringt: 'Heben', ort: { x: 0.42, y: 0.18, z: 0.34, blick: -Math.PI / 2 } },
   monteur: { art: 'sammel', hemd: '#37568c', name: 'Monteur', platz: 'eine Sammelstation', an: 'an eine Sammelstation', viele: 'Sammelstationen', bringt: 'Einsetzen', ort: { x: 0.85, y: 0, z: 0.3, blick: 0 } },

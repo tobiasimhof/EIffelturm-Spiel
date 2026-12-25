@@ -166,13 +166,16 @@ test('Käufe: Preis, Voraussetzung und Wirkung', () => {
   assert.equal(lageVon(s, WARE['schlag-4']), 'gesperrt');
   assert.equal(kaufe(s, 'schlag-4'), false);
   assert.equal(kaufe(s, 'gibt-es-nicht'), false);
-  // Formen: am Anfang bis zu fünf, jede wird teurer. Später noch sieben mehr
+  // Formen: am Anfang bis zu fünf, jede wird teurer. Später noch sieben mehr, und mit den Pfeilern bis zu 24
   const preise = [], kaufeFormen = () => { while (lageVon(s, WARE.form) === 'kaufbar') { preise.push(preisVon(s, WARE.form)); kaufe(s, 'form'); } };
   kaufeFormen();
   assert.deepEqual([preise, lageVon(s, WARE.form), anzahl(s, 'form')], [[15, 22, 28, 36], 'voll', 5]);
   s.automatik = true;
   kaufeFormen();
   assert.deepEqual([preise.slice(4), lageVon(s, WARE.form), anzahl(s, 'form')], [[42, 50, 58, 66, 74, 82, 90], 'voll', 12]);
+  s.geld = 5000;
+  const mehr = [1, 2].map((n) => { s.platziert = n * JE_PFEILER; kaufeFormen(); return [anzahl(s, 'form'), preise.at(-1)]; });
+  assert.deepEqual(mehr, [[18, 138], [24, 186]]);
 });
 
 test('Automatisieren gibt es erst, wenn zum ersten Mal 5 fertige Träger auf dem Walztisch liegen', () => {
@@ -199,9 +202,18 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   s.geld = 1e6;
   s.automatik = true;
   for (const id of ['lehre-2', 'kantine']) assert.equal(lageVon(s, WARE[id]), 'gesperrt', 'Lehrplätze und Kantine gibt es erst mit den Arbeitern');
-  s.platziert = JE_PFEILER;
   // Sammelstationen gibt es fast beliebig viele, eine genügt hier
-  for (let r = 0; r < 60; r++) for (const w of ANGEBOT) if (w.id !== 'sammel' || !anzahl(s, 'sammel')) kaufe(s, w.id);
+  const alles = () => { for (let r = 0; r < 60; r++) for (const w of ANGEBOT) if (w.id !== 'sammel' || !anzahl(s, 'sammel')) kaufe(s, w.id); };
+  alles();
+  stelleAllesAuf(s);
+  assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 16, '12 Formen, 2 Maschinen, eine Sammelstation und ein Kran haben Platz');
+  assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
+  for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
+  // Die Lehrplätze gehören noch zum ersten Pfeiler. Die Kantine und alles, was es dann mehr gibt, bezahlt man vom Geld des zweiten
+  const summe = 1e6 - s.geld + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
+  s.platziert = JE_PFEILER;
+  for (const id of ['noch-ein-ofen', 'noch-ein-walzwerk']) assert.equal(lageVon(s, WARE[id]), 'kaufbar', `${id}: eins davon nach dem ersten Pfeiler`);
+  alles();
   for (const w of ANGEBOT) {
     assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)) || w.id === 'sammel', w.id);
     assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || Object.values(SEITEN).filter((x) => x.spalten[w.spalte]).length === 1), w.id);
@@ -209,12 +221,7 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
     assert.ok(w.text.length > 30 && (w.hilft.length || w.arbeiter) && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);
   }
   for (const w of ANGEBOT) assert.ok(w.neu?.length > 10 || w.bringt, `${w.id} braucht eine Meldung nach dem Kauf`);
-  stelleAllesAuf(s);
-  assert.equal(s.bauten.filter((b) => b.art !== 'greifarm').length, 16, '12 Formen, 2 Maschinen, eine Sammelstation und ein Kran haben Platz');
-  assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
-  for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
-  // Die Kantine und den vierten Kran bezahlt man vom Geld des zweiten Pfeilers
-  const summe = 1e6 - s.geld - WARE.kantine.preis - preisVon(s, WARE.kran, 3), bringt = JE_PFEILER * GELD.jeTraeger + GELD.praemien.reduce((a, b) => a + b);
+  assert.deepEqual([anzahl(s, 'ofen'), anzahl(s, 'walzwerk'), anzahl(s, 'form'), anzahl(s, 'greifarm'), anzahl(s, 'kran')], [1, 1, 18, 20, 4]);
   console.log(`   alles zusammen kostet ${summe} Geld, jeder Pfeiler bringt mit allen Prämien ${bringt}`);
   // Es soll bis zum Schluss etwas zu kaufen geben, aber für alles reichen
   assert.ok(summe > bringt * 0.85 && summe < bringt * 0.98, 'mit einem Pfeiler kann man sich gerade alles leisten');
@@ -228,7 +235,7 @@ test('größerer Ofen: schmilzt mehr, und die Kelle füllt gleich viele Formen',
   assert.equal(aktionAn(s, S.ofen).text, 'Rühren und schmelzen (2 Blöcke)');
   mach(s, S.ofen, 'schmelzen');
   assert.deepEqual([s.ofen.erz, s.ofen.kohle, s.ofen.schmilzt], [1, 0, 2]);
-  warte(s, 5.1);
+  warte(s, 6.6);
   mach(s, S.ofen, 'herauslassen');
   assert.deepEqual(s.hand, { art: 'kelle', menge: 2 });
   mach(s, form(s, 0), 'giessen');
@@ -726,7 +733,9 @@ test('Hochofen: 8 Blöcke je Schmelze, die Kelle fasst weiter 5, ein Schmelzer m
   Object.assign(s.ofen, { erz: 9, kohle: 9 });
   mach(s, S.ofen, 'schmelzen');
   assert.equal(s.ofen.schmilzt, 8);
-  warte(s, 3.1);
+  warte(s, 7.7);
+  assert.equal(s.ofen.fluessig, 0, 'ohne ihn dauert es 13,3 Sekunden');
+  warte(s, 0.2);
   assert.equal(s.ofen.fluessig, 8);
   mach(s, S.ofen, 'herauslassen');
   assert.deepEqual([s.hand.menge, s.ofen.fluessig], [5, 3]);

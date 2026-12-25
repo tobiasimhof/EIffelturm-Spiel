@@ -17,6 +17,7 @@ export const pfeilerBei = (x, z) => (x < TURM_MITTE.x ? 0 : 1) + (z < TURM_MITTE
 // rinne: Stücke, an denen eine Gießrinne anfangen kann. Alles von der Mitte aus
 // gesehen, solange nichts gedreht ist: x, z und die Richtung nach außen. wen: für „Such einen Platz für …“
 // bleibt: steht immer auf dem ersten Bauplatz, von dort kommt das Eisen für alle Pfeiler
+// Weitere Öfen und Walzwerke kauft man, die stehen unten bei den BAUARTEN
 const AM_ANFANG = {
   erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', bleibt: true, x: -7, z: 1.3, r: 1.05, h: 0.9 },
   kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', bleibt: true, x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
@@ -65,6 +66,8 @@ export const BAUARTEN = {
   greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
   sammel: { name: 'Sammelstation', b: 1.3, t: 0.9, h: 0.9, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] }, // von allen vier Seiten. Steht im Raster der Bänder
   kran: { name: 'Kran', b: 0.9, t: 0.9, h: 1.3 }, // hebt von einer Sammelstation zu einer höheren (kran.js)
+  // Weitere Öfen und Walzwerke, genauso groß und mit denselben Ein- und Ausgängen wie die ersten (werke.js)
+  ...Object.fromEntries(['ofen', 'walzwerk'].map((art) => { const { x, z, wen, bleibt, ...m } = AM_ANFANG[art]; return [art, m]; })),
 };
 export const AM_STEG = ['sammel', 'kran']; // das kann man auch oben außen an einen Steg hängen (aufhaengen.js)
 

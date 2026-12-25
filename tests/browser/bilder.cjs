@@ -46,6 +46,20 @@ const lang = (id, ecken, mehr = {}) => { const zellen = [ecken[0]]; for (const [
 const ABZWEIG = { gekauft: ALLES, platziert: 1500, geld: 60, walzwerk: { traeger: 20 }, bauten: [f(1, -0.9, -1.2), arm(8, 3.96, -1.5), sammel(9, 15, -2.25, 6), sammel(11, 12, 1.75, 5), sammel(12, 12, -6.25, 6)],
   baender: [lang(20, [[4.5, -1.5], [4.5, -2.5], [14, -2.5]]), lang(21, [[12, -2], [12, 1]], { ab: [12, -2.5] }), lang(22, [[12, -3], [12, -5.5]], { ab: [12, -2.5] })] };
 
+// Zwei Öfen und zwei Walzwerke, jeder Ofen mit eigener Gießrinne. Schafft rund 50 Träger je Minute
+const werkOfen = (id, x, z, dreh, mehr = {}) => ({ id, art: 'ofen', x, z, dreh, erz: 14, kohle: 12, fluessig: 0, schmilzt: 0, rest: 0, dauer: 13.3, ...mehr });
+const werkWalze = (id, x, z, dreh, mehr = {}) => ({ id, art: 'walzwerk', x, z, dreh, bloecke: 0, traeger: 0, lauf: 0, ...mehr });
+const guss = (id, ecken, ware) => lang(id, ecken, { rinne: true, ware: ware.map(([ort, ziel]) => ({ art: 'eisen', ort, ziel })) });
+const viel = (zahl, art, ab, abstand = 1.5) => ({ ware: Array.from({ length: zahl }, (_, i) => ({ art, ort: ab + (zahl - 1 - i) * abstand })) });
+const HALLE = { platziert: 3000, gekauft: KRAN, geld: 800, ofen: { erz: 20, kohle: 20, schmilzt: 8, rest: 6, dauer: 13.3 }, walzwerk: { bloecke: 1, traeger: 1, lauf: 0.6 }, bauten: [
+  { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 },
+  werkOfen(10, -3.25, 3.25, 1, { schmilzt: 8, rest: 5 }), werkWalze(11, 5.25, 3, 0, { bloecke: 2, traeger: 1, lauf: 0.5 }),
+  arm(12, -5.5, 0.5), arm(13, -5.4, 2.2), arm(14, -5.4, -3.4), arm(15, -8.4, -3.4), arm(16, 0.4, -2.5), arm(17, 0, 0.6), arm(18, 0.5, 5.4), arm(19, 4, -2.4), arm(20, 6.9, 3),
+  f(21, -0.9, -1.5, 'kuehlt', 4), f(22, -0.9, -2.5, 'kuehlt', 2), f(23, -0.9, -3.5, 'fertig'), ...[-0.5, 0.5, 1.5].flatMap((x, i) => [f(24 + 2 * i, x, 1.9, 'kuehlt', 1.5 + i, 1), f(25 + 2 * i, x, 4.1, i ? 'kuehlt' : 'leer', 3, 1)]), sammel(30, 4.2, -3.5, 12), sammel(31, 8.5, 3.75, 22)],
+  baender: [lang(40, [[-5, 0], [-5, -1.5], [-4.5, -1.5]], viel(2, 'erz', 0.5)), lang(41, [[-5, 3], [-4.5, 3]]), lang(42, [[-5, -3], [-5, -2.5], [-3, -2.5]], viel(3, 'kohle', 0.5)), lang(43, [[-9, -3], [-9, 5], [-3.5, 5], [-3.5, 4.5]], viel(12, 'kohle', 1, 2)),
+    guss(44, [[-3, 0], [-2, 0], [-2, -4]], [[7, 23]]), guss(45, [[-2, 3], [2, 3]], [[4.4, 28], [1.6, 25]]), lang(46, [[1, -2.5], [1, -1.5], [1.5, -1.5]], viel(2, 'block', 0.6)),
+    lang(47, [[0.5, 0.5], [3, 0.5], [3, 3], [4, 3]], viel(5, 'block', 1, 2)), lang(48, [[1, 5], [3, 5], [3, 3.5]], viel(3, 'block', 1, 2))] };
+
 // hin: welche Station oder Stelle [x, Höhe, z] man anschaut. taste: gedrückt halten. warte: Millisekunden bis zum Bild
 const BILDER = {
   anfang: {},
@@ -220,6 +234,19 @@ const BILDER = {
   'hinten-frei': { hin: [18.6, 1.5, -40], figur: { x: 18.6, z: -17 }, platziert: 3000, bauten: VIELE },
   hinten: { hin: [19.5, 4, -42], figur: { x: 18.6, z: -21 }, platziert: 4500, jePfeiler: [1500, 1500, 1100, 400], bauten: VIELE, zahlen: true, hand: { art: 'traeger', menge: 3 } },
   'hinten-steg': { hin: [34.4, 4.9, -47.2], figur: { x: 31.2, y: 5.06, z: -45.2 }, platziert: 3430, jePfeiler: [1500, 1500, 0, 430], gekauft: KRAN, bauten: [sammel(9, 35.2, -49.45, 23), kran(10, 34.35, -48.25, { nach: 12, t: 6.7 }), { ...sammel(12, 34.2, -46.72, 7), dreh: 2, ebene: 26 }] },
+  // Weitere Öfen und Walzwerke: im Betrieb, von nah, beim Hinstellen und beim Händler
+  halle: { hin: [0, 0.2, -0.6], figur: { x: 1.6, z: 7.6 }, zahlen: true, ...HALLE },
+  'halle-ofen': { hin: [-3.25, 0.7, 3.25], figur: { x: -0.9, z: 5.2 }, ...HALLE },
+  'halle-ofen-2': { hin: [-3.25, 0.7, 3.25], figur: { x: -5.9, z: 6.2 }, ...HALLE },
+  'halle-walze': { hin: [5.25, 0.5, 3], figur: { x: 4.4, z: 5.4 }, ...HALLE },
+  'halle-ofen-stellen': { hin: [2.4, 0, 1.6], figur: { x: 2.4, z: 5 }, platziert: 1500, gekauft: KRAN, geld: 300, bauten: VIELE, bau: true, dann: [2.4, 0, 1.6], lager: [werkOfen(50, 0, 0, 0, { erz: 0, kohle: 0 })] },
+  'halle-walze-stellen': { hin: [2.4, 0, 1.6], figur: { x: 2.4, z: 5 }, platziert: 1500, gekauft: KRAN, geld: 300, bauten: VIELE, bau: true, dann: [2.4, 0, 1.6], lager: [werkWalze(50, 0, 0, 0)] },
+  'halle-ruehrwerk': { hin: [3, 0.6, 3.2], figur: { x: 5, z: 5.2 }, ...HALLE, baender: [], bauten: [werkOfen(10, 2.25, 3.25, 0, { schmilzt: 8, rest: 5 })] },
+  // Alles, was man haben darf: vier Öfen, vier Walzwerke, 24 Formen, 30 Greifarme, acht Kräne, alle Pfeiler
+  'halle-voll': { hin: [8, 0.6, -4], figur: { x: -8.6, z: 6 }, zahlen: true, ...HALLE, platziert: 6000, bauten: [...HALLE.bauten,
+    werkOfen(50, -7.25, 5.25, 1, { schmilzt: 8, rest: 5 }), werkOfen(51, 9.25, 2.25, 0, { schmilzt: 8, rest: 7 }), werkWalze(52, 19.75, -9.5, 0, { bloecke: 2, lauf: 0.5 }), werkWalze(53, 19.75, -13.5, 0, { bloecke: 2, lauf: 0.2 }),
+    ...Array.from({ length: 15 }, (_, i) => f(60 + i, 5 + (i % 5) * 1.6, 5.2 + Math.floor(i / 5) * 0.75, i % 2 ? 'kuehlt' : 'fertig', 3)), ...Array.from({ length: 21 }, (_, i) => arm(80 + i, 16 + (i % 7), -4 - Math.floor(i / 7) * 1.5)), ...Array.from({ length: 8 }, (_, i) => kran(110 + i, 24 + (i % 4) * 2.5, -6 - Math.floor(i / 4) * 4, { nach: 31, t: i }))] },
+  'halle-kaufen': { hin: 'werkzeuge', figur: { x: 7, z: 0.4 }, platziert: 1500, automatik: true, gekauft: KRAN, geld: 900, bauten: VIELE, taste: 'e', ware: 'noch-ein-ofen' },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 

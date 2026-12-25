@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.25.0, und OK für v0.26.0
+
+- **Stand im Spiel:** Zwei Pfeiler sind fertig. Zwei voll ausgebildete Monteure bauen von allein weiter, während Tobias anderes erledigt, zum Beispiel Kräne bauen.
+- **Stände:** in die Mitte des Bauplatzes geschoben.
+- **Lauftraining** lohnt sich jetzt mehr, weil die Wege länger sind.
+- **Arbeiter** soll es früher geben, zum Beispiel ab 500 eingesetzten Trägern. Dann kann man sein Geld auch für jemanden am Ofen ausgeben und mit Glück einen kleinen Schub bekommen.
+- **v0.26.0** darf gebaut werden und direkt live gehen.
+
+**Daraus wurde:** v0.26.0, Entscheidungen Nr. 201 bis 205 und der Plan für v0.27.0.
+
 ## 25.12.2026 – Grafik und Ziel für v0.26.0
 
 - **Grafik:** Tobias hat ein Video mit zehn Grafiktechniken gesehen und möchte sie in der fertigen Fassung nutzen. Das Spiel ist für den PC, der schafft das. Es soll fest im Plan stehen.

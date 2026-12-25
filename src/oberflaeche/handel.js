@@ -4,7 +4,7 @@
 
 import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
-import { anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
+import { fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
 import { baueMannschaft } from './mannschaft.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
@@ -80,8 +80,8 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
       // Eine kleinere Ausgabe nachträglich zeigen: Es zählt, was man wirklich kann
       zeile(name, mitEinheit(jetzt[k], einheit), mitEinheit(hat ? jetzt[k] : neu, einheit));
     }
-    const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen', kran: 'Deine Kräne' }[w.bringt];
-    if (deine) { const n = anzahl(stand, w.bringt); zeile(deine, n, hat ? n : n + 1); }
+    const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen', kran: 'Deine Kräne', ofen: 'Deine Öfen', walzwerk: 'Deine Walzwerke' }[w.bringt];
+    if (deine) { const n = stueckzahl(stand, w); zeile(deine, n, hat ? n : n + 1); }
     return zeilen.join('');
   }
 
@@ -109,9 +109,9 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen-preis').textContent = preis;
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler ? 'Mehr gibt es, sobald der nächste Pfeiler steht' : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
+      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? 'Mehr gibt es, sobald der nächste Pfeiler steht' : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
-        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich mit den Arbeitern, sobald der erste Pfeiler steht.</span>`
+        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ' mit den Arbeitern' : ''}, sobald der erste Pfeiler steht.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }

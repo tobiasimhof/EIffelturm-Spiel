@@ -2,7 +2,9 @@
 
 import { ANFANG } from '../daten/werte.js';
 import { ANGEBOT, WARE } from '../daten/angebot.js';
+import { STATIONEN } from '../daten/baustelle.js';
 import { pfeilerFertig, zweiterOffen } from './turmbau.js';
+import { NEUES_WERK } from './werke.js';
 
 const hatGekauft = (s, id) => s.gekauft.includes(id);
 
@@ -18,17 +20,17 @@ export function koennen(s) {
 }
 
 // So viele Stück einer Baute hat man insgesamt, auch im Lager und gerade in der Hand
-export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau ? [s.bau.baute] : [])].filter((b) => b.art === art).length;
+export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau && !s.bau.baute.anlage ? [s.bau.baute] : [])].filter((b) => b.art === art).length;
 
-// Wie oft man eine Ware schon hat, die es mehrmals gibt
-export const stueckzahl = (s, w) => anzahl(s, w.bringt);
+// Wie oft man eine Ware schon hat, die es mehrmals gibt. Ein Ofen und ein Walzwerk stehen von Anfang an da
+export const stueckzahl = (s, w) => anzahl(s, w.bringt) + (STATIONEN[w.bringt] ? 1 : 0);
 // Förderbänder zieht man, sobald man sie freigeschaltet hat
 export const darfBand = (s) => hatGekauft(s, 'transport-1');
 export const darfRinne = (s) => hatGekauft(s, 'rinne');
 
 // da: So viele hat man schon
 export function preisVon(s, w, da = stueckzahl(s, w)) {
-  // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form hat man schon.
+  // Bei einer Liste steht der erste Preis für das erste Stück, das man dazukauft. Eine Form, einen Ofen und ein Walzwerk hat man schon.
   if (Array.isArray(w.preis)) return w.preis[Math.min(w.preis.length, Math.max(1, da)) - 1];
   return w.preis + (w.teurer ?? 0) * da;
 }
@@ -36,13 +38,13 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 // So viele Stück darf man zurzeit haben. Bei manchen steigt es mit jedem Pfeiler, der steht (mitPfeiler)
 export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s)] || w.hoechstens;
 
-// Automatisieren darf man noch nicht, oder es gibt noch keine Arbeiter
-export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || (w.arbeiter && !zweiterOffen(s)) || false;
+// Automatisieren darf man noch nicht, es steht noch kein Pfeiler, oder es gibt noch keine Arbeiter
+export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.arbeiter && !zweiterOffen(s)) || false;
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
+  if (zuFrueh(s, w)) return 'gesperrt';
   if (w.hoechstens) { if (stueckzahl(s, w) >= grenzeVon(s, w)) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
   else if (hatGekauft(s, w.id)) return 'gekauft';
-  if (zuFrueh(s, w)) return 'gesperrt';
   if (w.braucht?.some((id) => !hatGekauft(s, id))) return 'gesperrt';
   return s.geld >= preisVon(s, w) ? 'kaufbar' : 'teuer';
 }
@@ -55,7 +57,7 @@ export function kaufe(s, id) {
   if (!w || lageVon(s, w) !== 'kaufbar') return false;
   s.geld -= preisVon(s, w);
   if (!w.hoechstens) s.gekauft.push(id);
-  if (w.bringt) s.lager.push({ id: s.naechsteId++, art: w.bringt, ...(w.bringt === 'form' ? { zustand: 'leer', rest: 0 } : {}) });
+  if (w.bringt) s.lager.push({ id: s.naechsteId++, art: w.bringt, ...(w.bringt === 'form' ? { zustand: 'leer', rest: 0 } : NEUES_WERK[w.bringt]?.()) });
   s.ereignisse.push({ typ: 'gekauft', ware: id });
   return true;
 }

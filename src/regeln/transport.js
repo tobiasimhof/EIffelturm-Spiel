@@ -8,7 +8,6 @@
 // Auch eine Gießrinne ist so ein Band (rinne: true). Sie beginnt am Ofen oder an einer anderen Rinne, darauf fließt nur Eisen (rinne.js).
 
 import { BAND, GREIFARM, RINNE } from '../daten/werte.js';
-import { anlage } from './anlagen.js';
 import { tempoAn } from './arbeiter.js';
 import { darfBand, darfRinne, koennen } from './ausbau.js';
 import { GIBT, alleStationen, anOfen, ohneRinne, quellenBei, rette, zelleFrei, zellenPruefer } from './bauen.js';
@@ -16,11 +15,12 @@ import { abstandZu } from './bewegung.js';
 import { NIMMT, RICHTUNGEN, ZUM, eingangBei, gleich, herkunft, netz, nr, setztAn, wegeVonArm, weit } from './netz.js';
 import { ausgussBei, fliesse, formenAn } from './rinne.js';
 import { fertig } from './turmbau.js';
+import { inhaltVon } from './werke.js';
 
 export { NIMMT, anschlussVon, armZuviel, bandHinweise, laeuftAllein, rinneVon, wegeVonArm, zumZiel } from './netz.js';
 
 const HINEIN = 0.8; // so viele Bandstücke fahren die Waren am Eingang einer Station noch weiter
-const TISCH_VOLL = 8; // Blöcke, die am Walzwerk warten dürfen
+const TISCH_VOLL = 8; // Blöcke, die an einem Walzwerk warten dürfen
 const Z = BAND.zelle;
 
 // ---------- Fahren und umladen ----------
@@ -36,8 +36,7 @@ function legeAuf(band, i, art, her = null) {
 
 function gibAb(s, st, art) {
   if (st.art === 'sammel') { if (platzIn(s, st.baute) < 1) return false; st.baute.traeger = (st.baute.traeger ?? 0) + 1; }
-  else if (st.art === 'ofen') s.ofen[art] += 1;
-  else s.walzwerk.bloecke += 1;
+  else inhaltVon(s, st)[art === 'block' ? 'bloecke' : art] += 1;
   s.ereignisse.push({ typ: 'angekommen', art, station: st });
   return true;
 }
@@ -45,11 +44,14 @@ function gibAb(s, st, art) {
 // So viele Träger passen noch in diese Sammelstation
 export const platzIn = (s, baute) => Math.max(0, koennen(s).platz - (baute.traeger ?? 0));
 const nimmtNoch = (s, st) => st.art !== 'sammel' || platzIn(s, st.baute) >= 1;
+// So viel fehlt einem Ofen oder Walzwerk noch, bis der Vorrat reicht. Hinein passt immer mehr
+const fehltNoch = (s, k, st, art) => Math.max(0, art === 'block' ? TISCH_VOLL - inhaltVon(s, st).bloecke : Math.max(k.lager, k.ofen * 2) - inhaltVon(s, st)[art]);
 
 // Wohin als Nächstes? Reihum, und zwar so, dass jede Station gleich viel bekommt: Ein Weg zu drei Stationen ist dreimal so oft dran
 // wie einer zu einer. Volle Stationen kommen erst dran, wenn alle voll sind. frei: Ist dort gerade Platz? ausser: Von hier kommt es
-function reihum(s, wege, art, frei, ausser = null) {
-  const alle = wege.map((w) => { const zu = w.zu.filter((st) => NIMMT[st.art].includes(art) && st.schluessel !== ausser); return { w, ganz: zu.length, offen: zu.filter((st) => nimmtNoch(s, st)).length }; }).filter((d) => d.ganz && frei(d.w));
+function reihum(s, k, wege, art, frei, ausser = null) {
+  const braucht = (st) => (st.art === 'sammel' ? nimmtNoch(s, st) : fehltNoch(s, k, st, art) > 0);
+  const alle = wege.map((w) => { const zu = w.zu.filter((st) => NIMMT[st.art].includes(art) && st.schluessel !== ausser); return { w, ganz: zu.length, offen: zu.filter(braucht).length }; }).filter((d) => d.ganz && frei(d.w));
   const zahl = alle.some((d) => d.offen) ? 'offen' : 'ganz', dran = alle.filter((d) => d[zahl]);
   if (!dran.length) return null;
   for (const d of dran) d.w.stand += d[zahl];
@@ -65,23 +67,31 @@ export function unterwegs(s) {
   return u;
 }
 
+// Dasselbe je Kreis (netz.js): Was ist gerade unterwegs, und zu welchen Öfen oder Walzwerken? Map: Kreis → Zahl
+function unterwegsJe(n) {
+  const u = new Map(), zaehle = (art, zu, menge) => { const kreis = art !== 'traeger' && n.kreisVon(art, zu); if (kreis) u.set(kreis, (u.get(kreis) ?? 0) + menge); };
+  for (const [band, zu] of n.zuBand) for (const w of band.ware) zaehle(w.art, zu, 1);
+  for (const { baute: b, wege } of n.arme) if (b.hand) zaehle(b.hand, (wege[b.weg]?.art === b.hand ? wege[b.weg] : wege.find((w) => w.art === b.hand))?.zu ?? [], b.menge ?? 1);
+  return u;
+}
+
 // Nimmt etwas von der Station, wenn dort etwas liegt und es am Ziel gebraucht wird
-const traegerlager = (s, von) => (von.art === 'sammel' ? von.baute : s.walzwerk);
-function kannNehmen(s, k, u, { von, art }) {
-  if (art === 'erz' || art === 'kohle') return s.ofen[art] + u[art] < Math.max(k.lager, k.ofen * 2);
-  if (art === 'block') return von.baute.zustand === 'fertig' && s.walzwerk.bloecke + u.block < TISCH_VOLL;
+function kannNehmen(s, k, u, n, { von, art, zu }) {
   // Träger nimmt er immer. Ist die Sammelstation voll, wartet er damit, und das Band hält an
-  return traegerlager(s, von).traeger > 0 && !fertig(s);
+  if (art === 'traeger') return inhaltVon(s, von).traeger > 0 && !fertig(s);
+  if (art === 'block' && von.baute.zustand !== 'fertig') return false;
+  const kreis = n.kreisVon(art, zu);
+  return zu.some((st) => fehltNoch(s, k, st, art) > 0) && kreis.stationen.reduce((summe, st) => summe + fehltNoch(s, k, st, art), 0) > (u?.get(kreis) ?? 0);
 }
 // Reihum: Die Quelle nach der letzten kommt zuerst dran, so wird jede Form geleert
-function naechsterWeg(s, k, u, b, wege) {
+function naechsterWeg(s, k, u, n, b, wege) {
   const ab = (b.weg ?? -1) + 1;
-  return wege.map((_, i) => wege[(ab + i) % wege.length]).find((w) => kannNehmen(s, k, u, w)) ?? null;
+  return wege.map((_, i) => wege[(ab + i) % wege.length]).find((w) => kannNehmen(s, k, u, n, w)) ?? null;
 }
 // Für das Bild: Woher kommt, was er gerade trägt, oder wohin schwenkt er, um etwas zu holen?
 export function schwenktZu(s, b) {
   const wege = wegeVonArm(s, b), jetzt = wege[b.weg] ?? wege[0] ?? null;
-  return { von: (b.hand ? null : naechsterWeg(s, koennen(s), { erz: 0, kohle: 0, block: 0 }, b, wege)) ?? jetzt, nach: jetzt && (jetzt.ziele[b.zu] ?? jetzt.ziele[0]) };
+  return { von: (b.hand ? null : naechsterWeg(s, koennen(s), null, netz(s), b, wege)) ?? jetzt, nach: jetzt && (jetzt.ziele[b.zu] ?? jetzt.ziele[0]) };
 }
 
 // Passt hinter diese Weiche noch etwas, ohne dass es sich bis auf sie zurückstaut? Dort soll nie etwas stehen bleiben, sonst bekämen
@@ -109,7 +119,7 @@ export function laufeTransport(s, dt) {
       const weiche = weichen.find((x) => x.i >= w.ort - 1e-6 && x.i <= ort + 1e-6);
       if (weiche) {
         const { i, wege } = weiche, amEnde = i === letztes && !rein;
-        const weg = reihum(s, wege, w.art, ({ ast }) => (ast ? platzAuf(ast, -1) && passtDahinter(s, n, ast, -1) : amEnde ? platzAuf(weiter.band, an ? -1 : weiter.i) : bis > i + 0.002 && passtDahinter(s, n, b, i)));
+        const weg = reihum(s, k, wege, w.art, ({ ast }) => (ast ? platzAuf(ast, -1) && passtDahinter(s, n, ast, -1) : amEnde ? platzAuf(weiter.band, an ? -1 : weiter.i) : bis > i + 0.002 && passtDahinter(s, n, b, i)));
         if (weg?.ast || (weg && amEnde)) {
           if (weg.ast) legeAuf(weg.ast, -1, w.art); else hinueber(w.art);
           b.ware.splice(b.ware.indexOf(w), 1);
@@ -126,7 +136,7 @@ export function laufeTransport(s, dt) {
     if (st ? gibAb(s, st, kopf.art) : hinueber(kopf.art)) b.ware.shift();
   }
   if (!n.arme.length) return;
-  const u = unterwegs(s), frei = (z) => (z.station ? nimmtNoch(s, z.station) : platzAuf(z.band, z.i));
+  const u = unterwegsJe(n), frei = (z) => (z.station ? nimmtNoch(s, z.station) : platzAuf(z.band, z.i));
   for (const { baute: b, wege } of n.arme) {
     b.rest = Math.max(0, (b.rest ?? 0) - dt * tempoAn(s, `baute-${b.id}`));
     if (b.rest > 0) continue;
@@ -143,12 +153,13 @@ export function laufeTransport(s, dt) {
       }
       if (b.hand) continue; // der Rest folgt, sobald auf dem Band wieder Platz ist
     } else {
-      const w = naechsterWeg(s, k, u, b, wege);
+      const w = naechsterWeg(s, k, u, n, b, wege);
       if (!w) continue;
       if (w.art === 'block') Object.assign(w.von.baute, { zustand: 'leer', rest: 0 });
-      else if (w.art === 'traeger') traegerlager(s, w.von).traeger -= 1;
-      Object.assign(b, { hand: w.art, menge: 1, weg: wege.indexOf(w), zu: Math.max(0, w.ziele.indexOf(reihum(s, w.ziele, w.art, frei, w.von.schluessel))) });
-      u[w.art]++;
+      else if (w.art === 'traeger') inhaltVon(s, w.von).traeger -= 1;
+      Object.assign(b, { hand: w.art, menge: 1, weg: wege.indexOf(w), zu: Math.max(0, w.ziele.indexOf(reihum(s, k, w.ziele, w.art, frei, w.von.schluessel))) });
+      const kreis = w.art !== 'traeger' && n.kreisVon(w.art, w.zu);
+      if (kreis) u.set(kreis, (u.get(kreis) ?? 0) + 1);
     }
     b.rest = b.dauer = k.arm / 2;
   }
@@ -242,7 +253,7 @@ export function neuerAnfang(s, x, z) {
     const hier = stueckAuf(s, [raster(x), raster(z)])?.band, neu = hier && eigenes(s, hier) ? bandAnfang(s, x, z) : null;
     return neu && !gleich(neu.zelle, s.bandbau.von) ? neu : null;
   }
-  const hier = bandHier(s, [x, z], 0)?.band.rinne, amOfen = abstandZu(anlage(s, 'ofen'), x, z).d < 0.05, neu = hier || amOfen ? bandAnfang(s, x, z) : null;
+  const hier = bandHier(s, [x, z], 0)?.band.rinne, neu = hier || anOfen(s, x, z, 0.05) ? bandAnfang(s, x, z) : null;
   return neu && !gleich(neu.zelle, s.bandbau.von) ? neu : null;
 }
 
@@ -347,7 +358,9 @@ export function hebeBandAuf(s, band, ab = 0) {
   const i = s.baender.indexOf(band);
   if (i < 0 || s.bau || s.bandbau) return false;
   const preis = (band.zellen.length - ab) * stueckPreis(band.rinne), weg = (w) => w.ort > ab - 1 + 1e-6;
-  for (const w of band.ware) if (weg(w)) rette(s, w.art);
+  // Eisen fließt zurück in den Ofen, aus dem es kam
+  const ofen = band.rinne && netz(s).rinnen.find((r) => r.band === band)?.ofen;
+  for (const w of band.ware) if (weg(w)) { if (ofen) inhaltVon(s, ofen).fluessig++; else rette(s, w.art); }
   if (ab > 0) { band.ware = band.ware.filter((w) => !weg(w)); band.zellen.length = ab; } else s.baender.splice(i, 1);
   s.geld += preis;
   s.umbau++;

@@ -10,6 +10,7 @@ import { kannHaengen, mastGeht, stegHier, stelleAmSteg, warumNichtOben } from '.
 import { abstandZu } from './bewegung.js';
 import { aufRaster, dasBeste, hilfslinien, stellenAmBand, stellenInLinie, strecken } from './einrasten.js';
 import { bauplatz } from './turmbau.js';
+import { NEUES_WERK } from './werke.js';
 
 const LUECKE = 0.1;
 
@@ -31,6 +32,8 @@ export function alleStationen(s) {
   const weg = s.bau?.baute.anlage, da = offeneAnlagen(s);
   return [...(weg ? da.filter((st) => st.schluessel !== weg) : da), ...steht(s).map(alsStation)];
 }
+// Alle Öfen oder alle Walzwerke, das erste zuerst. Das zählt auch, solange man es umstellt
+export const alleVon = (s, art) => [anlage(s, art), ...s.bauten.filter((b) => b.art === art).map(alsStation)];
 export const alleHindernisse = (s) => [...alleStationen(s), ...SOCKEL];
 // Was oben an einem Steg hängt (mit ebene und y), und alles zusammen. Beim Streik steht der Löschwagen vor dem Tor
 export const stationenOben = (s) => s.bauten.filter((b) => b.ebene).map(alsStation);
@@ -82,8 +85,9 @@ export function warumNicht(s, baute, x, z, dreh, ebene = 0) {
   // Zieht eine Anlage um, brauchen auch ihre Maschinen Platz
   const teile = baute.anlage ? [a, ...s.bauten.filter((b) => BAUARTEN[b.art].an === baute.anlage && !BAUARTEN[b.art].drin).map((b) => alsStation(angebaut(b, a)))] : [a];
   if (teile.some((o) => draussen(o, bauplatz(s)))) return nein;
-  if (STATIONEN[baute.anlage]?.bleibt && draussen(a, GRENZE)) return `${STATIONEN[baute.anlage].name}: nur auf dem ersten Bauplatz`;
-  if (baute.anlage && teile.some(unterTurm)) return 'Unter dem Turm ist dafür kein Platz';
+  const gross = STATIONEN[baute.art]; // eine Anlage, oder ein weiterer Ofen oder ein weiteres Walzwerk
+  if (gross?.bleibt && draussen(a, GRENZE)) return `${gross.name}: nur auf dem ersten Bauplatz`;
+  if (gross && teile.some(unterTurm)) return 'Unter dem Turm ist dafür kein Platz';
   if (teile.some((o) => aufBand(s, o, 0))) return 'Hier liegt ein Förderband';
   if (baute.art === 'kran' && !mastGeht(x, z, stationenOben(s))) return 'Der Mast braucht nach oben freien Platz';
   const andere = alleHindernisse(s);
@@ -174,7 +178,7 @@ export function nimmtWas(arten) {
 }
 // Flüssiges Eisen kommt weder auf ein Band noch an einen Greifarm. Dann sagen, was stattdessen geht
 export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen nimm die Gießrinne: Taste B' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
-export const anOfen = (s, x, z, weit) => abstandZu(anlage(s, 'ofen'), x, z).d < weit;
+export const anOfen = (s, x, z, weit) => alleVon(s, 'ofen').some((st) => abstandZu(st, x, z).d < weit);
 export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
   return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).filter((st) => !armSchonDa(s, st, s.bau.baute)).map((st) => st.art))})` : 'Hier hinstellen';
@@ -207,12 +211,21 @@ export function beginneBau(s) {
   return true;
 }
 
-// Was ein Greifarm gerade hält oder auf einem Band liegt, geht beim Umbauen nicht verloren
+// Was ein Greifarm gerade hält oder auf einem Band liegt, geht beim Umbauen nicht verloren. Es liegt danach im ersten Ofen oder Walzwerk
 export function rette(s, art) {
   if (art === 'block') s.walzwerk.bloecke++;
   else if (art === 'traeger') s.walzwerk.traeger++;
   else if (art === 'eisen') s.ofen.fluessig++;
   else if (art) s.ofen[art]++;
+}
+
+// Was in einem gekauften Ofen oder Walzwerk liegt, kommt ins erste. Um fertige Träger kümmert sich abgeben.js
+export function leereWerk(s, baute) {
+  if (!NEUES_WERK[baute.art]) return;
+  const { traeger, lauf, rest, dauer, schmilzt = 0, ...rein } = Object.fromEntries(Object.keys(NEUES_WERK[baute.art]()).map((was) => [was, baute[was]]));
+  if (baute.art === 'ofen') rein.fluessig += schmilzt;
+  for (const [was, menge] of Object.entries(rein)) s[baute.art][was] += menge;
+  Object.assign(baute, NEUES_WERK[baute.art](), traeger ? { traeger } : {});
 }
 
 export function leereGreifer(s, baute) {

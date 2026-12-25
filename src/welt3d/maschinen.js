@@ -1,4 +1,4 @@
-// Die beiden Maschinen, die an einer Anlage stehen: Rührmaschine am Ofen, Walzmotor am Walzwerk.
+// Die beiden Maschinen, die an einer Anlage stehen: Rührmaschine am Ofen, Walzmotor am Walzwerk. An gekauften Öfen hängt ein kleines Rührwerk.
 // Beide haben denselben kleinen stehenden Kessel. Vorn ist +z, die Mitte ist ihr Platz aus baustelle.js.
 
 import * as THREE from 'three';
@@ -71,6 +71,38 @@ export function ruehrmaschine() {
       if (laeuft) w += dt * 5;
       rad.rotation.z = -w;
       stange.position.x = Math.sin(w) * 0.17;
+    },
+  };
+}
+
+// Das eingebaute Rührwerk eines gekauften Ofens: Es hängt rechts an der Wand und braucht keinen Platz am Boden. Gemessen von der Mitte des Ofens
+export function ruehrwerk() {
+  const g = new THREE.Group(), stange = new THREE.Group(), X = 1.02, Y = 0.7, VORNE = 0.82, klein = 0.72;
+  const oben = modell(kessel(KUPFER), stoffEisen);
+  oben.scale.setScalar(klein);
+  oben.position.set(X, Y, 0.06);
+  g.add(oben, modell([
+    // Konsole an der Wand mit zwei Streben
+    { g: kasten(0.32, 0.05, 0.62), f: EISEN2, p: [X - 0.02, Y - 0.025, 0.2] }, { g: kasten(0.04, 0.4, 0.62), f: EISEN, p: [0.88, Y - 0.17, 0.2] },
+    ...[0, 0.42].map((z) => ({ g: kasten(0.04, 0.36, 0.05), f: EISEN2, p: [X - 0.02, Y - 0.17, z], r: [0, 0, -0.75] })),
+    // Gabel, in der die Stange läuft
+    { g: rolle(0.02, 0.36, 8), f: HELL, r: VORN, p: [X, Y + 0.18, 0.36] }, { g: kasten(0.05, 0.3, 0.05), f: EISEN2, p: [X - 0.06, Y - 0.12, VORNE - 0.05] }, { g: kasten(0.09, 0.07, 0.1), f: MESSING, p: [X - 0.06, 0.475, VORNE] },
+    { g: kasten(0.05, 0.05, 0.34), f: EISEN2, p: [X - 0.06, Y - 0.02, 0.66] },
+  ], stoffEisen));
+  const rad = speichenrad(0.13, X, Y + 0.18, 0.5);
+  stange.add(modell([
+    { g: rolle(0.02, 0.92, 8), f: BLANK, r: [0, 0, Math.PI / 2], p: [-0.4, 0, 0] },
+    { g: kasten(0.03, 0.03, 0.22), f: BLANK, p: [-0.84, 0, -0.1] }, { g: kasten(0.03, 0.15, 0.03), f: BLANK, p: [-0.84, -0.06, -0.2] }, { g: kasten(0.05, 0.05, 0.22), f: EISEN2, p: [-0.84, -0.13, -0.2] },
+  ], stoffEisen));
+  stange.position.set(X, 0.475, VORNE);
+  g.add(rad, stange);
+  let w = 0;
+  return {
+    gruppe: g,
+    zeige(_, laeuft, dt) {
+      if (laeuft) w += dt * 5;
+      rad.rotation.z = -w;
+      stange.position.x = X - 0.1 + Math.sin(w) * 0.14;
     },
   };
 }
