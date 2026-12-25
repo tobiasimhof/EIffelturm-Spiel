@@ -4,15 +4,20 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.20.0 sind fertig. v0.21.0 bis v0.23.0 sind Vorschläge, die vorher mit „Grill Me“ geklärt werden.**
+**Stand: v0.8.0 bis v0.20.0 sind fertig. v0.21.0 bis v0.23.0 haben das OK und entstehen direkt hintereinander.** Einzelheiten: Entscheidungen Nr. 167 bis 177.
 
-1. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, geht es am nächsten Fundament weiter. Einen Ofen gibt es nur an der ersten Station. Förderbänder bringen die Träger von dort zum neuen Pfeiler, und dort baut man eigene Sammelstationen und Kräne auf.
-2. **v0.22.0 – Händler mit Arbeitern:** Arbeiter machen Maschinen schneller, der Techbaum macht größere Mengen (Idee von Tobias). Dazu ein Monteur, der selbst Träger einsetzt. Arbeiter und neue Stationen sind das, wofür man sein Geld ausgibt.
-3. **v0.23.0 – Streik,** Wasserschlauch und Kantine.
+1. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, fällt rechts der Zaun. Der ganze Streifen bis zum rechten Fundament wird frei, und dort wächst der nächste Pfeiler mit 1.500 Trägern, eigener Treppe, Sammelstationen und Kränen. Der Ofen bleibt im Anfangsgebiet.
+2. **v0.22.0 – Arbeiter:** Ein dritter Händler bietet kleine Arbeiter an, die man in Maschinen einsetzt. Sie ersetzen die Tempo-Upgrades. Dazu die Ausbildung und Monteure, die selbst Träger einsetzen.
+3. **v0.23.0 – Streik:** alle 5 bis 10 Minuten, mit Löschwagen und Kantine.
+4. **v0.24.0 – Die letzten zwei Pfeiler** und die ganze Fläche dazwischen. Bei Bedarf weitere Öfen.
 
-**Warum Pfeiler und Arbeiter direkt nacheinander:** Ohne zweiten Pfeiler hätten Arbeiter nichts zu tun, ohne Arbeiter wäre der zweite Pfeiler nur noch einmal dasselbe.
+**Gemessen für den Plan** (nachgebaute Fabrik, Träger je Minute): heute mit allen Tempo-Upgrades 55, ohne sie 30. Mit Arbeitern an allen Maschinen und 20 % mehr Tempo 35, mit 50 % 43, mit 100 % 55, mit 200 % 72. Der erste Pfeiler dauert ohne die Upgrades für den Bot 137 statt 135 Minuten. Ein langes Förderband bringt dieselbe Menge, nur später.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.20.1 – Fragerunde zu Pfeiler 2 und Arbeitern (25.12.2026, nur Doku)
+
+**Was:** Vier Fragerunden mit Tobias („Grill Me“) zum zweiten Pfeiler, zu Arbeitern und Streik. Ergebnis sind die Entscheidungen Nr. 167 bis 177 und der Plan oben im Ausblick. Am Spiel ändert sich nichts.
 
 ## v0.20.0 – Flüssiger und aufgeräumter (25.12.2026)
 
