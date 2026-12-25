@@ -51,6 +51,20 @@ async function mitMaus() {
     await taste('q');
     await bis(() => window.__spiel.stand.baender[1].zellen.length === 4);
     assert.deepEqual(await s(() => [window.__spiel.stand.baender[1].hoch, window.__spiel.stand.baender[0].zellen.length, window.__spiel.stand.geld]), [[], 22, 36]);
+
+    // Den Rest weg und direkt neben dem anderen Band anfangen: Es geht sofort hinauf
+    await s(() => { const x = window.__spiel.stand; x.baender.length = 1; x.umbau++; });
+    await geheZu(9.4, -3.6, 11.5, 0, -3);
+    await taste('b'); await seite.keyboard.down('e');
+    await bis(() => `${window.__spiel.stand.bandbau?.von}` === '11.5,-3');
+    await t.blicke([11.5, 0.1, 0.9]);
+    await steht('Bis zur Sammelstation: kostet \\d+, mit Brücke');
+    await t.foto('bruecke-sofort');
+    await seite.keyboard.up('e');
+    await bis(() => window.__spiel.stand.baender.length === 2 && !window.__spiel.stand.bandbau);
+    assert.deepEqual((await s(bruecke)).slice(0, 3), ['11.5,-3', '11.5,-2.5', 1]);
+    await s(() => { for (const b of window.__spiel.stand.bauten) if (b.art === 'sammel') b.traeger = 0; });
+    await s(belade); await bis(beideDa);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Bandbrücke (Maus)');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Bandbrücke mit der Maus', e, await s(() => JSON.stringify([document.body.innerText, window.__spiel.stand.bandbau, window.__spiel.stand.baender, window.__spiel.stand.bauten])).catch(() => ''), t.fehler); await t.foto('bruecke-fehler').catch(() => {}); }

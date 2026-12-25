@@ -201,6 +201,8 @@ export function baueOfen({ eingebaut = false } = {}) {
     // Stellen in der Welt, die mit dem Ofen mitwandern
     get schornstein() { return inWelt(g, -0.35, 3.45, -0.28); },
     get maul() { return inWelt(g, 0, 0.5, 0.6); },
+    // Die eingebaute Maschine raucht, solange sie arbeitet. null: Sie steht gerade
+    raucht: (o) => (werk && o.schmilzt ? inWelt(g, ...werk.rauch) : null),
     // o: was darin liegt. k: was man kann (koennen in ausbau.js)
     zeige(o, k, dt) {
       zeit += dt;
@@ -331,6 +333,7 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
   return {
     gruppe: g,
     get spalt() { return inWelt(g, 0, 0.65, 0); },
+    raucht: (t) => (motorTeil && t.bloecke > 0 ? inWelt(g, ...motorTeil.rauch.clone().add(motorTeil.gruppe.position)) : null),
     // t: was darauf liegt. selbst: Der Walzmotor zieht. arbeit: was man gerade selbst macht, und ob man die Taste hält
     zeige(t, k, dt, { selbst = eingebaut, arbeit = null, haelt = false } = {}) {
       const motor = t.bloecke > 0 && selbst;

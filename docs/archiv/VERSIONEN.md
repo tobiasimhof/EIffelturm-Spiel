@@ -4,16 +4,11 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.30.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 223.
+**Stand: v0.8.0 bis v0.31.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 234.
 
-### Als Nächstes: an allen vier Pfeilern gleichzeitig (v0.31.0 bis v0.33.0, OK steht aus)
+### Als Nächstes: an allen vier Pfeilern gleichzeitig (v0.32.0 und v0.33.0, OK ist da)
 
 Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet auf diesen Schritt, bevor er weiterspielt. [Bild vom Entwurf](entwuerfe/v0.32.0-plan-vier-pfeiler.jpg)
-
-**v0.31.0 – Brücke sofort (klein, zuerst)**
-- Auch das erste Stück eines neuen Bands darf schon die Auffahrt sein. Heute braucht es davor zwei freie Stücke.
-- Geht eine Brücke nicht, steht der Grund da: Kurve, Abzweig oder zu wenig Platz.
-- Neue Rührmaschinen und Walzmotoren rauchen beim Arbeiten, damit man sieht, dass sie laufen. Ihr Aussehen bleibt, wie es ist (Nr. 219).
 
 **v0.32.0 – Die erste Etage (4 × 250 Träger, danach 7.000)**
 - Sobald 6.000 Träger sitzen, sind **alle vier Pfeiler zugleich** offen. In Tobias' Spielstand geht es sofort weiter.
@@ -27,7 +22,8 @@ Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet au
 - Neue Bauabschnitte mit Prämien im selben Verhältnis wie bisher, rund 3 Geld je Träger samt Prämie.
 
 **Danach**
-- **v0.34.0 Aufzug in der Mitte** (Idee von Tobias). Noch unklar: Hebt er nur Träger oder auch die Figur? Verteilen oben Förderbänder oder er selbst? Vorher an „Grill Me“ erinnern.
+- **v0.34.0 Aufzug in der Mitte** (Idee von Tobias, „Grill Me“ läuft). Entschieden (Nr. 225 bis 234): ein Kauf, zwei Kabinen, eine für die Figur (ab dem Boden) und eine für Träger (ab der ersten Etage). Freischaltbar, sobald alle vier Pfeiler die erste Etage tragen. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben: Von der obersten Zwischenstation jedes Pfeilers führt ein Förderband über die Etage zum Aufzug. Oben, wo gerade gebaut wird, laufen die Träger wieder zu vier Zwischenstationen auseinander, an denen Monteure arbeiten. Der Etagenboden aus v0.32.0 braucht dafür Platz.
+- **Noch offen dazu:** ob man die Bänder oben selbst zieht, wie man die Aufteilung oben einstellt, Tempo und Lademenge, und was über der zweiten Etage kommt.
 - Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
 
 **Gemessen für den Plan (v0.30.0)**
@@ -52,6 +48,17 @@ Tobias hat alle vier Pfeiler fertig und kann nichts mehr einsetzen. Er wartet au
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.31.0 – Brücke sofort (25.12.2026)
+
+**Plan:** Die Brücke kam bei Tobias erst nach ein bis zwei Versuchen (Nr. 218). Sie soll sofort entstehen, und wenn es nicht geht, soll man wissen, warum.
+
+**Was**
+- **Direkt neben dem anderen Band anfangen:** Schon das erste Stück eines neuen Bands darf die Auffahrt sein. Das gilt auch neben einem Greifarm, er legt dann gleich darauf ab. An so einen Anfang schließt ein anderes Band nur geradeaus an.
+- **Der Grund steht da,** wenn keine Brücke entsteht: Kurve, Abzweig, Ende eines Bands, eine andere Brücke, mehr als vier Bänder nebeneinander oder kein freies Stück davor oder dahinter. Das kommt nur, wenn gar kein Weg frei ist oder das Band weit außen herum muss.
+- **Rauch:** Eingebaute Rührmaschinen und Walzmotoren an gekauften Öfen und Walzwerken rauchen beim Arbeiten. Ihr Aussehen bleibt (Nr. 219).
+
+**Geprüft:** 176 Regel-Tests, davon drei neue in `tests/bruecke.test.js`. Der Browser-Test zur Brücke fängt jetzt auch direkt neben dem Band an. Alle Browser-Tests sind grün, Bilder von Brücke und Rauch angesehen.
 
 ## v0.30.2 – Plan für alle vier Pfeiler gleichzeitig (25.12.2026, nur Doku)
 

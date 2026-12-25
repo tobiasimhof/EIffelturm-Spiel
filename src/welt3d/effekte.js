@@ -39,7 +39,7 @@ class Schwarm {
 export function baueEffekte() {
   const gruppe = new THREE.Group();
   const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffb640' }), 110);
-  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 80);
+  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 200);
   const steine = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), 70);
   steine.netz.castShadow = true;
   const SCHNIPSEL = 320;

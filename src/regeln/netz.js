@@ -31,12 +31,14 @@ export function netz(s) {
   const stationen = alleStationen(s), baender = s.baender.filter((b) => !b.rinne);
   const n = { bauten: s.bauten, n: s.bauten.length, baender: s.baender, m: s.baender.length, umbau: s.umbau, enden: new Map(), rinnen: verbinde(s), arme: [], vor: new Map(), weichen: new Map(), faehrt: new Map() };
   // Auf einer Brücke und ihren Auffahrten zweigt nichts ab, und nichts kommt dazu (bruecke.js)
-  const stellen = new Map(baender.flatMap((band, reihe) => band.zellen.map((c, i) => [nr(c), { band, i, reihe }]).filter(([, o]) => !teil(band, o.i)))), bedeckt = new Set(baender.flatMap((b) => (b.hoch ?? []).map((i) => nr(b.zellen[i]))));
+  // Fängt ein Band gleich mit der Auffahrt an, schließt eins davor nur geradeaus an (nur: diese Richtung)
+  const nurSo = (band, i) => (!i && teil(band, 0) === 'hinauf' ? [band.zellen[1][0] - band.zellen[0][0], band.zellen[1][1] - band.zellen[0][1]] : null);
+  const stellen = new Map(baender.flatMap((band, reihe) => band.zellen.map((c, i) => [nr(c), { band, i, reihe, nur: nurSo(band, i) }]).filter(([, o]) => o.nur || !teil(band, o.i)))), bedeckt = new Set(baender.flatMap((b) => (b.hoch ?? []).map((i) => nr(b.zellen[i]))));
 
   // Abzweige: { i: bei welchem Stück, aeste }. vor: das Stück vor dem Anfang eines Bands
   for (const ast of baender) {
     const an = ast.ab && stellen.get(nr(ast.ab));
-    if (!an || an.band === ast) continue;
+    if (!an || an.nur || an.band === ast) continue;
     n.vor.set(ast, { band: an.band, i: an.i });
     const alle = n.weichen.get(an.band) ?? n.weichen.set(an.band, []).get(an.band), hier = alle.find((w) => w.i === an.i);
     if (hier) hier.aeste.push(ast); else alle.push({ i: an.i, aeste: [ast] });
@@ -49,7 +51,7 @@ export function netz(s) {
     // Kein Eingang: Führt ein anderes Band weiter? Die eigenen Äste zählen hier nicht, und zurück auf die Weiche geht es auch nicht
     // Vom Ende einer Brücke geht es nur geradeaus weiter
     const vorn = teil(b, b.zellen.length - 1) && b.zellen.at(-2), nurVorn = ([dx, dz]) => !vorn || gleich([ende[0] - dx * BAND.zelle, ende[1] - dz * BAND.zelle], vorn);
-    const daneben = rein ? [] : RICHTUNGEN.filter(nurVorn).map(([dx, dz]) => stellen.get(nr([ende[0] + dx * BAND.zelle, ende[1] + dz * BAND.zelle])))
+    const daneben = rein ? [] : RICHTUNGEN.filter(nurVorn).map(([dx, dz]) => { const o = stellen.get(nr([ende[0] + dx * BAND.zelle, ende[1] + dz * BAND.zelle])); return o?.nur && !gleich(o.nur, [dx * BAND.zelle, dz * BAND.zelle]) ? null : o; })
       .filter((o) => o && o.band !== b && !(o.band.ab && gleich(o.band.ab, ende)) && !(b.ab && gleich(b.ab, o.band.zellen[o.i]))).sort((x, y) => x.i - y.i || x.reihe - y.reihe);
     n.enden.set(b, { dort: rein ? [rein.st] : [], rein, weiter: daneben.length ? { band: daneben[0].band, i: daneben[0].i } : null });
   }

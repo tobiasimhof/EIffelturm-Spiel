@@ -227,3 +227,14 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 221 | 25.12.2026 | Vorschlag, OK steht aus: zuerst die erste Etage als eigene Version (v0.32.0, 4 × 250 Träger), mit einem Boden, über den man oben von Pfeiler zu Pfeiler läuft. | So war es auch beim echten Turm. Wer an vier Pfeilern zugleich baut, muss nicht jedes Mal ganz hinunter und wieder hinauf. |
 | 222 | 25.12.2026 | Vorschlag, OK steht aus: danach alle vier bis zur zweiten Etage (v0.33.0, 4 × 1.000 Träger, 8 neue Ebenen), und 16 statt 8 Kräne. Ergänzt Nr. 194. | Ein Kran hebt höchstens 4 Ebenen, je Pfeiler braucht es zwei weitere. |
 | 223 | 25.12.2026 | Vorschlag, OK steht aus: Der Aufzug in der Mitte kommt erst danach als eigene Version. | Er braucht die Etage als Ziel, und die Idee ist noch nicht genau genug. Vorher „Grill Me“. |
+| 224 | 25.12.2026 | OK für v0.31.0 bis v0.33.0, also für Nr. 218, 219, 221 und 222. Der Aufzug bleibt danach dran, als v0.34.0 (Nr. 223). | Von Tobias bestätigt. |
+| 225 | 25.12.2026 | Der Aufzug hebt Träger und auch die Figur. | Wunsch von Tobias: einmal für sich selbst, einmal für die Ware. |
+| 226 | 25.12.2026 | Er startet am Boden, hält an der ersten Etage und fährt danach jeweils bis zu der Höhe, auf der gerade gebaut wird. | Wunsch von Tobias: So kommt man über die Plattform weiter nach oben zur Baustelle. |
+| 227 | 25.12.2026 | Es gibt einen großen Weg nach oben. Dort teilen Zwischenstationen die Träger auf, damit an jedem Pfeiler eigene Arbeiter bauen. | Wunsch von Tobias. |
+| 228 | 25.12.2026 | Den Aufzug kauft man fertig, erst den Bauplan, dann als eigenes Teil bei „Werkzeuge und Maschinen“. Man baut ihn nicht selbst aus Trägern. | Selbst bauen gefällt Tobias nicht. |
+| 229 | 25.12.2026 | Preise: 500 für den Bauplan, 1.000 für den Aufzug. | Vorschlag von Tobias, findet er fair. |
+| 230 | 25.12.2026 | Der Aufzug hat zwei Kabinen in einem Kauf: eine für die Figur, eine für die Träger. | Von Tobias bestätigt. So wartet man nicht auf die Ware. |
+| 231 | 25.12.2026 | Freischalten kann man ihn, sobald alle vier Pfeiler fertig sind. | Tobias: So kommt immer wieder etwas Neues. |
+| 232 | 25.12.2026 | Die Träger laufen erst auf der ersten Etage zusammen, nicht am Boden: von der obersten Zwischenstation jedes Pfeilers per Förderband zum Aufzug in der Mitte. Die Figur steigt weiterhin schon am Boden ein (Nr. 226). | Tobias: Sonst wären Kräne und Wege an den Pfeilern umsonst gebaut. |
+| 233 | 25.12.2026 | Oben, an der obersten Haltestelle, laufen die Träger wieder auseinander: möglichst mit Förderbändern zu einer Zwischenstation je Pfeiler, an der Monteure arbeiten. Man kann sie aufteilen. | Wunsch von Tobias. |
+| 234 | 25.12.2026 | Die oberste Haltestelle wächst mit dem Turm mit, kostenlos. | Von Tobias bestätigt. |
