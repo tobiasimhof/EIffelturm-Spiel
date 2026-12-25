@@ -48,15 +48,17 @@ const nimmtNoch = (s, st) => st.art !== 'sammel' || platzIn(s, st.baute) >= 1;
 const fehltNoch = (s, k, st, art) => Math.max(0, art === 'block' ? TISCH_VOLL - inhaltVon(s, st).bloecke : Math.max(k.lager, k.ofen * 2) - inhaltVon(s, st)[art]);
 
 // Wohin als Nächstes? Reihum, und zwar so, dass jede Station gleich viel bekommt: Ein Weg zu drei Stationen ist dreimal so oft dran
-// wie einer zu einer. Volle Stationen kommen erst dran, wenn alle voll sind. frei: Ist dort gerade Platz? ausser: Von hier kommt es
+// wie einer zu einer. Jede Ware zählt für sich, sonst bekäme auf einem Band mit Erz und Kohle der eine Ofen nur Erz und der andere nur Kohle.
+// Zuerst kommen Öfen dran, denen die Ware bald ausgeht (eilig), volle Stationen erst, wenn alle voll sind.
+// frei: Ist dort gerade Platz? ausser: Von hier kommt es
 function reihum(s, k, wege, art, frei, ausser = null) {
-  const braucht = (st) => (st.art === 'sammel' ? nimmtNoch(s, st) : fehltNoch(s, k, st, art) > 0);
-  const alle = wege.map((w) => { const zu = w.zu.filter((st) => NIMMT[st.art].includes(art) && st.schluessel !== ausser); return { w, ganz: zu.length, offen: zu.filter(braucht).length }; }).filter((d) => d.ganz && frei(d.w));
-  const zahl = alle.some((d) => d.offen) ? 'offen' : 'ganz', dran = alle.filter((d) => d[zahl]);
+  const braucht = (st) => (st.art === 'sammel' ? nimmtNoch(s, st) : fehltNoch(s, k, st, art) > 0), eilt = (st) => st.art === 'ofen' && inhaltVon(s, st)[art] < k.ofen * 2;
+  const alle = wege.map((w) => { const zu = w.zu.filter((st) => NIMMT[st.art].includes(art) && st.schluessel !== ausser); return { w, ganz: zu.length, offen: zu.filter(braucht).length, eilig: zu.filter(eilt).length }; }).filter((d) => d.ganz && frei(d.w));
+  const zahl = ['eilig', 'offen'].find((z) => alle.some((d) => d[z])) ?? 'ganz', dran = alle.filter((d) => d[zahl]);
   if (!dran.length) return null;
-  for (const d of dran) d.w.stand += d[zahl];
-  const { w } = dran.reduce((a, b) => (b.w.stand > a.w.stand + 1e-9 ? b : a));
-  w.stand -= dran.reduce((n, d) => n + d[zahl], 0);
+  for (const { w, [zahl]: n } of dran) w.stand[art] = (w.stand[art] ?? 0) + n;
+  const { w } = dran.reduce((a, b) => (b.w.stand[art] > a.w.stand[art] + 1e-9 ? b : a));
+  w.stand[art] -= dran.reduce((n, d) => n + d[zahl], 0);
   return w;
 }
 
@@ -397,6 +399,8 @@ export function bandText(s, zelle, weg) {
     const n = formenAn(s, [...(band?.zellen.slice(0, -1) ?? []), ...weg.zellen]).length;
     return `Rinne bis hier: kostet ${weg.preis}, ${n ? `füllt ${n === 1 ? 'eine Form' : `${n} Formen`}` : 'noch keine Form daneben'}`;
   }
-  const rein = eingangBei(alleStationen(s), zelle), anBand = s.baender.some((b) => b !== band && !b.rinne && b.zellen.some((c) => nebeneinander(c, zelle)));
-  return `Bis ${ZUM[rein?.st.art] ?? (anBand ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}`;
+  const rein = eingangBei(alleStationen(s), zelle), anderes = !rein && s.baender.find((b) => b !== band && !b.rinne && b.zellen.some((c) => nebeneinander(c, zelle)));
+  // Erz darf auf das Band mit der Kohle und umgekehrt. Das errät man nicht
+  const dort = anderes && netz(s).faehrt.get(anderes), hier = artenBeimZiehen(s), gemischt = NIMMT.ofen.includes(dort) && hier?.some((art) => art !== dort && NIMMT.ofen.includes(art));
+  return `Bis ${ZUM[rein?.st.art] ?? (anderes ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}${gemischt ? '. Erz und Kohle dürfen auf dasselbe Band' : ''}`;
 }

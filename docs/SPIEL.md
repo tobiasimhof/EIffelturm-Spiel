@@ -72,7 +72,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Arbeiter** besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer (siehe „Arbeiter“).
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
 - **Abzweigen:** B drücken, mitten auf ein Band klicken, das schon liegt, und in eine andere Richtung weiterlegen. Zeigt man nur daneben auf den Boden, sagt ein Hinweis, dass man das Band selbst anklicken muss. Dieselbe Erklärung steht im Techbaum und in der Meldung, wenn der erste Pfeiler fertig ist. Von jedem Stück geht es in bis zu drei Richtungen weiter, immer im rechten Winkel. An der Stelle geht der Rand auf, dort liegt eine kleine Drehscheibe. Auch beim Legen geht das: ein Klick auf das eigene Band, und es geht von dort weiter. Ein Band, das ohne Greifarm dicht neben einem anderen anfängt, hängt von selbst dran, sobald es an einer Station ankommt.
-- **Verteilen:** Jede Station bekommt gleich viel, egal wie die Äste liegen. Ist eine voll oder ein Ast noch nicht fertig, bekommen die anderen alles. Jede Ware nimmt nur Wege, die zu einer passenden Station führen. Beim Aufheben bleiben Äste liegen und melden „Hier fehlt das Band davor“. Liegt dort wieder ein Band, sind sie wieder verbunden.
+- **Verteilen:** Jede Station bekommt gleich viel, egal wie die Äste liegen. Jede Ware zählt dabei für sich, und Öfen, denen Erz oder Kohle bald ausgeht, kommen zuerst dran. Ist eine voll oder ein Ast noch nicht fertig, bekommen die anderen alles. Jede Ware nimmt nur Wege, die zu einer passenden Station führen. Beim Aufheben bleiben Äste liegen und melden „Hier fehlt das Band davor“. Liegt dort wieder ein Band, sind sie wieder verbunden.
 - **Aufheben:** Q nimmt ein Band ab der Stelle weg, die man anschaut, der Rest bleibt liegen. Das Geld für die Stücke kommt ganz zurück, und was darauf lag, geht nicht verloren.
 - **Greifarme** nehmen von Anfang an alles, was in ihrem Kreis steht (1,3 Einheiten rundum), immer reihum ein Stück. Ein Greifarm zwischen zwei Formen leert also beide, bei drei Formen in der Nähe auch drei. Er braucht 2 Sekunden je Stück. Schneller macht ihn nur ein Greifarmführer. Erz und Kohle schlägt er selbst los. Er legt auf ein Band oder, steht das Ziel im Kreis, gleich dort ab. Er nimmt nur, was am Ziel gebraucht wird, deshalb staut sich nichts. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd.
 - **Aus jedem Walzwerk nimmt nur ein Greifarm.** Wer mehr Träger will, bildet einen Greifarmführer aus oder baut ein zweites Walzwerk. Steht aus einem älteren Spielstand noch ein zweiter Arm da, bleibt er stehen und sagt, warum.
@@ -84,7 +84,10 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Weitere Öfen und Walzwerke:** Steht der erste Pfeiler, gibt es einen zweiten Ofen und ein zweites Walzwerk zu kaufen, nach dem zweiten Pfeiler bis zu vier von jedem.
   - Rührmaschine und Walzmotor sind schon eingebaut, sie laufen also von allein. Alles, was man am ersten verbessert hat, können auch die neuen.
   - Jeder hat seinen eigenen Vorrat, einen eigenen Platz für einen Arbeiter und eigene Eingänge. An jedes Walzwerk passt ein Greifarm, an jeden Ofen eine Gießrinne.
-  - Teilt sich ein Band zu zwei Öfen, bekommen beide gleich viel. Ist einer voll, fährt alles zum anderen.
+  - **Erz und Kohle dürfen auf dasselbe Band.** Es fährt an allen Öfen vorbei, an jedem zweigt man einmal ab, und jeder nimmt sich, was er braucht. Beide Haufen müssen vor dem ersten Abzweig am Band liegen, man kann sie mit Q verschieben. Das Spiel sagt es beim Kauf eines Ofens und beim Ziehen. Getrennte Bänder gehen genauso.
+  - **Beide Öffnungen nehmen beides.** So passt jedes Band an jede Seite, und nichts kommt am falschen Eingang an.
+  - **Schild am Ofen:** Ab zwei Öfen steht an jedem, was noch nicht mit dem Band bei ihm ankommt („Hier fehlt noch Kohle“).
+  - Bekommt ein Band mehrere Öfen nicht mehr satt, helfen mehr Greifarme an den Haufen und schnellere Bänder. Mit „Flotte Bänder“ schafft eins zwei volle Öfen, mit „Dampfantrieb“ vier.
   - Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Umstellen mit Q.
 - **Mehr davon:** Am Anfang sind höchstens 5 Formen möglich, mit dem Automatisieren 12, mit dem ersten fertigen Pfeiler 18 und mit dem zweiten 24. Greifarme sind es 12, dann 20 und 30.
 
@@ -141,6 +144,7 @@ Vier Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze)
 |---|---|---|---|
 | Vorratskasten (Lager 30 kg je Sorte), 35 | Gießrinne, 70 | Bauplan Rührmaschine, 60 | Förderband, 30 |
 | Vorratsbunker (100 kg), 110 | Hochofen (8 Blöcke je Schmelze), 220 | Bauplan Walzmotor, 80 | Flotte Bänder (gut anderthalbmal so schnell), 100 |
+| | | | Dampfantrieb (noch einmal doppelt so schnell), 400, ab dem ersten Pfeiler |
 
 Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, gibt es nicht mehr. Dafür sind die Arbeiter da. Nur die Förderbänder werden weiter im Techbaum schneller. Ein größerer Ofen braucht je Schmelze länger, schafft aber in der Minute immer mehr als die Stufe davor: 12, 18, 22, 27, 30 und als Hochofen 36 Blöcke.
 
@@ -297,7 +301,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 209 und 210). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Ein Band für alle Öfen** und danach **Bandbrücken** (Plan, OK steht aus).
+1. **Bandbrücken** (Plan steht in `VERSIONEN.md`, OK liegt vor).
 2. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
