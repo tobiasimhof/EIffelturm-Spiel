@@ -434,7 +434,7 @@ export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
   if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau ${haengeSeiten(pfeilerBei(s.figur.x, s.figur.z)).replace(' und ', ' oder ')} über das Seil am Steg` };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
-  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? 'Klick Stück für Stück oder zieh bis zum Ziel' : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
+  if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? `Klick Stück für Stück oder zieh bis zum Ziel${s.baender.some((b) => b !== s.bandbau.band) ? '. Über andere Bänder führt eine Brücke' : ''}` : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
   if (fertig(s)) return { ziel: null, text: 'Alle vier Pfeiler stehen! Bald geht es weiter.' };

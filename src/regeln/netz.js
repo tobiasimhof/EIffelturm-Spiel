@@ -6,15 +6,13 @@
 
 import { BAND, GREIFARM } from '../daten/werte.js';
 import { EIN_ARM, GIBT, alleStationen, quellenBei } from './bauen.js';
+import { teil } from './bruecke.js';
+import { RICHTUNGEN, gleich, nr, weit } from './raster.js';
 import { verbinde } from './rinne.js';
 
 export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], sammel: ['traeger'] };
 export const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', sammel: 'zur Sammelstation' };
 export const zumZiel = (art) => ZUM[Object.keys(NIMMT).find((st) => NIMMT[st].includes(art))];
-export const weit = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-export const gleich = (a, b) => weit(a, b) < 1e-6;
-export const nr = (c) => `${Math.round(c[0] / BAND.zelle)},${Math.round(c[1] / BAND.zelle)}`;
-export const RICHTUNGEN = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 
 // Der Eingang einer Station, vor dem dieses Bandstück liegt
 export function eingangBei(stationen, c, arten = null) {
@@ -32,7 +30,8 @@ export function netz(s) {
   if (alt && alt.bauten === s.bauten && alt.n === s.bauten.length && alt.baender === s.baender && alt.m === s.baender.length && alt.umbau === s.umbau) return alt;
   const stationen = alleStationen(s), baender = s.baender.filter((b) => !b.rinne);
   const n = { bauten: s.bauten, n: s.bauten.length, baender: s.baender, m: s.baender.length, umbau: s.umbau, enden: new Map(), rinnen: verbinde(s), arme: [], vor: new Map(), weichen: new Map(), faehrt: new Map() };
-  const stellen = new Map(baender.flatMap((band, reihe) => band.zellen.map((c, i) => [nr(c), { band, i, reihe }])));
+  // Auf einer Brücke und ihren Auffahrten zweigt nichts ab, und nichts kommt dazu (bruecke.js)
+  const stellen = new Map(baender.flatMap((band, reihe) => band.zellen.map((c, i) => [nr(c), { band, i, reihe }]).filter(([, o]) => !teil(band, o.i)))), bedeckt = new Set(baender.flatMap((b) => (b.hoch ?? []).map((i) => nr(b.zellen[i]))));
 
   // Abzweige: { i: bei welchem Stück, aeste }. vor: das Stück vor dem Anfang eines Bands
   for (const ast of baender) {
@@ -48,7 +47,9 @@ export function netz(s) {
     if (b.rinne) { n.enden.set(b, { dort: [], rein: null, weiter: null }); continue; }
     const ende = b.zellen.at(-1), rein = eingangBei(stationen, ende);
     // Kein Eingang: Führt ein anderes Band weiter? Die eigenen Äste zählen hier nicht, und zurück auf die Weiche geht es auch nicht
-    const daneben = rein ? [] : RICHTUNGEN.map(([dx, dz]) => stellen.get(nr([ende[0] + dx * BAND.zelle, ende[1] + dz * BAND.zelle])))
+    // Vom Ende einer Brücke geht es nur geradeaus weiter
+    const vorn = teil(b, b.zellen.length - 1) && b.zellen.at(-2), nurVorn = ([dx, dz]) => !vorn || gleich([ende[0] - dx * BAND.zelle, ende[1] - dz * BAND.zelle], vorn);
+    const daneben = rein ? [] : RICHTUNGEN.filter(nurVorn).map(([dx, dz]) => stellen.get(nr([ende[0] + dx * BAND.zelle, ende[1] + dz * BAND.zelle])))
       .filter((o) => o && o.band !== b && !(o.band.ab && gleich(o.band.ab, ende)) && !(b.ab && gleich(b.ab, o.band.zellen[o.i]))).sort((x, y) => x.i - y.i || x.reihe - y.reihe);
     n.enden.set(b, { dort: rein ? [rein.st] : [], rein, weiter: daneben.length ? { band: daneben[0].band, i: daneben[0].i } : null });
   }
@@ -94,7 +95,7 @@ export function netz(s) {
       if (belegt.has(von.schluessel)) { zuviel = true; continue; }
       // Nie im Kreis: nicht dorthin zurück, wo es herkommt, und zwischen zwei Sammelstationen nur in eine Richtung
       const direkt = eingaenge(b.x, b.z).find(({ st }) => brauchbar(st) && !wege.some((w) => w.von.schluessel === st.schluessel && w.ziele[0].station?.schluessel === von.schluessel));
-      const nah = direkt ? [] : baender.flatMap((band) => band.zellen.map((c, i) => ({ band, i, d: weit(c, [b.x, b.z]) }))).filter((c) => c.d <= GREIFARM.weit && wegAb(c.band, c.i).some(brauchbar)).sort((x, y) => x.d - y.d);
+      const nah = direkt ? [] : baender.flatMap((band) => band.zellen.map((c, i) => ({ band, i, d: weit(c, [b.x, b.z]), frei: !teil(band, i) && !bedeckt.has(nr(c)) }))).filter((c) => c.d <= GREIFARM.weit && wegAb(c.band, c.i).some(brauchbar)).sort((x, y) => y.frei - x.frei || x.d - y.d); // auf eine Brücke oder darunter nur, wenn es nicht anders geht
       if (!direkt && !nah.length) continue;
       const erstes = direkt ? ziel(direkt.st.schluessel, () => ({ station: direkt.st, nach: direkt.ort, zu: [direkt.st] })) : vorDerWeiche(n, nah);
       wege.push({ von, art, ziele: [direkt ? erstes : aufBand(erstes.band, erstes.i)] });

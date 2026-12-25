@@ -81,6 +81,11 @@ export const GREIFARM = {
   weit: 1.3, // Radius: So weit reicht er rundum, zum Nehmen und zum Ablegen. Er wächst nicht, ein Arbeiter macht ihn schneller
 };
 // Gießrinnen verlegt man genauso wie Förderbänder
+// Eine Brücke entsteht von selbst, wenn man ein Band über ein anderes oder über eine Gießrinne zieht
+export const BRUECKE = {
+  lang: 4, // höchstens so viele Bandstücke liegen oben
+  umweg: 4, // so viele Halbschritte Umweg nimmt ein Band in Kauf, bevor es eine Brücke baut. Ein Stück sind 2, eine Ecke 3
+};
 export const RINNE = {
   preis: 2, // Geld je Stück, beim Aufheben gibt es alles zurück
   tempo: 3, // so viele Stücke fließt das Eisen je Sekunde

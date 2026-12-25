@@ -72,6 +72,11 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Arbeiter** besetzen eine Maschine und machen sie schneller. An jede Maschine passt einer (siehe „Arbeiter“).
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
 - **Abzweigen:** B drücken, mitten auf ein Band klicken, das schon liegt, und in eine andere Richtung weiterlegen. Zeigt man nur daneben auf den Boden, sagt ein Hinweis, dass man das Band selbst anklicken muss. Dieselbe Erklärung steht im Techbaum und in der Meldung, wenn der erste Pfeiler fertig ist. Von jedem Stück geht es in bis zu drei Richtungen weiter, immer im rechten Winkel. An der Stelle geht der Rand auf, dort liegt eine kleine Drehscheibe. Auch beim Legen geht das: ein Klick auf das eigene Band, und es geht von dort weiter. Ein Band, das ohne Greifarm dicht neben einem anderen anfängt, hängt von selbst dran, sobald es an einer Station ankommt.
+- **Bandbrücken:** Zieht man ein Band über ein anderes oder über eine Gießrinne hinweg, entsteht dort von selbst eine Brücke, auch Klick für Klick und mit dem Stift. Unten fährt alles weiter wie bisher.
+  - Sie braucht davor und dahinter je ein freies Stück für die Auffahrt, dazwischen geht es geradeaus. Oben liegen höchstens 4 Stücke, das reicht über mehrere Bänder nebeneinander. Jedes Stück kostet 1 Geld wie sonst auch.
+  - Über Kurven, Abzweige und Enden von Bändern geht es nicht, auch nicht über eine andere Brücke. Auf einer Brücke zweigt nichts ab, und von der Seite kommt nichts dazu. Kommt man mit einem kleinen Umweg außen herum, spart sich das Band die Brücke.
+  - Eine neue Gießrinne läuft unter einem Band durch, das schon liegt: Das Band hebt sich dort von selbst.
+  - Q nimmt eine Brücke immer ganz weg, nie nur halb. Das Band darunter bleibt liegen.
 - **Verteilen:** Jede Station bekommt gleich viel, egal wie die Äste liegen. Jede Ware zählt dabei für sich, und Öfen, denen Erz oder Kohle bald ausgeht, kommen zuerst dran. Ist eine voll oder ein Ast noch nicht fertig, bekommen die anderen alles. Jede Ware nimmt nur Wege, die zu einer passenden Station führen. Beim Aufheben bleiben Äste liegen und melden „Hier fehlt das Band davor“. Liegt dort wieder ein Band, sind sie wieder verbunden.
 - **Aufheben:** Q nimmt ein Band ab der Stelle weg, die man anschaut, der Rest bleibt liegen. Das Geld für die Stücke kommt ganz zurück, und was darauf lag, geht nicht verloren.
 - **Greifarme** nehmen von Anfang an alles, was in ihrem Kreis steht (1,3 Einheiten rundum), immer reihum ein Stück. Ein Greifarm zwischen zwei Formen leert also beide, bei drei Formen in der Nähe auch drei. Er braucht 2 Sekunden je Stück. Schneller macht ihn nur ein Greifarmführer. Erz und Kohle schlägt er selbst los. Er legt auf ein Band oder, steht das Ziel im Kreis, gleich dort ab. Er nimmt nur, was am Ziel gebraucht wird, deshalb staut sich nichts. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd.
@@ -84,7 +89,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Weitere Öfen und Walzwerke:** Steht der erste Pfeiler, gibt es einen zweiten Ofen und ein zweites Walzwerk zu kaufen, nach dem zweiten Pfeiler bis zu vier von jedem.
   - Rührmaschine und Walzmotor sind schon eingebaut, sie laufen also von allein. Alles, was man am ersten verbessert hat, können auch die neuen.
   - Jeder hat seinen eigenen Vorrat, einen eigenen Platz für einen Arbeiter und eigene Eingänge. An jedes Walzwerk passt ein Greifarm, an jeden Ofen eine Gießrinne.
-  - **Erz und Kohle dürfen auf dasselbe Band.** Es fährt an allen Öfen vorbei, an jedem zweigt man einmal ab, und jeder nimmt sich, was er braucht. Beide Haufen müssen vor dem ersten Abzweig am Band liegen, man kann sie mit Q verschieben. Das Spiel sagt es beim Kauf eines Ofens und beim Ziehen. Getrennte Bänder gehen genauso.
+  - **Erz und Kohle dürfen auf dasselbe Band.** Es fährt an allen Öfen vorbei, an jedem zweigt man einmal ab, und jeder nimmt sich, was er braucht. Beide Haufen müssen vor dem ersten Abzweig am Band liegen, man kann sie mit Q verschieben. Das Spiel sagt es beim Kauf eines Ofens und beim Ziehen. Getrennte Bänder gehen genauso, dann führt vor jedem Ofen eine Brücke über das andere Band.
   - **Beide Öffnungen nehmen beides.** So passt jedes Band an jede Seite, und nichts kommt am falschen Eingang an.
   - **Schild am Ofen:** Ab zwei Öfen steht an jedem, was noch nicht mit dem Band bei ihm ankommt („Hier fehlt noch Kohle“).
   - Bekommt ein Band mehrere Öfen nicht mehr satt, helfen mehr Greifarme an den Haufen und schnellere Bänder. Mit „Flotte Bänder“ schafft eins zwei volle Öfen, mit „Dampfantrieb“ vier.
@@ -299,10 +304,9 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 209 und 210). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, und 192). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Bandbrücken** (Plan steht in `VERSIONEN.md`, OK liegt vor).
-2. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
+1. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 

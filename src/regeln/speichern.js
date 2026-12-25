@@ -7,6 +7,7 @@ import { HOECHSTE, darfEinstellen, plaetzeFuer, streikt } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
 import { FUER_ARBEITER, insLager, liesAnlagen, neueGeraete, raeumePlatz, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
+import { lesHoch } from './bruecke.js';
 import { haengeAn, hebeBandAuf } from './transport.js';
 import { verbinde } from './rinne.js';
 import { inhaltVon } from './werke.js';
@@ -47,10 +48,12 @@ function lesBand(b, id, g) {
     && c[0] > g.x1 && c[0] < g.x2 && c[1] > g.z1 && c[1] < g.z2
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
+  // Welche Stücke auf einer Brücke liegen. Passt das nicht zusammen, liegt alles am Boden
+  const oben = b.rinne === true ? null : lesHoch(zellen, liste(b.hoch)), hoch = oben?.length ? { hoch: oben } : {};
   if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
   // Von welchem Stück es abzweigt. Das liegt immer direkt daneben
   const ab = Array.isArray(b.ab) && b.ab.length === 2 && Math.abs(b.ab[0] - zellen[0][0]) + Math.abs(b.ab[1] - zellen[0][1]) === BAND.zelle ? { ab: [b.ab[0], b.ab[1]] } : {};
-  return { id, zellen, ...ab, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
+  return { id, zellen, ...ab, ...hoch, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
 // Was in einem Ofen oder auf einem Walzwerk liegt

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { BAND, GREIFARM } from '../daten/werte.js';
 import { koennen } from '../regeln/ausbau.js';
+import { teil } from '../regeln/bruecke.js';
 import { anschlussVon, rinneVon } from '../regeln/transport.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
 import { glut, standschatten } from './stoffe.js';
@@ -30,6 +31,21 @@ const STUECKE = {
   scheibe: () => [{ g: rolle(0.2, 0.012, 16), f: MESSING, p: [0, 0.123, 0] }, { g: rolle(0.175, 0.014, 16), f: EISEN2, p: [0, 0.124, 0] }],
   vorn: () => ecke(1),
   hinten: () => ecke(-1),
+  // Brücke: das Stück oben und die Auffahrt, umgedreht ist sie die Abfahrt. Unten passt alles durch, was auf einem Band oder in einer Rinne fährt
+  bruecke: () => [
+    { g: kasten(Z, 0.05, 0.38), f: GUMMI, p: [0, 0.095, 0] }, { g: kasten(Z, 0.025, 0.42), f: HOLZ2, p: [0, 0.058, 0] }, rand(Z, 0.055, 0, 0.215), rand(Z, 0.055, 0, -0.215),
+    { g: rolle(0.03, 0.47, 6), f: MESSING, r: [Math.PI / 2, 0, 0], p: [Z / 2 - 0.03, 0.085, 0] },
+  ],
+  auffahrt: () => {
+    const w = Math.atan2(BRUECKE_HOCH, Z), lang = Math.hypot(BRUECKE_HOCH, Z) + 0.03, y = 0.1 + BRUECKE_HOCH / 2;
+    return [
+      { g: kasten(lang, 0.04, 0.38), f: GUMMI, r: [0, 0, w], p: [0, y, 0] }, { g: kasten(0.05, 0.05, 0.42), f: HOLZ2, p: [Z / 2 - 0.04, BRUECKE_HOCH * 0.45, 0] },
+      ...[-0.215, 0.215].flatMap((z) => [
+        { g: kasten(lang + 0.02, 0.12, 0.055), f: HOLZ, r: [0, 0, w], p: [0, y - 0.01, z] },
+        { g: kasten(0.055, BRUECKE_HOCH, 0.055), f: HOLZ2, p: [Z / 2 - 0.04, BRUECKE_HOCH / 2, z * 0.9] }, { g: kasten(0.045, BRUECKE_HOCH / 2, 0.045), f: HOLZ2, p: [-0.02, BRUECKE_HOCH / 4, z * 0.9] },
+      ]),
+    ];
+  },
   rampe: () => rampe(-Z / 2),
   steil: () => rampe(Z / 2),
   rinne: () => trog(-0.17, 0.17),
@@ -82,6 +98,15 @@ const ecke = (i) => [
 ];
 const pfeilForm = () => verschmelze([-1, 1].map((i) => ({ g: kasten(0.15, 0.012, 0.045), f: '#d9b061', r: [0, i * 0.75, 0], p: [0, 0, i * 0.05] })));
 
+// So viel höher als am Boden liegt ein Band auf der Brücke. Darunter passt der größte Brocken durch, der auf einem Band fährt
+const BRUECKE_HOCH = 0.36;
+// Höhe und Neigung auf einer Brücke. ort: wie viele Stücke weit es gefahren ist
+function bergauf(band, ort) {
+  if (!band.hoch?.length) return [0, 0];
+  const i = Math.round(ort), t = teil(band, i), f = ort - i + 0.5, w = Math.atan2(BRUECKE_HOCH, Z);
+  return t === 'oben' ? [BRUECKE_HOCH, 0] : t === 'hinauf' ? [BRUECKE_HOCH * f, w] : t === 'hinunter' ? [BRUECKE_HOCH * (1 - f), -w] : [0, 0];
+}
+
 const winkel = (dx, dz) => Math.atan2(-dz, dx);
 const mische = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
@@ -130,7 +155,7 @@ export function baueBaender(waren) {
   const stuecke = Object.fromEntries(Object.entries(STUECKE).map(([art, f]) => [art, schar(verschmelze(f()), stoff, gruppe)]));
   const pfeile = schar(pfeilForm(), stoff, gruppe);
   const fracht = Object.fromEntries(Object.entries(waren).map(([art, w]) => [art, schar(w.geo, w.stoff, gruppe)]));
-  for (const f of Object.values(fracht)) f.schatten = true;
+  for (const f of [...Object.values(fracht), stuecke.bruecke, stuecke.auffahrt]) f.schatten = true;
   // Wo gerade Eisen fließt, glüht der Trog durchgehend
   const strom = glut();
   strom.userData.heiss(0.62);
@@ -163,7 +188,11 @@ export function baueBaender(waren) {
       for (let i = ab; i < ab + b.zellen.length; i++) {
         const c = zellen[i], a = zellen[i - 1] ?? [2 * c[0] - zellen[i + 1][0], 2 * c[1] - zellen[i + 1][1]], n = zellen[i + 1] ?? [2 * c[0] - a[0], 2 * c[1] - a[1]];
         const dx = c[0] - a[0], dz = c[1] - a[1], eck = -dz * (n[0] - c[0]) + dx * (n[1] - c[1]), mehr = offen.get(`${c}`);
-        const art = eck > 1e-6 ? 'vorn' : eck < -1e-6 ? 'hinten' : 'gerade';
+        const art = eck > 1e-6 ? 'vorn' : eck < -1e-6 ? 'hinten' : 'gerade', t = teil(b, i - ab);
+        if (t) {
+          if (t === 'oben') stuecke.bruecke.setze(c[0], BRUECKE_HOCH, c[1], winkel(dx, dz)); else stuecke.auffahrt.setze(c[0], 0, c[1], t === 'hinauf' ? winkel(dx, dz) : winkel(-dx, -dz));
+          continue;
+        }
         if (mehr && !(weg.rampe && i === ab + b.zellen.length - 1)) {
           const seiten = [...mehr, zellen[i - 1], zellen[i + 1]].filter(Boolean);
           stuecke.offen.setze(c[0], 0, c[1], 0);
@@ -232,7 +261,7 @@ export function baueBaender(waren) {
         if (b.rinne) continue;
         const { zellen, ab, mehr, steigt, ast } = bahn.get(b), letztes = ab + b.zellen.length - 1;
         // Höhe und Neigung auf der Rampe am Ende
-        const auf = (ort) => { if (steigt === null) return [0, 0]; const u = (ort - letztes) * Z, h = rampenHoehe(u, steigt); return [h, h > 0 && h < HINAUF ? Math.atan2(HINAUF, RAND - steigt) : 0]; };
+        const auf = (ort) => { if (steigt === null || ort < letztes - 0.5) return bergauf(b, ort - ab); const u = (ort - letztes) * Z, h = rampenHoehe(u, steigt); return [h, h > 0 && h < HINAUF ? Math.atan2(HINAUF, RAND - steigt) : 0]; };
         for (let i = ast ? -1 : 0; i < b.zellen.length - 1 + mehr; i++) { // auf einem Ast fangen die Pfeile schon auf der Weiche an
           const ort = ab + i + weiter, l = lageAuf(zellen, ort), [h, n] = auf(ort);
           if ((ort - letztes) * Z < RAND - 0.04) pfeile.setze(l.x, HOCH - 0.006 + h, l.z, l.w, n);
@@ -251,14 +280,24 @@ export function baueBaender(waren) {
         vorschau.stoff = zug.geht ? gut : schlecht;
         // Zweigt man ab, liegt die Vorschau oben auf der Rinne oder dem Band
         const auf = s.baender.find((b) => b.zellen.some((c) => `${c}` === `${zug.zellen[0]}`)), hoch = !auf ? 0.07 : auf.rinne ? 0.29 : 0.13;
-        zug.zellen.forEach((c, i) => vorschau.setze(c[0], i ? 0.07 : hoch, c[1], 0));
+        // Hebt sich ein Band über die Rinne, liegt die Vorschau obenauf, sonst sähe man sie dort nicht
+        const gehoben = new Set((zug.heben ?? []).map(({ band, i }) => `${band.zellen[i]}`));
+        zug.zellen.forEach((c, i) => vorschau.setze(c[0], (i ? (gehoben.has(`${c}`) ? 0.14 : 0.07) : hoch) + bergauf(zug, i)[0], c[1], 0));
         const weg = zug.rein ? [...zug.zellen, dahinter(zug.zellen.at(-1), zug.rein)] : zug.zellen;
-        for (let i = 0; i < weg.length - 1; i++) { const l = lageAuf(weg, i + weiter); vorPfeile.setze(l.x, 0.14 + (zug.rein && i === weg.length - 2 ? weiter * 0.35 : 0), l.z, l.w); }
+        for (let i = 0; i < weg.length - 1; i++) { const l = lageAuf(weg, i + weiter); const [h, n] = bergauf(zug, i + weiter); vorPfeile.setze(l.x, 0.14 + h + (zug.rein && i === weg.length - 2 ? weiter * 0.35 : 0), l.z, l.w, n); }
       }
       vorschau.fertig(); vorPfeile.fertig();
     },
     // So hoch steht die Figur hier: Über Bänder kann man laufen
-    hoehe: (s, x, z) => { const b = s.baender.find((o) => o.zellen.some((c) => Math.abs(c[0] - x) < 0.36 && Math.abs(c[1] - z) < 0.36)); return b ? (b.rinne ? RINNE_HOCH : HOCH) : 0; },
+    hoehe(s, x, z) {
+      let hoch = 0;
+      for (const b of s.baender) b.zellen.forEach((c, i) => {
+        if (Math.abs(c[0] - x) >= 0.36 || Math.abs(c[1] - z) >= 0.36) return;
+        const t = teil(b, i), n = t === 'hinauf' ? b.zellen[i + 1] : b.zellen[i - 1], naeher = t && t !== 'oben' ? Math.min(0.5, Math.max(-0.5, ((x - c[0]) * (n[0] - c[0]) + (z - c[1]) * (n[1] - c[1])) / Z / Z)) : 0;
+        hoch = Math.max(hoch, b.rinne ? RINNE_HOCH : HOCH + (t === 'oben' ? BRUECKE_HOCH : t ? BRUECKE_HOCH * (naeher + 0.5) : 0));
+      });
+      return hoch;
+    },
   };
 }
 

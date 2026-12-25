@@ -366,7 +366,8 @@ test('Förderband ziehen: läuft um Hindernisse herum, kostet 1 Geld je Stück u
   assert.deepEqual(bandWeg(s, [4, 3], [6, 3]).zellen, [[4, 3], [4.5, 3], [5, 3], [5.5, 3], [6, 3]], 'freie Bahn: gerade');
   assert.ok(zieh(s, [4, 3], [6, 3]));
   assert.deepEqual([s.geld, s.baender.length, s.ereignisse.at(-1).geld], [25, 1, -5]);
-  assert.equal(bandWeg(s, [5, 2], [5, 4]).zellen.some((c) => c[1] === 3 && c[0] >= 4 && c[0] <= 6), false, 'nicht über ein anderes Band');
+  const drueber = bandWeg(s, [5, 2], [5, 4]);
+  assert.deepEqual([drueber.zellen, drueber.hoch, drueber.preis], [[[5, 2], [5, 2.5], [5, 3], [5, 3.5], [5, 4]], [2], 5], 'über ein anderes Band geht es mit einer Brücke');
   s.geld = 3;
   assert.ok(beginneBand(s));
   s.bandbau.von = [4, 4];

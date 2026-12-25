@@ -55,6 +55,10 @@ const viel = (zahl, art, ab, abstand = 1.5) => ({ ware: Array.from({ length: zah
 const VIERER = { platziert: 3000, automatik: true, kenntArbeiter: true, gekauft: [...KRAN, 'rinne', 'ofen-6', 'lager-2', 'band-1'], geld: 900, ofen: { erz: 20, kohle: 20, schmilzt: 8, rest: 6, dauer: 13.3 }, anlagen: { ofen: { x: -3.75, z: -1.25, dreh: 0 }, erz: { x: -7.75, z: -9.5, dreh: 0 }, kohle: { x: -7.75, z: -6.25, dreh: 0 } }, bauten: [
   { id: 5, art: 'ruehrmaschine', x: -5.01, z: -0.75, dreh: 0, nr: 0 }, ...[-3.75, 1.25, 3.75].map((z, i) => werkOfen(10 + i, -3.75, z, 0, { schmilzt: 8, rest: 3 + i * 3 })), arm(20, -6.05, -10), arm(21, -6.05, -9), arm(22, -6.05, -7), arm(23, -6.05, -6)],
   baender: [lang(40, [[-5.5, -10], [-5.5, 3.5], [-5, 3.5]], { ware: Array.from({ length: 14 }, (_, i) => ({ art: i % 2 ? 'erz' : 'kohle', ort: 27 - i * 1.9 })) }), ...[-4, -1.5, 1].map((z, i) => ({ id: 41 + i, zellen: [[-5, z]], ware: [], ab: [-5.5, z] }))] };
+// Vier Öfen, Erz und Kohle auf eigenen Bändern: Die Kohle führt vor jedem Ofen mit einer Brücke über das Erz
+const BRUECKEN = { ...VIERER, anlagen: { ...VIERER.anlagen, kohle: { x: -9.25, z: -6.25, dreh: 0 } }, bauten: [VIERER.bauten[0], ...[-4.25, 1.75, 4.75].map((z, i) => werkOfen(10 + i, -3.75, z, 0, { schmilzt: 8, rest: 3 + i * 3 })), arm(20, -6.05, -10), arm(21, -6.05, -9), arm(22, -7.55, -7), arm(23, -7.55, -6)],
+  baender: [lang(40, [[-5.5, -10], [-5.5, 4.5], [-5, 4.5]], viel(14, 'erz', 1, 2.1)), ...[-4.5, -1.5, 1.5].map((z, i) => ({ id: 41 + i, zellen: [[-5, z]], ware: [], ab: [-5.5, z] })),
+    lang(44, [[-7, -7], [-7, 3.5], [-3.5, 3.5]], { ...viel(16, 'kohle', 0.6, 1.7), hoch: [24] }), ...[-5.5, -2.5, 0.5].map((z, i) => lang(45 + i, [[-6.5, z], [-3.5, z]], { ...viel(3, 'kohle', 0.9, 1.6), hoch: [2], ab: [-7, z] }))] };
 const HALLE = { platziert: 3000, gekauft: KRAN, geld: 800, ofen: { erz: 20, kohle: 20, schmilzt: 8, rest: 6, dauer: 13.3 }, walzwerk: { bloecke: 1, traeger: 1, lauf: 0.6 }, bauten: [
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 },
   werkOfen(10, -3.25, 3.25, 1, { schmilzt: 8, rest: 5 }), werkWalze(11, 5.25, 3, 0, { bloecke: 2, traeger: 1, lauf: 0.5 }),
@@ -189,6 +193,11 @@ const BILDER = {
   // Mehrere Öfen an einem Band: im Betrieb und ohne Kohle
   'oefen-vier': { ...VIERER, hin: [-4.6, 0.3, -3], figur: { x: -8.8, z: 5.8 } },
   'oefen-fehlt': { ...VIERER, bauten: VIERER.bauten.filter((b) => b.id !== 22 && b.id !== 23), hin: [-4.6, 0.5, -1.5], figur: { x: -8, z: 1.5 } },
+  bruecken: { ...BRUECKEN, hin: [-5, 0.3, -2], figur: { x: -9.6, z: 6 } },
+  'bruecke-nah': { ...BRUECKEN, hin: [-5.4, 0.3, 0.3], figur: { x: -8.2, z: 2.2 } },
+  'bruecke-durch': { ...BRUECKEN, baender: BRUECKEN.baender.map((b, i) => (i ? b : { ...b, ware: [21, 20, 15, 14, 9, 8].map((ort) => ({ art: 'erz', ort })) })), hin: [-5.5, 0.3, 0.5], figur: { x: -6.6, z: 2 } },
+  'bruecke-ziehen': { ...BRUECKEN, gekauft: BRUECKEN.gekauft.filter((g) => g !== 'rinne'), baender: BRUECKEN.baender.slice(0, 5), hin: [-7, 0.13, -2.5], figur: { x: -8.6, z: 0.3 }, zieh: [330, -25] },
+  'bruecke-rinne': { hin: [-2.4, 0.25, 0.1], figur: { x: -0.3, z: 0.2 }, gekauft: NEUES, bauten: [f(1, -0.9, -1.2), f(2, -0.9, 1.2), f(3, -0.9, -2.2)], baender: [RINNE, lang(30, [[-2.5, 3], [-2.5, -3]], { ...viel(6, 'erz', 0.8, 1.9), hoch: [6] })], ofen: { fluessig: 3, schmilzt: 3, rest: 2, erz: 14, kohle: 9 } },
   'laden-dampf': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 520, platziert: 1500, automatik: true, gekauft: [...ALLES, 'band-1'], taste: 'e', ware: 'band-2' },
   // Gießrinne: beim Verlegen, im Betrieb und ohne Form
   'rinne-anfang': { hin: [-3.1, 0, 0.1], figur: { x: -1.6, z: 2.4 }, gekauft: NEUES, geld: 80, taste: 'b' },
