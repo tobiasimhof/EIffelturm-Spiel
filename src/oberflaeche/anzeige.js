@@ -4,6 +4,8 @@ import { JE_PFEILER, PFEILERNAME } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
+import { arbeiterNr } from '../regeln/arbeiter.js';
+import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
@@ -15,6 +17,7 @@ const TRAEGT = {
   erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
   block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'),
+  arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? `${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
 };
 const prozent = (w) => `${(w * 100).toFixed(1)}%`;
 const ZAHL = (n) => n.toLocaleString('de-DE');
@@ -123,7 +126,7 @@ export function baueAnzeige() {
       const k = koennen(s);
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
-      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge)));
+      if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge), s));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
       zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug);
@@ -138,11 +141,12 @@ export function baueAnzeige() {
       setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.text);
-      const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, weg = !!bau && kannEinlagern(s);
+      const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, leute = !bau && !zug && s.hand?.art === 'arbeiter', weg = leute || (!!bau && kannEinlagern(s));
       zeige('abgeben', fuer !== null || !!anderes || weg);
       zeige('verkaufen', fuer !== null);
       if (fuer !== null) setze('verkaufen-preis', `+${fuer}`);
       zeige('einlagern', weg);
+      setze('einlagern-text', leute ? 'Auf die Bank' : 'Ins Lager');
       zeige('anderes', !!anderes);
       if (anderes) setze('anderes-text', `Lieber: ${BAUARTEN[anderes.art].name}`);
       if (bau) {

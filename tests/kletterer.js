@@ -52,6 +52,9 @@ export function kletterpunkt(s, am, hindernisse) {
     if (treppe && f.y > e.y + 0.05) return alsPunkt(GERUEST[ueber].treppe.fuss);
     const kante = { x: e.bahn.x1 + 1.5, z: e.bahn.z2 };
     if (Math.abs(f.z - kante.z) > 0.3 && f.z < kante.z) return aufSteg(f, e.bahn, kante);
+    // Steht vorn etwas im Weg, zum Beispiel ein Kran, springt er daneben
+    const davor = s.bauten.find((b) => b.ebene === nr && Math.abs(b.x - f.x) < 1.1);
+    if (davor) return { x: davor.x - 1.3 > e.bahn.x1 ? davor.x - 1.3 : davor.x + 1.3, z: f.z };
     return { x: f.x, z: f.z + 1, springt: true };
   }
   const { stufe } = GERUEST[am.ebene];

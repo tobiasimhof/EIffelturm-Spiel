@@ -106,6 +106,7 @@ const nachPlan = (p) => (p.arm ? 'greifarm' : p.sammel ? 'sammel' : null);
 
 // Stellt alles aus dem Lager auf, ohne hinzulaufen (das kostet den Bot nur etwas Zeit)
 export function stelleAllesAuf(s) {
+  for (const b of s.lager) delete b.weg;
   for (let n = s.lager.length; n > 0; n--) {
     if (['greifarm', 'sammel', 'kran'].includes(s.lager[0].art)) { s.lager.push(s.lager.shift()); continue; } // die kommen nach dem Plan unten
     beginneBau(s);
@@ -142,10 +143,10 @@ export function stelleAllesAuf(s) {
   }
   baueKran(s);
 }
-// Greifarme, Sammelstationen und Kräne kauft er nur, solange sein Plan noch welche braucht
+// Greifarme, Sammelstationen und Kräne kauft er nur, solange sein Plan noch welche braucht, die Rinne erst, wenn er sie auch ganz verlegen kann
 function willKaufen(s) {
   const fehlt = (art) => (offenerPlan(s).some((p) => nachPlan(p) === art) || naechsterKranschritt(s)?.art === art) && !s.lager.some((b) => b.art === art), braucht = { greifarm: fehlt('greifarm'), sammel: fehlt('sammel'), kran: fehlt('kran') };
-  return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => braucht[w.id] ?? true).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
+  return ['werkzeuge', 'upgrades'].flatMap((h) => kaufbarBei(s, h)).filter((w) => (braucht[w.id] ?? true) && (w.id !== 'rinne' || s.geld >= preisVon(s, w) + 26)).sort((a, b) => preisVon(s, a) - preisVon(s, b))[0] ?? null;
 }
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.

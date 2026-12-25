@@ -169,7 +169,7 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.hier()?.schluessel === 'upgrades');
     await seite.keyboard.press('e', { delay: 40 });
     await bis(() => window.__spiel.zustand === 'handel');
-    assert.deepEqual([await lage('plan-ruehren'), await lage('plan-walzen'), await lage('transport-1'), await lage('kuehl-2')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
+    assert.deepEqual([await lage('plan-ruehren'), await lage('plan-walzen'), await lage('transport-1'), await lage('lehre-2')], ['kaufbar', 'gesperrt', 'kaufbar', 'gesperrt']);
 
     // Freischalten und kaufen sind zwei Dinge: Beim Förderband ist nichts dabei, und die Meldung sagt, wo es weitergeht
     assert.match(await seite.getAttribute('[data-seite="fabrik"]', 'class') ?? '', /lohnt/, 'ein Punkt zeigt, dass es dort etwas gibt');

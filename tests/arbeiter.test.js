@@ -1,0 +1,277 @@
+// Arbeiter: einstellen, einsetzen, tauschen, ausbilden, und die Monteure am Turm
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { aktionAn, laufenLassen, lohntBesuch, naechsterSchritt, neuesSpiel, schritt, stationHier } from '../src/regeln/spiel.js';
+import { alleHindernisse, alleStationen, beginneBau, stationenUeberall, stelleHin, warumNicht } from '../src/regeln/bauen.js';
+import { arbeiterAn, aufDerBank, besetzung, bildeAus, darfEinstellen, entlasse, freiePlaetze, inLehre, lageVon, neueLeute, nimmMit, preisFuer, schubVon, stelleEin, tempoAn, warumNichtLernen } from '../src/regeln/arbeiter.js';
+import { jeMinute, laufweg } from '../src/regeln/monteur.js';
+import { standplaetze } from '../src/regeln/einsetzen.js';
+import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
+import { lagereEin } from '../src/regeln/abgeben.js';
+import { ANFANG } from '../src/daten/werte.js';
+import { entpacke, packe } from '../src/regeln/speichern.js';
+import { offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
+import { spiegle } from '../src/daten/baustelle.js';
+import { BERUFE, LEHRE, MARKT, NAMEN, SELTEN } from '../src/daten/arbeiter.js';
+import { WEGGEFALLEN } from '../src/daten/angebot.js';
+import { GERUEST } from '../src/daten/geruest.js';
+import { JE_PFEILER, TURMTEILE } from '../src/daten/turm.js';
+
+const VORN = 16; // die vier Füße stehen schon
+const spiel = (platziert = JE_PFEILER, mehr = {}) => Object.assign(neuesSpiel(), { platziert, automatik: true, gekauft: ['transport-1', 'plan-kran'], geld: 5000, warBeimHaendler: true, ...mehr });
+let id = 200;
+function stelle(s, art, ort, mehr = {}) {
+  s.lager.unshift({ id: ++id, art, ...mehr });
+  assert.ok(beginneBau(s));
+  assert.equal(warumNicht(s, s.bau.baute, ort.x, ort.z, ort.dreh ?? 0, ort.ebene), null, art);
+  assert.ok(stelleHin(s, ort));
+  return s.bauten.at(-1);
+}
+const neu = (beruf, mehr = {}) => ({ id: ++id, beruf, selten: 'standard', stufe: 1, name: 'Luc', bart: true, platz: null, lernt: null, zurueck: null, ...mehr });
+const station = (s, schluessel) => stationenUeberall(s).find((st) => st.schluessel === schluessel);
+const laufen = (s, sek, dt = 1 / 30) => { for (let t = 0; t < sek; t += dt) laufenLassen(s, dt); };
+const druecke = (s, st) => schritt(s, 1 / 60, st, { klick: true });
+
+test('Den dritten Händler und die Ausbildung gibt es erst nach dem ersten Pfeiler', () => {
+  const s = spiel(JE_PFEILER - 1), da = () => ['arbeiter', 'schule'].map((k) => !!station(s, k));
+  laufen(s, 1);
+  assert.deepEqual([da(), darfEinstellen(s), s.markt.leute.length], [[false, false], false, 0]);
+  assert.ok(!alleHindernisse(s).some((o) => o.schluessel === 'schule'), 'und man stößt auch nicht dagegen');
+  setzeEin(s, offeneTeile(s)[0]);
+  laufen(s, 0.1);
+  assert.deepEqual([da(), darfEinstellen(s), s.markt.leute.length], [[true, true], true, MARKT.leute]);
+  assert.ok(lohntBesuch(s).includes('arbeiter'));
+  assert.equal(naechsterSchritt(s).ziel, 'arbeiter');
+  druecke(s, station(s, 'arbeiter'));
+  assert.ok(s.ereignisse.some((e) => e.typ === 'haendler' && e.haendler === 'arbeiter'));
+  assert.notEqual(naechsterSchritt(s).ziel, 'arbeiter', 'der Hinweis kommt nur einmal');
+});
+
+test('Angebot: Seltenheit nach Chance, mindestens einer passt, und gebrauchte Berufe kommen öfter', () => {
+  const s = spiel();
+  for (let i = 0; i < 4; i++) stelle(s, 'form', { x: 14 + i * 2, z: 4 });
+  const wie = {}, was = {}, n = 4000;
+  for (let i = 0; i < n; i++) {
+    const leute = neueLeute(s);
+    assert.equal(leute.length, 3);
+    assert.equal(new Set(leute.map((l) => l.name)).size, 3, 'keine zwei mit demselben Namen');
+    assert.ok(leute.some((l) => freiePlaetze(s, l.beruf).length));
+    for (const l of leute) { wie[l.selten] = (wie[l.selten] ?? 0) + 1; was[l.beruf] = (was[l.beruf] ?? 0) + 1; }
+  }
+  for (const [k, w] of Object.entries(SELTEN)) assert.ok(Math.abs((wie[k] / (3 * n)) * 100 - w.chance) < 1.6, `${k} ${wie[k] / (3 * n)}`);
+  assert.ok(was.kuehlen > was.ofen && was.ofen > 2 * was.kran, JSON.stringify(was));
+  assert.equal(new Set(NAMEN.map(([n2]) => n2)).size, NAMEN.length);
+  // Nach drei Minuten kommen andere
+  laufen(s, 1);
+  const erst = s.markt.leute;
+  laufen(s, MARKT.neu - 3, 0.5);
+  assert.equal(s.markt.leute, erst);
+  laufen(s, 4);
+  assert.notEqual(s.markt.leute, erst);
+});
+
+test('Einstellen, hintragen, einsetzen: Die Maschine läuft schneller, tauschen geht mit einem Druck', () => {
+  const s = spiel();
+  s.markt = { rest: 99, leute: [neu('ofen'), neu('ofen', { selten: 'premium', name: 'Colette' }), neu('kuehlen')].map(({ beruf, selten, name, bart }) => ({ beruf, selten, name, bart })) };
+  assert.deepEqual(s.markt.leute.map(preisFuer), [150, 300, 50]);
+  const a = stelleEin(s, 0);
+  assert.equal(s.geld, 4850);
+  assert.equal(stelleEin(s, 0), null, 'jeden nur einmal');
+  assert.deepEqual([s.hand.art, s.hand.menge], ['arbeiter', 1]);
+  // An der falschen Maschine sagt das Spiel, wohin er gehört
+  const walze = station(s, 'walzwerk'), ofen = station(s, 'ofen');
+  assert.equal(aktionAn(s, walze), null);
+  assert.equal(naechsterSchritt(s).ziel, 'ofen');
+  assert.equal(aktionAn(s, ofen).text, 'Luc hier einsetzen');
+  druecke(s, ofen);
+  assert.deepEqual([s.hand, arbeiterAn(s, 'ofen').id, tempoAn(s, 'ofen')], [null, a, 1.2]);
+  // Tauschen: Der Bessere kommt hinein, der andere in die Hand
+  const b = stelleEin(s, 1);
+  assert.match(aktionAn(s, ofen).text, /^Tauschen: Colette \(Stufe 1\) statt Luc \(Stufe 1\)$/);
+  druecke(s, ofen);
+  assert.deepEqual([arbeiterAn(s, 'ofen').id, s.hand.wer], [b, [a]]);
+  druecke(s, station(s, 'schule')); // Bank oder Lehre
+  assert.equal(s.hand, null);
+  // Mit vollen Händen wartet der Nächste auf der Bank
+  s.hand = { art: 'erz', menge: 1 };
+  const c = stelleEin(s, 2);
+  assert.deepEqual([s.hand.art, aufDerBank(s).map((x) => x.id).includes(c)], ['erz', true]);
+  assert.ok(!nimmMit(s, c));
+  s.hand = null;
+  assert.ok(nimmMit(s, c) && entlasse(s, c));
+  assert.deepEqual([s.hand, s.arbeiter.length, s.geld], [null, 2, 4500]);
+});
+
+test('Jede Maschine wird genau um den Schub ihres Arbeiters schneller', () => {
+  const dauer = (mit, vorbereiten, bis) => { const s = spiel(); vorbereiten(s, mit); let t = 0; while (!bis(s) && t < 60) { laufenLassen(s, 0.01); t += 0.01; } return t; };
+  const faelle = {
+    ofen: [(s, mit) => { Object.assign(s.ofen, { schmilzt: 1, rest: ANFANG.schmelzen }); if (mit) s.arbeiter = [neu('ofen', { ...mit, platz: 'ofen' })]; }, (s) => s.ofen.fluessig > 0, ANFANG.schmelzen],
+    form: [(s, mit) => { const f = s.bauten[0]; Object.assign(f, { zustand: 'kuehlt', rest: ANFANG.abkuehlen }); if (mit) s.arbeiter = [neu('kuehlen', { ...mit, platz: `baute-${f.id}` })]; }, (s) => s.bauten[0].zustand === 'fertig', ANFANG.abkuehlen],
+  };
+  for (const [name, [vorbereiten, bis, sekunden]] of Object.entries(faelle)) {
+    assert.ok(Math.abs(dauer(null, vorbereiten, bis) - sekunden) < 0.05, name);
+    for (const selten of Object.keys(SELTEN)) for (const stufe of [1, 5]) {
+      const mit = { selten, stufe };
+      assert.ok(Math.abs(dauer(mit, vorbereiten, bis) - sekunden / (1 + schubVon(mit))) < 0.05, `${name} ${selten} ${stufe}`);
+    }
+  }
+  // Auch von Hand walzt man schneller
+  const s = spiel(), zeit = () => { Object.assign(s.walzwerk, { bloecke: 1, traeger: 0 }); const st = station(s, 'walzwerk'); let t = 0; while (!s.walzwerk.traeger && t < 20) { schritt(s, 0.01, st, { haelt: true }); t += 0.01; } return t; };
+  const ohne = zeit();
+  s.arbeiter = [neu('walzwerk', { platz: 'walzwerk', stufe: 5 })];
+  assert.ok(Math.abs(zeit() - ohne / 2) < 0.1);
+  assert.deepEqual(Object.values(SELTEN).map((w) => [w.schub[0], w.schub[4]]), [[0.2, 1], [0.3, 1.3], [0.4, 1.6], [0.5, 2]]);
+});
+
+test('Ausbildung: kostet nur Zeit, die Maschine läuft so lange ohne ihn, danach geht er von selbst zurück', () => {
+  const s = spiel(), a = neu('ofen', { platz: 'ofen' }), b = neu('walzwerk', { platz: 'walzwerk' });
+  s.arbeiter = [a, b];
+  assert.ok(bildeAus(s, a.id));
+  assert.deepEqual([lageVon(s, a), tempoAn(s, 'ofen'), s.geld, freiePlaetze(s, 'ofen').length], ['lehre', 1, 5000, 0]);
+  assert.equal(warumNichtLernen(s, b), 'Der Lehrplatz ist besetzt');
+  laufen(s, LEHRE.dauer[0] - 1, 0.1);
+  assert.equal(a.stufe, 1);
+  laufen(s, 1.2, 0.1);
+  assert.deepEqual([a.stufe, a.platz, tempoAn(s, 'ofen')], [2, 'ofen', 1.4]);
+  assert.ok(s.ereignisse.some((e) => e.typ === 'ausgelernt' && e.wer === a.id));
+  // Hat inzwischen jemand anders den Platz, wartet er auf der Bank
+  assert.ok(bildeAus(s, a.id));
+  s.arbeiter.push(neu('ofen', { platz: 'ofen' }));
+  laufen(s, LEHRE.dauer[1] + 1, 0.1);
+  assert.deepEqual([a.stufe, a.platz, lageVon(s, a)], [3, null, 'bank']);
+  // Bis Stufe 5, dann ist Schluss. Mit mehr Lehrplätzen lernen zwei zugleich
+  s.gekauft.push('lehre-2');
+  for (let i = 0; i < 2; i++) { assert.ok(bildeAus(s, a.id)); if (!i) assert.ok(bildeAus(s, b.id)); laufen(s, 250, 0.25); }
+  assert.deepEqual([a.stufe, b.stufe, inLehre(s).length], [5, 2, 0]);
+  assert.ok(!bildeAus(s, a.id));
+  assert.equal(LEHRE.dauer.reduce((x, y) => x + y), 600, 'zehn Minuten bis ganz oben');
+});
+
+test('Wird eine Maschine verkauft oder eingelagert, sitzt ihr Arbeiter auf der Bank. Umstellen kann man sie mit ihm', () => {
+  const s = spiel(), f = stelle(s, 'form', { x: 16, z: 4 }), a = neu('kuehlen', { platz: `baute-${f.id}` });
+  s.arbeiter = [a];
+  s.lager.unshift(s.bauten.splice(s.bauten.indexOf(f), 1)[0]);
+  assert.ok(beginneBau(s) && stelleHin(s, { x: 18, z: 4, dreh: 0 }));
+  assert.equal(arbeiterAn(s, `baute-${f.id}`), a);
+  s.bau = { baute: s.bauten.splice(s.bauten.indexOf(f), 1)[0], dreh: 0 };
+  assert.ok(lagereEin(s));
+  assert.equal(lageVon(s, a), 'bank');
+});
+
+test('Man spricht einen Arbeiter an, wenn man genau auf ihn schaut. Sonst ist die Maschine gemeint', () => {
+  const s = spiel(), form = s.bauten[0], a = neu('kuehlen', { platz: `baute-${form.id}` });
+  s.arbeiter = [a];
+  Object.assign(s.figur, { x: form.x, z: form.z + 0.9, y: 0 });
+  const auge = 1.05, blick = (x, y, z) => { const v = [x - s.figur.x, y - auge, z - s.figur.z], l = Math.hypot(...v); return { x: s.figur.x, y: auge, z: s.figur.z, rx: v[0] / l, ry: v[1] / l, rz: v[2] / l }; };
+  const { ort } = BERUFE.kuehlen;
+  assert.equal(stationHier(s, blick(form.x + ort.x, ort.y + 0.25, form.z + ort.z))?.schluessel, `arbeiter-${a.id}`);
+  assert.equal(stationHier(s, blick(form.x - 0.2, 0.15, form.z))?.schluessel, `baute-${form.id}`);
+  s.hand = { art: 'erz', menge: 1 };
+  assert.notEqual(stationHier(s, blick(form.x + ort.x, ort.y + 0.25, form.z + ort.z))?.art, 'arbeiter', 'mit vollen Händen arbeitet man an der Maschine');
+});
+
+test('Monteur: holt einzeln, läuft über die Treppen und setzt von selbst ein', () => {
+  const s = spiel(JE_PFEILER + VORN, { geld: 0 }), lager = stelle(s, 'sammel', { x: spiegle(3), z: -5 }, { traeger: 20 }), a = neu('monteur', { platz: `baute-${lager.id}` });
+  s.arbeiter = [a];
+  const soll = jeMinute(s, a);
+  assert.ok(soll > 8 && soll < 22, `rechnerisch ${soll}`);
+  let weit = 0, vorher = null;
+  for (let t = 0; t < 60; t += 1 / 30) {
+    laufenLassen(s, 1 / 30);
+    const o = a.gang?.ort;
+    if (o && vorher) weit = Math.max(weit, Math.hypot(o.x - vorher.x, o.y - vorher.y, o.z - vorher.z));
+    vorher = o ? { ...o } : null;
+  }
+  const gesetzt = s.platziert - JE_PFEILER - VORN;
+  console.log(`   Stufe 1 am zweiten Pfeiler: ${gesetzt} Träger in einer Minute (gerechnet ${soll.toFixed(1)})`);
+  assert.ok(gesetzt >= 8 && gesetzt <= 16);
+  assert.ok(weit < 0.12, `springt nicht: höchstens ${weit.toFixed(3)} je Bild`);
+  assert.equal(lager.traeger, 20 - gesetzt - (a.gang?.traegt ? 1 : 0), 'es geht keiner verloren');
+  assert.equal(s.geld, s.ereignisse.reduce((x, e) => x + (e.geld ?? 0), 0));
+  assert.ok(s.ereignisse.filter((e) => e.typ === 'platziert').every((e) => e.von), 'man sieht, dass es der Monteur war');
+  // Kommt man ihm zuvor, geht er mit seinem Träger weiter zur nächsten Stelle
+  let t = 0;
+  while (a.gang?.phase !== 'hin' && t++ < 3000) laufenLassen(s, 1 / 30);
+  const { teil } = a.gang;
+  assert.ok(setzeEin(s, teil));
+  const summe = s.platziert + lager.traeger + 1;
+  laufen(s, 20);
+  assert.equal(s.platziert + lager.traeger + (a.gang?.traegt ? 1 : 0), summe);
+  // Leeres Lager: Er wartet
+  lager.traeger = 0; laufen(s, 20);
+  assert.equal(a.gang, undefined);
+});
+
+test('Monteur: ausgebildet schneller, je näher desto besser, mehrere kommen sich nicht in die Quere', () => {
+  const lauf = (z, leute, bis = JE_PFEILER + VORN, ebene = 0) => {
+    const s = spiel(bis, { geld: 0 });
+    s.arbeiter = leute.map(([selten, stufe], i) => { const ort = ebene ? stelleAmSteg(ebene, 'sammel', (GERUEST[ebene].aussen.x1 + GERUEST[ebene].aussen.x2) / 2, GERUEST[ebene].aussen.z2) : { x: spiegle(3) + i * 2, z }; return neu('monteur', { selten, stufe, platz: `baute-${stelle(s, 'sammel', ort, { traeger: 400 }).id}` }); });
+    laufen(s, 60, 0.05);
+    return s.platziert - bis;
+  };
+  const erst = lauf(-5, [['standard', 1]]), voll = lauf(-5, [['standard', 5]]), mythisch = lauf(-5, [['mythisch', 5]]), weit = lauf(0, [['standard', 1]]), zwei = lauf(-5, [['standard', 1], ['standard', 1]]);
+  console.log(`   je Minute: Stufe 1 ${erst}, Stufe 5 ${voll}, Mythisch 5 ${mythisch}, fünf Schritte weiter weg ${weit}, zu zweit ${zwei}`);
+  assert.ok(erst >= 8 && erst <= 15 && voll >= 16 && voll <= 24 && mythisch >= 25 && mythisch <= 36, `${erst} ${voll} ${mythisch}`);
+  assert.ok(weit < erst * 0.8 && zwei > erst * 1.6);
+  // Hoch oben: vom Boden dauert es lange, von einer Station am Steg nicht
+  const hoch = GERUEST[11].ab + 20, unten = lauf(-5, [['standard', 1]], hoch), oben = lauf(0, [['standard', 1]], hoch, 11);
+  console.log(`   auf Steg 3: vom Boden aus ${unten}, von der Station am Steg ${oben}`);
+  assert.ok(oben > unten * 2 && unten >= 1);
+});
+
+test('Laufwege: von jeder Station kommt ein Monteur an jede Stelle, ohne Sprünge und nicht durch Hohes', () => {
+  const s = spiel(2 * JE_PFEILER - 1), von = { ebene: 0, x: 24.5, z: 0.8 };
+  for (let teil = JE_PFEILER; teil < 2 * JE_PFEILER; teil += 37) for (const p of standplaetze(teil)) {
+    const weg = laufweg(s, von, p);
+    assert.ok(Math.hypot(weg.at(-1).x - p.x, weg.at(-1).z - p.z) < 0.05, `Träger ${teil}`);
+    assert.ok(Math.abs(weg.at(-1).y - (p.ebene ? GERUEST[p.ebene].y : weg.at(-1).y)) < 0.01);
+    for (let i = 1; i < weg.length; i++) assert.ok(weg[i].l >= weg[i - 1].l && Number.isFinite(weg[i].l));
+  }
+  // Der Ofen steht im Weg: außen herum
+  const quer = laufweg(s, { ebene: 0, x: -6.5, z: -1.4 }, { ebene: 0, x: 0, z: -1.4 }), ofen = station(s, 'ofen');
+  for (const p of quer) assert.ok(Math.abs(p.x - ofen.x) >= ofen.b / 2 || Math.abs(p.z - ofen.z) >= ofen.t / 2, JSON.stringify(p));
+  assert.ok(TURMTEILE.length > JE_PFEILER);
+});
+
+test('Speichern: Arbeiter behalten ihre Maschine, Getragenes geht nicht verloren', () => {
+  const s = spiel(), lager = stelle(s, 'sammel', { x: 24.5, z: 0 }, { traeger: 5 }), form = stelle(s, 'form', { x: 16, z: 4 });
+  s.arbeiter = [neu('ofen', { platz: 'ofen', selten: 'super', stufe: 3 }), neu('kuehlen', { platz: `baute-${form.id}` }), neu('monteur', { platz: `baute-${lager.id}`, name: 'Colette', bart: false }), neu('walzwerk', { lernt: 40, zurueck: 'walzwerk' }), neu('kran')];
+  s.hand = { art: 'arbeiter', menge: 1, wer: [s.arbeiter[4].id] };
+  laufen(s, 2.5);
+  assert.ok(s.arbeiter[2].gang.traegt);
+  const t = entpacke(packe(s)), wo = (x, beruf) => { const a = x.arbeiter.find((y) => y.beruf === beruf), b = x.bauten.find((y) => `baute-${y.id}` === a.platz); return b ? [b.art, b.x] : a.platz; };
+  for (const b of Object.keys(BERUFE)) if (b !== 'greifarm') assert.deepEqual(wo(t, b), wo(s, b), b);
+  assert.equal(t.bauten.find((b) => b.art === 'sammel').traeger, 5, 'der getragene Träger liegt wieder dabei');
+  assert.deepEqual(t.arbeiter.map((a) => [a.selten, a.stufe, a.name, a.bart]), s.arbeiter.map((a) => [a.selten, a.stufe, a.name, a.bart]));
+  assert.deepEqual([t.hand, lageVon(t, t.arbeiter[4]), Math.round(t.arbeiter[3].lernt), t.arbeiter[3].zurueck], [null, 'bank', Math.round(s.arbeiter[3].lernt), 'walzwerk']);
+  assert.deepEqual(t.markt.leute, s.markt.leute);
+  // Kaputte Einträge stören nicht
+  const roh = JSON.parse(packe(s));
+  roh.arbeiter.push({ beruf: 'koch' }, null, { ...roh.arbeiter[0], platz: 'ofen' }, { ...roh.arbeiter[0], platz: 7, lernt: 'x', stufe: 99 });
+  const u = entpacke(JSON.stringify(roh));
+  assert.deepEqual([u.arbeiter.length, u.arbeiter.filter((a) => a.platz === 'ofen').length, u.arbeiter.at(-1).stufe], [7, 1, 5]);
+});
+
+test('Ältere Spielstände: Die Verbesserungen für das Tempo sind weg, das Geld kommt genau einmal zurück', () => {
+  const s = spiel(1366, { geld: 1000 });
+  const roh = { ...JSON.parse(packe(s)), fassung: 17, gekauft: ['transport-1', 'plan-kran', ...Object.keys(WEGGEFALLEN)] };
+  delete roh.arbeiter; delete roh.markt;
+  const t = entpacke(JSON.stringify(roh));
+  assert.equal(Object.values(WEGGEFALLEN).reduce((a, b) => a + b), 755);
+  assert.deepEqual([t.geld, t.gekauft, t.arbeiter, t.ereignisse], [1755, ['transport-1', 'plan-kran'], [], [{ typ: 'erstattet', geld: 755 }]]);
+  const u = entpacke(packe(t));
+  assert.deepEqual([u.geld, u.ereignisse.length], [1755, 0]);
+});
+
+test('Ältere Spielstände mit fertigem ersten Pfeiler: Der neue Stand weicht dem aus, was dort schon steht', () => {
+  const s = spiel(JE_PFEILER + 20);
+  s.anlagen = {};
+  for (const [x, z] of [[17.3, -1], [20.9, -1]]) s.bauten.push({ id: ++id, art: 'form', x, z, dreh: 0, zustand: 'leer', rest: 0 });
+  const roh = { ...JSON.parse(packe(s)), fassung: 17 };
+  const t = entpacke(JSON.stringify(roh)), formen = t.bauten.filter((b) => b.art === 'form' && b.x > 15);
+  assert.equal(formen.length, 2);
+  for (const k of ['arbeiter', 'schule']) { const st = station(t, k); assert.ok(formen.every((f) => Math.abs(f.x - st.x) >= (1.5 + st.b) / 2 - 0.05 || Math.abs(f.z - st.z) >= (0.7 + st.t) / 2 - 0.05), k); }
+  assert.equal(alleStationen(t).filter((st) => ['arbeiter', 'schule'].includes(st.schluessel)).length, 2);
+  assert.deepEqual(besetzung(t).map((b) => b.beruf), Object.keys(BERUFE));
+});

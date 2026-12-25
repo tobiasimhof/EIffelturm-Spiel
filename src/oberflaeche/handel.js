@@ -1,9 +1,11 @@
-// Die Fenster der beiden Händler: links Regal oder Techbaum, rechts die Erklärung zu dem, was man angetippt hat.
+// Die Fenster der Händler: links Regal oder Techbaum, rechts die Erklärung zu dem, was man angetippt hat.
+// Beim dritten Händler steht dort die Mannschaft (mannschaft.js).
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
 import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
-import { anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl } from '../regeln/ausbau.js';
+import { anzahl, fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
+import { baueMannschaft } from './mannschaft.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
 const el = (id) => document.getElementById(id);
@@ -13,7 +15,7 @@ const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gieße
 const abWann = (s) => `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? ' So viele passen erst mit der Großen Walzstraße darauf.' : ''}`;
 const mitEinheit = (zahl, einheit) => `${zahl.toLocaleString('de-DE')}${einheit ? ` ${einheit}` : ''}`;
 
-export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
+export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
   let offen = null, stand = null, alt = '', wahl = null;
   const karten = new Map();
 
@@ -59,8 +61,11 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     seiten[id] = { seite, knopf, waren: ANGEBOT.filter((w) => w.spalte in spalten) };
   }
   function blaettere(neu) { for (const [id, { seite, knopf }] of Object.entries(seiten)) { seite.hidden = id !== neu; knopf.setAttribute('aria-pressed', id === neu); } }
-  const inhalt = { werkzeuge: regal, upgrades: baum };
-  el('handel-inhalt').append(regal, baum);
+  const mann = baueMannschaft({ angesehen, nein: () => api.nein(), tu: { ...leute, zu } });
+  reiter.after(mann.reiter);
+  el('erklaerung').append(mann.karte);
+  const inhalt = { werkzeuge: regal, upgrades: baum, arbeiter: mann.inhalt };
+  el('handel-inhalt').append(...Object.values(inhalt));
   el('handel-zu').addEventListener('click', zu);
   el('kaufen').addEventListener('click', () => { if (wahl) kaufen(wahl); });
   // E öffnet das Fenster und schließt es auch wieder
@@ -92,6 +97,7 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     el('was-anzahl').textContent = w.hoechstens > 1 && w.bringt ? `Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
     el('was-text').textContent = w.text;
     el('was-aendert').innerHTML = aenderungen(w, hat);
+    el('was-hilft').hidden = !w.hilft.length;
     el('was-hilft').innerHTML = Object.entries(SCHRITTE).map(([id, name]) => `<span${w.hilft.includes(id) ? ' class="an"' : ''}>${name}</span>`).join('');
     const danach = ANGEBOT.filter((x) => x.braucht?.includes(w.id)).map((x) => (x.bei === w.bei ? x.name : `${x.name} (bei ${beiWem(x)})`));
     el('was-danach').hidden = !danach.length;
@@ -105,27 +111,33 @@ export function baueHandel({ kaufen, zu, angesehen = () => {} }) {
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
       : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) < w.hoechstens ? 'Mehr gibt es erst, wenn du automatisieren darfst' : 'Mehr geht nicht'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
+        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich mit den Arbeitern, sobald der erste Pfeiler steht.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }
 
   const api = {
     get offen() { return offen; },
-    oeffne(haendler, s) {
+    // mehr: beim dritten Händler, wen man angesehen hat (mannschaft.js)
+    oeffne(haendler, s, mehr) {
       offen = haendler; stand = s; alt = ''; wahl = null;
       el('handel-name').textContent = HAENDLER[haendler].name;
       el('handel-gruss').textContent = HAENDLER[haendler].gruss;
       for (const [id, o] of Object.entries(inhalt)) o.hidden = id !== haendler;
       reiter.hidden = haendler !== 'upgrades';
+      mann.reiter.hidden = mann.karte.hidden = haendler !== 'arbeiter';
+      el('handel').dataset.bei = haendler;
       // Gleich die Seite zeigen, auf der es etwas zu kaufen gibt
       blaettere(Object.keys(seiten).find((id) => seiten[id].waren.some((w) => ['kaufbar', 'teuer'].includes(lageVon(s, w)))) ?? 'fabrik');
       el('handel').hidden = false;
       el('handel-inhalt').scrollTop = 0;
+      if (haendler === 'arbeiter') { for (const id of ['handel-leer', 'handel-was', 'kaufleiste']) el(id).hidden = true; mann.oeffne(s, mehr); }
       api.zeige();
     },
     schliesse() { offen = null; el('handel').hidden = true; },
     zeige() {
       if (!offen) return;
+      if (offen === 'arbeiter') { el('handel-geld').textContent = stand.geld.toLocaleString('de-DE'); mann.zeige(); return; }
       const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.automatik}`;
       if (neu === alt) return;
       alt = neu;

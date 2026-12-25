@@ -3,22 +3,25 @@
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
+import { HOECHSTE, plaetzeFuer } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
 import { insLager, liesAnlagen, neueGeraete, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
 import { hebeBandAuf } from './transport.js';
 import { schiebeHeraus } from './bewegung.js';
 import { grund } from './klettern.js';
-import { bauplatz, gesetzte } from './turmbau.js';
+import { bauplatz, gesetzte, zweiterOffen } from './turmbau.js';
 import { GERUEST } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
-import { WARE } from '../daten/angebot.js';
+import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
+import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
 import { BAND } from '../daten/werte.js';
 import { BAUARTEN } from '../daten/baustelle.js';
 
 const HAND = ['erz', 'kohle', 'kelle', 'block', 'traeger'];
 const FORM = ['leer', 'kuehlt', 'fertig'];
-const NEU_MIT_17 = ['laufband', 'glocke']; // diese Anlagen gab es in älteren Spielständen noch nicht
+// Diese Anlagen gab es in älteren Spielständen noch nicht
+const NEU_MIT_17 = ['laufband', 'glocke'], NEU_MIT_18 = ['arbeiter', 'schule'];
 
 export function packe(s) {
   const { arbeit, uebung, ereignisse, bau, bandbau, umbau, pause, liegt, ...stand } = s;
@@ -62,6 +65,26 @@ function lesBaute(b, id, g) {
   return aus;
 }
 
+// Arbeiter. neueNr: Baute von damals → ihre Nummer jetzt. Was ein Monteur gerade trug, liegt wieder in seiner Station
+function lesArbeiter(roh, s, neueNr) {
+  const nr = (platz) => { const alt = /^baute-(\d+)$/.exec(platz ?? ''); return alt ? (neueNr.has(+alt[1]) ? `baute-${neueNr.get(+alt[1])}` : null) : typeof platz === 'string' ? platz : null; };
+  const mensch = (a) => Object.hasOwn(BERUFE, a?.beruf ?? '') && Object.hasOwn(SELTEN, a.selten ?? '') && { beruf: a.beruf, selten: a.selten, name: String(a.name ?? 'Luc').slice(0, 20), bart: a.bart !== false };
+  s.arbeiter = liste(roh.arbeiter).slice(0, 300).map((a) => {
+    const m = mensch(a);
+    if (!m) return null;
+    const stufe = Math.max(1, ganz(a.stufe, HOECHSTE)), lernt = stufe < HOECHSTE && Number.isFinite(a.lernt) ? zahl(a.lernt, 0.1, LEHRE.dauer[stufe - 1], 0.1) : null, platz = lernt === null ? nr(a.platz) : null;
+    if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); if (lager) lager.traeger++; else s.walzwerk.traeger++; }
+    return { id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck) };
+  }).filter(Boolean);
+  s.markt = { rest: zahl(roh.markt?.rest, 0, MARKT.neu, 0), leute: liste(roh.markt?.leute).slice(0, MARKT.leute).map((l) => mensch(l) || null) };
+  s.kenntArbeiter = roh.kenntArbeiter === true;
+}
+// Gibt es den Platz noch, und ist er nicht doppelt vergeben? Sonst wartet er auf der Bank
+function pruefeArbeiter(s) {
+  const da = new Map(Object.keys(BERUFE).map((b) => [b, new Set(plaetzeFuer(s, b).map((st) => st.schluessel))]));
+  for (const a of s.arbeiter) if (a.platz && !da.get(a.beruf).delete(a.platz)) a.platz = null;
+}
+
 // Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist. Das gilt auch für alles vor v0.5.0:
 // Damals waren fast alle Zahlen anders.
 export function entpacke(text) {
@@ -90,7 +113,7 @@ export function entpacke(text) {
   s.ofen = { erz: ganz(roh.ofen?.erz), kohle: ganz(roh.ofen?.kohle), fluessig: ganz(roh.ofen?.fluessig, 99), schmilzt: ganz(roh.ofen?.schmilzt, 99), rest: zahl(roh.ofen?.rest, 0, 60, 0), dauer: zahl(roh.ofen?.dauer, 1, 60, 5) };
   s.walzwerk = { bloecke: ganz(roh.walzwerk?.bloecke), traeger: ganz(roh.walzwerk?.traeger), lauf: 0 };
   let id = 1;
-  const platz = bauplatz(s), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => lesBaute(b, id++, platz)).filter(Boolean);
+  const platz = bauplatz(s), neueNr = new Map(), alle = [...liste(roh.bauten), ...liste(roh.lager)].slice(0, 300).map((b) => { neueNr.set(b?.id, id); return lesBaute(b, id++, platz); }).filter(Boolean);
   const steht = (b) => Number.isFinite(b.x) && Number.isFinite(b.z);
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
@@ -104,7 +127,11 @@ export function entpacke(text) {
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
-  const neu = roh.fassung >= 17 ? [] : NEU_MIT_17;
+  lesArbeiter(roh, s, neueNr);
+  const neu = [...(roh.fassung >= 17 ? [] : NEU_MIT_17), ...(roh.fassung >= 18 || !zweiterOffen(s) ? [] : NEU_MIT_18)];
+  // Bis v0.21.0 gab es Verbesserungen für das Tempo. Das Geld kommt zurück
+  const zurueck = roh.fassung >= 18 ? 0 : [...new Set(liste(roh.gekauft))].reduce((summe, w) => summe + (Object.hasOwn(WEGGEFALLEN, w) ? WEGGEFALLEN[w] : 0), 0);
+  s.geld += zurueck;
   s.anlagen = liesAnlagen(roh.anlagen, platz, neu);
   rueckeMaschinen(s);
   if (!(roh.fassung >= 16)) seilzugWeg(s, roh.anlagen?.seilzug);
@@ -116,7 +143,9 @@ export function entpacke(text) {
   for (const b of s.baender.filter((x) => liegtImWeg(s, x))) hebeBandAuf(s, b);
   // Was gerade am Kran hing, liegt wieder unten
   for (const b of kraene(s)) leereHaken(s, b);
+  pruefeArbeiter(s);
   s.ereignisse.length = 0;
+  if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

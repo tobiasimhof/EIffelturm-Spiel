@@ -11,6 +11,7 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 | `modelle/mini-characters/character-worker.glb` | Mini Characters | Spielfigur | nein |
 | `modelle/mini-characters/character-male-b.glb` | Mini Characters | Händler für Werkzeuge und Maschinen | nein |
 | `modelle/mini-characters/character-female-d.glb` | Mini Characters | Händlerin für Upgrades | nein |
+| `modelle/mini-characters/character-male-d.glb` | Mini Characters | Händler für Arbeiter | nein |
 | `modelle/nature-kit/tree_*.glb`, `plant_bushLarge.glb`, `grass_large.glb` | Nature Kit | Bäume, Büsche, Gras | Farben im Spiel angepasst |
 | `modelle/nature-kit/fence_planks.glb`, `log_stack.glb` | Nature Kit | Zaun, Holzstapel | Farben im Spiel angepasst |
 | `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte auf Sand | nein, im Spiel gekürzt |

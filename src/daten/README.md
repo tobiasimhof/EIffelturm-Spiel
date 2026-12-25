@@ -4,6 +4,7 @@ Hier stehen nur Zahlen und Listen, keine Abläufe. Wer die Balance ändern will,
 
 - `werte.js`: Zeiten, Mengen, Geld, Lauftempo, Sprung, Sturz, Reichweite, Training, Förderbänder
 - `angebot.js`: alle Waren und Upgrades mit Preis, Voraussetzung, Wirkung und Erklärung
+- `arbeiter.js`: Berufe, Seltenheiten, Preise, Ausbildung, Namen und wo jeder an seiner Maschine steht
 - `baustelle.js`: Grenzen der beiden Bauplätze, wo welche Station steht, Maße von Formen und Maschinen
 - `geruest.js`: Maße von Stegen, Treppen, Seilen, Brettern und Heuhaufen am ersten Pfeiler, für den zweiten gespiegelt
 - `turm.js`: Bauteilliste des Turms in Baureihenfolge und die Bauabschnitte (die Prämien stehen in `werte.js`)

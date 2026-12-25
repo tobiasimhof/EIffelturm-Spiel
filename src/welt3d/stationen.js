@@ -5,10 +5,10 @@ import { STATIONEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatBaute } from '../regeln/bauen.js';
-import { kasten, rolle, brocken, kugel, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
+import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
 import { feuerStoff, glut, hof, schein, standschatten } from './stoffe.js';
 
-const KUPFER = '#b8643c', ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
+const ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
 export const EISEN = '#565467', EISEN2 = '#444254', HOLZ = '#a9764c', HOLZ2 = '#8a5d3b', MESSING = '#d9a441';
 export const FARBE_ERZ = ['#b5603c', '#9c4f34', '#c97a4d', '#8a4a38'];
 export const FARBE_KOHLE = ['#2c2b33', '#3a3944', '#23222a', '#474654'];
@@ -147,13 +147,6 @@ function ofen() {
   ]);
   g.add(anbau, balg, dritter);
 
-  // Heißer Wind: ein Ring um den Schornstein mit Rohr zum Feuer, danach noch ein Kessel daneben
-  const ring = (y, r) => ({ g: new THREE.TorusGeometry(r, 0.045, 8, 24), f: KUPFER, r: [Math.PI / 2, 0, 0], p: [-0.35, y, -0.28] });
-  const wind = [
-    modell([ring(1.95, 0.4), { g: rolle(0.045, 0.7, 10), f: KUPFER, p: [-0.35, 1.62, 0.12] }, { g: rolle(0.075, 0.08, 10), f: MESSING, p: [-0.35, 1.4, 0.12] }], stoffEisen),
-    modell([ring(2.5, 0.37), { g: rolle(0.17, 0.85, 16), f: '#6f6d7c', p: [-0.72, 1.75, -0.5] }, { g: kugel(0.17), f: '#6f6d7c', p: [-0.72, 2.17, -0.5] },
-      ...[1.5, 2.0].map((y) => ({ g: rolle(0.18, 0.05, 16), f: MESSING, p: [-0.72, y, -0.5] })), { g: rolle(0.04, 0.45, 8), f: KUPFER, r: [0, 0, 0.6], p: [-0.66, 2.38, -0.44] }], stoffEisen),
-  ];
   // Hochofen: ein gemauerter Kegel um den Schornstein, oben schlagen Flammen heraus
   const kegel = modell([
     { g: rolle(0.56, 0.95, 16, 0.36), f: ZIEGEL2, p: [-0.35, 1.78, -0.28] }, { g: rolle(0.53, 0.07, 16), f: EISEN, p: [-0.35, 1.62, -0.28] }, { g: rolle(0.44, 0.07, 16), f: EISEN, p: [-0.35, 2.05, -0.28] },
@@ -161,7 +154,7 @@ function ofen() {
   const flamme = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.6, 10), glut());
   flamme.position.set(-0.35, 3.6, -0.28);
   flamme.material.userData.heiss(0.95);
-  g.add(...wind, kegel, flamme);
+  g.add(kegel, flamme);
 
   // Kasten für Erz und Kohle: Je größer das Lager, desto höher ist er. Man sieht, wie voll er ist
   const HOEHEN = [0.3, 0.52, 0.8], kaesten = HOEHEN.map((h, i) => {
@@ -203,10 +196,9 @@ function ofen() {
       zeit += dt;
       const schmilzt = s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer : 0;
       const voll = s.ofen.fluessig || s.ofen.schmilzt;
-      const { ofen: stufe, lager, schmelzen } = koennen(s);
-      wind[0].visible = schmelzen < ANFANG.schmelzen; wind[1].visible = schmelzen < ANFANG.schmelzen - 1;
+      const { ofen: stufe, lager } = koennen(s);
       kegel.visible = flamme.visible = stufe > 5;
-      if (stufe > 5) { wind[0].position.y = 0.42; flamme.scale.set(1 + Math.sin(zeit * 17) * 0.12, 0.8 + Math.sin(zeit * 11) * 0.2 + (s.ofen.schmilzt ? 0.4 : 0), 1); }
+      if (stufe > 5) flamme.scale.set(1 + Math.sin(zeit * 17) * 0.12, 0.8 + Math.sin(zeit * 11) * 0.2 + (s.ofen.schmilzt ? 0.4 : 0), 1);
       const kiste = lager > 50 ? 2 : lager > ANFANG.lager ? 1 : 0;
       kaesten.forEach((o, i) => { o.visible = i === kiste; });
       haufen2.forEach((o, nr) => {

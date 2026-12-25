@@ -25,7 +25,9 @@ const lager = (lagen) => o('M3 41h42v4H3z', H2) + Array.from({ length: lagen }, 
 const mast = o('M6 42h22v4H6z', H2) + l('M13 42V9M21 42V9', H, 3) + l('M13 40l8-8-8-8 8-8-8-7', H2, 2) + l('M3 9h42', H, 4) + l('M17 2v6M17 3 43 9M17 3 4 9', E, 2) + o('M2 9h7v8H2z', '#bfb199');
 const hebt = mast + l('M38 10v14', '#5a4636', 2) + o('M35 22h6v5h-6z', '#c2492a') + o('M30 30h16v2H30zM30 34h16v2H30z', R) + o('M30 32h16v2H30z', '#6f4638');
 const kasten = (f, glut) => o('M8 12h32l-3 24H11z', f) + o('M7 9h34v5H7z', H2) + o('M12 7l5-4 5 4zM20 8l6-5 6 5z', '#b5603c') + o('M27 8l5-4 6 4z', '#2c2b33') + o(`M9.500 ${glut}h29l-.4 3h-28.200z`, E);
-const wind = l('M4 16h22c6 0 6-9 0-9-3 0-5 2-5 4M4 24h34c7 0 7 10 0 10-4 0-5-2-5-4M4 32h17c5 0 5 9 0 9-3 0-4-2-4-4', G, 3.4);
+
+// Lehrplatz: ein Amboss und so viele Hämmer
+const amboss = o('M6 20h30c0 6-5 8-10 8v6h6v6H12v-6h5v-6c-6 0-11-3-11-8z', E) + o('M6 20h30v3H7z', '#7d7b90') + l('M22 14 40 6', H, 3.4) + o('M14 9l9-3 3 8-9 3z', E2);
 
 const SYMBOLE = {
   'schlag-2': l('M12 43 27 21', H, 5) + o('M17 5 43 20l-7 12L10 17z', E) + l('M16 9 40 23', '#7d7b90', 2.4) + l('M15 20 21 10M32 30l6-10', M, 3),
@@ -36,28 +38,25 @@ const SYMBOLE = {
   'trag-3': l('M10 17C12 2 36 2 38 17', E, 3) + o('M8 17h32l-4 25H12z', '#8f8da0') + o('M9 23h30l-1 4H10z', M) + `<ellipse cx="24" cy="17" rx="16" ry="4" fill="#2c2b33"/>` + zahl(3),
   'trag-4': o('M10 17c3-7 7-8 10-5 3-4 8-3 10 5z', '#a8543a') + o('M4 16h32l-6 15H12z', '#b8743f') + l('M4 16h32', '#8a5328', 3) + l('M30 28 45 20M13 31 9 41', H2, 3.4) + k(23, 36, 7, E2) + k(23, 36, 2.5, M) + zahl(5),
   'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
-  greifarm: kran, 'transport-2': kran + l('M4 8h7M2 14h7M4 20h7', G, 3),
+  greifarm: kran,
   form, ruehrmaschine: kessel('#c07a4f'), walzmotor: kessel('#5f7f6a'),
   'ofen-2': ofen + zahl(2), 'ofen-3': o('M33 4h7v20h-7z', '#a0573e') + o('M32 3h9v3h-9z', '#c9bda6') + ofen + zahl(3),
   'ofen-4': ofen + o('M1 27h11v3H1zM1 38h11v3H1z', H) + o('M2 30h9l-1.5 4 1.5 4H2l1.5-4z', '#83523a') + zahl(4), 'ofen-5': o('M33 2h7v22h-7zM8 2h7v22H8z', '#a0573e') + o('M32 1h9v3h-9zM7 1h9v3H7z', '#c9bda6') + ofen + zahl(5),
   'walze-2': walzen + zahl(2), 'walze-3': o('M7 4h5v40H7zM36 4h5v40h-5z', '#5f7f6a') + walzen + zahl(3), 'walze-4': walzen + schwungrad(12, 13) + zahl(4), 'walze-5': walzen + schwungrad(11, 13) + schwungrad(37, 13) + zahl(5),
-  'kuehl-1': form + o('M8 12c4-5 8 3 12-1s8 3 12-1 6 1 8 0v5c-3 2-5-1-8 1s-8-3-12 1-8-3-12 1z', '#c9a873'),
-  'kuehl-2': form + o('M14 2c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM33 4c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z', W),
-  'tempo-1': walzen + o('M38 2c3 5 5 7 5 10a5 5 0 0 1-10 0c0-3 2-5 5-10z', M),
-  'tempo-2': walzen + l('M24 14h14V4h7', H, 4),
   'lager-1': kasten(H, 24) + zahl(30), 'lager-2': kasten('#8f8da0', 20) + o('M10.500 29h27l-.4 3h-26.200z', E) + o('M28 29h20v18H28z', '#fff6e0') + `<text x="38" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${E2}">100</text>`,
-  'wind-1': wind, 'wind-2': o('M27 10h15v34H27z', E) + o('M27 10c0-8 15-8 15 0z', E2) + o('M27 18h15v3H27zM27 33h15v3H27z', M) + `<g transform="scale(.62) translate(-2 14)">${wind}</g>`,
   rinne: o('M3 6h17v18H3z', Z) + o('M6 24v-9a5.500 5.500 0 0 1 11 0v9z', E2) + o('M8 24c0-7 7-7 7 0z', G) + o('M9 22h34v13H9z', '#8d7b69') + o('M9 25h34v5H9z', G) + o('M9 26h34v2H9z', G2) + o('M31 34h13v11H31z', H2) + o('M33 36h9v7h-9z', G),
   'ofen-6': o('M12 44 17 12h14l5 32z', Z) + o('M15 8h18v5H15z', '#c9bda6') + o('M14.500 27h19l.5 3h-20z', E) + o('M18 44v-7a6 6 0 0 1 12 0v7z', E2) + o('M20 44c0-9 8-9 8 0z', G) + o('M18 8c0-4 3-4 4-8 3 3 6 4 6 8z', G) + zahl(8),
-  'transport-3': kran + l('M4 8h7M2 14h7M4 20h7', G, 3) + `<g transform="translate(23 24) scale(.52)">${kessel('#5f7f6a')}</g>`,
   sammel: lager(2), 'platz-1': lager(2) + zahl(25), 'platz-2': lager(3) + zahl(50), 'platz-3': lager(3) + o('M28 29h20v18H28z', '#fff6e0') + `<text x="38" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${E2}">100</text>`,
   kran: hebt, 'plan-kran': plan(hebt), 'kran-2': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(3), 'kran-3': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(4),
   winde: kessel('#5f7f6a') + o('M28 27h20v20H28z', '#fff6e0') + o('M30 31h16v2H30zM30 35h16v2H30zM30 40h16v2H30zM30 44h16v2H30z', R) + o('M30 33h16v2H30zM30 42h16v2H30z', '#6f4638'),
   'band-1': bandstueck + l('M5 8h7M3 14h9M5 20h7M17 14h15m0 0-5-5m5 5-5 5', G, 3),
+  'lehre-2': amboss + zahl(2), 'lehre-3': amboss + zahl(3),
   'plan-ruehren': plan(kessel('#e0a583')), 'plan-walzen': plan(kessel('#9cc2a8')),
 };
 export const symbol = (id) => `<svg viewBox="0 0 48 48" aria-hidden="true">${SYMBOLE[id] ?? ''}</svg>`;
 export const hatSymbol = (id) => id in SYMBOLE;
+// Kopf eines Arbeiters: Helm in der Farbe der Seltenheit, Hemd in der Farbe des Berufs
+export const kopf = (helm, hemd, bart) => `<svg viewBox="0 0 48 48" aria-hidden="true">${o('M8 46c0-9 7-12 16-12s16 3 16 12z', hemd) + (bart ? '' : k(11, 27, 4.5, '#6b4327') + k(37, 27, 4.5, '#6b4327')) + k(24, 24, 12, '#eab98f') + (bart ? o('M12.500 25c4 3 7 1 11.500 1s7.500 2 11.500-1c1 9-5 15-11.500 15s-12.500-6-11.500-15z', '#8a5a34') + o('M20 30h8c0 4-8 4-8 0z', '#5a2f22') : o('M20 30c2 3 6 3 8 0z', '#b0543f')) + k(19.500, 23, 1.700, E2) + k(28.500, 23, 1.700, E2) + o('M10 19C10 1 38 1 38 19z', helm) + o('M6 18h36v4H6z', helm) + o('M6 20.500h36V22H6z', 'rgba(40,25,15,.28)') + o('M21.500 5h5v13h-5z', 'rgba(255,255,255,.35)')}</svg>`;
 export const HAKEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const SCHLOSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="4" y="11" width="16" height="10" rx="2" fill="currentColor"/></svg>';
 export const PFEIL = '<svg viewBox="0 0 24 24" aria-label="wird zu"><path d="M3 12h16M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

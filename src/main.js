@@ -12,7 +12,9 @@ import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
+import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { WARE } from './daten/angebot.js';
+import { BERUFE } from './daten/arbeiter.js';
 import { BAUARTEN } from './daten/baustelle.js';
 import { PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
@@ -38,9 +40,11 @@ const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
-  // Ein Träger sitzt: Dort steigt „+1“ auf. Je weiter weg, desto leiser
-  gelandet(p) {
-    klang.spiele('hammer', { leiser: 1 / (1 + Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z) / 8) });
+  // Ein Träger sitzt: Dort steigt „+1“ auf. Je weiter weg, desto leiser. von: wo der Monteur steht, der ihn eingesetzt hat
+  gelandet(p, von) {
+    const weit = Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z);
+    klang.spiele('hammer', { leiser: (von ? 0.5 : 1) / (1 + weit / (von ? 3 : 8)) });
+    if (von) return; // ein Monteur war es
     kamera.ruck(0.012);
     p.project(kamera.kamera);
     anzeige.turmPlus((p.x + 1) / 2, (1 - p.y) / 2);
@@ -59,7 +63,15 @@ const handel = baueHandel({
     // Formen, Maschinen und Greifarme stellt man gleich selbst hin
     if (WARE[id].bringt) { weiter(); beginneBau(s); } else handel.zeige();
   },
+  leute: {
+    stelleEin: (nr) => mitTon(stelleEin(s, nr) !== null, 'kauf'),
+    bildeAus: (id) => mitTon(bildeAus(s, id), 'hinstellen'),
+    nimmMit: (id) => mitTon(nimmMit(s, id), 'hinstellen'),
+    entlasse: (id) => mitTon(entlasse(s, id), 'zu'),
+  },
 });
+// Ein Knopf im Fenster der Arbeiter: Hat es geklappt?
+function mitTon(ok, ton) { klang.spiele(ok ? ton : 'nein'); if (ok) speichereStand(s); return ok; }
 const menue = baueMenue(einst, {
   weiter, klick: () => klang.spiele('klick'),
   speichern: () => speichereStand(s),
@@ -102,11 +114,11 @@ function sammleKaeufe() {
   for (const x of s.ereignisse) if (x.typ === 'gekauft' && !x.gemerkt) { x.gemerkt = true; if (WARE[x.ware].neu && !neues.includes(x.ware)) neues.push(x.ware); }
 }
 
-function sprich(haendler) {
+function sprich(haendler, mehr) {
   zustand = 'handel';
   eingabe.aktiv(false);
   klang.spiele('auf');
-  handel.oeffne(haendler, s);
+  handel.oeffne(haendler, s, mehr);
 }
 
 el('spielen').textContent = s.spielzeit > 0 ? 'Weiterspielen' : 'Spielen';
@@ -264,7 +276,7 @@ function spielzug(dt) {
 
   if (e.klicks.has('umstellen')) stelleUm();
   // Was man gerade in der Hand hat: weglegen, verkaufen oder gegen etwas anderes aus dem Lager tauschen
-  if (e.klicks.has('einlagern') && lagereEin(s)) klang.spiele('hinstellen');
+  if (e.klicks.has('einlagern') && (s.hand?.art === 'arbeiter' && !s.bau ? setzeAufBank(s) : lagereEin(s))) klang.spiele('hinstellen');
   if (e.klicks.has('verkaufen') && s.bau && !verkaufe(s)) klang.spiele('nein');
   const tauscht = !!s.bau && (e.klicks.has('band') || e.klicks.has('anderes'));
   if (tauscht && tauscheImLager(s)) klang.spiele('klick');
@@ -371,14 +383,16 @@ function meldeEreignisse() {
     }
     if (x.typ === 'pfeiler-fertig') {
       klang.spiele('glocke');
-      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler.', 'Der ganze Streifen gehört jetzt dir: Du kannst überall bauen. Nur Ofen und Haufen bleiben auf dem ersten Bauplatz.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
+      if (!x.pfeiler) { klang.spiele('hinstellen', { hoehe: 0.6 }); anzeige.melde('Der erste Pfeiler steht!', ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Ofen und Haufen bleiben, wo sie sind.', 'Neu am Weg: Am dritten Stand stellst du Arbeiter ein. Sie machen jede Maschine schneller.'], 'gold'); } else anzeige.melde('Der zweite Pfeiler steht!', ['Beide vorderen Pfeiler sind fertig. Bald geht es hinten weiter.'], 'gold');
     }
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
     // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
     if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
-    if (x.typ === 'platziert') { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
+    if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
+    if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], 'Dafür kommen Arbeiter, sobald der erste Pfeiler steht. Sie machen jede Maschine schneller.'], 'gold'); speichereStand(s); }
+    meldeArbeiter(x);
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
     if (x.typ === 'gelandet') {
       const wucht = Math.min(1, x.tief / 4);
@@ -393,6 +407,26 @@ function meldeEreignisse() {
       else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst auf Ebene ${x.stufe}.`]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
+    if (x.typ === 'mannschaft') sprich('arbeiter', { wer: x.wer, eigene: true });
+  }
+}
+
+// Neues von den Arbeitern. Beim Einsetzen steht nur beim ersten Mal je Beruf eine Meldung da
+const eingearbeitet = new Set();
+function meldeArbeiter(x) {
+  const a = x.wer ? arbeiterNr(s, x.wer) : null, b = a && BERUFE[a.beruf];
+  if (!a) return;
+  if (x.typ === 'eingeteilt') {
+    klang.spiele('hinstellen', { hoehe: 1.3 });
+    speichereStand(s);
+    if (!eingearbeitet.has(a.beruf)) anzeige.melde(`${a.name} legt los!`, [a.beruf === 'monteur' ? 'Holt Träger aus dieser Sammelstation und setzt sie am Turm ein.' : `${b.bringt} geht hier ${prozent(schubVon(a)).slice(1)} schneller.`, 'Schau genau hin und drück E: Dann kannst du ausbilden, mitnehmen oder entlassen.']);
+    eingearbeitet.add(a.beruf);
+  }
+  if (x.typ === 'lernt' && !handel.offen) { klang.spiele('klick'); speichereStand(s); anzeige.melde(`${a.name} lernt jetzt`, [`Stufe ${a.stufe + 1} in ${Math.round(a.lernt / 60)} min.`]); }
+  if (x.typ === 'ausgelernt') {
+    klang.spiele('glocke', { hoehe: 1.25, leiser: 0.7 });
+    speichereStand(s);
+    anzeige.melde(`${a.name} ist jetzt Stufe ${a.stufe}!`, [`${b.name}: ${b.bringt} ${prozent(schubVon(a))}. ${lageVon(s, a) === 'arbeit' ? 'Arbeitet schon wieder.' : 'Wartet auf der Bank neben der Ausbildung.'}`], 'gold');
   }
 }
 

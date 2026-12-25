@@ -66,6 +66,10 @@ export function baueEffekte() {
     dampfBei(p, anzahl = 5) {
       for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);
     },
+    // Ein Hauch in Blickrichtung, schräg nach unten
+    hauchBei(p, blick) {
+      for (let i = 0; i < 2; i++) rauch.neu(p, v.set(Math.sin(blick) * 0.75 + r() * 0.18, -0.12 + r() * 0.12, Math.cos(blick) * 0.75 + r() * 0.18), 0.55, 0.022, 0, 2.2);
+    },
     schornstein(p, dt, stark, wer = 'ofen') {
       rauchZeit[wer] = (rauchZeit[wer] ?? 0) - dt;
       if (rauchZeit[wer] > 0) return;

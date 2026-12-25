@@ -72,7 +72,7 @@ export function wegAuf(b, u, v) { const U = umfang(b), d = (((v - u) % U) + U) %
 
 // Von welchen Ebenen aus kommt man an dieses Teil, und wo steht man dafür?
 const PLAETZE = new Map();
-function plaetzeFuer(nr) {
+export function standplaetze(nr) {
   if (PLAETZE.has(nr)) return PLAETZE.get(nr);
   const t = TURMTEILE[nr], aus = [], [x, , z] = mitte(t);
   if (hochGenug(t, 0, 0.05)) aus.push({ ebene: 0, x, z });
@@ -99,7 +99,7 @@ const TREPPEN = GERUEST.map((e) => {
   const { fuss, kopf } = e.treppe, unten = GERUEST[e.unter].bahn;
   return { fuss, kopf, lang: Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]), kopfU: stelleAuf(e.bahn, ...kopf), fussU: unten ? stelleAuf(unten, ...fuss) : 0 };
 });
-function wegBis(f, hier, p) {
+export function wegBis(f, hier, p) {
   const { treppe } = hier, an = hier.nr || treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = p.ebene ? GERUEST[p.ebene].pfeiler : an ?? 0;
   if (an !== null && an !== dort) { // am anderen Pfeiler: erst ganz hinunter, dann hinüber
     const [x, z] = TREPPEN[an * EBENEN + 1].fuss;
@@ -129,7 +129,7 @@ const zuletzt = new WeakMap(); // Spiel → Nummer des Teils: So springt der Pfe
 export function zielAmTurm(s) {
   const f = s.figur, hier = ebeneVon(s);
   let ziel = null;
-  for (const teil of naechsteTeile(s).values()) for (const p of plaetzeFuer(teil)) {
+  for (const teil of naechsteTeile(s).values()) for (const p of standplaetze(teil)) {
     if (p.ebene && !stehtEbene(s, p.ebene)) continue;
     const wert = wegBis(f, hier, p) - (zuletzt.get(s) === teil ? 1 : 0);
     if (!ziel || wert < ziel.wert) ziel = { ...p, teil, wert };
@@ -150,7 +150,7 @@ function zeigeWeg(hier, ebene, punkt) {
 // ---------- Welche Sammelstation liegt am günstigsten? ----------
 
 // Hier steht man, um sie zu bedienen. Oben auf dem Steg dicht am Seil
-function platzVor({ x, z, dreh, ebene = 0 }) {
+export function platzVor({ x, z, dreh, ebene = 0 }) {
   if (!ebene) return { ebene, x, z };
   const a = GERUEST[ebene].aussen;
   return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : dreh === 1 ? { ebene, x: a.x2 - 0.3, z } : { ebene, x, z: a.z2 - 0.3 };
@@ -162,14 +162,14 @@ export function wegZu(s, baute) {
 }
 // Von dort bis zur nächsten freien Stelle am Turm. Ändert sich nur, wenn etwas eingesetzt oder umgestellt wird
 const vonDort = new WeakMap();
-function bisZurBaustelle(s, baute) {
+export function bisZurBaustelle(s, baute) {
   const id = `${s.platziert}|${s.gesetzt.length}|${s.umbau}`;
   let alt = vonDort.get(s);
   if (alt?.id !== id) vonDort.set(s, alt = { id, wege: new Map() });
   if (!alt.wege.has(baute)) {
     const p = platzVor(baute), hier = { nr: p.ebene, treppe: false };
     let kurz = Infinity;
-    for (const teil of naechsteTeile(s).values()) for (const q of plaetzeFuer(teil)) if (!q.ebene || stehtEbene(s, q.ebene)) kurz = Math.min(kurz, wegBis(p, hier, q));
+    for (const teil of naechsteTeile(s).values()) for (const q of standplaetze(teil)) if (!q.ebene || stehtEbene(s, q.ebene)) kurz = Math.min(kurz, wegBis(p, hier, q));
     alt.wege.set(baute, kurz);
   }
   return alt.wege.get(baute);

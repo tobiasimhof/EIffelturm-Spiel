@@ -8,6 +8,7 @@
 
 import { BAND, GREIFARM, RINNE } from '../daten/werte.js';
 import { anlage } from './anlagen.js';
+import { tempoAn } from './arbeiter.js';
 import { darfBand, darfRinne, koennen } from './ausbau.js';
 import { GIBT, alleStationen, anOfen, ohneRinne, quellenBei, rette, zelleFrei } from './bauen.js';
 import { abstandZu } from './bewegung.js';
@@ -175,7 +176,7 @@ export function laufeTransport(s, dt) {
   if (!n.arme.length) return;
   const u = unterwegs(s);
   for (const { baute: b, wege } of n.arme) {
-    b.rest = Math.max(0, (b.rest ?? 0) - dt);
+    b.rest = Math.max(0, (b.rest ?? 0) - dt * tempoAn(s, `baute-${b.id}`));
     if (b.rest > 0) continue;
     if (b.hand) {
       const w = wege[b.weg]?.art === b.hand ? wege[b.weg] : wege.find((x) => x.art === b.hand);
