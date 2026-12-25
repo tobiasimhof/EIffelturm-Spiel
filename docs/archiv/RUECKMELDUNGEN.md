@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – alle vier Pfeiler fertig
+
+- **Stand im Spiel:** alle vier Pfeiler fertig, zwei Öfen, viele Arbeiter. Fünf Monteure auf Stufe 5, alle mindestens Premium, einer davon mythisch.
+- **Tobias spielt erst weiter,** wenn es wieder etwas einzusetzen gibt.
+- **Wunsch für den nächsten Schritt:** an allen vier Pfeilern gleichzeitig bauen, mit mindestens einem Arbeiter an jedem. Nebenbei baut man Kräne und anderes, damit der Turm wächst und schneller fertig wird.
+- **Rührmaschine:** Dass die Öfen unterschiedlich aussehen, gefällt. Es war nur nicht aufgefallen.
+- **Auftrag:** alles speichern und die nächsten Schritte planen, damit es im neuen Chat direkt weitergeht.
+
+**Daraus wurde:** v0.30.2 mit dem Plan für v0.31.0 bis v0.33.0 (Nr. 219 bis 223).
+
 ## 25.12.2026 – zu v0.29.0 und v0.30.0
 
 - **Öfen anschließen** klappt jetzt viel besser. Bisher reicht das Geld für zwei Öfen.

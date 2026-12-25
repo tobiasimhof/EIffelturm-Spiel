@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.30.1 vom 25.12.2026 (nur Doku, das Spiel ist auf dem Stand von v0.30.0) |
+| **Aktuelle Version** | v0.30.2 vom 25.12.2026 (nur Doku, das Spiel ist auf dem Stand von v0.30.0) |
 | **Letzter Schritt** | v0.30.0: Bandbrücken. Zieht man ein Band über ein anderes, führt es darüber hinweg. |
-| **Nächster Schritt** | v0.31.0: Rührmaschine an neuen Öfen gut sichtbar, Brücken auch direkt neben dem anderen Band. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), das OK von Tobias steht aus. |
+| **Nächster Schritt** | An allen vier Pfeilern gleichzeitig weiterbauen: v0.31.0 (Brücke sofort), v0.32.0 (erste Etage), v0.33.0 (bis zur zweiten Etage). Der Plan steht fertig oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). **Tobias' OK dafür steht noch aus,** danach kann es sofort losgehen. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -20,7 +20,7 @@
 
 1. **Am Turm:** Findet man die Stellen zum Einsetzen leicht? Wie fühlen sich Springen, Stürzen und die Treppe an?
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
-3. **Vier Pfeiler (v0.25.0):** Bleibt es am Tablet flüssig? Findet man sich an zwei Pfeilern gleichzeitig zurecht?
+3. **Vier Pfeiler (v0.25.0):** Tobias hat alle vier fertig. Bleibt es am Tablet flüssig?
 4. **Weitere Öfen (v0.26.0) und Bandbrücken (v0.30.0):** Mit zwei Öfen klappt es gut. Lassen sich auch drei und vier gut anschließen? Lohnt sich jeder neue Ofen spürbar? Bleibt es am Tablet flüssig, wenn alles steht?
 5. **Kran:** Reicht der Riesenmast zusammen mit einem zweiten Kran am Steg bis ganz nach oben? Sind 4 und später 8 Kräne genug?
 6. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?

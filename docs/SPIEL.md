@@ -73,7 +73,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Förderbänder** transportieren nur. Man schaltet sie im Techbaum frei und legt sie danach mit B, Stück für Stück oder in einem langen Zug. Jedes Stück kostet 1 Geld, und der Preis steht dabei. Den Weg um Hindernisse herum findet das Band selbst. Zeigt man irgendwo auf Ofen oder Walzwerk, dockt es gerade am Eingang an und steigt über eine kleine Rampe hinauf. Endet es an einem anderen Band, werden beide zu einer durchgehenden Strecke mit sauberer Kurve. An einem losen Ende kann man jederzeit weiterbauen. Man kann darüber laufen.
 - **Abzweigen:** B drücken, mitten auf ein Band klicken, das schon liegt, und in eine andere Richtung weiterlegen. Zeigt man nur daneben auf den Boden, sagt ein Hinweis, dass man das Band selbst anklicken muss. Dieselbe Erklärung steht im Techbaum und in der Meldung, wenn der erste Pfeiler fertig ist. Von jedem Stück geht es in bis zu drei Richtungen weiter, immer im rechten Winkel. An der Stelle geht der Rand auf, dort liegt eine kleine Drehscheibe. Auch beim Legen geht das: ein Klick auf das eigene Band, und es geht von dort weiter. Ein Band, das ohne Greifarm dicht neben einem anderen anfängt, hängt von selbst dran, sobald es an einer Station ankommt.
 - **Bandbrücken:** Zieht man ein Band über ein anderes oder über eine Gießrinne hinweg, entsteht dort von selbst eine Brücke, auch Klick für Klick und mit dem Stift. Unten fährt alles weiter wie bisher.
-  - Sie braucht davor und dahinter je ein freies Stück für die Auffahrt, dazwischen geht es geradeaus. Fängt ein neues Band erst dort an, braucht es davor bisher zwei (wird mit v0.31.0 behoben). Oben liegen höchstens 4 Stücke, das reicht über mehrere Bänder nebeneinander. Jedes Stück kostet 1 Geld wie sonst auch.
+  - Sie braucht davor und dahinter je ein freies Stück für die Auffahrt, dazwischen geht es geradeaus. Fängt ein neues Band erst dort an, braucht es davor bisher zwei (soll v0.31.0 beheben). Oben liegen höchstens 4 Stücke, das reicht über mehrere Bänder nebeneinander. Jedes Stück kostet 1 Geld wie sonst auch.
   - Über Kurven, Abzweige und Enden von Bändern geht es nicht, auch nicht über eine andere Brücke. Auf einer Brücke zweigt nichts ab, und von der Seite kommt nichts dazu. Kommt man mit einem kleinen Umweg außen herum, spart sich das Band die Brücke.
   - Eine neue Gießrinne läuft unter einem Band durch, das schon liegt: Das Band hebt sich dort von selbst.
   - Q nimmt eine Brücke immer ganz weg, nie nur halb. Das Band darunter bleibt liegen.
@@ -304,9 +304,12 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, und 192). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
+1. **Die erste Etage:** Nach 6.000 Trägern baut man an allen vier Pfeilern gleichzeitig, zuerst den Boden, der sie verbindet (4 × 250 Träger). Danach läuft man oben von Pfeiler zu Pfeiler.
+2. **Bis zur zweiten Etage:** alle vier gleichzeitig weiter hinauf (4 × 1.000 Träger, 8 neue Ebenen, bis zu 16 Kräne).
+3. Idee von Tobias: ein **Aufzug in der Mitte**.
+4. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
 
 ## Balance
 
