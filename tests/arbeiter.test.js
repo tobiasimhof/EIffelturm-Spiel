@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aktionAn, laufenLassen, lohntBesuch, naechsterSchritt, neuesSpiel, schritt, stationHier } from '../src/regeln/spiel.js';
 import { alleHindernisse, alleStationen, beginneBau, stationenUeberall, stelleHin, warumNicht } from '../src/regeln/bauen.js';
-import { arbeiterAn, aufDerBank, besetzung, bildeAus, darfEinstellen, entlasse, freiePlaetze, inLehre, lageVon, neueLeute, nimmMit, preisFuer, schubVon, stelleEin, tempoAn, warumNichtLernen } from '../src/regeln/arbeiter.js';
+import { arbeiterAn, aufDerBank, besetzung, bildeAus, darfEinstellen, entlasse, freiePlaetze, inLehre, lageVon, leistbar, neueLeute, nimmMit, preisFuer, schubVon, stelleEin, tempoAn, warumNichtLernen } from '../src/regeln/arbeiter.js';
 import { jeMinute, laufweg } from '../src/regeln/monteur.js';
 import { standplaetze } from '../src/regeln/einsetzen.js';
 import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
@@ -78,9 +78,9 @@ test('Angebot: Seltenheit nach Chance, mindestens einer passt, und gebrauchte Be
 });
 
 test('Einstellen, hintragen, einsetzen: Die Maschine läuft schneller, tauschen geht mit einem Druck', () => {
-  const s = spiel();
+  const s = spiel(JE_PFEILER, { schonEingestellt: ['ofen'] });
   s.markt = { rest: 99, leute: [neu('ofen'), neu('ofen', { selten: 'premium', name: 'Colette' }), neu('kuehlen')].map(({ beruf, selten, name, bart }) => ({ beruf, selten, name, bart })) };
-  assert.deepEqual(s.markt.leute.map(preisFuer), [150, 300, 50]);
+  assert.deepEqual(s.markt.leute.map((l) => preisFuer(s, l)), [150, 300, 50]);
   const a = stelleEin(s, 0);
   assert.equal(s.geld, 4850);
   assert.equal(stelleEin(s, 0), null, 'jeden nur einmal');
@@ -326,4 +326,22 @@ test('Alte Spielstände: Wer Arbeiter schon hatte, behält ihre Stände hinter d
   laufen(wieder, 0.1);
   assert.deepEqual(wieder.anlagen.upgrades, { x: 12, z: -0.6, dreh: 0 });
   assert.ok(Math.abs(ort(wieder, 'arbeiter')[0] - 12) >= 2 || Math.abs(ort(wieder, 'arbeiter')[1] + 0.6) >= 1.1);
+});
+
+test('Der erste in jedem Beruf kostet 50, egal wie selten. Entlassen und neu einstellen hilft nicht', () => {
+  const s = spiel(ARBEITER_AB, { geld: 50 }), wer = (beruf, selten) => ({ beruf, selten, name: 'Luc', bart: true });
+  s.markt = { rest: 99, leute: [wer('ofen', 'mythisch'), wer('ofen', 'standard'), wer('greifarm', 'standard')] };
+  assert.deepEqual(s.markt.leute.map((l) => preisFuer(s, l)), [50, 50, 50]);
+  assert.ok(leistbar(s));
+  const a = stelleEin(s, 0);
+  assert.deepEqual([s.geld, s.schonEingestellt], [0, ['ofen']]);
+  assert.deepEqual([wer('ofen', 'standard'), wer('ofen', 'mythisch'), wer('monteur', 'super')].map((l) => preisFuer(s, l)), [150, 1200, 50], 'jeder andere Beruf ist noch günstig');
+  assert.equal(stelleEin(s, 1), null, 'der zweite kostet voll');
+  entlasse(s, a);
+  assert.equal(preisFuer(s, wer('ofen', 'standard')), 150);
+  assert.equal(preisFuer(entpacke(packe(s)), wer('ofen', 'standard')), 150, 'auch nach dem Laden');
+  // Ältere Spielstände: Berufe, die man schon hat, zählen
+  const alt = JSON.parse(packe(spiel(JE_PFEILER, { arbeiter: [neu('monteur')] }))); delete alt.schonEingestellt;
+  const t = entpacke(JSON.stringify(alt));
+  assert.deepEqual([t.schonEingestellt, preisFuer(t, wer('monteur', 'standard')), preisFuer(t, wer('ofen', 'standard'))], [['monteur'], 150, 50]);
 });

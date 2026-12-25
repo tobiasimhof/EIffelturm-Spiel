@@ -164,7 +164,7 @@ Später kommt die Poliermaschine dazu. Wann, regelt allein der Preis und was man
 Sitzen 500 Träger am Turm, öffnet rechts neben den beiden Ständen der dritte Händler, dahinter die **Ausbildung** mit Ambossen und einer Bank. Eine Meldung sagt Bescheid, und Lehrplätze und Kantine gehen im Techbaum auf. Arbeiter machen jede Maschine schneller.
 
 - **Platz:** Steht dort schon etwas, rücken Stand und Ausbildung an die nächste freie Stelle. Weggeräumt wird nichts. In Spielständen bis v0.26.0, in denen es Arbeiter schon gab, bleiben beide, wo sie sind.
-- **Abwägen:** Am ersten Pfeiler kostet ein Arbeiter so viel wie ein Kran. Wer zuerst alle Plätze besetzt, muss auf die Kräne länger warten (gemessen unter „Balance“).
+- **Abwägen:** Der erste in jedem Beruf kostet nur 50. Alle weiteren sind am ersten Pfeiler so teuer wie ein Kran oder teurer. Wer zuerst alle Plätze besetzt, muss auf die Kräne länger warten (gemessen unter „Balance“).
 
 - **Kleine Leute:** Arbeiter sind etwa halb so groß wie man selbst. Man trägt sie in den Händen, schaut die passende Maschine an und setzt sie mit E ein. Dann sieht man sie dort arbeiten. Über jedem freien Platz hüpft ein kleiner Pfeil.
 - **Ein Beruf, ein Platz:** Jeder kann genau einen Beruf und arbeitet an einer einzigen Maschine. Für den nächsten Greifarm braucht man den nächsten Greifarmführer.
@@ -185,6 +185,7 @@ Sitzen 500 Träger am Turm, öffnet rechts neben den beiden Ständen der dritte 
 | Super | lila | 600 | 200 | +40, 70, 100, 130, 160 % | 12 |
 | Mythisch | rot | 1.200 | 400 | +50, 90, 125, 160, 200 % | 3 |
 
+- **Der erste in jedem Beruf kostet 50,** egal wie selten er ist. Das gilt je Beruf genau einmal. Wer ihn entlässt, zahlt für den nächsten den vollen Preis. Der steht durchgestrichen daneben. In älteren Spielständen zählen die Berufe, in denen man schon jemanden hat.
 - **Einstellen:** Man bezahlt einmal, Lohn gibt es nicht. Das Angebot zeigt drei Leute und wechselt alle 3 Minuten. Mindestens einer passt zu einem freien Platz. Wer eingestellt ist, kommt gleich mit in die Hand. Darunter steht, wo auf der Baustelle noch jemand fehlt.
 - **Ausbilden** kostet nur Zeit: 1, 2, 3 und 4 Minuten für die nächste Stufe. So lange fehlt der Arbeiter an seiner Maschine, danach geht er von selbst zurück. Anfangs lernt immer nur einer, zwei weitere Lehrplätze gibt es im Techbaum.
 - **Ersatzleute** warten auf der Bank neben der Ausbildung. Setzt man jemanden an eine besetzte Maschine, tauschen die beiden. X schickt den, den man trägt, auf die Bank. Entlassen geht auch, das Geld kommt nicht zurück.
@@ -294,9 +295,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177 und 192). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 209 und 210). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-- Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
+1. **Ein Band für alle Öfen** und danach **Bandbrücken** (Plan, OK steht aus).
+2. Nach 6.000 Trägern geht es an allen vier Pfeilern gleichzeitig weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
 
@@ -321,7 +323,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
 - **Ein Ofen reicht für ein Walzwerk.** So lohnt sich jeder weitere, und Ofen und Walzwerk wechseln sich als Engpass ab. Gemessen ohne Arbeiter: ein Ofen mit drei Formen 21 Träger je Minute, zwei Öfen und zwei Walzwerke mit neun Formen 51. Mit vier und vier sollten es gerechnet 120 sein.
 - **Die Fabrik** aus dem Bot-Spielstand (Hochofen, 12 Formen, 6 Greifarme) macht ohne Arbeiter 30 Träger je Minute, mit Standard-Leuten an allen 20 Plätzen 35, voll ausgebildet 54, alle mythisch und voll ausgebildet 73. Lässt man einen Beruf aus, bremst er die anderen: ohne Kühler sind es nur 38, ohne Schmelzer 36.
-- **Arbeiter am ersten Pfeiler (gemessen in v0.27.0):** Der Bot trägt jeden Träger selbst und ist dabei drei Viertel der Zeit unterwegs, deshalb bringen schnellere Maschinen dort nur wenig. Bekommt er ab 500 Trägern alle Plätze kostenlos mit Standard-Leuten besetzt, ist er für den Rest des Pfeilers 8 % schneller. Bezahlt er bei 500 Trägern einen Schmelzer (150), steht der Pfeiler nach 2,1 statt 2,0 Stunden. Stellt er bei jeder Gelegenheit jemanden ein, sind es rund 2,8 Stunden, weil der erste Kran dann erst nach über 1.000 statt nach 613 Trägern kommt.
+- **Arbeiter am ersten Pfeiler (gemessen in v0.27.0):** Der Bot trägt jeden Träger selbst und ist dabei drei Viertel der Zeit unterwegs, deshalb bringen schnellere Maschinen dort nur wenig. Bekommt er ab 500 Trägern alle Plätze kostenlos mit Standard-Leuten besetzt, ist er für den Rest des Pfeilers 8 % schneller. Ein Schmelzer für 150 bei 500 Trägern kostete ihn noch 0,1 Stunden. Seit v0.28.0 für 50 ist er genauso schnell fertig wie ohne (2,0 Stunden), und mit je einem aus allen sechs Berufen nach 2,1. Stellt er zum vollen Preis bei jeder Gelegenheit jemanden ein, sind es rund 2,8 Stunden, weil der erste Kran dann erst nach über 1.000 statt nach 613 Trägern kommt.
 - **Gemessen in v0.22.0** mit einem Bot, der ohne Pause arbeitet, dreimal je Sekunde klickt, jeden Träger selbst einsetzt und immer das Günstigste kauft. Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt, und geht aufs Laufband, sobald er automatisieren darf: erster Kauf nach 1,4 Minuten, Automatisieren nach 42 Minuten, bis dahin höchstens 5,4 Minuten zwischen zwei Käufen, später höchstens 5,7. Der ganze Pfeiler steht nach 2,0 Stunden, am Ende braucht ein Träger 1,9 Sekunden. Ganz ohne Training dauern 400 Träger 95 Minuten. Alles zusammen kostet rund 4.270 Geld (mit einer Sammelstation, drei Kränen und den Lehrplätzen, ohne Arbeiter), ein Pfeiler bringt mit allen Prämien 4.456.
 - **Wie viel bringt Stärke?** Liegen genug Träger bereit und trägt man sie alle selbst hinauf, braucht der Bot mit Stärke 5 rund 2 Stunden für den ganzen Pfeiler: unten 1 bis 3 Sekunden je Träger, ganz oben 8 bis 9. Mit Stärke 1 sind es schon an der ersten Treppe rund 9 Sekunden je Träger, mit Stärke 5 nur 1 bis 2. Mit vollen Lagern oben setzt er mit Stärke 5 rund 52 Träger je Minute ein, mit Stärke 8 rund 66. Mehr als 8 bringt nichts mehr, und die Fabrik schafft ohne Arbeiter etwa 30.
 - **Noch offen:** Mit dem Kran ist das Tragen kein Engpass mehr. Ob es oben jetzt sogar zu schnell geht, zeigt erst das Spielen.

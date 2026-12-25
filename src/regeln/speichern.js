@@ -90,6 +90,7 @@ function lesArbeiter(roh, s, neueNr) {
       ...(roh.streik?.an === true && platz && ['an', 'nass'].includes(a.streik) ? { streik: a.streik } : {}), ...(a.eifer > 0 ? { eifer: zahl(a.eifer, 0, STREIK.eifer, 0) } : {}),
     };
   }).filter(Boolean);
+  s.schonEingestellt = Object.keys(BERUFE).filter((b) => liste(roh.schonEingestellt).includes(b) || s.arbeiter.some((a) => a.beruf === b));
   s.markt = { rest: zahl(roh.markt?.rest, 0, MARKT.neu, 0), leute: liste(roh.markt?.leute).slice(0, MARKT.leute).map((l) => mensch(l) || null) };
   s.kenntArbeiter = roh.kenntArbeiter === true;
   if (roh.streik) s.streik = { an: roh.streik.an === true, anteil: zahl(roh.streik.anteil, 0, 1, 0), wahl: ganz(roh.streik.wahl, STREIK.laenger.length - 1), naechster: zahl(roh.streik.naechster, 0, STREIK.weiter, STREIK.weiter) };

@@ -62,7 +62,8 @@ async function spiele(anzahl) {
   try {
     await t.oeffne();
     if (ende) {
-      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 4, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, walzwerk: { bloecke: 0, traeger: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: 1.9, z: 0.5, blick: 0 } })));
+      // kenntArbeiter: Sonst führt der Hinweis zuerst an ihren Stand
+      await seite.evaluate(() => localStorage.setItem('eiffelturm-spielstand', JSON.stringify({ version: 4, geld: 700, platziert: 1499, spielzeit: 9000, warBeimHaendler: true, kenntArbeiter: true, walzwerk: { bloecke: 0, traeger: 1 }, bauten: [{ art: 'form', x: -0.9, z: -1.2 }], figur: { x: 1.9, z: 0.5, blick: 0 } })));
       await t.oeffne();
     }
     await seite.click('#spielen');

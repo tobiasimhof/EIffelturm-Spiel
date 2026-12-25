@@ -20,7 +20,9 @@ export const berufAn = (st) => Object.keys(BERUFE).find((b) => BERUFE[b].art ===
 export const arbeiterNr = (s, id) => s.arbeiter.find((a) => a.id === id) ?? null;
 export const arbeiterAn = (s, platz) => s.arbeiter.find((a) => a.platz === platz) ?? null;
 export const schubVon = (a, stufe = a.stufe) => SELTEN[a.selten].schub[stufe - 1];
-export const preisFuer = ({ beruf, selten }) => SELTEN[selten].preis / (BERUFE[beruf].drittel ? 3 : 1);
+export const vollerPreis = ({ beruf, selten }) => SELTEN[selten].preis / (BERUFE[beruf].drittel ? 3 : 1);
+// Der erste in jedem Beruf ist billig, aber nur einmal: Wer ihn entlässt, zahlt beim nächsten den vollen Preis
+export const preisFuer = (s, l) => (s.schonEingestellt.includes(l.beruf) ? vollerPreis(l) : Math.min(MARKT.erster, vollerPreis(l)));
 export const prozent = (w) => `+${Math.round(w * 100)} %`;
 
 export const streikt = (a) => a?.streik === 'an' && !!a.platz;
@@ -191,8 +193,9 @@ export const darfEinstellen = (s) => s.platziert >= ARBEITER_AB; // Dann kommt d
 // nr: der wievielte im Angebot. Gibt die Nummer des neuen Arbeiters zurück, sonst null
 export function stelleEin(s, nr) {
   const l = s.markt.leute[nr];
-  if (!l || s.geld < preisFuer(l)) return null;
-  s.geld -= preisFuer(l);
+  if (!l || s.geld < preisFuer(s, l)) return null;
+  s.geld -= preisFuer(s, l);
+  if (!s.schonEingestellt.includes(l.beruf)) s.schonEingestellt = [...s.schonEingestellt, l.beruf];
   s.markt.leute = s.markt.leute.map((x, i) => (i === nr ? null : x));
   const a = { id: s.naechsteId++, ...l, stufe: 1, platz: null, lernt: null, zurueck: null };
   s.arbeiter = [...s.arbeiter, a];
@@ -200,7 +203,7 @@ export function stelleEin(s, nr) {
   s.ereignisse.push({ typ: 'eingestellt', wer: a.id });
   return a.id;
 }
-export const leistbar = (s) => darfEinstellen(s) && s.markt.leute.some((l) => l && preisFuer(l) <= s.geld && freiePlaetze(s, l.beruf).length > 0);
+export const leistbar = (s) => darfEinstellen(s) && s.markt.leute.some((l) => l && preisFuer(s, l) <= s.geld && freiePlaetze(s, l.beruf).length > 0);
 
 export function laufeArbeiter(s, dt) {
   if (!darfEinstellen(s)) return;
