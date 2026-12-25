@@ -4,9 +4,33 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.19.0 sind fertig.** v0.18.2 und v0.19.0 sind auf Tobias' Wunsch zusammen als v0.19.0 erschienen. Was als Nächstes kommt, ist noch nicht entschieden.
+**Stand: v0.8.0 bis v0.19.0 sind fertig. v0.20.0 ist geplant und wartet auf Tobias' OK. v0.21.0 bis v0.23.0 sind Vorschläge, die vorher mit „Grill Me“ geklärt werden.**
 
-**Zur Auswahl:** der Händler mit den Arbeitern (auch ein seltener, der selbst einsetzt), Streik, der zweite Bereich, Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+1. **v0.20.0 – Flüssiger und aufgeräumter**
+   - Weniger Zeichenarbeit: Träger im Lager einfacher zeichnen und nur die, die man sieht. Schatten seltener neu berechnen.
+   - Beim Umstellen gibt es zwei neue Knöpfe: ins Lager legen und verkaufen (voller Preis zurück, wie bei Förderbändern). Gilt für Formen, Greifarme, Sammelstationen und Kräne.
+   - Der Bohlenweg verschwindet, sobald das erste Förderband liegt.
+   - Formen und Greifarme rasten auch am Förderband und gegenüber einer anderen Reihe ein.
+   - Stärke bis Stufe 8.
+2. **v0.21.0 – Der zweite Pfeiler:** Ist der erste fertig, geht es am nächsten Fundament weiter. Förderbänder bringen die Träger dorthin.
+3. **v0.22.0 – Händler mit Arbeitern:** Arbeiter machen Maschinen schneller, der Techbaum macht größere Mengen (Idee von Tobias). Dazu ein Monteur, der selbst Träger einsetzt.
+4. **v0.23.0 – Streik,** Wasserschlauch und Kantine.
+
+**Warum Pfeiler und Arbeiter direkt nacheinander:** Tobias fehlen noch 134 Träger. Ohne zweiten Pfeiler hätten Arbeiter danach nichts zu tun, ohne Arbeiter wäre der zweite Pfeiler nur noch einmal dasselbe.
+
+**Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.19.1 – Rückmeldung zu v0.19.0 und Plan (25.12.2026, nur Doku)
+
+**Was:** Tobias' Rückmeldung bei 1.366 von 1.500 Trägern festgehalten, im Spiel nachgeprüft und daraus den Plan für die nächsten Versionen gemacht (oben im Ausblick).
+
+**Nachgeprüft**
+- **Ruckeln:** Mit einem ähnlichen Stand zeichnet das Spiel oben am Turm rund 590.000 Dreiecke je Bild, am Anfang 240.000. Gut ein Drittel davon sind die Träger in drei vollen Sammelstationen: Jeder ist mit allen Nieten gezeichnet, auch die verdeckten, und für den Schatten noch einmal. Die eingebauten Träger am Turm machen ein Sechstel aus. Das Rechnen selbst braucht nur etwa 1 Millisekunde je Bild. Auf dem Tablet kann Claude nicht messen.
+- **Bohlenweg:** reine Dekoration. Formen, Bänder und Greifarme passen überall darauf.
+- **Zweites Förderband:** Seit v0.19.0 reicht ein Greifarm 1,3 Einheiten weit, also auch über ein Band hinweg auf das nächste. Ein Band zwischen zwei Reihen genügt. Einrasten kann man daran bisher aber nicht.
+- **Greifarme weglegen:** geht wirklich nicht. Nach Q kann man nur neu hinstellen oder abbrechen.
+- **Engpass:** Die Fabrik schafft mit 6 Formen etwa 55 Träger je Minute. Der Test-Bot setzt mit vollen Lagern und Stärke 5 höchstens 52 je Minute ein, ein Mensch weniger. Schnellere Maschinen bringen deshalb gerade nichts. Mit Stärke 8 sind es 66, mit Stärke 10 nicht mehr.
+- **Geld:** Alles Wichtige ist gekauft. Bis zum Ende des Pfeilers kommen noch gut 500 dazu, für die es nichts gibt.
 
 ## v0.19.0 – Bauen leichter (25.12.2026)
 
