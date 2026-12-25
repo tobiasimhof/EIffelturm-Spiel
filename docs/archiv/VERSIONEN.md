@@ -4,24 +4,36 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.26.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 205.
+**Stand: v0.8.0 bis v0.27.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 207.
 
-### Als Nächstes: Arbeiter ab 500 Trägern (v0.27.0)
+### Als Nächstes
 
-**Wunsch von Tobias (Nr. 204):** Arbeiter gibt es schon, sobald die ersten 500 Träger sitzen, nicht erst nach dem ersten Pfeiler. So kann man sein Geld zum Beispiel für einen Schmelzer ausgeben und mit Glück einen kleinen Schub bekommen. **OK liegt vor.**
+**Noch zu planen, OK steht aus:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
 
-**Was dafür nötig ist**
-- Der Stand für Arbeiter und die Ausbildung brauchen einen Platz auf dem ersten Bauplatz. Bisher stehen sie hinter dem ersten Zaun. In alten Spielständen bleiben sie, wo sie sind.
-- Lehrplätze und Kantine im Techbaum gehen mit auf, dazu eine eigene Meldung.
-- Mit dem Bot prüfen, dass der erste Pfeiler dadurch nicht zu schnell fertig wird.
-
-**Danach:** an allen vier Pfeilern gleichzeitig das nächste Stück nach oben (Nr. 192).
+**Vorher zu klären:** Rechnen sich Arbeiter schon am ersten Pfeiler, oder sollten die ersten billiger sein (Nr. 207)?
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben. Verbinden sich die vier Pfeiler, vielleicht ein Aufzug in der Mitte.
+
+## v0.27.0 – Arbeiter ab 500 Trägern (25.12.2026)
+
+**Plan:** Arbeiter nicht erst nach dem ersten Pfeiler, sondern sobald die ersten 500 Träger sitzen (Wunsch von Tobias, Nr. 204). So kann man sein Geld früher zum Beispiel für jemanden am Ofen ausgeben.
+
+**Was** ([Bild](entwuerfe/v0.27.0-arbeiter-ab-500.jpg))
+- **Mit dem 500. Träger** öffnen der Stand für Arbeiter und die Ausbildung, mit einer eigenen Meldung. Lehrplätze und Kantine im Techbaum gehen mit auf, und auch gestreikt werden kann dann schon.
+- **Neuer Platz** auf dem ersten Bauplatz, rechts neben und hinter den beiden anderen Ständen. Ist dort schon gebaut, rücken sie an die nächste freie Stelle.
+- **Ältere Spielstände:** Wer Arbeiter schon hatte, behält Stand und Ausbildung, wo sie sind. Wer zwischen 500 und 1.500 Trägern war, bekommt sie beim Laden.
+- **Aufbau:** Die Zahl steht als `ARBEITER_AB` in `src/daten/baustelle.js`. `mitArbeitern` im Spielstand merkt sich, dass die Stände da sind.
+
+**Gemessen mit dem Bot**
+- Der erste Pfeiler bleibt bei 2,0 Stunden, das Automatisieren bei 42 Minuten.
+- **Der Schub am ersten Pfeiler ist klein:** 8 %, wenn alle Plätze kostenlos mit Standard-Leuten besetzt sind. Der Bot trägt alles selbst und ist drei Viertel der Zeit unterwegs, die Maschinen bremsen ihn kaum.
+- **Bezahlt rechnen sie sich dort für ihn nicht:** mit einem Schmelzer 2,1 Stunden. Stellt er bei jeder Gelegenheit jemanden ein, sind es rund 2,8, weil die Kräne später kommen. An den Preisen wurde nichts geändert (Nr. 207).
+
+**Geprüft:** 160 Regel-Tests, davon zwei neue in `tests/arbeiter.test.js` (belegter Platz, ältere Spielstände). Alle Browser-Tests. Der Test zum Abzweigen war zuerst rot, weil sein Aufbau die Bänder mitten durch den neuen Stand legt. Er stellt die Stände jetzt an den alten Platz und ist danach einzeln grün gelaufen. Bilder der neuen Stände von nah und fern angesehen.
 
 ## v0.26.0 – Weitere Öfen und Walzwerke (25.12.2026)
 

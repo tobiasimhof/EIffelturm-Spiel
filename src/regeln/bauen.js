@@ -48,10 +48,10 @@ function ueberlappt(a, o, luecke = LUECKE) {
 }
 const alsZelle = ([x, z]) => ({ x, z, b: BAND.zelle, t: BAND.zelle });
 
-// Kommt mit einer neuen Version etwas dazu, steht in alten Spielständen vielleicht schon etwas an seinem Platz
-const imWegVon = (s, a, ausser) => [...alleHindernisse(s), ...FREIHALTEN].some((o) => (!ausser || o.baute !== ausser) && ueberlappt(a, o, -0.02));
-export const stehtImWeg = (s, b) => (b.ebene ? !!warumNichtOben(s, alsStation(b), stationenUeberall(s).filter((o) => o.baute !== b)) : !BAUARTEN[b.art].drin && imWegVon(s, alsStation(b), b));
-export const liegtImWeg = (s, band) => band.zellen.some((c) => imWegVon(s, alsZelle(c)));
+// Kommt mit einer neuen Version etwas dazu, steht in alten Spielständen vielleicht schon etwas an seinem Platz. nur: die Schlüssel der Anlagen, um die es geht
+const imWegVon = (s, a, ausser, nur) => (nur ? alleHindernisse(s).filter((o) => nur.includes(o.schluessel)) : [...alleHindernisse(s), ...FREIHALTEN]).some((o) => (!ausser || o.baute !== ausser) && ueberlappt(a, o, -0.02));
+export const stehtImWeg = (s, b, nur) => (b.ebene ? !nur && !!warumNichtOben(s, alsStation(b), stationenUeberall(s).filter((o) => o.baute !== b)) : !BAUARTEN[b.art].drin && imWegVon(s, alsStation(b), b, nur));
+export const liegtImWeg = (s, band, nur) => band.zellen.some((c) => imWegVon(s, alsZelle(c), null, nur));
 
 // Liegt hier schon ein Förderband?
 const aufBand = (s, a, luecke) => s.baender.some((b) => b.zellen.some((c) => ueberlappt(a, alsZelle(c), luecke)));

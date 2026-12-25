@@ -20,16 +20,18 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
 
-    // Vor dem ersten Pfeiler gibt es weder den Stand noch die Ausbildung
-    await s((form) => { Object.assign(window.__spiel.stand, { geld: 1000, platziert: 1499, warBeimHaendler: true, automatik: true, gekauft: ['transport-1', 'plan-kran', 'platz-1'], naechsteId: 60, bauten: [form] }); }, FORM);
+    // Vor dem 500. Träger gibt es weder den Stand noch die Ausbildung
+    await s((form) => { Object.assign(window.__spiel.stand, { geld: 1000, platziert: 499, warBeimHaendler: true, automatik: true, gekauft: ['transport-1', 'plan-kran', 'platz-1'], naechsteId: 60, bauten: [form] }); }, FORM);
     await seite.waitForTimeout(150);
     assert.deepEqual(await s(() => window.__spiel.stationen().filter((x) => ['arbeiter', 'schule'].includes(x.schluessel)).length), 0);
-    await s(() => { window.__spiel.stand.platziert = 1500; });
+    await s(() => { window.__spiel.stand.platziert = 500; });
     await bis(() => window.__spiel.stationen().some((x) => x.schluessel === 'arbeiter'));
     await steht('ziel', 'Neu: Stell am dritten Stand deinen ersten Arbeiter ein');
 
+    assert.match(await seite.textContent('#meldung'), /500 Träger sitzen!/);
+
     // Hinlaufen und ansprechen
-    await geheZu(17.3, 1.6); await t.blicke('arbeiter');
+    await geheZu(12, 2); await t.blicke('arbeiter');
     await seite.keyboard.down('w'); await bis(() => window.__spiel.hier()?.schluessel === 'arbeiter'); await seite.keyboard.up('w');
     await s(() => { window.__spiel.stand.markt = { rest: 170, leute: [{ beruf: 'ofen', selten: 'premium', name: 'Gaston', bart: true }, { beruf: 'monteur', selten: 'standard', name: 'Henri', bart: true }, { beruf: 'kuehlen', selten: 'super', name: 'Colette', bart: false }] }; });
     await taste('e');
@@ -64,7 +66,7 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(dauer > 3.6 && dauer < 4.2, `${dauer} s`);
 
     // Colette wartet auf der Bank
-    await geheZu(20.4, 0.1); await t.blicke('schule');
+    await geheZu(11.9, -3); await t.blicke('schule');
     await bis(() => /ansehen$/.test(document.getElementById('tun-text').textContent));
     await taste('e');
     await bis(() => window.__spiel.zustand === 'handel');
@@ -106,8 +108,8 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { window.__spiel.stand.arbeiter[1].lernt = 0.3; });
     await bis(() => window.__spiel.stand.arbeiter[1].stufe === 2 && window.__spiel.stand.arbeiter[1].platz === 'baute-1');
 
-    // Ein Monteur an der Sammelstation holt Träger und setzt sie ein
-    await s(() => { const st = window.__spiel.stand; st.bauten.push({ id: 40, art: 'sammel', x: 33, z: -4.2, dreh: 0, traeger: 20 }); st.arbeiter.push({ ...st.arbeiter[0], id: 501, name: 'Henri', beruf: 'monteur', selten: 'standard', platz: null }); st.hand = { art: 'arbeiter', menge: 1, wer: [501] }; });
+    // Ein Monteur am zweiten Pfeiler: Er holt Träger aus der Sammelstation und setzt sie ein. Der Stand und die Ausbildung bleiben, wo sie sind
+    await s(() => { const st = window.__spiel.stand; st.platziert = 1500; st.bauten.push({ id: 40, art: 'sammel', x: 33, z: -4.2, dreh: 0, traeger: 20 }); st.arbeiter.push({ ...st.arbeiter[0], id: 501, name: 'Henri', beruf: 'monteur', selten: 'standard', platz: null }); st.hand = { art: 'arbeiter', menge: 1, wer: [501] }; });
     await geheZu(33, -3.1); await t.blicke('baute-40');
     await steht('tun-text', 'Henri hier einsetzen');
     await taste('e');
@@ -122,7 +124,7 @@ const { starte } = require('./hilfe.cjs');
     await t.oeffne(); await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     assert.deepEqual(await mannschaft(), vorher);
-    await geheZu(20.4, 0.1); await t.blicke('schule');
+    await geheZu(11.9, -3); await t.blicke('schule');
     await bis(() => /ansehen$/.test(document.getElementById('tun-text').textContent));
     await taste('e'); await bis(() => window.__spiel.zustand === 'handel');
     await seite.click('.mann:has-text("Marcel")'); await seite.click('[data-tu="entlassen"]');

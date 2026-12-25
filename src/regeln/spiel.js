@@ -9,7 +9,7 @@ import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js'
 import { haengeSeiten, stufeVon } from '../daten/geruest.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { offeneAnlagen } from './anlagen.js';
-import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
+import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, darfEinstellen, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
 import { EIN_ARM, GIBT, alleVon, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
 import { stationenInReichweite } from './bewegung.js';
@@ -22,13 +22,14 @@ import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
 import { laufeMonteure } from './monteur.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
 import { fertig, setzeEin } from './turmbau.js';
+import { stelleStaende } from './umzug.js';
 import { inhaltVon, laeuftSelbst, neuerOfen, neuesWalzwerk, werke } from './werke.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 18;
+export const FASSUNG = 19;
 
 export function neuesSpiel() {
   return {
@@ -51,6 +52,7 @@ export function neuesSpiel() {
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger' | 'arbeiter' | 'schlauch', menge }
     arbeiter: [], // siehe arbeiter.js
     markt: { rest: 0, leute: [] }, // wer sich gerade anwerben lässt, und wie viele Sekunden bis zu den Nächsten
+    mitArbeitern: false, // stehen ihr Stand und die Ausbildung schon da?
     kenntArbeiter: false, // war man schon einmal beim Werber? Bis dahin zeigt der Hinweis den Weg
     streik: neuerStreik(), // siehe streik.js
     ofen: neuerOfen(), // was im ersten Ofen und auf dem ersten Walzwerk liegt. Weitere sind Bauten, siehe werke.js
@@ -328,6 +330,7 @@ const BRAUCHT_FREIE_HAND = ['erz', 'kohle', 'ofen', 'form', 'walzwerk'];
 // Was ohne einen Handgriff weiterläuft: Öfen, Formen, Walzmotoren
 export function laufenLassen(s, dt) {
   s.spielzeit += dt;
+  if (!s.mitArbeitern && darfEinstellen(s)) stelleStaende(s);
   const k = koennen(s);
   for (const st of werke(s, 'ofen')) {
     const o = inhaltVon(s, st);

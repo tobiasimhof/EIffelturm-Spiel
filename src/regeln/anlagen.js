@@ -4,7 +4,6 @@
 import { STATIONEN, aufgestellt } from '../daten/baustelle.js';
 import { GERUEST } from '../daten/geruest.js';
 import { BAND } from '../daten/werte.js';
-import { pfeilerFertig } from './turmbau.js';
 
 const Z = BAND.zelle;
 const gemerkt = new WeakMap(); // wird viele Male je Bild gebraucht
@@ -19,7 +18,7 @@ export function anlagen(s) {
 }
 export const anlage = (s, id) => anlagen(s)[id];
 // Manche gibt es erst später
-export const gibtEs = (s, st) => !st.ab || pfeilerFertig(s) >= st.ab;
+export const gibtEs = (s, st) => !st.ab || s.platziert >= st.ab;
 export const offeneAnlagen = (s) => Object.values(anlagen(s)).filter((st) => gibtEs(s, st));
 
 export function versetze(s, id, { x, z, dreh }) { s.anlagen = { ...s.anlagen, [id]: { x, z, dreh } }; }

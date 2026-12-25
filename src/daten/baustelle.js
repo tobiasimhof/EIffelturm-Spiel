@@ -18,6 +18,7 @@ export const pfeilerBei = (x, z) => (x < TURM_MITTE.x ? 0 : 1) + (z < TURM_MITTE
 // gesehen, solange nichts gedreht ist: x, z und die Richtung nach außen. wen: für „Such einen Platz für …“
 // bleibt: steht immer auf dem ersten Bauplatz, von dort kommt das Eisen für alle Pfeiler
 // Weitere Öfen und Walzwerke kauft man, die stehen unten bei den BAUARTEN
+export const ARBEITER_AB = 500;
 const AM_ANFANG = {
   erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', bleibt: true, x: -7, z: 1.3, r: 1.05, h: 0.9 },
   kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', bleibt: true, x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
@@ -25,9 +26,9 @@ const AM_ANFANG = {
   walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
   werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  // Arbeiter und ihre Ausbildung. ab: Gibt es erst, wenn so viele Pfeiler stehen
-  arbeiter: { art: 'haendler', haendler: 'arbeiter', name: 'Werber', wen: 'den Stand', ab: 1, x: 17.3, z: -1, b: 2, t: 1.1, h: 1.7 },
-  schule: { art: 'schule', name: 'Ausbildung', wen: 'die Ausbildung', ab: 1, x: 20.9, z: -1.1, b: 3.4, t: 1.4, h: 1.2 },
+  // Arbeiter und ihre Ausbildung. ab: Gibt es erst, wenn so viele Träger am Turm sitzen
+  arbeiter: { art: 'haendler', haendler: 'arbeiter', name: 'Werber', wen: 'den Stand', ab: ARBEITER_AB, x: 12, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  schule: { art: 'schule', name: 'Ausbildung', wen: 'die Ausbildung', ab: ARBEITER_AB, x: 12.4, z: -4.2, b: 3.4, t: 1.4, h: 1.2 },
   // Der Trainingspark. uebt: was man dort trainiert
   hantel: { art: 'geraet', uebt: 'staerke', name: 'Hantel', wen: 'die Hantel', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
   laufband: { art: 'geraet', uebt: 'tempo', name: 'Laufband', wen: 'das Laufband', x: 10.7, z: 5.2, b: 1.1, t: 1.9, h: 1 },
@@ -72,6 +73,9 @@ export const BAUARTEN = {
 export const AM_STEG = ['sammel', 'kran']; // das kann man auch oben außen an einen Steg hängen (aufhaengen.js)
 
 export const ERSTE_FORM = { art: 'form', x: -0.9, z: -1.2, dreh: 0 };
+
+// Hier standen die Arbeiter bis v0.26.0, hinter dem ersten Zaun. Wer damals schon so weit war, behält sie dort
+export const HINTER_DEM_ZAUN = { arbeiter: { x: 17.3, z: -1, dreh: 0 }, schule: { x: 20.9, z: -1.1, dreh: 0 } };
 
 // Hier stand bis v0.15.0 der Seilzug. In alten Spielständen steht dort jetzt eine Sammelstation, und vom Walzwerk führt ein Weg dorthin
 export const VOR_DEM_TURM = { x: 0.5, z: -4.75, dreh: 0 };

@@ -27,7 +27,7 @@ const { starte } = require('./hilfe.cjs');
     for (const art of ['mousePressed', 'mouseReleased']) await stift(art, knopf.x + 20, knopf.y + 20);
     await bis(() => window.__spiel.zustand === 'spiel');
     await s(([leute, f]) => {
-      Object.assign(window.__spiel.stand, { geld: 1000, platziert: 1500, warBeimHaendler: true, kenntArbeiter: true, automatik: true, gekauft: ['transport-1'], naechsteId: 60, bauten: [{ ...f, id: 1, z: -1.2 }, { ...f, id: 2, z: -2.4 }, { ...f, id: 3, z: -3.6 }], arbeiter: leute });
+      Object.assign(window.__spiel.stand, { geld: 1000, platziert: 1500, mitArbeitern: true, warBeimHaendler: true, kenntArbeiter: true, automatik: true, gekauft: ['transport-1'], naechsteId: 60, bauten: [{ ...f, id: 1, z: -1.2 }, { ...f, id: 2, z: -2.4 }, { ...f, id: 3, z: -3.6 }], arbeiter: leute });
       window.__spiel.stand.streik.anteil = 0.9998;
     }, [[leut(50, 'kuehlen', 'baute-1', 'Luc'), leut(51, 'kuehlen', 'baute-2', 'Marie'), leut(52, 'kuehlen', 'baute-3', 'Hugo')], FORM]);
 
@@ -93,7 +93,7 @@ const { starte } = require('./hilfe.cjs');
     await taste('x');
     await bis(() => !window.__spiel.stand.hand);
     const [wer] = await streiken();
-    await geheZu(20.4, 0.1); await t.blicke('schule');
+    await geheZu(11.9, -3); await t.blicke('schule');
     await bis(() => /ansehen$/.test(document.getElementById('tun-text').textContent));
     await taste('e'); await bis(() => window.__spiel.zustand === 'handel');
     await seite.click(`.mann:has-text("${wer}")`);

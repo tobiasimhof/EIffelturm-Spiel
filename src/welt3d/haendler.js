@@ -1,4 +1,4 @@
-// Die Stände auf der Baustelle mit ihren Händlern. Den dritten gibt es erst, wenn der erste Pfeiler steht
+// Die Stände auf der Baustelle mit ihren Händlern. Den dritten gibt es erst, wenn 500 Träger sitzen
 
 import * as THREE from 'three';
 import { kasten, rolle, modell } from './formen.js';

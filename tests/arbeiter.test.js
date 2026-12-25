@@ -12,9 +12,11 @@ import { lagereEin } from '../src/regeln/abgeben.js';
 import { ANFANG } from '../src/daten/werte.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
-import { spiegle } from '../src/daten/baustelle.js';
+import { ARBEITER_AB, GRENZE, HINTER_DEM_ZAUN, spiegle } from '../src/daten/baustelle.js';
+import { lageVon as lageVonWare } from '../src/regeln/ausbau.js';
 import { BERUFE, LEHRE, MARKT, NAMEN, SELTEN } from '../src/daten/arbeiter.js';
-import { WEGGEFALLEN } from '../src/daten/angebot.js';
+import { abstandZu } from '../src/regeln/bewegung.js';
+import { WARE, WEGGEFALLEN } from '../src/daten/angebot.js';
 import { GERUEST } from '../src/daten/geruest.js';
 import { JE_PFEILER, TURMTEILE } from '../src/daten/turm.js';
 
@@ -33,13 +35,17 @@ const station = (s, schluessel) => stationenUeberall(s).find((st) => st.schluess
 const laufen = (s, sek, dt = 1 / 30) => { for (let t = 0; t < sek; t += dt) laufenLassen(s, dt); };
 const druecke = (s, st) => schritt(s, 1 / 60, st, { klick: true });
 
-test('Den dritten Händler und die Ausbildung gibt es erst nach dem ersten Pfeiler', () => {
-  const s = spiel(JE_PFEILER - 1), da = () => ['arbeiter', 'schule'].map((k) => !!station(s, k));
+test('Den dritten Händler und die Ausbildung gibt es, sobald 500 Träger sitzen', () => {
+  const s = spiel(ARBEITER_AB - 1), da = () => ['arbeiter', 'schule'].map((k) => !!station(s, k));
   laufen(s, 1);
   assert.deepEqual([da(), darfEinstellen(s), s.markt.leute.length], [[false, false], false, 0]);
   assert.ok(!alleHindernisse(s).some((o) => o.schluessel === 'schule'), 'und man stößt auch nicht dagegen');
+  assert.equal(lageVonWare(s, WARE['lehre-2']), 'gesperrt');
   setzeEin(s, offeneTeile(s)[0]);
   laufen(s, 0.1);
+  assert.equal(s.ereignisse.filter((e) => e.typ === 'arbeiter-da').length, 1, 'mit einer Meldung');
+  assert.equal(lageVonWare(s, WARE['lehre-2']), 'kaufbar');
+  for (const k of ['arbeiter', 'schule']) { const st = station(s, k); assert.ok(st.x + st.b / 2 < GRENZE.x2 && st.x - st.b / 2 > GRENZE.x1, `${k} steht auf dem ersten Bauplatz`); }
   assert.deepEqual([da(), darfEinstellen(s), s.markt.leute.length], [[true, true], true, MARKT.leute]);
   assert.ok(lohntBesuch(s).includes('arbeiter'));
   assert.equal(naechsterSchritt(s).ziel, 'arbeiter');
@@ -267,11 +273,57 @@ test('Ältere Spielstände: Die Verbesserungen für das Tempo sind weg, das Geld
 test('Ältere Spielstände mit fertigem ersten Pfeiler: Der neue Stand weicht dem aus, was dort schon steht', () => {
   const s = spiel(JE_PFEILER + 20);
   s.anlagen = {};
-  for (const [x, z] of [[17.3, -1], [20.9, -1]]) s.bauten.push({ id: ++id, art: 'form', x, z, dreh: 0, zustand: 'leer', rest: 0 });
+  for (const [x, z] of [[12, -0.6], [12.4, -4.2]]) s.bauten.push({ id: ++id, art: 'form', x, z, dreh: 0, zustand: 'leer', rest: 0 });
   const roh = { ...JSON.parse(packe(s)), fassung: 17 };
-  const t = entpacke(JSON.stringify(roh)), formen = t.bauten.filter((b) => b.art === 'form' && b.x > 15);
+  const t = entpacke(JSON.stringify(roh)), formen = t.bauten.filter((b) => b.art === 'form' && b.x > 11);
   assert.equal(formen.length, 2);
   for (const k of ['arbeiter', 'schule']) { const st = station(t, k); assert.ok(formen.every((f) => Math.abs(f.x - st.x) >= (1.5 + st.b) / 2 - 0.05 || Math.abs(f.z - st.z) >= (0.7 + st.t) / 2 - 0.05), k); }
   assert.equal(alleStationen(t).filter((st) => ['arbeiter', 'schule'].includes(st.schluessel)).length, 2);
   assert.deepEqual(besetzung(t).map((b) => b.beruf), Object.keys(BERUFE));
+});
+
+test('Steht auf dem Platz der neuen Stände schon etwas, rücken sie weiter, und nichts wird weggeräumt', () => {
+  const s = spiel(ARBEITER_AB - 1);
+  s.baender = [{ id: ++id, zellen: Array.from({ length: 8 }, (_, i) => [10 + i / 2, -3]), ware: [] }];
+  stelle(s, 'sammel', { x: 12, z: -0.6 }); stelle(s, 'form', { x: 12.4, z: -4.4 });
+  const vorher = JSON.stringify([s.bauten.map((b) => [b.art, b.x, b.z]), s.baender, s.geld]);
+  s.platziert = ARBEITER_AB;
+  laufen(s, 0.1);
+  assert.equal(JSON.stringify([s.bauten.map((b) => [b.art, b.x, b.z]), s.baender, s.geld]), vorher);
+  const orte = ['arbeiter', 'schule'].map((k) => station(s, k));
+  for (const st of orte) assert.ok(Math.hypot(st.x - 12, st.z + 2) < 6, `${st.schluessel} steht in der Nähe (${st.x}, ${st.z})`);
+  // Steht man selbst gerade dort, rückt man zur Seite
+  for (const [x, z] of [[12, -0.6], [12.4, -4.2]]) {
+    const u = spiel(ARBEITER_AB); Object.assign(u.figur, { x, y: 0, z }); laufen(u, 0.1);
+    assert.ok(alleHindernisse(u).every((o) => abstandZu(o, u.figur.x, u.figur.z).d > 0.2), `niemand steckt fest (${x}, ${z})`);
+  }
+  const t = entpacke(packe(s));
+  assert.deepEqual(['arbeiter', 'schule'].map((k) => [station(t, k).x, station(t, k).z]), orte.map((st) => [st.x, st.z]), 'und nach dem Laden immer noch');
+  laufen(t, 0.1);
+  assert.ok(!t.ereignisse.some((e) => e.typ === 'arbeiter-da'), 'die Meldung kommt nur einmal');
+});
+
+test('Alte Spielstände: Wer Arbeiter schon hatte, behält ihre Stände hinter dem Zaun. Die anderen bekommen sie beim Laden', () => {
+  const ort = (s, k) => { const { x, z } = station(s, k); return [x, z]; }, alt = (s) => { const roh = { ...JSON.parse(packe(s)), fassung: 18 }; delete roh.mitArbeitern; return JSON.stringify(roh); };
+  // Der erste Pfeiler steht: Alles bleibt, auch was man selbst verschoben hat
+  const s = entpacke(alt(spiel(JE_PFEILER + 100)));
+  assert.deepEqual([ort(s, 'arbeiter'), ort(s, 'schule')], [[HINTER_DEM_ZAUN.arbeiter.x, HINTER_DEM_ZAUN.arbeiter.z], [HINTER_DEM_ZAUN.schule.x, HINTER_DEM_ZAUN.schule.z]]);
+  laufen(s, 0.1);
+  assert.ok(!s.ereignisse.some((e) => e.typ === 'arbeiter-da'));
+  assert.deepEqual(ort(entpacke(packe(s)), 'schule'), [HINTER_DEM_ZAUN.schule.x, HINTER_DEM_ZAUN.schule.z], 'auch beim nächsten Laden');
+  const mitte = entpacke(alt(spiel(2 * JE_PFEILER, { anlagen: { arbeiter: { x: 18, z: -20, dreh: 1 } } })));
+  assert.deepEqual([ort(mitte, 'arbeiter'), ort(mitte, 'schule')], [[18, -20], [HINTER_DEM_ZAUN.schule.x, HINTER_DEM_ZAUN.schule.z]]);
+  // Mitten im ersten Pfeiler: Sie kommen sofort, mit der Meldung
+  const halb = entpacke(alt(spiel(900)));
+  assert.ok(ort(halb, 'arbeiter')[0] < GRENZE.x2 && !halb.mitArbeitern);
+  laufen(halb, 0.1);
+  assert.ok(halb.mitArbeitern && halb.ereignisse.some((e) => e.typ === 'arbeiter-da'));
+  // Noch davor: Dort darf man einen Händler hinstellen, und er bleibt beim Laden stehen
+  const frueh = spiel(200, { anlagen: { upgrades: { x: 12, z: -0.6, dreh: 0 } } });
+  const wieder = entpacke(packe(frueh));
+  assert.deepEqual(wieder.anlagen, frueh.anlagen);
+  wieder.platziert = ARBEITER_AB;
+  laufen(wieder, 0.1);
+  assert.deepEqual(wieder.anlagen.upgrades, { x: 12, z: -0.6, dreh: 0 });
+  assert.ok(Math.abs(ort(wieder, 'arbeiter')[0] - 12) >= 2 || Math.abs(ort(wieder, 'arbeiter')[1] + 0.6) >= 1.1);
 });
