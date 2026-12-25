@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 25.12.2026 – zu v0.24.0, Antworten für den nächsten Schritt
+
+- Neue Öfen nur auf dem ersten Bauplatz, Walzwerke überall: passt.
+- Bis zu vier Öfen und vier Walzwerke, jedes teurer als das davor: passt.
+- Alles festhalten, auch den Plan für v0.25.0. Es geht in einem neuen Chat weiter.
+
+**Daraus wurde:** Entscheidungen Nr. 190 und 191, Plan oben in `VERSIONEN.md`. Zu v0.24.0 selbst gibt es noch keine Rückmeldung.
+
 ## 25.12.2026 – zu v0.21.0 bis v0.23.0, erster Eindruck
 
 - **Bänder lassen sich nicht teilen:** Tobias will mit einer Fabrik beide Pfeiler beliefern, später alle vier. Ein neues Band verbindet sich aber nicht mit der Seite eines anderen. Auch ein Greifarm mit zwei Bändern geht nicht: Am zweiten steht „Hier fehlt ein Greifarm“, obwohl dort einer steht.

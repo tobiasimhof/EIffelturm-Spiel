@@ -11,5 +11,6 @@ Automatische Prüfungen, die Claude vor jeder neuen Version laufen lässt.
 - Einzeln geht es schneller: `node tests/browser/band.cjs`, ebenso `durchlauf.cjs anfang`, `durchlauf.cjs ende`, `steuerung.cjs`, `stift.cjs`, `handel.cjs`, `park.cjs`, `abgeben.cjs`, `arbeiter.cjs`, `streik.cjs` und `abzweig.cjs`. Für Bilder die Namen dazuschreiben: `node tests/browser/bilder.cjs band werkzeuge`.
 - Höchstens drei Browser gleichzeitig, und die ganze Reihe allein laufen lassen. Ohne Grafikkarte wird es sonst zu langsam, und Tests brechen nach 15 Sekunden Warten ab.
 - Das Fangen der Maus ist in den Tests nachgebaut (`hilfe.cjs`). Mit echt gefangener Maus schafft der ferngesteuerte Browser nur 2 Bilder je Sekunde. Das echte Fangen prüft `steuerung.cjs` einmal extra.
+- Die Figur schaut aus nur 0,84 Höhe. Auf Dinge mit Höhe deshalb genau dort zielen, wo man sie sieht, beim Förderband zum Beispiel auf `[x, 0.13, z]` statt auf den Boden.
 - Scheitert ein Lauf, liegt ein Bild davon in `test-output/`. Erst ansehen: Oft hat das Spiel recht und nicht der Test.
 - Neue Preise vorher mit dem Bot messen: Automatisieren nach 40 bis 55 Minuten, höchstens 5 Minuten zwischen zwei Käufen.

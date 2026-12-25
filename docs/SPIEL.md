@@ -275,10 +275,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant für v0.25.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177 und 189). Der genaue Plan kommt noch.
+**Geplant ab v0.25.0, noch nicht im Spiel.** Mit Tobias geklärt (Entscheidungen Nr. 167 bis 177 und 189 bis 191). Der ausgearbeitete Plan mit offenen Fragen steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
 1. Ist auch der zweite Pfeiler fertig, kommen die letzten beiden Pfeiler zusammen und die ganze Fläche dazwischen. **Monteure** bauen an den Pfeilern weiter, an denen man selbst gerade nicht ist.
-2. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**. Darum gibt es je Walzwerk nur einen Greifarm.
+2. **Mehr Produktion (Ziel von Tobias, Entscheidung Nr. 189):** Jetzt baut man an mehreren Pfeilern gleichzeitig, und was eine Fabrik schafft, reicht nicht mehr für alle. Den Grundausstoß erhöht man mit **weiteren Öfen und Walzwerken**, bis zu vier von jedem und jedes teurer als das davor. Öfen stehen nur auf dem ersten Bauplatz, Walzwerke überall. Darum gibt es je Walzwerk nur einen Greifarm.
 3. Nach 6.000 Trägern geht es an allen vier Pfeilern weiter nach oben, bis sie zusammenlaufen. Idee von Tobias dazu: ein **Aufzug in der Mitte**.
 
 ## Balance
