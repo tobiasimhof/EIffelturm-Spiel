@@ -23,7 +23,7 @@ import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { GERUEST, ebeneNr, haengeSeiten } from './daten/geruest.js';
 import { JE_PFEILER, PFEILERNAME } from './daten/turm.js';
-import { FIGUR } from './daten/werte.js';
+import { FIGUR, GELD } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
 import { baueKamera } from './steuerung/kamera.js';
@@ -47,7 +47,7 @@ const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
-  // Ein Träger sitzt: Dort steigt „+1“ auf, bei einem polierten „+2“. Je weiter weg, desto leiser. von: wo der Monteur steht, der ihn eingesetzt hat
+  // Ein Träger sitzt: Dort steigt „+1“ auf, bei einem polierten „+2“, bei einem Glanzstück „+30“. Je weiter weg, desto leiser. von: wo der Monteur steht, der ihn eingesetzt hat
   gelandet(p, von, geld = 1) {
     const weit = Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z);
     klang.spiele('hammer', { leiser: (von ? 0.5 : 1) / (1 + weit / (von ? 3 : 8)) });
@@ -436,6 +436,10 @@ function meldeEreignisse() {
     if (x.typ === 'training-neu') { klang.spiele('glocke'); anzeige.melde('Im Trainingspark geht es weiter', [`Stärke bis ${hoechstens('staerke')}, Tempo und Sprungkraft bis ${hoechstens('tempo')}.`, 'An der Hantel bringt eine lange Serie jetzt bis zu 12 XP je Treffer. Dafür wird der Zeiger immer schneller.'], 'gold'); }
     if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde('Neu: die Poliermaschine', ['Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.', 'Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.'], 'gold'); }
     if (x.typ === 'blank-neu') { klang.spiele('glocke'); anzeige.melde('Polierte Träger siehst du jetzt am Turm', ['Alles, was du oder deine Monteure ab jetzt poliert einsetzen, bleibt dort blanker Stahl.', 'Was schon sitzt, bleibt braun.'], 'gold'); }
+    if (x.typ === 'glueck-neu') { klang.spiele('glocke'); anzeige.melde('Neu: Glück', [`Mit etwas Glück wird ein Träger beim Polieren zum Glanzstück. Er ist golden und bringt beim Einsetzen ${GELD.glanz} Geld.`, 'Glück gibt es beim Händler für Upgrades auf einer eigenen Seite.'], 'gold'); }
+    // Zwei helle Glöckchen, weiter weg leiser, aber auch oben am Turm noch zu hören
+    if (x.typ === 'glanzstueck' && x.funkelt) { const leiser = Math.max(0.22, 0.8 / (1 + entfernt(x.werk) / 8)); klang.spiele('glocke', { hoehe: 2.1, leiser }); setTimeout(() => klang.spiele('glocke', { hoehe: 2.8, leiser: leiser * 0.8 }), 110); }
+    if (x.typ === 'glanzstueck' && x.erstes) { anzeige.melde('Dein erstes Glanzstück!', [[`+${GELD.glanz}`, 'Geld, sobald es am Turm sitzt.'], 'Es kommt golden aus dem Walzwerk. Genommen und eingesetzt werden Glanzstücke immer zuerst.'], 'gold'); speichereStand(s); }
     if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
     meldeAufzug(x);
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
@@ -443,7 +447,7 @@ function meldeEreignisse() {
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
     if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
-    if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
+    if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8, hoehe: x.guete === 2 ? 1.35 : 1 }); speichereStand(s); }
     if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], `Dafür kommen Arbeiter, sobald ${ARBEITER_AB} Träger am Turm sitzen. Sie machen jede Maschine schneller.`], 'gold'); speichereStand(s); }
     meldeArbeiter(x);
     meldeStreik(x);

@@ -39,8 +39,8 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 // So viele Stück darf man zurzeit haben. Bei manchen steigt es mit jedem Pfeiler, der steht, und zuletzt mit der ersten Etage (mitPfeiler)
 export const grenzeVon = (s, w) => (w.jeWerk ? Math.min(w.hoechstens, anzahl(s, w.jeWerk) + 1) : !s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s) + (etageFertig(s) ? 1 : 0)] || w.hoechstens;
 
-// Automatisieren darf man noch nicht, es steht noch kein Pfeiler oder die Etage noch nicht, oder es gibt noch keine Arbeiter
-export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.etage && !etageFertig(s)) || (w.arbeiter && s.platziert < ARBEITER_AB) || false;
+// Automatisieren darf man noch nicht, es steht noch kein Pfeiler oder die Etage noch nicht, oder es gibt noch keine Arbeiter oder keine Poliermaschine
+export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.etage && !etageFertig(s)) || (w.arbeiter && s.platziert < ARBEITER_AB) || (w.polieren && !s.polierer) || false;
 // Am Boden steht noch etwas an seinem Platz
 export const ohnePlatz = (s, w) => !!w.platz && !aufzugPlatzFrei(s);
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar

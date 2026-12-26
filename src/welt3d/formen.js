@@ -50,17 +50,18 @@ const WERTE = { roughness: 0.85, metalness: 0 }, WERTE_EISEN = { roughness: 0.5,
 export const stoff = materialStoff(WERTE), stoffEisen = materialStoff(WERTE_EISEN);
 // Dieselben noch einmal für die Hände, die in einer eigenen Szene liegen
 export const stoffHand = materialStoff(WERTE, { amBoden: false }), stoffHandEisen = materialStoff(WERTE_EISEN, { amBoden: false });
-// Polierte Träger: Das Rotbraun wird zu hellem Stahl. BLANK färbt auch einzelne Träger in einem Stapel (zeigeBlank)
-export const BLANK = new THREE.Color(1.9, 4.7, 7.8);
-export const stoffBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }), stoffHandBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }, { amBoden: false });
-const WEISS = new THREE.Color(1, 1, 1);
-export const GUETE = [WEISS, BLANK]; // die Farben am Turm (sorten.js)
-// ist(i): Ist der i-te in diesem Stapel poliert?
-export function zeigeBlank(netz, ist) {
+// Die Farben der drei Güten (sorten.js): Aus dem Rotbraun wird mit BLANK heller Stahl und mit GOLD ein Glanzstück.
+// GUETE färbt einzelne Träger in einem Stapel und am Turm, die Stoffe darunter sind für Träger, die einzeln gezeichnet werden
+const WEISS = new THREE.Color(1, 1, 1), BLANK = new THREE.Color(1.9, 4.7, 7.8), GOLD = new THREE.Color(3.4, 5.9, 1.4);
+export const GUETE = [WEISS, BLANK, GOLD];
+const jeGuete = (mehr) => [materialStoff({ ...WERTE_EISEN, color: BLANK }, mehr), materialStoff({ ...WERTE_EISEN, color: GOLD }, { ...mehr, gold: true })];
+export const STOFF_GUETE = [stoffEisen, ...jeGuete()], STOFF_HAND_GUETE = [stoffHandEisen, ...jeGuete({ amBoden: false })];
+// guete(i): die Güte des i-ten in diesem Stapel
+export function zeigeGuete(netz, guete) {
   let einer = !!netz.instanceColor;
-  for (let i = 0; i < netz.count && !einer; i++) einer = ist(i);
-  if (!einer) return; // solange es keine gibt, kostet es nichts
-  for (let i = 0; i < netz.count; i++) netz.setColorAt(i, ist(i) ? BLANK : WEISS);
+  for (let i = 0; i < netz.count && !einer; i++) einer = guete(i) > 0;
+  if (!einer) return; // solange alle normal sind, kostet es nichts
+  for (let i = 0; i < netz.count; i++) netz.setColorAt(i, GUETE[guete(i)]);
   netz.instanceColor.needsUpdate = true;
 }
 export const stoffTurm = materialStoff(WERTE_EISEN, { inWelt: true });

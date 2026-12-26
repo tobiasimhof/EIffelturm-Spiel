@@ -36,7 +36,7 @@ class Schwarm {
   }
 }
 
-const FUNKEN = '#ffb640';
+const FUNKEN = '#ffb640', STERN = '#ffd65a';
 export function baueEffekte() {
   const gruppe = new THREE.Group();
   const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: FUNKEN }), 110);
@@ -54,14 +54,21 @@ export function baueEffekte() {
   // Wasser aus dem Schlauch
   const wasser = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cdeefb', emissive: '#5fa9c9', emissiveIntensity: 0.35, roughness: 0.2, transparent: true, opacity: 0.82 }), 240);
   gruppe.add(wasser.netz);
+  // Goldene Sterne, wenn ein Glanzstück entsteht
+  const sterne = new Schwarm(new THREE.OctahedronGeometry(1).scale(0.45, 1, 0.45), new THREE.MeshBasicMaterial({ color: STERN }), 60);
+  gruppe.add(sterne.netz);
   const ab = new THREE.Vector3(), v = new THREE.Vector3(), r = () => Math.random() - 0.5;
   const rauchZeit = {}; // je Schornstein
   return {
     gruppe,
     // Mit dem Leuchten strahlen auch die Funken
-    hell(an) { funken.netz.material.color.set(FUNKEN).multiplyScalar(an ? 2.6 : 1); },
+    hell(an) { funken.netz.material.color.set(FUNKEN).multiplyScalar(an ? 2.6 : 1); sterne.netz.material.color.set(STERN).multiplyScalar(an ? 2 : 1); },
     funkenBei(p, anzahl = 8, kraft = 1) {
       for (let i = 0; i < anzahl; i++) funken.neu(p, v.set(r() * 2.6 * kraft, 0.8 + Math.random() * 1.8 * kraft, r() * 2.6 * kraft), 0.35 + Math.random() * 0.4, 0.035 + Math.random() * 0.025, 6);
+    },
+    // Sie steigen langsam auf und verglühen
+    funkelnBei(p, anzahl = 22) {
+      for (let i = 0; i < anzahl; i++) sterne.neu(ab.set(p.x + r() * 0.9, p.y + r() * 0.25, p.z + r() * 0.5), v.set(r() * 0.5, 0.35 + Math.random() * 0.75, r() * 0.5), 0.7 + Math.random() * 0.9, 0.03 + Math.random() * 0.035, 0);
     },
     // Brocken fliegen vom Haufen zur Figur hin. richtung: [x, z] vom Haufen weg
     brockenBei(p, richtung, farben, anzahl, gross) {
@@ -107,6 +114,6 @@ export function baueEffekte() {
     schnipselBei(p, anzahl) {
       for (let i = 0; i < anzahl; i++) schnipsel.neu(p, v.set(r() * 3.2, 1.2 + Math.random() * 2.2, r() * 3.2), 2.6 + Math.random() * 1.4, 0.075 + Math.random() * 0.04, 1.9);
     },
-    zeige(dt) { funken.zeige(dt); wasser.zeige(dt); rauch.zeige(dt); steine.zeige(dt); schnipsel.zeige(dt); },
+    zeige(dt) { funken.zeige(dt); sterne.zeige(dt); wasser.zeige(dt); rauch.zeige(dt); steine.zeige(dt); schnipsel.zeige(dt); },
   };
 }

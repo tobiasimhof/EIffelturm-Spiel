@@ -171,9 +171,30 @@ export function stelleFein(an) {
   }
 }
 
-const VERTEX = [['#include <common>', '#include <common>\nattribute vec4 ort; attribute vec3 halb; varying vec4 vOrt; varying vec3 vHalb, vWelt;'],
+// Glanzstücke spiegeln Himmel, Boden und Sonne, golden getönt. Das wird gerechnet, ein Bild der Umgebung braucht es nicht.
+// Ein ganzes Teil bekommt dafür { gold: true }. In einem Stapel gilt: Wessen Farbe so viel Grün hat, der ist ein Glanzstück (formen.js, GOLD)
+export const GOLD_AB = 5.6;
+const SPIEGELT = `
+if (vGold > .5) {
+  vec3 r = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+  // Der Himmel ist hier grau: Blau mal Gold ergäbe Oliv
+  vec3 h = mix(vec3(1.02, .98, .9), r.y > 0. ? vec3(.5, .47, .44) : vec3(.4, .27, .17), r.y > 0. ? pow(r.y, .55) : min(1., -r.y * 2.2));
+  float licht = pow(max(dot(r, vec3(-.415, .805, .424)), 0.), 24.); // die Sonne (welt.js)
+  const vec3 gold = vec3(1.2, .74, .17);
+  outgoingLight = mix(outgoingLight, h * gold, .8) + licht * vec3(2.6, 1.8, .7);
+}`;
+
+const VERTEX = [['#include <common>', '#include <common>\nattribute vec4 ort; attribute vec3 halb; varying vec4 vOrt; varying vec3 vHalb, vWelt; varying float vGold;'],
   ['#include <project_vertex>', `#include <project_vertex>
   vOrt = ort; vHalb = halb;
+  // Muss hier geschehen: Die Farbe im Stapel kennt nur dieser Teil der Rechnung, nicht der für die Bildpunkte
+  #if defined(GOLD)
+    vGold = 1.;
+  #elif defined(USE_INSTANCING_COLOR)
+    vGold = step(${GOLD_AB.toFixed(1)}, instanceColor.g);
+  #else
+    vGold = 0.;
+  #endif
   vec4 inWelt = vec4(transformed, 1.);
   #ifdef USE_INSTANCING
     inWelt = instanceMatrix * inWelt;
@@ -182,18 +203,20 @@ const VERTEX = [['#include <common>', '#include <common>\nattribute vec4 ort; at
 const ersetze = (text, paare) => paare.reduce((t, [a, b]) => t.replace(a, b), text);
 
 // Für alles, was mit verschmelze() gebaut ist. amBoden: nach unten hin dunkler (nicht für die Hände).
-// inWelt: Das Muster liegt fest in der Welt statt am Teil (nur für den Turm)
-export function materialStoff(werte, { amBoden = true, inWelt = false } = {}) {
+// inWelt: Das Muster liegt fest in der Welt statt am Teil (nur für den Turm). gold: ein Glanzstück
+export function materialStoff(werte, { amBoden = true, inWelt = false, gold = false } = {}) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, ...werte });
   if (amBoden) mat.defines.AM_BODEN = '';
   if (inWelt) mat.defines.IN_WELT = '';
+  if (gold) mat.defines.GOLD = '';
   mat.onBeforeCompile = (s) => {
     s.vertexShader = ersetze(s.vertexShader, VERTEX);
     s.fragmentShader = ersetze(s.fragmentShader, [
-      ['#include <common>', `#include <common>\nvarying vec4 vOrt; varying vec3 vHalb, vWelt; float hoch = 0., rauh = 0.;${RAUSCH}${KIPPE}`],
+      ['#include <common>', `#include <common>\nvarying vec4 vOrt; varying vec3 vHalb, vWelt; varying float vGold; float hoch = 0., rauh = 0.;${RAUSCH}${KIPPE}`],
       ['#include <color_fragment>', `#include <color_fragment>\n${MUSTER}`],
       ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + rauh, .22, 1.);'],
       ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifdef FEIN\nnormal = kippe(-vViewPosition, normal, hoch);\n#endif'],
+      ['#include <opaque_fragment>', `${SPIEGELT}\n#include <opaque_fragment>`],
     ]);
   };
   return merke(mat);

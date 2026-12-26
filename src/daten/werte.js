@@ -33,6 +33,7 @@ export const ANFANG = {
   lehre: 1, // so viele Arbeiter lernen gleichzeitig
   anzeige: 0, // die wievielte Zeitungsanzeige läuft: Dann melden sich mehr seltene Leute (SELTEN.chance in arbeiter.js)
   akkord: 0, // so viele Träger setzt man je Sekunde ein, solange man die Taste hält. 0: jeder braucht einen Klick
+  glueck: 0, // so oft wird ein Träger beim Polieren zum Glanzstück (0 bis 1)
   ruhe: 5, // Minuten, die bis zum nächsten Streik mindestens vergehen (streik.js)
 };
 
@@ -114,9 +115,13 @@ export const KRAN = {
 export const GELD = {
   jeTraeger: 1, // immer gleich, egal wie hoch
   poliert: 2, // wenn er poliert ist (Poliermaschine am Walzwerk)
+  glanz: 30, // ein Glanzstück
   // Prämie für jeden fertigen Bauabschnitt (turm.js, ABSCHNITTE), auf einen Schlag
   praemien: [28, 34, 44, 115, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 120, 125, 125, 125, 130, 130, 130, 130, 150, 250, /* die erste Etage */ 90, 95, 95, 100, 120, /* bis zur zweiten */ 100, 100, 105, 105, 110, 110, 115, 115, 120, 120, 125, 125, 130, 130, 140, 250],
 };
+
+// Bis zu diesem Glück funkelt und klingelt es, wenn ein Glanzstück entsteht. Danach käme es zu oft
+export const FUNKELT_BIS = 0.05;
 
 export const FIGUR = {
   tempo: 3.4, // Einheiten je Sekunde (die Figur ist etwa 0,8 Einheiten groß). Auf dem Laufband wird es mehr

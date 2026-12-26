@@ -1,7 +1,7 @@
 // Alles, was es bei den Händlern gibt.
 //
 // braucht: was man vorher haben muss. wirkt: welche Werte aus werte.js (ANFANG) sich ändern.
-// spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt.
+// spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt. polieren: erst, wenn an einem Walzwerk eine Poliermaschine sitzt.
 // ab: erst, wenn so viele Pfeiler stehen. etage: erst, wenn die erste Etage ganz steht. platz: braucht am Boden freien Platz in der Mitte (aufzug.js).
 // bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
 // zaehlt: Man stellt es nicht hin, es zählt nur mit (Name im Spielstand). jeWerk: höchstens so viele, wie man davon hat.
@@ -23,6 +23,7 @@ export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', maschinen: 'Maschinen', transport: 'Transport' } },
   turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran', einsetzen: 'Einsetzen', aufzug: 'Aufzug' } },
+  glueck: { name: 'Glück', spalten: { glueck: 'Kleines Glück', mehrglueck: 'Großes Glück' } },
   leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung', anzeige: 'Zeitung' } },
 };
 
@@ -44,6 +45,7 @@ export const WERTE = {
   akkord: ['Träger je Sekunde beim Halten', ''],
   rad: ['Träger je Minute im Aufzug', ''],
   lehre: ['Lehrplätze', ''],
+  glueck: ['Glanzstücke unter 100 Trägern', '', (n) => Math.round(n * 100)],
   ruhe: ['Ruhe bis zum nächsten Streik, mindestens', 'min'],
   anzeige: ['Mythische unter 100 Leuten', '', (n) => SELTEN.mythisch.chance[n]],
 };
@@ -142,6 +144,19 @@ export const ANGEBOT = [
     text: 'Das Wasserrad im Aufzug dreht sich doppelt so schnell und hebt 60 Träger in der Minute.', tipp: 'Lohnt sich, wenn unten am Wasserrad Träger warten.', neu: 'Das Wasserrad hebt 60 Träger in der Minute' },
   { id: 'rad-3', bei: 'upgrades', spalte: 'aufzug', name: 'Stahlkette', preis: 1000, etage: true, spaeter: true, braucht: ['rad-2'], wirkt: { rad: 120 }, hilft: ['tragen'],
     text: 'Eine Kette aus bestem Stahl. Damit läuft das Wasserrad noch einmal doppelt so schnell: 120 Träger in der Minute, so viel wie vier Öfen schaffen.', tipp: 'Mit mehreren Bändern an derselben Sammelstation kommt oben auch alles weiter.', neu: 'Das Wasserrad hebt 120 Träger in der Minute' },
+  // Glück: So oft wird ein Träger beim Polieren zum Glanzstück
+  { id: 'glueck-1', bei: 'upgrades', spalte: 'glueck', name: 'Kleeblatt', preis: 1000, polieren: true, spaeter: true, wirkt: { glueck: 0.01 }, hilft: ['walzen'],
+    text: 'Ein vierblättriges Kleeblatt, festgeklemmt an der Poliermaschine. Einer von hundert Trägern wird jetzt beim Polieren zum Glanzstück: Er ist golden und bringt beim Einsetzen 30 Geld.', tipp: 'Kommt eins aus dem Walzwerk, funkelt und klingelt es. Auch am Turm bleibt es golden.', neu: 'Einer von 100 Trägern wird golden und bringt 30 Geld' },
+  { id: 'glueck-2', bei: 'upgrades', spalte: 'glueck', name: 'Hufeisen', preis: 2000, polieren: true, spaeter: true, braucht: ['glueck-1'], wirkt: { glueck: 0.05 }, hilft: ['walzen'],
+    text: 'Eisen, das schon Glück gebracht hat, färbt ab. Fünf von hundert Trägern werden zum Glanzstück.', neu: '5 von 100 Trägern werden zum Glanzstück' },
+  { id: 'glueck-3', bei: 'upgrades', spalte: 'glueck', name: 'Glücksmünze', preis: 3000, polieren: true, spaeter: true, braucht: ['glueck-2'], wirkt: { glueck: 0.15 }, hilft: ['walzen'],
+    text: 'In die Seine geworfen, wieder herausgeholt, wirkt dreimal so gut. 15 von hundert Trägern werden zum Glanzstück.', tipp: 'Ab hier sind es so viele, dass es nicht mehr jedes Mal funkelt und klingelt.', neu: '15 von 100 Trägern werden zum Glanzstück' },
+  { id: 'glueck-4', bei: 'upgrades', spalte: 'mehrglueck', name: 'Marienkäfer', preis: 5000, polieren: true, spaeter: true, braucht: ['glueck-3'], wirkt: { glueck: 0.35 }, hilft: ['walzen'],
+    text: 'Er sitzt auf der Bürste und will nicht mehr weg. 35 von hundert Trägern werden zum Glanzstück.', neu: '35 von 100 Trägern werden zum Glanzstück' },
+  { id: 'glueck-5', bei: 'upgrades', spalte: 'mehrglueck', name: 'Schornsteinfeger', preis: 8000, polieren: true, spaeter: true, braucht: ['glueck-4'], wirkt: { glueck: 0.65 }, hilft: ['walzen'],
+    text: 'Er kommt jeden Morgen vorbei, und alle dürfen einmal an seinen Knopf fassen. 65 von hundert Trägern werden zum Glanzstück.', neu: '65 von 100 Trägern werden zum Glanzstück' },
+  { id: 'glueck-6', bei: 'upgrades', spalte: 'mehrglueck', name: 'Goldenes Händchen', preis: 11000, polieren: true, spaeter: true, braucht: ['glueck-5'], wirkt: { glueck: 1 }, hilft: ['walzen'],
+    text: 'Das ist kein Glück mehr, das ist Können. Jeder polierte Träger wird zum Glanzstück.', neu: 'Jeder polierte Träger ist jetzt ein Glanzstück' },
   { id: 'lehre-2', bei: 'upgrades', spalte: 'lehre', name: 'Zweiter Lehrplatz', preis: 250, arbeiter: true, wirkt: { lehre: 2 }, hilft: [],
     text: 'Ein zweiter Amboss in der Ausbildung. So lernen zwei Arbeiter gleichzeitig.', neu: 'Zwei Arbeiter lernen gleichzeitig' },
   { id: 'lehre-3', bei: 'upgrades', spalte: 'lehre', name: 'Dritter Lehrplatz', preis: 450, arbeiter: true, braucht: ['lehre-2'], wirkt: { lehre: 3 }, hilft: [],

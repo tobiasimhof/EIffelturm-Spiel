@@ -15,7 +15,7 @@ import { bauplatz } from './turmbau.js';
 import { bodenHier, obenPruefer, rueckeMit, stelleAufBuehne, warumNichtAufBuehne } from './oben.js';
 import { radStationen } from './rad.js';
 import { aufZelle, bodenVon } from './raster.js';
-import { legeZu, nimmVon } from './sorten.js';
+import { legeEinen, nimmEinen } from './sorten.js';
 import { NEUES_WERK } from './werke.js';
 
 const LUECKE = 0.1;
@@ -228,10 +228,10 @@ export function beginneBau(s) {
 
 // Was ein Greifarm gerade hält oder auf einem Band liegt, geht beim Umbauen nicht verloren. Es liegt danach im ersten Ofen oder Walzwerk,
 // oben im Turm am Wasserrad
-export function rette(s, art, boden = null, poliert = false) {
-  if (boden) { legeZu(s.aufzug[boden === 'buehne' ? 'oben' : 'unten'], 1, poliert); return; }
+export function rette(s, art, boden = null, guete = 0) {
+  if (boden) { legeEinen(s.aufzug[boden === 'buehne' ? 'oben' : 'unten'], guete); return; }
   if (art === 'block') s.walzwerk.bloecke++;
-  else if (art === 'traeger') legeZu(s.walzwerk, 1, poliert);
+  else if (art === 'traeger') legeEinen(s.walzwerk, guete);
   else if (art === 'eisen') s.ofen.fluessig++;
   else if (art) s.ofen[art]++;
 }
@@ -247,7 +247,7 @@ export function leereWerk(s, baute) {
 
 export function leereGreifer(s, baute) {
   if (!baute.hand) return;
-  for (let i = baute.menge ??= 1; i > 0; i--) rette(s, baute.hand, null, nimmVon(baute, 1, 'menge') > 0);
+  for (let i = baute.menge ??= 1; i > 0; i--) rette(s, baute.hand, null, nimmEinen(baute, 'menge'));
   Object.assign(baute, { hand: null, menge: 0, rest: 0 });
 }
 

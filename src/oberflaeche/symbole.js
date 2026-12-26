@@ -40,7 +40,19 @@ const zeitung = (was) => o('M9 5h33v36H9z', '#d8cbb3') + o('M5 8h33v36H5z', '#ff
 const spalte = (x, y, zeilen) => l(Array.from({ length: zeilen }, (_, i) => `M${x} ${y + i * 4}h9`).join(''), '#b9ab90', 2);
 const turm = o('M21.500 20h2l1 9 5 12h-5l-2-5-2 5h-5l5-12z', '#b5532f');
 
+// Glück: ein Bild und darunter, wie viele von hundert
+const vonHundert = (n) => o('M19 31h29v16H19z', '#fff6e0') + `<text x="33.5" y="43.5" text-anchor="middle" font-size="${n > 99 ? 10.5 : 12.5}" font-weight="700" fill="${E2}">${n} %</text>`;
+const GRUEN = '#4f8a4a', GOLD = '#e8b23a';
+const blatt = (w) => `<path transform="rotate(${w} 22 20)" d="M22 20C13 15 13 5 18 5c3 0 4 3 4 3s1-3 4-3c5 0 5 10-4 15z" fill="${GRUEN}"/>` + `<path transform="rotate(${w} 22 20)" d="M22 18V10" stroke="#7fb56f" stroke-width="1.6" stroke-linecap="round"/>`;
+const stern = (x, y, g) => o(`M${x} ${y - g}l${g * 0.28} ${g * 0.72} ${g * 0.72} ${g * 0.28}-${g * 0.72} ${g * 0.28}-${g * 0.28} ${g * 0.72}-${g * 0.28}-${g * 0.72}-${g * 0.72}-${g * 0.28} ${g * 0.72}-${g * 0.28}z`, '#ffe49a');
+
 const SYMBOLE = {
+  'glueck-1': l('M22 20c1 9-2 15-8 20', GRUEN, 3) + [45, 135, 225, 315].map(blatt).join('') + vonHundert(1),
+  'glueck-2': l('M13 38C5 26 7 6 23 6s18 20 10 32', E, 8) + l('M13 38C5 26 7 6 23 6s18 20 10 32', '#8f8da0', 2) + [[10.5, 27], [10, 18], [15, 10], [31, 10], [36, 18], [35.5, 27]].map(([x, y]) => k(x, y, 1.6, E2)).join('') + vonHundert(5),
+  'glueck-3': k(22, 21, 17, '#b8842a') + k(22, 21, 14, GOLD) + `<text x="22" y="29" text-anchor="middle" font-size="22" font-weight="700" fill="#8a5f16">F</text>` + stern(37, 8, 7) + vonHundert(15),
+  'glueck-4': l('M8 12 14 18M36 12l-6 6M5 24h6M39 24h-6M9 36l6-5', E2, 2.4) + k(22, 11, 7, E2) + k(22, 24, 14, '#c8382a') + l('M22 11v27', E2, 2.4) + [[16, 19], [28, 19], [15, 28], [29, 28]].map(([x, y]) => k(x, y, 2.6, E2)).join('') + vonHundert(35),
+  'glueck-5': o('M14 4h16v11H14z', E2) + o('M9 14h26v4H9z', E2) + k(22, 23, 7, '#eab98f') + o('M9 46c0-11 5-16 13-16s13 5 13 16z', '#33323c') + k(22, 36, 2, GOLD) + k(22, 42, 2, GOLD) + l('M40 28V6', H, 2.6) + l('M34 6h12M36 2l8 8M44 2l-8 8', E2, 2.2) + vonHundert(65),
+  'glueck-6': o('M12 45V26l-5-6c-2-3 1-6 4-4l4 4V7c0-4 5-4 5 0V4c0-4 5-4 5 0v3c0-4 5-4 5 0v5c0-3 5-3 5 0v17c0 6-3 9-4 16z', GOLD) + l('M20 7v13M25 7v13M30 12v9', '#b8842a', 1.6) + stern(41, 10, 8) + stern(6, 8, 5) + vonHundert(100),
   'schlag-2': l('M12 43 27 21', H, 5) + o('M17 5 43 20l-7 12L10 17z', E) + l('M16 9 40 23', '#7d7b90', 2.4) + l('M15 20 21 10M32 30l6-10', M, 3),
   'schlag-3': hacke(E, '#8b899e'),
   'schlag-4': hacke('#aeb4c4', '#eef1f7') + o('M41 26l1.6 4.4L47 32l-4.4 1.600L41 38l-1.6-4.400L35 32l4.4-1.600z', '#ffe49a'),

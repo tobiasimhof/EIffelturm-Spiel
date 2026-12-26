@@ -17,7 +17,7 @@ import { lagen, nebenBruecke, ohneHalbe, teil, uebergaenge } from './bruecke.js'
 import { NIMMT, ZUM, bandZiele, eingangBei, herkunft, netz, setztAn, wegeVonArm } from './netz.js';
 import { RICHTUNGEN, aufZelle, bodenVon, gleich, neben, nr, weit } from './raster.js';
 import { ausgussBei, fliesse, formenAn } from './rinne.js';
-import { legeZu, nimmVon } from './sorten.js';
+import { legeEinen, mitGuete, nimmEinen } from './sorten.js';
 import { fertig } from './turmbau.js';
 import { inhaltVon } from './werke.js';
 
@@ -32,15 +32,15 @@ const SCHLEIFE = 8; // so viele Halbschritte weiter darf ein Weg sein, damit er 
 
 // Legt etwas auf ein Band, wenn dort gerade Platz ist. her: Von diesem Bandstück kommt es herüber
 const platzAuf = (band, i) => !band.ware.some((w) => Math.abs(w.ort - i) < BAND.abstand);
-function legeAuf(band, i, art, her = null, poliert = false) {
+function legeAuf(band, i, art, her = null, guete = 0) {
   if (!platzAuf(band, i)) return false;
   const stelle = band.ware.findIndex((w) => w.ort < i);
-  band.ware.splice(stelle < 0 ? band.ware.length : stelle, 0, { art, ort: i, ...(her ? { her, ab: i } : {}), ...(poliert ? { poliert: true } : {}) });
+  band.ware.splice(stelle < 0 ? band.ware.length : stelle, 0, { art, ort: i, ...(her ? { her, ab: i } : {}), ...mitGuete(guete) });
   return true;
 }
 
-function gibAb(s, st, art, poliert = false) {
-  if (art === 'traeger') { const lager = inhaltVon(s, st); if (platzIn(s, lager) < 1) return false; legeZu(lager, 1, poliert); }
+function gibAb(s, st, art, guete = 0) {
+  if (art === 'traeger') { const lager = inhaltVon(s, st); if (platzIn(s, lager) < 1) return false; legeEinen(lager, guete); }
   else inhaltVon(s, st)[art === 'block' ? 'bloecke' : art] += 1;
   s.ereignisse.push({ typ: 'angekommen', art, station: st });
   return true;
@@ -119,7 +119,7 @@ export function laufeTransport(s, dt) {
     if (b.rinne) continue;
     const { dort, rein, weiter } = n.enden.get(b), weichen = n.weichen.get(b) ?? [], letztes = b.zellen.length - 1, ende = letztes + (rein ? HINEIN : 0);
     // Aufs nächste Band: Setzt es genau hier an, geht es ohne Sprung weiter, sonst kommt es von der Seite dazu
-    const an = weiter && setztAn(n, b), hinueber = (w) => !!weiter && legeAuf(weiter.band, an ? -1 : weiter.i, w.art, an ? null : b.zellen[letztes], w.poliert);
+    const an = weiter && setztAn(n, b), hinueber = (w) => !!weiter && legeAuf(weiter.band, an ? -1 : weiter.i, w.art, an ? null : b.zellen[letztes], w.guete);
     let vor = ende + BAND.abstand;
     for (const w of [...b.ware]) {
       const bis = vor - BAND.abstand;
@@ -129,7 +129,7 @@ export function laufeTransport(s, dt) {
         const { i, wege } = weiche, amEnde = i === letztes && !rein;
         const weg = reihum(s, k, wege, w.art, ({ ast }) => (ast ? platzAuf(ast, -1) && passtDahinter(s, n, ast, -1) : amEnde ? platzAuf(weiter.band, an ? -1 : weiter.i) : bis > i + 0.002 && passtDahinter(s, n, b, i)));
         if (weg?.ast || (weg && amEnde)) {
-          if (weg.ast) legeAuf(weg.ast, -1, w.art, null, w.poliert); else hinueber(w);
+          if (weg.ast) legeAuf(weg.ast, -1, w.art, null, w.guete); else hinueber(w);
           b.ware.splice(b.ware.indexOf(w), 1);
           continue;
         }
@@ -141,12 +141,12 @@ export function laufeTransport(s, dt) {
     const kopf = b.ware[0];
     if (!kopf || kopf.ort < ende - 1e-6 || (!rein && weichen.at(-1)?.i === letztes)) continue;
     const st = dort.find((x) => NIMMT[x.art].includes(kopf.art));
-    if (st ? gibAb(s, st, kopf.art, kopf.poliert) : hinueber(kopf)) b.ware.shift();
+    if (st ? gibAb(s, st, kopf.art, kopf.guete) : hinueber(kopf)) b.ware.shift();
   }
   // Oben fängt ein Band direkt an einer Sammelstation oder am Wasserrad an. Ist am Ende alles voll, füllt sich das Band und wartet
   for (const { st, wege } of n.quellen) {
     const von = inhaltVon(s, st), weg = von.traeger > 0 && !fertig(s) ? reihum(s, k, wege, 'traeger', ({ band }) => platzAuf(band, 0)) : null;
-    if (weg) legeAuf(weg.band, 0, 'traeger', weg.her, nimmVon(von) > 0);
+    if (weg) legeAuf(weg.band, 0, 'traeger', weg.her, nimmEinen(von));
   }
   if (!n.arme.length) return;
   const u = unterwegsJe(n), frei = (z) => (z.station ? nimmtNoch(s, z.station) : platzAuf(z.band, z.i));
@@ -161,18 +161,19 @@ export function laufeTransport(s, dt) {
         if (!ziel) break;
         b.zu = w.ziele.indexOf(ziel);
         b.menge ??= 1;
-        const poliert = nimmVon(b, 1, 'menge') > 0;
-        if (ziel.station) gibAb(s, ziel.station, b.hand, poliert); else legeAuf(ziel.band, ziel.i, b.hand, null, poliert);
+        const guete = nimmEinen(b, 'menge');
+        if (ziel.station) gibAb(s, ziel.station, b.hand, guete); else legeAuf(ziel.band, ziel.i, b.hand, null, guete);
         if (b.menge <= 0) b.hand = null;
       }
       if (b.hand) continue; // der Rest folgt, sobald auf dem Band wieder Platz ist
     } else {
       const w = naechsterWeg(s, k, u, n, b, wege);
       if (!w) continue;
-      let poliert = 0;
+      let guete = 0;
       if (w.art === 'block') Object.assign(w.von.baute, { zustand: 'leer', rest: 0 });
-      else if (w.art === 'traeger') poliert = nimmVon(inhaltVon(s, w.von));
-      Object.assign(b, { hand: w.art, menge: 1, ...(poliert ? { poliert } : {}), weg: wege.indexOf(w), zu: Math.max(0, w.ziele.indexOf(reihum(s, k, w.ziele, w.art, frei, w.von.schluessel))) });
+      else if (w.art === 'traeger') guete = nimmEinen(inhaltVon(s, w.von));
+      Object.assign(b, { hand: w.art, menge: 0, weg: wege.indexOf(w), zu: Math.max(0, w.ziele.indexOf(reihum(s, k, w.ziele, w.art, frei, w.von.schluessel))) });
+      legeEinen(b, guete, 'menge');
       const kreis = w.art !== 'traeger' && n.kreisVon(w.art, w.zu);
       if (kreis) u.set(kreis, (u.get(kreis) ?? 0) + 1);
     }
@@ -424,7 +425,7 @@ export function hebeBandAuf(s, band, abhier = 0) {
   const preis = (band.zellen.length - ab) * stueckPreis(band.rinne), weg = (w) => w.ort > ab - 1 + 1e-6;
   // Eisen fließt zurück in den Ofen, aus dem es kam
   const ofen = band.rinne && netz(s).rinnen.find((r) => r.band === band)?.ofen;
-  for (const w of band.ware) if (weg(w)) { if (ofen) inhaltVon(s, ofen).fluessig++; else rette(s, w.art, bodenVon(band), w.poliert); }
+  for (const w of band.ware) if (weg(w)) { if (ofen) inhaltVon(s, ofen).fluessig++; else rette(s, w.art, bodenVon(band), w.guete); }
   if (ab > 0) { band.ware = band.ware.filter((w) => !weg(w)); band.zellen.length = ab; if (band.hoch) band.hoch = band.hoch.filter((k) => k < ab); } else s.baender.splice(i, 1);
   s.geld += preis;
   s.umbau++;
