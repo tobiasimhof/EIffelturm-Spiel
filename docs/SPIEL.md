@@ -322,8 +322,12 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Aufzug in der Mitte** (v0.34.0, noch in Klärung): eine Kabine für die Figur ab dem Boden, eine für Träger ab der ersten Etage. Dort laufen Bänder von allen vier Pfeilern zusammen, oben auf der Baustelle wieder auseinander. Freischaltbar, sobald alle vier Pfeiler fertig sind. Bauplan 500, kaufen 1.000.
-2. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
+1. **Höherer Kranmast** (Vorschlag): Kräne heben 5 statt 4 Ebenen, sobald alle vier Pfeiler stehen.
+2. **Aufzug in der Mitte** (noch in Klärung), kaufbar, sobald die erste Etage ganz steht. Bauplan 500, kaufen 1.000. Bis dahin und für die ersten Ebenen bleiben die Kräne der Weg nach oben.
+   - **Für die Träger** läuft er rundherum wie ein Wasserrad und bringt sie laufend bis zur Höhe, auf der gerade gebaut wird. Auf der ersten Etage kommen sie per Förderband von allen vier Pfeilern. Oben fängt eine Zwischenstation alles auf, und von dort zieht man Förderbänder zu jedem Pfeiler.
+   - **Ausbaubar** in drei Stufen: so viel, wie ein Ofen liefert, dann zwei, dann vier.
+   - **Für die Figur** gibt es eine eigene Kabine ab dem Boden. Ist der Turm fertig, fährt sie wie bei Touristen bis ganz nach oben.
+3. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
 
 ## Balance
 

@@ -250,3 +250,11 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 244 | 25.12.2026 | Bis zu 16 Kräne gibt es, sobald die erste Etage ganz steht, nicht schon vorher. | Vorher gibt es oben nichts zu heben, und so kommt mit der Etage etwas Neues. |
 | 245 | 25.12.2026 | Die zweite Etage selbst (der Boden, der die Pfeiler dort verbindet) ist noch nicht dabei. | v0.33.0 baut nur die Pfeiler bis auf ihre Höhe. Wie es dort weitergeht, gehört zu den Fragen zum Aufzug. |
 | 246 | 25.12.2026 | Träger am Turm werden 4 Meter früher vereinfacht gezeichnet. | Oben stehen vier Pfeiler dicht beisammen. So bleibt es am Tablet eher flüssig, und man sieht keinen Unterschied. |
+| 247 | 26.12.2026 | Die Träger fahren im Aufzug wie in einem Wasserrad laufend nach oben, statt in einer Kabine. Ändert Nr. 230. | Idee von Tobias. Die eigene Kabine für die Figur bleibt. |
+| 248 | 26.12.2026 | Oben fängt eine gemeinsame Zwischenstation alles auf. Von ihr zieht man selbst Förderbänder zu jedem Pfeiler. Genauer als Nr. 233. | Wunsch von Tobias. Ob sich das gut spielt, wird noch geklärt. |
+| 249 | 26.12.2026 | Der Aufzug ist in drei Stufen ausbaubar: so viel, wie ein Ofen liefert, dann zwei, dann vier (30, 60 und 120 Träger je Minute). | Wunsch von Tobias, Zahlen gemessen und gerechnet in v0.30.0. |
+| 250 | 26.12.2026 | Kräne bleiben und sind der erste Weg nach oben. Den Aufzug gibt es erst, wenn die erste Etage ganz steht. Ändert Nr. 231. | Von Tobias entschieden. |
+| 251 | 26.12.2026 | Steht am Boden in der Mitte schon etwas, räumt das Spiel nichts weg. Es markiert den Platz, und kaufen kann man den Aufzug, sobald er frei ist. | Vorschlag, Tobias überlässt die Lösung Claude. So geht keine Anlage kaputt. |
+| 252 | 26.12.2026 | Zuerst kommt nur der Aufzug, das nächste Turmstück erst danach. | Tobias: erst das richtige Konzept finden. |
+| 253 | 26.12.2026 | Der Aufzug bleibt, wenn der Turm fertig ist, und fährt die Figur vom Boden bis zur Spitze, wie bei Touristen. | Von Tobias entschieden. |
+| 254 | 26.12.2026 | Vorschlag, OK steht aus: ein Kranmast für 5 Ebenen, sobald alle vier Pfeiler stehen. | Idee von Tobias: Zwischenstationen hängen am liebsten ganz oben, damit Figur und Monteure kurze Wege haben. |
