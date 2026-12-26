@@ -2,6 +2,17 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
+
+- **Monteure:** klappt super, jeder bedient jetzt einen eigenen Pfeiler.
+- **Glück:** Die Tabelle mit den Stufen und Preisen passt.
+- **Funkeln:** nur solange Glanzstücke selten sind, gern noch eine Stufe früher Schluss als vorgeschlagen, damit es nicht so oft glitzert.
+- **Am Turm:** Polierte Träger und Glanzstücke soll man dort sehen. Ist alles einheitlich braun, fehlt die Motivation, sie einzusetzen.
+
+- **Farben:** Stahl und Gold, nach dem [Vergleichsbild](entwuerfe/v0.44.0-plan-glanz.jpg). OK für beide Versionen.
+
+**Daraus wurde:** v0.44.0 und v0.45.0, Nr. 325 bis 330.
+
 ## 26.12.2026 – OK für v0.42.0 und v0.43.0
 
 - **Monteure:** Es sind genau vier, niemand muss gehen. Sie sollen weiter an einer Zwischenstation hängen und sich von dort den nächsten Pfeiler suchen, an dem noch keiner baut.

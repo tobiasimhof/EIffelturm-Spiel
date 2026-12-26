@@ -17,8 +17,8 @@ import { aufBauflaeche, bodenZelle, lagerAufBuehne, rueckeMit } from './oben.js'
 import { radWeg } from './rad.js';
 import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
-import { bauplatz, etageFertig, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
-import { legeZu } from './sorten.js';
+import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, zweiterOffen } from './turmbau.js';
+import { legeZu, lesGuete } from './sorten.js';
 import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
@@ -166,6 +166,7 @@ export function entpacke(text) {
   jePfeiler(s);
   s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
   gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
+  s.guete = lesGuete(roh.guete, TURMTEILE.length, (teil) => istGesetzt(s, teil)); // gibt es seit v0.44.0, davor weiß man es nicht
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
   s.aufzug = lesAufzug(roh.aufzug, s);
@@ -229,6 +230,7 @@ export function entpacke(text) {
   else if (roh.fassung === 23 && s.automatik) s.ereignisse.push({ typ: 'polier-neu' }); // seit 24 die Poliermaschine
   // Bis Fassung 24 war bei Stärke 8, Tempo 5 und Sprungkraft 5 Schluss
   if (roh.fassung < 25 && (s.staerke.stufe >= 8 || s.tempo.stufe >= 5 || s.sprung.stufe >= 5)) s.ereignisse.push({ typ: 'training-neu' });
+  if (roh.fassung < 26 && s.polierer) s.ereignisse.push({ typ: 'blank-neu' }); // bis dahin war am Turm alles braun
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

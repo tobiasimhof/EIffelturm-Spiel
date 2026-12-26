@@ -8,6 +8,9 @@ const f = (id, x, z, zustand = 'leer', rest = 0, dreh = 0) => ({ id, art: 'form'
 const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.5); return { id, zellen: Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]), ware: ware.map(([art, ort]) => ({ art, ort })) }; };
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
 const sammel = (id, x, z, traeger = 0, dreh = 0) => ({ id, art: 'sammel', x, z, dreh, traeger });
+// Ab diesem Teil sind neun von zehn poliert, immer gleich verteilt
+const gemischt = (ab) => Array.from({ length: 11000 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : 1)).join('');
+const AUFZUG_DA = ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'];
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
 const bis = (name, n) => Array.from({ length: n - 1 }, (_, i) => `${name}-${i + 2}`);
@@ -321,6 +324,10 @@ const BILDER = {
   'buehne-13-hoch': { hin: [16.3, 30.6, -23.4], figur: { x: 16.3, y: 28.6, z: -20.9 }, platziert: 9400, jePfeiler: [2350, 2350, 2350, 2350], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE },
   'buehne-15': { hin: [16.4, 35.6, -24], figur: { x: 18.7, y: 34.7, z: -21.6 }, platziert: 10500, jePfeiler: [2700, 2600, 2600, 2600], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true },
   'zwei-etage': { hin: [20, 26, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
+  // Der Turm mit polierten Trägern: über der ersten Etage, oben auf der Bühne, von der Etage aus und an einem Fuß
+  'glanz-buehne': { hin: [16.6, 32.9, -21.4], figur: { x: 20.6, y: 30.052, z: -19.2 }, platziert: 9800, jePfeiler: [2600, 2400, 2400, 2400], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },
+  'glanz-etage': { hin: [19, 27, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 10800, jePfeiler: [2700, 2700, 2700, 2700], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },
+  'glanz-fuss': { hin: [2.4, 2.6, -8], figur: { x: 6.4, z: -3.4 }, platziert: 700, bauten: VIELE, zahlen: true, guete: gemischt(200) },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 

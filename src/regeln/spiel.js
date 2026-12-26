@@ -36,7 +36,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 25; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter
+export const FASSUNG = 26; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist
 
 export function neuesSpiel() {
   return {
@@ -46,6 +46,7 @@ export function neuesSpiel() {
     platziert: 0, // so viele Träger sitzen am Turm
     jePfeiler: [0, 0, 0, 0], // davon an jedem Pfeiler
     gesetzt: [], // davon in den Bauabschnitten, an denen gerade gebaut wird, siehe turmbau.js
+    guete: '', // was für ein Träger an welcher Stelle sitzt, siehe sorten.js
     spielzeit: 0,
     gekauft: [], // Kennungen aus angebot.js
     warBeimHaendler: false, // bis dahin zeigt der Hinweis den Weg dorthin

@@ -54,6 +54,7 @@ export const stoffHand = materialStoff(WERTE, { amBoden: false }), stoffHandEise
 export const BLANK = new THREE.Color(1.9, 4.7, 7.8);
 export const stoffBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }), stoffHandBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }, { amBoden: false });
 const WEISS = new THREE.Color(1, 1, 1);
+export const GUETE = [WEISS, BLANK]; // die Farben am Turm (sorten.js)
 // ist(i): Ist der i-te in diesem Stapel poliert?
 export function zeigeBlank(netz, ist) {
   let einer = !!netz.instanceColor;
