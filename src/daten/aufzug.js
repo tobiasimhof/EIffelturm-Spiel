@@ -1,0 +1,69 @@
+// Der Aufzug in der Mitte zwischen den vier Pfeilern: der Boden der ersten Etage dort, der Schacht, die Kabine und die Hebebühne. Nur Maße, kein 3D.
+//
+// Alles liegt um die Mitte des Turms herum und ist nach allen vier Seiten gleich. Nur die Kabine nicht: Sie füllt die vordere Hälfte
+// des Schachts, und man steigt vorn ein.
+
+import { TURM_MITTE } from './baustelle.js';
+import { BUEHNEN_STUFEN, EBENEN, ETAGE_AB, GERUEST, ebeneNr } from './geruest.js';
+
+const { x: X, z: Z } = TURM_MITTE;
+export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
+export const ETAGE_Y = GERUEST[EBENEN].y;
+
+export const KABINE = {
+  halb: 0.9, vorn: 1, hinten: 0, // innen: nach links und rechts, bis zur Tür und bis zur Rückwand, von der Mitte aus
+  hoch: 2.05,
+  boden: 0.1, // so hoch liegt ihr Boden, wenn sie unten steht
+  tempo: 6.5, anzug: 4.5, // Einheiten je Sekunde, und wie schnell sie anfährt und bremst
+  ruf: 1.9, // so nah an der Tür kommt sie von selbst
+};
+export const BUEHNE_TEMPO = 0.9; // so schnell steigt die Hebebühne
+// Die drei Haltestellen, in der Reihenfolge der Tasten 1, 2 und 3
+export const HALTE = [
+  { id: 'boden', name: 'Boden', nach: 'zum Boden' },
+  { id: 'etage', name: 'Erste Etage', nach: 'zur ersten Etage' },
+  { id: 'buehne', name: 'Hebebühne', nach: 'zur Hebebühne' },
+];
+// Hier steht man vor der Tür
+export const TUER = { x: X, z: Z + KABINE.vorn + 0.55 };
+
+// Eine Fläche oder ein Seil, von der Mitte aus gemessen
+const flaeche = (x1, x2, z1, z2, y = 0) => ({ x1: X + x1, x2: X + x2, z1: Z + z1, z2: Z + z2, y });
+const seil = (x1, z1, x2, z2, y = 0) => ({ ...flaeche(Math.min(x1, x2), Math.max(x1, x2), Math.min(z1, z2), Math.max(z1, z2), y), von: [X + x1, Z + z1], bis: [X + x2, Z + z2], schraeg: 0 });
+// Ein Quadrat mit dem Schacht in der Mitte, r: halbe Kantenlänge
+const rundherum = (r, y) => [flaeche(-r, r, SCHACHT, r, y), flaeche(-r, r, -r, -SCHACHT, y), flaeche(-r, -SCHACHT, -SCHACHT, SCHACHT, y), flaeche(SCHACHT, r, -SCHACHT, SCHACHT, y)];
+
+// Der Boden in der Mitte der ersten Etage. Er liegt da, sobald alle vier Pfeiler mit ihrem Teil fertig sind
+export const LOCH = X - GERUEST[EBENEN].aussen.x2; // so weit reicht er von der Mitte aus
+export const MITTENBODEN = { pfeiler: 0, ab: ETAGE_AB, alle: true, y: ETAGE_Y, flaechen: rundherum(LOCH, ETAGE_Y), seile: [], bretter: [], treppe: null };
+// Seile um den leeren Schacht, bis der Aufzug da ist
+const S = SCHACHT;
+export const UM_DEN_SCHACHT = [seil(-S, S, S, S), seil(S, S, S, -S), seil(S, -S, -S, -S), seil(-S, -S, -S, S)];
+
+// Dieser Platz am Boden muss frei sein, mit etwas Abstand vor der Tür
+export const AUFZUG_PLATZ = { schluessel: 'aufzug', art: 'aufzug', x: X, z: Z + 0.4, b: 2.5, t: 3.3, h: 3 };
+
+// Die Hebebühne auf jeder Ebene, auf der sie hält: ein Kreuz, das genau zwischen die Stege passt. Weil der Turm schmaler wird, wird sie es auch.
+// { stufe, y, ab, halb, lang, flaechen, seile (sie steht), rand (sie steigt) }, Flächen und Seile auf Höhe 0
+function buehne(stufe) {
+  const { aussen: a, y, ab, treppe: t } = GERUEST[ebeneNr(0, stufe)], g = X - a.x2, lang = X - a.x1, aus = { stufe, y, ab, halb: g, lang, flaechen: rundherum(g, 0), seile: [], rand: [] };
+  // Kommt zwischen zwei Pfeilern eine Treppe herauf, bleibt dort offen. Nur das letzte Stück: Weiter unten ist genug Platz für den Kopf
+  const auf = t.seite === 2 ? { innen: t.z1 - Z, von: X - t.x2 + 0.8, bis: X - t.x1 } : null;
+  for (const s of [-1, 1]) {
+    aus.flaechen.push(s > 0 ? flaeche(-g, g, g, lang) : flaeche(-g, g, -lang, -g));
+    aus.seile.push(seil(-g, s * lang, g, s * lang), seil(s * lang, -g, s * lang, g));
+    aus.rand.push(seil(-g, s * lang, g, s * lang), seil(-g, s * g, -g, s * lang), seil(g, s * g, g, s * lang));
+    const quer = auf ? auf.innen : g, x = (v, b) => (s > 0 ? [v, b] : [-b, -v]);
+    aus.flaechen.push(flaeche(...x(g, lang), -quer, quer));
+    aus.rand.push(seil(s * lang, -quer, s * lang, quer));
+    for (const q of [-1, 1]) {
+      aus.rand.push(seil(s * g, q * g, s * (auf ? auf.von : lang), q * g));
+      if (!auf) continue;
+      aus.flaechen.push(flaeche(...x(g, auf.von), ...(q > 0 ? [auf.innen, g] : [-g, -auf.innen])));
+      aus.seile.push(seil(s * auf.von, q * auf.innen, s * auf.bis, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g), seil(s * auf.von, q * g, s * (auf.bis - 0.42), q * g));
+      aus.rand.push(seil(s * auf.von, q * auf.innen, s * lang, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g));
+    }
+  }
+  return aus;
+}
+export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);

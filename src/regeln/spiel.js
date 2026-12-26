@@ -8,7 +8,9 @@ import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js';
 import { haengeSeiten, stufeVon } from '../daten/geruest.js';
 import { BERUFE } from '../daten/arbeiter.js';
+import { HALTE } from '../daten/aufzug.js';
 import { offeneAnlagen } from './anlagen.js';
+import { fahre, haltHoehe, istOffen, kannFahren, laufeAufzug, neuerAufzug } from './aufzug.js';
 import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, darfEinstellen, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
 import { darfBand, darfRinne, koennen, kaufbarBei } from './ausbau.js';
 import { EIN_ARM, GIBT, alleVon, hatBaute, nimmtWas, quellenBei, stationenUeberall } from './bauen.js';
@@ -16,7 +18,7 @@ import { stationenInReichweite } from './bewegung.js';
 import { imBlick } from './blick.js';
 import { armZuviel, laufeTransport, laeuftAllein, platzIn, wegeVonArm, zumZiel } from './transport.js';
 import { ausgelernt, hoechstens, merkeZuSchwer, tragkraft, uebe, zeigtPark } from './training.js';
-import { bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
+import { ZUM, bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js';
 import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
 import { laufeMonteure } from './monteur.js';
@@ -29,7 +31,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 21;
+export const FASSUNG = 22;
 
 export function neuesSpiel() {
   return {
@@ -56,6 +58,7 @@ export function neuesSpiel() {
     mitArbeitern: false, // stehen ihr Stand und die Ausbildung schon da?
     kenntArbeiter: false, // war man schon einmal beim Werber? Bis dahin zeigt der Hinweis den Weg
     streik: neuerStreik(), // siehe streik.js
+    aufzug: neuerAufzug(), // wo Kabine und Hebebühne gerade sind (aufzug.js)
     ofen: neuerOfen(), // was im ersten Ofen und auf dem ersten Walzwerk liegt. Weitere sind Bauten, siehe werke.js
     walzwerk: neuesWalzwerk(),
     anlagen: {}, // welche Anlagen nicht mehr an ihrem Anfangsplatz stehen (anlagen.js)
@@ -207,6 +210,7 @@ const AKTIONEN = [
     geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
     tu: (s, st) => { if (setzeEin(s, st.teil)) gib(s); },
   },
+  { id: 'fahren', art: 'knopf', text: (s, k, st) => `Fahr ${haltNr(st.halt).nach}`, geht: (s, st) => kannFahren(s, st.halt), tu: (s, st) => fahre(s, st.halt) },
   { id: 'schlauch-holen', art: 'loeschwagen', text: 'Schlauch holen', geht: (s) => !s.hand, tu: (s) => holeSchlauch(s) },
   { id: 'schlauch-weg', art: 'loeschwagen', text: 'Schlauch zurückhängen', geht: (s) => hatSchlauch(s), tu: (s) => lasseSchlauch(s) },
   { id: 'spritzen', art: 'schlauch', strahl: true, text: (s, k, st) => (st.wer.length ? `${arbeiterNr(s, st.wer[0]).name} nass spritzen` : 'Wasser marsch!'), geht: () => true },
@@ -218,6 +222,7 @@ const AKTIONEN = [
   },
 ];
 
+const haltNr = (id) => HALTE.find((h) => h.id === id);
 // Wer von denen, die man trägt, könnte jetzt etwas lernen?
 const lernt = (s) => s.hand.wer.map((id) => arbeiterNr(s, id)).find((a) => a && !warumNichtLernen(s, a)) ?? null;
 const wer = (a) => `${a.name} (Stufe ${a.stufe})`;
@@ -277,6 +282,8 @@ const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraf
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
   if (st.art === 'turm') return ZU_WEIT[st.grund] ?? null;
+  if (st.art === 'aufzug') return istOffen(s, st.halt) ? 'Geh hinein. Drinnen wählst du, wohin es geht' : 'Die Kabine kommt';
+  if (st.art === 'knopf') return haltHoehe(s, st.halt) === null ? 'Die Hebebühne gibt es, sobald alle vier Pfeiler Ebene 10 erreicht haben' : istOffen(s, st.halt) ? 'Hier bist du gerade' : `Du fährst ${haltNr(st.halt).nach}`;
   if (st.art === 'loeschwagen') return 'Für den Schlauch brauchst du freie Hände';
   if (s.hand?.art === 'arbeiter') return falschHier(s, st);
   if (st.art === 'schule') return 'Hier lernen Arbeiter. Dafür brauchst du freie Hände';
@@ -359,6 +366,7 @@ export function laufenLassen(s, dt) {
   laufeKraene(s, dt);
   laufeArbeiter(s, dt);
   laufeStreik(s, dt);
+  laufeAufzug(s, dt);
   laufeMonteure(s, dt);
   for (const st of werke(s, 'walzwerk')) {
     const w = inhaltVon(s, st);
@@ -416,7 +424,6 @@ const PLATZ = {
   greifarm: 'Stell ihn neben einen Haufen, eine Form oder den Ausgang der Walze', sammel: 'Such einen Platz nah am Turm. R\u00a0dreht', kran: 'Stell ihn vor den Turm, neben eine Sammelstation',
   ofen: 'Such einen Platz für den Ofen. R\u00a0dreht', walzwerk: 'Such einen Platz für das Walzwerk. R\u00a0dreht',
 };
-const ZUM = ['ersten', 'zweiten', 'dritten', 'vierten'];
 const BAND_REICHT = 6; // so viele Stücke braucht ein kurzes Band höchstens. Vorher rät der Hinweis nicht dazu
 const naechste = (s, liste) => liste.map((f) => [f, Math.hypot(f.x - s.figur.x, f.z - s.figur.z)]).sort((a, b) => a[1] - b[1])[0]?.[0];
 const zuForm = (f) => `baute-${f.id}`;
@@ -461,6 +468,7 @@ export function naechsterSchritt(s) {
     case 'traeger': {
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
       if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
+      if (z.text) return { ziel: 'turm', am: z, text: z.text }; // durch die Mitte: mit dem Aufzug oder über die Hebebühne
       if (z.drueben) return { ziel: 'turm', am: z, text: `Hier ist alles dran: Geh ${!z.etage ? 'hinunter und' : z.hinauf > 0 ? 'hinauf und oben' : z.hinauf < 0 ? 'hinunter zur Etage und' : 'oben'} hinüber zum ${ZUM[z.pfeiler]} Pfeiler` };
       if (pfeilerBei(s.figur.x, s.figur.z) !== z.pfeiler) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum ${ZUM[z.pfeiler]} Pfeiler` };
       return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die Treppe hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
@@ -475,7 +483,7 @@ export function naechsterSchritt(s) {
   const nimmMit = (liste) => { const st = naechste(s, liste); return { ziel: st.schluessel, text: inhalt(st).traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' }; };
   // In einer Sammelstation liegt genug für einen Gang
   const lager = s.bauten.filter((b) => b.art === 'sammel' && b.traeger > 0), volle = lager.filter((b) => b.traeger >= tragkraft(s));
-  const ausDemLager = (liste) => { const b = bestesLager(s, liste); return { ziel: zuForm(b), text: b.ebene ? `Hol Träger auf Ebene\u00a0${stufeVon(b)}` : 'Hol Träger aus der Sammelstation', ...(b.ebene ? { am: wegZu(s, b) } : {}) }; };
+  const ausDemLager = (liste) => { const b = bestesLager(s, liste), am = b.ebene || s.figur.y > 1 ? wegZu(s, b) : null; return { ziel: zuForm(b), text: am?.kabine ? am.text : b.ebene ? `Hol Träger auf Ebene\u00a0${stufeVon(b)}` : 'Hol Träger aus der Sammelstation', ...(am ? { am } : {}) }; };
   // Oben lohnt es sich, auf den Kran zu warten
   const kommt = ebeneVon(s).nr > 0 && !volle.some((b) => b.ebene) && bringtHinauf(s)[0];
   if (kommt) return { ziel: zuForm(kommt), text: 'Warte auf den Kran', am: wegZu(s, kommt) };

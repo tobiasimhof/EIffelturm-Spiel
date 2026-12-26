@@ -5,6 +5,8 @@ import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
+import { haltHoehe, inKabine, kabineSteht } from '../regeln/aufzug.js';
+import { HALTE } from '../daten/aufzug.js';
 import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
@@ -138,7 +140,7 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge), s));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug);
+      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug && !inKabine(s));
       setze('band-text', darfRinne(s) ? 'Band oder Rinne' : 'Förderband');
       zeige('bauen', !!zug);
       if (zug) {
@@ -193,6 +195,10 @@ export function baueAnzeige() {
         if (alt.xp !== teil) { alt.xp = teil; el('uebung-balken').style.width = teil; }
         if (lage === 'daneben') aktion = { ...aktion, text: u.uebt === 'sprung' ? (u.zuviel ? 'Zu lang gehalten' : 'Zu kurz gehalten') : u.uebt === 'tempo' ? 'Aus dem Takt' : 'Daneben' };
       }
+      // In der Kabine: die drei Haltestellen, zum Drücken und Antippen
+      const faehrt = inKabine(s);
+      zeige('fahrt', faehrt);
+      if (faehrt) HALTE.forEach(({ id }, i) => { const l = haltHoehe(s, id) === null ? 'zu' : s.aufzug.nach !== id ? '' : kabineSteht(s) ? 'hier' : 'ziel'; if (alt[`halt${i}`] !== l) { alt[`halt${i}`] = l; el(`halt${i + 1}`).className = `zettel taste klein ${l}`; } });
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }
       zeige('info', !aktion && !bau && !zug && !!hinweis);

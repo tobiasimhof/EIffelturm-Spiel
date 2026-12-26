@@ -47,7 +47,7 @@ test('Reichen alle vier Pfeiler bis zur ersten Etage, geht es an allen zugleich 
   assert.equal(ABSCHNITTE.filter((a) => a.voll <= FERTIG).length, 120);
 });
 
-test('Der Boden wächst Feld für Feld mit, am Ende hält ein Seil. In der Mitte bleibt das Loch für den Aufzug', () => {
+test('Der Boden wächst Feld für Feld mit, am Ende hält ein Seil. Zum Schluss auch in der Mitte, bis auf den Schacht', () => {
   const weite = (n) => { const s = spiel([n, 0, 0, 0]); let x = 13; while (grund(s, x + 0.05, -16, Y + 0.2).y > Y - 0.01) x += 0.05; return x; };
   const w = [0, 50, 100, 150, 200, 250].map(weite);
   assert.ok(Math.abs(w[0] - w[1]) < 0.01, 'das erste Feld liegt noch unter dem Steg');
@@ -70,10 +70,11 @@ test('Der Boden wächst Feld für Feld mit, am Ende hält ein Seil. In der Mitte
   }
   const s = spiel([250, 250, 0, 0]); oben(s, spiegle(13), -17.7);
   assert.deepEqual([ebeneVon(s).nr, pfeilerHier(s)], [ETAGENSTEG(1), 3], 'jetzt zählt er zum zweiten, zu bauen gibt es am nächsten beim vierten');
-  // Alles fertig: rundherum Boden, auch in den Pfeilern, in der Mitte 10 × 10 frei
+  // Alles fertig: rundherum Boden, auch in den Pfeilern. In der Mitte bleiben 2 × 2 frei, vorher 10 × 10
   const alle = spiel([250, 250, 250, 250]);
   for (const [x, z] of [[9.8, -17.8], [M.x, -18], [27, -17.8], [M.x, -35], [10, M.z], [27.4, M.z]]) assert.ok(Math.abs(grund(alle, x, z, Y + 0.2).y - Y) < 0.1, `Boden bei ${x} ${z}`);
-  for (const dx of [-4.8, 0, 4.8]) for (const dz of [-4.8, 0, 4.8]) assert.equal(grund(alle, M.x + dx, M.z + dz, Y + 0.2).y, 0);
+  const fast = spiel([250, 250, 249, 250]);
+  for (const dx of [-4.8, 0, 4.8]) for (const dz of [-4.8, 0, 4.8]) assert.deepEqual([grund(fast, M.x + dx, M.z + dz, Y + 0.2).y, grund(alle, M.x + dx, M.z + dz, Y + 0.2).y], [0, dx || dz ? Y : 0]);
   // Nirgends eine Lücke zwischen den Stücken, und jeder Rand hat ein Seil
   const boeden = holz(alle).filter((e) => e.y === Y || e.stufe === EBENEN).flatMap((e) => e.flaechen), da = (x, z) => boeden.some((f) => x >= f.x1 && x <= f.x2 && z >= f.z1 && z <= f.z2);
   for (let x = 6; x <= M.x; x += 0.21) for (const z of [-13.9, -14.5, -21.5]) assert.ok(da(x, z), `Lücke bei ${x} ${z}`);

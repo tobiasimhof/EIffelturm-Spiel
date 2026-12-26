@@ -13,6 +13,7 @@ import { ABSCHNITTE, ETAGE, JE_PFEILER, STUECK_AB, amArm, schnitt, stueckOben } 
 
 export const EBENEN = 8; // so viele Stege hat jeder Pfeiler bis zur ersten Etage
 export const STEGE_JE = 16; // und so viele im Ganzen
+export const BUEHNEN_STUFEN = [10, 12, 14, 16]; // auf diesen hält die Hebebühne in der Mitte (aufzug.js)
 const BREIT = 1; // Breite der Stege
 const TREPPE = 0.62, TREPPE_AUSSEN = 0.9; // Breite der Treppen über einem Steg und außen daneben
 const STEIL = 0.745; // Höhe je Länge einer Treppe
@@ -119,7 +120,11 @@ function baue() {
       d = Math.max(d, b);
     }
   }
-  for (const e of ebenen) e.seile = e.seile.map(({ i, n, d, y, schraeg = 0 }) => { const f = flaeche(i, n, d, y); return { ...f, von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg }; });
+  // mitte: Auf dieser Seite liegt die Hebebühne an, wenn sie auf dieser Ebene steht. Dann ist das Seil weg
+  for (const e of ebenen) e.seile = e.seile.map(({ i, n, d, y, schraeg = 0 }) => {
+    const f = flaeche(i, n, d, y), stufe = y === e.y ? e.nr : e.nr - 1, mitte = !schraeg && !vorneOderLinks(i) && BUEHNEN_STUFEN.includes(stufe) ? { mitte: stufe } : {};
+    return { ...f, von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg, ...mitte };
+  });
 
   // Die Linie, auf der man rundherum läuft: an den Treppen außen vorbei. Ab der Etage innen, unter dem nächsten Steg
   for (let nr = 1; nr <= STEGE_JE; nr++) {
@@ -135,7 +140,8 @@ function baue() {
 function gespiegelt(e, p) {
   const punkt = ([x, z]) => amPfeiler(p, x, z), alle = (liste) => liste.map(rechteck), { treppe: t } = e;
   function rechteck(r) { const [xa, za] = punkt([r.x1, r.z1]), [xb, zb] = punkt([r.x2, r.z2]); return { ...r, x1: Math.min(xa, xb), x2: Math.max(xa, xb), z1: Math.min(za, zb), z2: Math.max(za, zb) }; }
-  const boden = { ...e, flaechen: alle(e.flaechen), bretter: alle(e.bretter), seile: e.seile.map((f) => ({ ...rechteck(f), von: punkt(f.von), bis: punkt(f.bis) })) };
+  const strecken = (liste) => liste.map((f) => ({ ...rechteck(f), von: punkt(f.von), bis: punkt(f.bis) }));
+  const boden = { ...e, flaechen: alle(e.flaechen), bretter: alle(e.bretter), seile: strecken(e.seile), ...(e.streben ? { streben: strecken(e.streben) } : {}) };
   if (!t) return boden; // ein Stück vom Boden der Etage
   return {
     ...boden, innen: rechteck(e.innen), aussen: rechteck(e.aussen), bahn: rechteck(e.bahn), amTurm: rechteck(e.amTurm),
@@ -175,7 +181,8 @@ export const FREIHALTEN = [...Array.from({ length: PFEILERZAHL }, (_, p) => erst
 // ---------- Der Boden der ersten Etage ----------
 
 // Was dort nach und nach dazukommt und zum Teil wieder verschwindet: { pfeiler, ab, bis, flaechen, seile }, sonst wie eine Ebene.
-// ab: steht, sobald an diesem Pfeiler so viele Teile sitzen. bis: [{ pfeiler, ab }, …] und verschwindet, sobald an einem davon so viele sitzen
+// ab: steht, sobald an diesem Pfeiler so viele Teile sitzen. bis: [{ pfeiler, ab }, …] und verschwindet, sobald an einem davon so viele sitzen,
+// bisAlle: sobald an jedem so viele sitzen. Dann liegt auch in der Mitte ein Boden (aufzug.js)
 export const nachbarVon = (p, arm) => (arm ? p ^ 2 : p ^ 1); // Arm 0 führt nach rechts oder links hinüber, Arm 1 nach hinten oder vorn
 const FELD_VOLL = ABSCHNITTE.filter((a) => !a.pfeiler && a.davor >= JE_PFEILER && a.voll <= JE_PFEILER + 250).map((a) => a.voll);
 function etagenboden(p) {
@@ -194,7 +201,8 @@ function etagenboden(p) {
   rand(JE_PFEILER, [{ pfeiler: p, ab: FELD_VOLL[1] }], start);
   for (let k = 1; k < ETAGE.felder; k++) {
     const l = [k === 1 ? start : k * L, (k + 1) * L], ende = k === ETAGE.felder - 1;
-    neu(FELD_VOLL[k], null, { flaechen: beide((arm) => [kasten(arm, l, quer, y)]), seile: beide((arm) => quer.map((q) => seil(arm, l, [q, q]))), feld: k });
+    neu(FELD_VOLL[k], null, { flaechen: beide((arm) => [kasten(arm, l, quer, y)]), seile: beide((arm) => [seil(arm, l, [quer[0], quer[0]])]), streben: beide((arm) => quer.map((q) => seil(arm, l, [q, q]))), feld: k });
+    neu(FELD_VOLL[k], null, { seile: beide((arm) => [seil(arm, l, [quer[1], quer[1]])]), bisAlle: VOLL });
     if (!ende) rand(FELD_VOLL[k], [{ pfeiler: p, ab: FELD_VOLL[k + 1] }], l[1]);
     // In der Mitte bleibt es neben dem Bohlensteg zu, bis der Nachbar auch so weit ist
     else for (const arm of [0, 1]) neu(VOLL, [{ pfeiler: nachbarVon(p, arm), ab: VOLL }], { seile: [seil(arm, [l[1], l[1]], [quer[0], bohle[0]]), seil(arm, [l[1], l[1]], [bohle[1], quer[1]])] });

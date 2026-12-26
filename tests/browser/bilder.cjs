@@ -280,6 +280,18 @@ const BILDER = {
   'zwei-oben': { hin: [18.6, 26, -26], figur: { x: 11, y: 27.73, z: -17.1 }, platziert: 9400, jePfeiler: [2350, 2350, 2350, 2350], bauten: VIELE, hand: { art: 'traeger', menge: 4 }, zahlen: true },
   'zwei-spitze': { hin: [24, 32, -34], figur: { x: 13, y: 37.02, z: -18.8 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
   'zwei-weit': { hin: [18.6, 17, -26], figur: { x: 12, z: 9 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
+  // Der Aufzug: markierter Platz, unten, Boden der Etage ohne und mit Aufzug, in der Kabine, die Bühne von oben, von der Seite und beim Steigen
+  'aufzug-platz': { hin: [18.6, 0, -26.6], figur: { x: 18.6, z: -21 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug'], bauten: VIELE, zahlen: true },
+  'aufzug-loch': { hin: [18.6, 18.4, -26.6], figur: { x: 14.6, y: 18.43, z: -20 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
+  'aufzug-boden': { hin: [18.6, 1.2, -26.6], figur: { x: 17.4, z: -20.6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], bauten: VIELE, zahlen: true },
+  'aufzug-kabine': { hin: [18.6, 0.85, -26.6], figur: { x: 18.6, y: 0.1, z: -25.95 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], hand: { art: 'traeger', menge: 3 }, bauten: VIELE, zahlen: true },
+  'aufzug-etage': { hin: [18.6, 19.4, -26.6], figur: { x: 16.4, y: 18.43, z: -19.6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 0 }, bauten: VIELE, zahlen: true },
+  'aufzug-ohne': { hin: [21, 12.5, -20], figur: { x: 18.6, y: 18.43, z: -25 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], bauten: VIELE, zahlen: true },
+  'aufzug-faehrt': { hin: [21, 12.5, -20], figur: { x: 18.6, y: 12, z: -26.1 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 12, nach: 'etage', buehne: 27.728 }, bauten: VIELE, zahlen: true },
+  'aufzug-buehne': { hin: [18.6, 23.9, -26.6], figur: { x: 15.4, y: 23.08, z: -17 }, platziert: 7800, jePfeiler: [1950, 1950, 1950, 1950], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 23.080000000000002, nach: 'buehne', buehne: 23.080000000000002 }, bauten: VIELE, zahlen: true },
+  'aufzug-steg': { hin: [18.6, 23.5, -26.6], figur: { x: 8.8, y: 23.08, z: -21.6 }, platziert: 7800, jePfeiler: [1950, 1950, 1950, 1950], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 23.080000000000002 }, bauten: VIELE, zahlen: true },
+  'aufzug-unter': { hin: [18.6, 23, -27], figur: { x: 13.6, y: 18.43, z: -19 }, platziert: 7800, jePfeiler: [1950, 1950, 1950, 1950], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 23.080000000000002 }, bauten: VIELE, zahlen: true },
+  'aufzug-weit': { hin: [18.6, 18, -26], figur: { x: 24, z: 2 }, platziert: 10800, jePfeiler: [2700, 2700, 2700, 2700], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 0.1, nach: 'boden', buehne: 37.02 }, bauten: VIELE, zahlen: true },
   'zwei-etage': { hin: [20, 26, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };

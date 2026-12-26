@@ -3,6 +3,7 @@
 import { ANFANG } from '../daten/werte.js';
 import { ANGEBOT, WARE } from '../daten/angebot.js';
 import { ARBEITER_AB, STATIONEN } from '../daten/baustelle.js';
+import { aufzugPlatzFrei } from './bauen.js';
 import { etageFertig, pfeilerFertig } from './turmbau.js';
 import { NEUES_WERK } from './werke.js';
 
@@ -38,14 +39,16 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 // So viele Stück darf man zurzeit haben. Bei manchen steigt es mit jedem Pfeiler, der steht, und zuletzt mit der ersten Etage (mitPfeiler)
 export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s) + (etageFertig(s) ? 1 : 0)] || w.hoechstens;
 
-// Automatisieren darf man noch nicht, es steht noch kein Pfeiler, oder es gibt noch keine Arbeiter
-export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.arbeiter && s.platziert < ARBEITER_AB) || false;
+// Automatisieren darf man noch nicht, es steht noch kein Pfeiler oder die Etage noch nicht, oder es gibt noch keine Arbeiter
+export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.etage && !etageFertig(s)) || (w.arbeiter && s.platziert < ARBEITER_AB) || false;
+// Am Boden steht noch etwas an seinem Platz
+export const ohnePlatz = (s, w) => !!w.platz && !aufzugPlatzFrei(s);
 // gekauft, voll (mehr geht nicht), gesperrt (etwas fehlt vorher), teuer (Geld fehlt), kaufbar
 export function lageVon(s, w) {
   if (zuFrueh(s, w)) return 'gesperrt';
   if (w.hoechstens) { if (stueckzahl(s, w) >= grenzeVon(s, w)) return w.hoechstens === 1 ? 'gekauft' : 'voll'; }
   else if (hatGekauft(s, w.id)) return 'gekauft';
-  if (w.braucht?.some((id) => !hatGekauft(s, id))) return 'gesperrt';
+  if (w.braucht?.some((id) => !hatGekauft(s, id)) || ohnePlatz(s, w)) return 'gesperrt';
   return s.geld >= preisVon(s, w) ? 'kaufbar' : 'teuer';
 }
 

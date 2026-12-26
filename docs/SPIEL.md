@@ -23,13 +23,14 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Fängt man auf einem Bandstück an, zweigt man dort ab. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
+| **1**, **2** und **3** | in der Kabine des Aufzugs: Boden, erste Etage, Hebebühne. Oder den Knopf an der Wand anschauen und E drücken |
 | **F** | beim Hinstellen von Formen und Greifarmen: einrasten oder frei bauen |
 | **X** und **V** | was man gerade in der Hand hat, ins Lager legen (X) oder verkaufen (V) |
 | **B** beim Hinstellen aus dem Lager | wechselt zu etwas anderem, das dort liegt |
 | **Esc**, Enter oder der Knopf „Fertig“ | beim Legen von Band und Rinne: fertig. Beim Hinstellen bricht Esc ab. Am PC gibt der Browser mit Esc immer die Maus frei, die nächste Taste oder ein Klick fängt sie wieder. |
 | **Esc**, P oder der Knopf oben rechts | sonst: Menü mit Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
-Die Hinweise mit E, Q, R, F, B und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
+Die Hinweise mit E, Q, R, F, B, 1 bis 3 und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
 
 **Zielen:** In der Bildmitte ist ein kleiner Punkt. Er wird zum Ring, wenn man dort etwas tun kann. Genau treffen muss man nicht. Der Ring füllt sich beim Losschlagen und Walzen.
 
@@ -127,6 +128,7 @@ Auf der Baustelle stehen drei Händler. Den für Arbeiter gibt es erst, wenn 500
 | Greifarm | 28, jeder weitere 4 mehr. Höchstens 30, siehe oben | „Förderband“ |
 | Sammelstation | 25, jede weitere 5 mehr, höchstens 30 | „Förderband“ |
 | Kran | 90, jeder weitere 20 mehr. Höchstens 3, mit dem ersten fertigen Pfeiler 4, mit dem zweiten 8, mit der ersten Etage 16 | Bauplan |
+| Aufzug | 1.000, nur einer | Bauplan Aufzug und freier Platz in der Mitte am Boden |
 
 Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit dem Automatisieren. Förderbänder kauft man nicht beim Händler, sondern bezahlt sie beim Ziehen: 1 Geld je Stück.
 
@@ -155,12 +157,12 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 
 **Baustelle**
 
-| Sammelstation | Kran | Einsetzen |
-|---|---|---|
-| Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 | Im Akkord (halten statt klicken), 500, ab dem ersten fertigen Pfeiler |
-| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | |
-| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | |
-| | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | |
+| Sammelstation | Kran | Einsetzen | Aufzug |
+|---|---|---|---|
+| Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 | Im Akkord (halten statt klicken), 500, ab dem ersten fertigen Pfeiler | Bauplan Aufzug, 500, sobald die erste Etage ganz steht |
+| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | | |
+| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | |
+| | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | | |
 
 **Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450. Kantine, 320 (siehe „Streik“).
 
@@ -273,7 +275,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - Jeder Pfeiler streckt sich zu seinen beiden Nachbarn, bis sie sich in der Mitte treffen: außen und innen ein hoher Gitterträger, dazwischen Balken. Das sind **5 Felder mit je 50 Trägern**, 25 zu jeder Seite.
 - Nach jedem fertigen Feld **wächst der Holzboden mit**. Von seinem Rand erreicht man das nächste Feld, ein Seil hält vor dem Abgrund.
 - Ist der erste von zwei Nachbarn fertig, liegt ein schmaler **Bohlensteg** hinüber zum anderen. Sind beide fertig, ist dort überall Boden. So kommt man oben von Pfeiler zu Pfeiler, ohne hinunterzugehen. Monteure nehmen denselben Weg, wenn er kürzer ist.
-- In der Mitte bleibt ein Loch, 10 × 10 Einheiten groß. Dort ist Platz für den Aufzug.
+- Solange gebaut wird, bleibt in der Mitte ein Loch, 10 × 10 Einheiten groß. Steht die Etage ganz, liegt auch dort **Boden**, kostenlos. Nur ein Schacht von 2 × 2 bleibt frei, mit einem Seil rundherum. Dort kommt der Aufzug hin.
 - Unter dem Etagenboden hat kein Kranmast Platz. Kräne und Sammelstationen hängen weiter außen an den Stegen.
 
 ### Weiter bis zur zweiten Etage
@@ -282,6 +284,14 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - Die Treppen gehen vom Boden der Etage aus hinauf, **8 weitere Ebenen** je Pfeiler. Oben stehen die Pfeiler nur noch gut 6 Einheiten auseinander. Die Mitte bleibt frei.
 - **Kräne auf Kräne:** Auf Höhe der Etage hängt man die nächsten außen an den Steg. Mit dem höchsten Mast reicht einer von dort 4 Ebenen hinauf, der nächste bis ganz nach oben. Dafür darf man jetzt 16 haben. Links ist auf jeder vierten Ebene durchgehend Platz.
 - Von unten zu bauen lohnt sich oben nicht: Ein Monteur schafft mit einer Station 4 Ebenen tiefer weniger als halb so viel wie mit einer in der Nähe.
+
+### Der Aufzug und die Hebebühne
+
+- Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
+- **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Vom Boden zur Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
+- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege, mit Geländer rundherum. Oben geht man auf ihr zu Fuß von Pfeiler zu Pfeiler. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht.
+- Der **Pfeil und der Hinweis oben** führen durch die Mitte, wenn das kürzer ist, und nennen in der Kabine die richtige Taste.
+- Kräne und Treppen bleiben, wie sie sind.
 
 ### Träger einsetzen
 
@@ -322,13 +332,12 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Aufzug in der Mitte** ([Zeichnung](archiv/entwuerfe/v0.34.0-plan-aufzug.jpg)), kaufbar, sobald die erste Etage ganz steht. Bauplan 500, kaufen 1.000. Bis dahin und für die ersten Ebenen bleiben die Kräne der Weg nach oben.
-   - **Boden in der Mitte:** Das Loch in der ersten Etage bekommt einen Boden, nur für den Aufzug bleibt Platz.
-   - **Für die Träger** läuft er rundherum wie ein Wasserrad. Auf der ersten Etage kommen sie per Förderband von allen vier Pfeilern.
-   - **Hebebühne:** Oben hält er an einer Bühne mit Geländer rundherum. Sie fährt immer zwei Ebenen höher, sobald alle vier Pfeiler so weit sind, und nimmt die Bänder mit. Vom Aufzug zieht man Bänder nach außen zum Geländer. Dort stehen die Zwischenstationen für die Arbeiter.
+1. **Wasserrad für die Träger** im Aufzug ([Zeichnung](archiv/entwuerfe/v0.34.0-plan-aufzug.jpg)). Kabine und Hebebühne gibt es schon, siehe „Der Aufzug und die Hebebühne“.
+   - Es läuft rundherum. Auf der ersten Etage kommen die Träger per Förderband von allen vier Pfeilern.
+   - Oben zieht man Bänder vom Aufzug nach außen zum Geländer. Dort stehen die Zwischenstationen für die Arbeiter. Steigt die Bühne, fährt alles mit.
    - **Aufteilen:** Alle Bänder bekommen gleich viel, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band.
    - **Ausbaubar:** gekauft so viel, wie ein Ofen liefert. Für zwei Öfen 500, für vier 1.000.
-   - **Für die Figur** gibt es eine eigene Kabine ab dem Boden. Ist der Turm fertig, fährt sie wie bei Touristen bis ganz nach oben.
+   - Ist der Turm fertig, fährt die Kabine wie bei Touristen bis ganz nach oben.
 2. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
 
 ## Balance

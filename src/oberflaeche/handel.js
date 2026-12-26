@@ -5,7 +5,7 @@
 import { ARBEITER_AB } from '../daten/baustelle.js';
 import { MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
-import { fehltFuer, grenzeVon, koennen, lageVon, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
+import { fehltFuer, grenzeVon, koennen, lageVon, ohnePlatz, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
 import { pfeilerFertig } from '../regeln/turmbau.js';
 import { baueMannschaft } from './mannschaft.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
@@ -113,7 +113,8 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
       : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? `Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? 'die erste Etage fertig ist' : 'der nächste Pfeiler steht'}` : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
-        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : ', sobald der erste Pfeiler steht'}.</span>`
+        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : w.etage ? ', sobald die erste Etage ganz steht' : ', sobald der erste Pfeiler steht'}.</span>`
+        : lage === 'gesperrt' && !fehlt.length && ohnePlatz(stand, w) ? `${SCHLOSS}<span>Sein Platz ist noch belegt. Er ist in der Mitte am Boden rot markiert. Stell weg, was dort steht oder liegt.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
           : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
   }

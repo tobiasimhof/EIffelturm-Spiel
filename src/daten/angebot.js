@@ -2,7 +2,7 @@
 //
 // braucht: was man vorher haben muss. wirkt: welche Werte aus werte.js (ANFANG) sich ändern.
 // spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt.
-// ab: erst, wenn so viele Pfeiler stehen.
+// ab: erst, wenn so viele Pfeiler stehen. etage: erst, wenn die erste Etage ganz steht. platz: braucht am Boden freien Platz in der Mitte (aufzug.js).
 // bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
 // Mit „hoechstens“ kann man etwas mehrmals kaufen, „anfangs“ ist die Grenze vor dem Automatisieren.
 // „mitPfeiler“ sind die Grenzen, solange erst 0, 1, … Pfeiler stehen. Danach gilt „hoechstens“.
@@ -19,7 +19,7 @@ export const HAENDLER = {
 export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', maschinen: 'Maschinen', transport: 'Transport' } },
-  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran', einsetzen: 'Einsetzen' } },
+  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran', einsetzen: 'Einsetzen', aufzug: 'Aufzug' } },
   leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung' } },
 };
 
@@ -75,6 +75,8 @@ export const ANGEBOT = [
     text: 'Ein Zwischenlager für Träger. Förderbänder und Greifarme füllen es auf, und du nimmst dir dort, was du am Turm brauchst. Ist es voll, hält das Band an.', tipp: 'Stell sie nah an den Turm oder mitten zwischen die vier Füße. Mit einem Kran kannst du sie auch oben an einen Steg hängen.' },
   { id: 'kran', bei: 'werkzeuge', name: 'Kran', preis: 90, teurer: 20, mitPfeiler: [3, 4, 8, 8, 8], hoechstens: 16, spaeter: true, braucht: ['plan-kran'], bringt: 'kran', hilft: ['tragen'],
     text: 'Hebt Träger von einer Sammelstation zu einer anderen, die höher am Turm hängt. Oben nimmst du sie dir und läufst nicht mehr jedes Mal hinunter.', tipp: 'Stell ihn außen an einen Pfeiler, neben eine Sammelstation. Dann häng eine zweite darüber an den Steg: hinaufgehen, Taste Q.' },
+  { id: 'aufzug', bei: 'werkzeuge', name: 'Aufzug', preis: 1000, etage: true, spaeter: true, braucht: ['plan-aufzug'], platz: true, hilft: ['tragen'],
+    text: 'Deine eigene Kabine in der Mitte des Turms, vom Boden zur ersten Etage und weiter zur Hebebühne. Die Bühne steigt von selbst mit dem Turm und verbindet oben alle vier Pfeiler.', tipp: 'Stell dich vor die Tür, dann kommt die Kabine. Drinnen wählst du mit 1, 2 und 3, oder du drückst auf den Knopf.', neu: 'Der Aufzug steht in der Mitte zwischen den vier Pfeilern' },
 
   // Händler für Upgrades: der Techbaum
   { id: 'ofen-2', bei: 'upgrades', spalte: 'ofen', name: 'Größerer Ofen', preis: 20, wirkt: { ofen: 2, schmelzen: 6.5 }, hilft: ['schmelzen', 'giessen'],
@@ -127,6 +129,8 @@ export const ANGEBOT = [
     text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel auf einmal.', neu: 'Kräne heben 20 Träger auf einmal' },
   { id: 'akkord', bei: 'upgrades', spalte: 'einsetzen', name: 'Im Akkord', preis: 500, ab: 1, spaeter: true, wirkt: { akkord: 5 }, hilft: ['tragen'],
     text: 'Jeder Handgriff sitzt: Halte E gedrückt, und du setzt am Turm einen Träger nach dem anderen ein, bis deine Hände leer sind. Mit Maus und Stift geht es genauso.', tipp: 'Du kannst dabei weiterlaufen und dich umsehen. Eingesetzt wird immer dort, wohin du schaust.', neu: 'E halten setzt Träger ohne Pause ein' },
+  { id: 'plan-aufzug', bei: 'upgrades', spalte: 'aufzug', name: 'Bauplan Aufzug', preis: 500, etage: true, spaeter: true, hilft: ['tragen'],
+    text: 'Der Bauplan für einen Aufzug mitten im Turm. Oben hält er an einer Hebebühne, die mit dem Turm wächst. Den Aufzug selbst kaufst du danach beim Händler für Werkzeuge.', tipp: 'Sein Platz ist am Boden genau in der Mitte zwischen den vier Pfeilern. Steht dort etwas, stell es woandershin.', neu: 'Den Aufzug gibt es jetzt beim Händler für Werkzeuge. Sein Platz am Boden ist markiert' },
   { id: 'lehre-2', bei: 'upgrades', spalte: 'lehre', name: 'Zweiter Lehrplatz', preis: 250, arbeiter: true, wirkt: { lehre: 2 }, hilft: [],
     text: 'Ein zweiter Amboss in der Ausbildung. So lernen zwei Arbeiter gleichzeitig.', neu: 'Zwei Arbeiter lernen gleichzeitig' },
   { id: 'lehre-3', bei: 'upgrades', spalte: 'lehre', name: 'Dritter Lehrplatz', preis: 450, arbeiter: true, braucht: ['lehre-2'], wirkt: { lehre: 3 }, hilft: [],
