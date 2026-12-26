@@ -258,3 +258,10 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 252 | 26.12.2026 | Zuerst kommt nur der Aufzug, das nächste Turmstück erst danach. | Tobias: erst das richtige Konzept finden. |
 | 253 | 26.12.2026 | Der Aufzug bleibt, wenn der Turm fertig ist, und fährt die Figur vom Boden bis zur Spitze, wie bei Touristen. | Von Tobias entschieden. |
 | 254 | 26.12.2026 | Vorschlag, OK steht aus: ein Kranmast für 5 Ebenen, sobald alle vier Pfeiler stehen. | Idee von Tobias: Zwischenstationen hängen am liebsten ganz oben, damit Figur und Monteure kurze Wege haben. |
+| 255 | 26.12.2026 | Kein höherer Kranmast, es bleibt bei 4 Ebenen. Verwirft Nr. 254. | Tobias hat nachgesehen, es passt so. |
+| 256 | 26.12.2026 | Das Loch in der ersten Etage bekommt einen Boden, nur für den Aufzug bleibt Platz. Der Aufzug selbst taucht erst nach dem Kauf auf. Ändert Nr. 240. | Wunsch von Tobias. |
+| 257 | 26.12.2026 | Oben hält der Aufzug an einer Hebebühne mit Geländer rundherum. Sie steigt um je zwei Ebenen, sobald alle vier Pfeiler so weit sind, und nimmt die Förderbänder mit. | Von Tobias bestätigt. So geht der Weg nach oben durch die Mitte, und man braucht nicht immer mehr Kräne. |
+| 258 | 26.12.2026 | Bänder zieht man selbst: von den Zwischenstationen zum Aufzug, oben vom Aufzug nach außen zum Geländer. Dort stehen die Zwischenstationen für die Arbeiter. Ergänzt Nr. 248. | Wunsch von Tobias. |
+| 259 | 26.12.2026 | Aufgeteilt wird nur über die Bänder: Jedes bekommt gleich viel, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band. Der Ausbau kostet 500 und 1.000. | Von Tobias bestätigt. |
+| 260 | 26.12.2026 | Offen: ob die Zwischenstationen mit der Bühne mitfahren (Vorschlag) oder man sie auf jeder Höhe neu hinstellt (so von Tobias beschrieben). | Stehen sie auf der Bühne, könnten sie ohne Pause mitfahren. |
+| 261 | 26.12.2026 | Vorschlag, OK steht aus: zwei Versionen, erst Boden, Bühne und Kabine (v0.34.0), dann das Wasserrad für die Träger (v0.35.0). | Kleine Schritte, die man einzeln ausprobieren kann. |

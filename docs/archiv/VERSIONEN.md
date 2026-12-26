@@ -4,18 +4,32 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 254.
+**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 261.
 
-### Als Nächstes: höherer Kranmast, dann der Aufzug in der Mitte
+### Als Nächstes: Aufzug in der Mitte (v0.34.0 und v0.35.0, OK steht aus)
 
-**Höherer Kranmast (Vorschlag, OK steht aus, Nr. 254)**
-- Ein drittes Upgrade für den Kran: 5 statt 4 Ebenen, freigeschaltet mit dem vierten Pfeiler.
-- Durchgerechnet für alle Plätze am ersten und vierten Pfeiler: Von Ebene 3 auf 8, von 4 auf 9, von 7 auf 12, von 8 auf 13 und von 11 auf 16 geht es, vom Boden auf 5 mit wenigen Plätzen. Von 5 auf 10 und von 10 auf 15 geht es nicht, dort stehen Treppen im Weg.
+[Zeichnung mit den echten Maßen](entwuerfe/v0.34.0-plan-aufzug.jpg)
 
-**Aufzug („Grill Me“ läuft, Runde 4)**
-- **Entschieden (Nr. 225 bis 234 und 247 bis 253):** Kaufen kann man ihn, sobald die erste Etage ganz steht. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben. Von der obersten Zwischenstation jedes Pfeilers führt ein Band über die Etage zum Aufzug. Die Träger fahren dort wie in einem Wasserrad laufend hinauf. Oben fängt eine Zwischenstation alles auf, von ihr zieht man selbst Bänder zu jedem Pfeiler. Ausbaubar in drei Stufen (ein Ofen, zwei, vier). Eigene Kabine für die Figur ab dem Boden, am Ende fährt sie bis zur Spitze. Die Version bringt nur den Aufzug, kein neues Turmstück.
-- **Noch offen:** worauf die Zwischenstation und die Bänder oben stehen, was beim Hochwandern mit den Bändern passiert, wie oft es höher geht, wie man einem Pfeiler mehr gibt, und die Preise für die zwei Ausbaustufen.
-- **Technik:** Förderbänder und Greifarme gibt es bisher nur am Boden, sie müssen auch auf der Etage und oben gehen. Aufteilen können die Regeln schon: Mehrere Bänder kommen reihum dran, jede Station bekommt gleich viel, volle werden übersprungen (`reihum` in `transport.js`).
+**v0.34.0 – Boden, Hebebühne und deine Kabine**
+- Das Loch in der ersten Etage bekommt einen Boden, sobald sie ganz steht. In der Mitte bleibt Platz für den Aufzug.
+- Bauplan (500) und Aufzug (1.000) kaufen, sobald die erste Etage steht und der Platz am Boden frei ist.
+- Die Kabine fährt vom Boden zur ersten Etage und zur Hebebühne.
+- Die Hebebühne füllt den Raum zwischen den vier Pfeilern, mit Geländer rundherum. Sie steigt um je zwei Ebenen, sobald alle vier Pfeiler so weit sind.
+- Kleinigkeit: Das Feld mit dem Geld oben links zieht sich seit v0.32.0 so hoch wie die Pfeilerliste daneben (`#kasse` in `stil.css`, `align-items`).
+
+**v0.35.0 – Wasserrad für die Träger**
+- Förderbänder und Zwischenstationen auf der ersten Etage und auf der Bühne. Bänder zieht man selbst, zum Aufzug hin und von ihm weg.
+- Das Wasserrad bringt laufend Träger nach oben, 30 je Minute. Ausbau auf 60 (500 Geld) und 120 (1.000 Geld).
+- Die Bühne nimmt die Bänder mit, ihre Länge passt sich an.
+
+**Entschieden:** Nr. 225 bis 234, 247 bis 253 und 255 bis 259. **Noch offen (Nr. 260):** ob die Zwischenstationen mit der Bühne mitfahren oder man sie auf jeder Höhe neu hinstellt.
+
+**Technik für den Aufzug**
+- Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Ein Schacht von 2,4 × 2,4 passt überall.
+- In die Bühne auf Ebene 10 und 14 gehören Öffnungen, dort kommt innen eine Treppe an.
+- Förderbänder und Greifarme gibt es bisher nur am Boden. Aufteilen können die Regeln schon (`reihum` in `transport.js`).
+- Fährt die Bühne nur bis zur zweiten Etage, hat der Aufzug nichts mehr zu tun, sobald 11.000 Träger sitzen. Das nächste Turmstück sollte bald folgen.
+
 - **Danach:** Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
 
 **Gemessen**
@@ -34,6 +48,12 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.33.2 – Plan für den Aufzug (26.12.2026, nur Doku)
+
+**Anlass:** vierte Runde zum Aufzug. Tobias hat am Kran noch einmal nachgesehen, die Höhe passt, ein höherer Mast ist nicht nötig. Die erste Etage ist bei Tobias fertig.
+
+**Festgehalten:** Nr. 255 bis 261, der Plan für v0.34.0 und v0.35.0 und eine Zeichnung aus den echten Maßen des Spiels. Auf dem Bild von Tobias fiel auf, dass sich das Geldfeld zu weit nach unten zieht. Das wird mit v0.34.0 behoben.
 
 ## v0.33.1 – Rückmeldung zum Kran, dritte Runde zum Aufzug (26.12.2026, nur Doku)
 
