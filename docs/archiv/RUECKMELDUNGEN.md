@@ -2,6 +2,17 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zu v0.37.0, zweite Runde zum nächsten Turmstück
+
+- **Spielstand:** Der Umzug vom Tablet auf den PC hat geklappt.
+- **Reihenfolge, Zeitungsanzeigen und Werte beim Polieren** passen wie vorgeschlagen.
+- **Zäune:** Nur die zur Turmmitte sollen weg, damit die Arbeiter schneller vom Lager zum Träger kommen.
+- **Hebebühne im Schaft:** noch nicht festlegen. Grundsätzlich soll sie irgendwann anhalten, und ein Geländer führt dann rund um den Turm.
+- **Wasserrad:** genau so. Tobias gefällt sehr, dass man Bänder nur einmal zieht und sie immer mit hochfahren. So geht das Bauen nach oben hin schneller.
+- **Bestenliste:** Idee für später: zu zweit spielen, Listen allein und zu zweit, Wertungen ohne Arbeiter oder nur mit Arbeitern. Das liegt noch weit weg.
+
+**Daraus wurde:** v0.37.1, Nr. 294 bis 301.
+
 ## 26.12.2026 – erste Runde zum nächsten Turmstück
 
 - **Zuerst der Spielstand:** Tobias ist die nächsten Tage mehr am PC und will den Stand vom Tablet dort weiterspielen. Danach darf es an die Grafik gehen, dabei hilft der Unity-Skill.
@@ -12,7 +23,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Ende:** ein witziger Abspann. Danach die Nachricht, dass man mit diesem Spielstand weiterspielt und einen deutlich größeren Turm für die weltweite Bestenliste baut. Damit der sinnvoll ist, müssen vorher Poliermaschine und Glück ins Spiel. Polierte Träger bringen mehr Geld, besonders glänzende deutlich mehr.
 - **Hebebühne:** Das Spiel soll sagen, dass dafür alle Pfeiler zwei Ebenen über die erste Etage müssen.
 
-**Daraus wurde:** v0.37.0, Nr. 284 bis 293. Die zweite Runde läuft.
+**Daraus wurde:** v0.37.0, Nr. 284 bis 293.
 
 ## 26.12.2026 – zu v0.35.0 und v0.36.0, Aufzug und Hebebühne
 

@@ -262,10 +262,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Träger | Wie er entsteht | Wozu |
 |---|---|---|
 | **Normal** | aus dem Walzwerk | erster Turm |
-| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt mehr Geld (im Pyramidenspiel doppelt so viel) |
-| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt sehr viel mehr Geld (im Pyramidenspiel 30-fach), einziges Material für den zweiten Turm |
+| **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt 2 Geld statt 1 |
+| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt 30 Geld, einziges Material für den zweiten Turm |
 
-- Die Poliermaschine kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man **Glück** freischalten. Vorher gibt es keine Glanzstücke.
+- Die Poliermaschine steht hinter dem Walzwerk und läuft von allein. Sie kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man **Glück** freischalten. Vorher gibt es keine Glanzstücke.
 - Glück startet bei etwa 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
 - Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
@@ -344,13 +344,15 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 293). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
 1. **Kleiner Grafikschritt:** Bloom und eine Tonwertkurve, vorher mit Vergleichsbildern.
-2. **Poliermaschine und Glück,** siehe „Polieren, Glück und der zweite Turm“. Wann genau, ist offen, auf jeden Fall vor dem größeren Turm.
-3. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt, auf ihrer Ebene gibt es innen keine Zäune.
-4. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Für die letzten Meter gibt es notfalls ein Geländer um die Spitze und eine Treppe ohne Zaun.
-5. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+2. **Hebebühne ohne Umwege:** Seile, die zur Turmmitte zeigen, fallen weg, und die Monteure bekommen kürzere Wege.
+3. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
+4. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
+5. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
+6. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+7. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 
@@ -411,6 +413,8 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 ## Rangliste
 
 Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mit Steam.
+
+**Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
 ## Aussehen
 
