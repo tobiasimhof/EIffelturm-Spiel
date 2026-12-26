@@ -2,6 +2,17 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – vierte Runde zum Aufzug
+
+- **Kran:** noch einmal nachgesehen, die Höhe passt. Es muss nichts geändert werden.
+- **Stand im Spiel:** Die erste Etage ist fertig, alle vier Pfeiler sind verbunden, rund 7.900 Geld.
+- **Boden:** In der Mitte der Etage soll statt des Lochs eine Fläche sein, mit Platz für den Fahrstuhl. Er taucht erst auf, wenn man ihn freischaltet.
+- **Jede neue Höhe** bekommt außen ein Geländer um den Turm und in der Mitte einen Weg für die Förderbänder. Man geht durch die Mitte hinauf, nicht mehr außen. Bänder führen von den Zwischenstationen zum Aufzug und oben wieder nach außen zum Geländer, wo Zwischenstationen stehen. Das ist besser als immer mehr Kräne.
+- **Hebebühne:** ja, genau so. Selbst machen muss man nur die Zwischenstationen auf der neuen Höhe.
+- **Aufteilung und Preise** für den Ausbau passen.
+
+**Daraus wurde:** v0.33.2, Nr. 255 bis 261, Plan für v0.34.0 und v0.35.0.
+
 ## 26.12.2026 – zu v0.33.0, dritte Runde zum Aufzug
 
 - **Kran:** Die Zwischenstation hing ganz oben, dort kam der Kran nicht mehr hin. Sie musste eine Ebene tiefer. Oben ist sie aber am besten, für einen selbst und für die Arbeiter. Idee: Kräne auf 5 Ebenen ausbauen, sobald alle vier Pfeiler fertig sind, oder ein anderer Weg.

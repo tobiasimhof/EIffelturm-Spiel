@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.33.1 vom 26.12.2026 |
-| **Letzter Schritt** | v0.33.1 (nur Doku): Antworten zum Aufzug und Rückmeldung zum Kran. Davor v0.33.0: Von der ersten Etage wachsen alle vier Pfeiler gleichzeitig weiter bis zur zweiten, mit Treppen, Stegen und bis zu 16 Kränen. |
-| **Nächster Schritt** | Vorschlag, OK steht aus: erst ein höherer Kranmast (5 Ebenen), dann der Aufzug in der Mitte. Für den Aufzug läuft „Grill Me“, Runde 4 ist dran. Was schon entschieden und was offen ist, steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.33.2 vom 26.12.2026 |
+| **Letzter Schritt** | v0.33.2 (nur Doku): Plan und Zeichnung für den Aufzug. Davor v0.33.0: Von der ersten Etage wachsen alle vier Pfeiler gleichzeitig weiter bis zur zweiten, mit Treppen, Stegen und bis zu 16 Kränen. |
+| **Nächster Schritt** | v0.34.0 und v0.35.0: Aufzug in der Mitte. [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK steht noch aus. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -22,7 +22,7 @@
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Erste Etage und weiter hinauf (v0.32.0, v0.33.0):** Findet man sich mit vier Baustellen zugleich zurecht? Sind die Wege oben in Ordnung? Bleibt es am Tablet flüssig?
 4. **Weitere Öfen (v0.26.0) und Bandbrücken (v0.31.0):** Mit zwei Öfen klappt es gut. Lassen sich auch drei und vier gut anschließen? Lohnt sich jeder neue Ofen spürbar? Bleibt es am Tablet flüssig, wenn alles steht? Kommt die Brücke jetzt gleich beim ersten Versuch?
-5. **Kran:** Bis zur obersten Ebene reicht die Kette nur, wenn der zweite Kran auf Ebene 4 hängt. Hilft ein Mast für 5 Ebenen? Sind 4, dann 8 und über der Etage 16 Kräne genug?
+5. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 6. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 7. **Name** des Spiels
 8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
