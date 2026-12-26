@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.39.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 307.
+**Stand: v0.8.0 bis v0.40.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 309.
 
-### Als Nächstes: Arbeiter, dann Polieren und das nächste Turmstück
+### Als Nächstes: Polieren und Glück, dann das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -18,11 +18,10 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
 
-**Plan in kleinen Versionen (OK für v0.40.0, danach wird jedes Mal neu gefragt)**
+**Plan in kleinen Versionen (vor jeder wird neu gefragt, für v0.41.0 steht das OK noch aus)**
 
 | Version | Was |
 |---|---|
-| **v0.40.0** | **Zeitungsanzeigen** im Techbaum (etwa 1.500 und 4.000 Geld) und der Knopf „Neue Leute sofort“ (50 Geld). |
 | **v0.41.0** | **Poliermaschine:** steht hinter dem Walzwerk, läuft von allein, ein polierter Träger bringt 2 Geld. |
 | **v0.42.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
@@ -49,6 +48,20 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.40.0 – Zeitungsanzeigen (26.12.2026)
+
+**Plan:** Nr. 295. Tobias hat viel Geld und wartet auf gute Arbeiter, die bisher reine Glückssache waren.
+
+**Was**
+- **Zeitungsanzeige** (1.500) und **Ganze Titelseite** (4.000) im Techbaum auf der Seite „Arbeiter“. Von 100 Leuten sind dann 7 und 14 mythisch statt 3, auch Super und Premium kommen öfter.
+- **Neue Leute sofort:** ein Knopf beim dritten Händler, 50 Geld. Steht jemand Mythisches da, fragt er erst nach.
+- **So oft meldet sich wer:** Darunter stehen jetzt die Anteile. Vorher musste man raten.
+- **Preise ab 1.000** haben überall einen Punkt, so wie das eigene Geld.
+
+**Technik:** `SELTEN.chance` in `src/daten/arbeiter.js` ist eine Liste, eine Zahl je Anzeige. Welche gilt, sagt `koennen(s).anzeige`.
+
+**Geprüft:** 233 Regel-Tests (2 neue in `tests/arbeiter.test.js`), 27 Durchläufe im Browser. Der Arbeiter-Test wechselt das Angebot mit Maus und Stift, auch wenn jemand Mythisches dasteht. Bilder von Techbaum und Angebot angesehen.
 
 ## v0.39.0 – Hebebühne ohne Umwege (26.12.2026)
 

@@ -15,6 +15,7 @@ const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
 // Die drei Regalbretter beim Händler für Werkzeuge
 const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
 const abWann = (s) => `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? ' So viele passen erst mit der Großen Walzstraße darauf.' : ''}`;
+const geld = (n) => n.toLocaleString('de-DE');
 const mitEinheit = (zahl, einheit) => `${zahl.toLocaleString('de-DE')}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
@@ -78,9 +79,9 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     const jetzt = koennen(stand), zeilen = [];
     const zeile = (name, vorher, nachher) => zeilen.push(`<li><span>${name}</span><strong>${hat || vorher === nachher ? nachher : `${vorher}${PFEIL}${nachher}`}</strong></li>`);
     for (const [k, neu] of Object.entries(w.wirkt ?? {})) {
-      const [name, einheit] = WERTE[k];
+      const [name, einheit, zeigt = (n) => n] = WERTE[k];
       // Eine kleinere Ausgabe nachträglich zeigen: Es zählt, was man wirklich kann
-      zeile(name, mitEinheit(jetzt[k], einheit), mitEinheit(hat ? jetzt[k] : neu, einheit));
+      zeile(name, mitEinheit(zeigt(jetzt[k]), einheit), mitEinheit(zeigt(hat ? jetzt[k] : neu), einheit));
     }
     const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen', kran: 'Deine Kräne', ofen: 'Deine Öfen', walzwerk: 'Deine Walzwerke' }[w.bringt];
     if (deine) { const n = stueckzahl(stand, w); zeile(deine, n, hat ? n : n + 1); }
@@ -108,7 +109,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('was-tipp').textContent = w.tipp ?? '';
     const fehlt = fehltFuer(stand, w);
     el('kaufen').hidden = lage !== 'kaufbar';
-    el('kaufen-preis').textContent = preis;
+    el('kaufen-preis').textContent = geld(preis);
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
       : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? `Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? 'die erste Etage fertig ist' : 'der nächste Pfeiler steht'}` : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
@@ -116,7 +117,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
         : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : w.etage ? ', sobald die erste Etage ganz steht' : ', sobald der erste Pfeiler steht'}.</span>`
         : lage === 'gesperrt' && !fehlt.length && ohnePlatz(stand, w) ? `${SCHLOSS}<span>Sein Platz ist noch belegt. Er ist in der Mitte am Boden rot markiert. Stell weg, was dort steht oder liegt.</span>`
         : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
-          : `<i class="muenze"></i><span>Kostet ${preis}. Dir fehlen noch ${preis - stand.geld}.</span>`;
+          : `<i class="muenze"></i><span>Kostet ${geld(preis)}. Dir fehlen noch ${geld(preis - stand.geld)}.</span>`;
   }
 
   const api = {
@@ -140,17 +141,17 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     schliesse() { offen = null; el('handel').hidden = true; },
     zeige() {
       if (!offen) return;
-      if (offen === 'arbeiter') { el('handel-geld').textContent = stand.geld.toLocaleString('de-DE'); mann.zeige(); return; }
+      if (offen === 'arbeiter') { el('handel-geld').textContent = geld(stand.geld); mann.zeige(); return; }
       const neu = `${stand.geld}|${stand.gekauft.length}|${stand.lager.length}|${stand.bauten.length}|${stand.automatik}`;
       if (neu === alt) return;
       alt = neu;
-      el('handel-geld').textContent = stand.geld.toLocaleString('de-DE');
+      el('handel-geld').textContent = geld(stand.geld);
       for (const w of ANGEBOT) {
         const k = karten.get(w.id), lage = lageVon(stand, w);
         k.dataset.lage = lage;
         k.setAttribute('aria-pressed', wahl === w.id);
         k.querySelector('.preis').innerHTML = lage === 'gekauft' || lage === 'voll' ? HAKEN
-          : `${lage === 'gesperrt' ? SCHLOSS : '<i class="muenze"></i>'}<span>${preisVon(stand, w)}</span>`;
+          : `${lage === 'gesperrt' ? SCHLOSS : '<i class="muenze"></i>'}<span>${geld(preisVon(stand, w))}</span>`;
       }
       // Ein Punkt am Reiter: Dort kann man sich etwas leisten
       for (const { knopf, waren } of Object.values(seiten)) knopf.classList.toggle('lohnt', waren.some((w) => lageVon(stand, w) === 'kaufbar'));

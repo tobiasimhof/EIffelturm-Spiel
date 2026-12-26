@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.39.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.39.0: Zur Turmmitte hängen über der ersten Etage keine Seile mehr, Leitern führen von der Hebebühne hinauf, und Monteure gehen dort geradeaus. |
-| **Nächster Schritt** | **v0.40.0 Zeitungsanzeigen** und „Neue Leute sofort“, dafür gibt es ein OK. Der Plan bis v0.42.0 steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.40.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.40.0: Zeitungsanzeigen locken seltene Arbeiter an, und „Neue Leute sofort“ wechselt das Angebot für 50 Geld. |
+| **Nächster Schritt** | **v0.41.0 Poliermaschine:** Erst die Fragen dazu klären, dann bauen. Danach Glück (v0.42.0) und die zweite Etage. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -27,8 +27,9 @@
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
 9. **Leitern (v0.39.0):** Findet man sie, und klettern sie sich gut? Geht der Abschnitt jetzt schnell genug?
-10. **Name** des Spiels
-11. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
+11. **Name** des Spiels
+12. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

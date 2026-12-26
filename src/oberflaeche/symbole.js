@@ -35,6 +35,11 @@ const kasten = (f, glut) => o('M8 12h32l-3 24H11z', f) + o('M7 9h34v5H7z', H2) +
 // Lehrplatz: ein Amboss und so viele Hämmer
 const amboss = o('M6 20h30c0 6-5 8-10 8v6h6v6H12v-6h5v-6c-6 0-11-3-11-8z', E) + o('M6 20h30v3H7z', '#7d7b90') + l('M22 14 40 6', H, 3.4) + o('M14 9l9-3 3 8-9 3z', E2);
 
+// Zeitung: gefaltet, mit Titel und Spalten. was: ein kleines Bild darauf
+const zeitung = (was) => o('M9 5h33v36H9z', '#d8cbb3') + o('M5 8h33v36H5z', '#fff6e0') + o('M9 12h25v5H9z', E2) + was;
+const spalte = (x, y, zeilen) => l(Array.from({ length: zeilen }, (_, i) => `M${x} ${y + i * 4}h9`).join(''), '#b9ab90', 2);
+const turm = o('M21.500 20h2l1 9 5 12h-5l-2-5-2 5h-5l5-12z', '#b5532f');
+
 const SYMBOLE = {
   'schlag-2': l('M12 43 27 21', H, 5) + o('M17 5 43 20l-7 12L10 17z', E) + l('M16 9 40 23', '#7d7b90', 2.4) + l('M15 20 21 10M32 30l6-10', M, 3),
   'schlag-3': hacke(E, '#8b899e'),
@@ -61,6 +66,7 @@ const SYMBOLE = {
   'band-2': bandstueck + o('M6 10h20v11H6z', '#5f7f6a') + o('M9 3h5v8H9z', E2) + k(35, 13, 8, E2) + k(35, 13, 5, '#f4ead5') + k(35, 13, 2, E2) + l('M24 16h11', E, 3) + l('M15 3c2-3 5 0 7-2', '#c9bda6', 3),
   // Drei Träger hintereinander an einem Stiel
   akkord: o('M6 4h6v40H6z', '#6f4638') + o('M4 4h2v40H4zM12 4h2v40h-2z', R) + [9, 21, 33].map((y) => l(`M20 ${y + 2}h12`, G, 3) + l(`M32 ${y + 2}l-4-4M32 ${y + 2}l-4 4`, G, 3) + o(`M35 ${y}h10v5H35z`, R)).join(''),
+  'anzeige-1': zeitung(spalte(10, 22, 5) + spalte(24, 22, 5)), 'anzeige-2': zeitung(turm + spalte(8, 24, 4) + spalte(28, 24, 4)) + o('M40 3l2 5 5 .5-4 3.500 1.200 5L40 14.300 35.800 17 37 12l-4-3.500 5-.5z', M),
   'lehre-2': amboss + zahl(2), 'lehre-3': amboss + zahl(3),
   kantine: o('M4 38h40v5H4z', H2) + o('M9 20h26v14a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5z', E) + `<ellipse cx="22" cy="20" rx="14" ry="4" fill="${E2}"/><ellipse cx="22" cy="20" rx="11" ry="2.6" fill="#d9853b"/>` + l('M25 19 38 5', M, 3) + l('M5 25h4M35 25h4', E2, 3) + l('M15 13c-2-3 2-4 0-8M22 12c-2-3 2-4 0-8', '#b9b3bf', 2.2),
   'plan-ruehren': plan(kessel('#e0a583')), 'plan-walzen': plan(kessel('#9cc2a8')),

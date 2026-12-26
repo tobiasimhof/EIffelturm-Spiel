@@ -15,7 +15,7 @@ import { bodenHier, bodenHoehe, kannBand } from './regeln/oben.js';
 import { faehrtMit, fahre, haltHoehe, inKabine } from './regeln/aufzug.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
-import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
+import { arbeiterNr, bildeAus, entlasse, holeNeueLeute, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { inhaltVon, werke } from './regeln/werke.js';
 import { WARE } from './daten/angebot.js';
 import { HALTE } from './daten/aufzug.js';
@@ -72,6 +72,7 @@ const handel = baueHandel({
   },
   leute: {
     stelleEin: (nr) => mitTon(stelleEin(s, nr) !== null, 'kauf'),
+    holeNeue: () => mitTon(holeNeueLeute(s), 'kauf'),
     bildeAus: (id) => mitTon(bildeAus(s, id), 'hinstellen'),
     nimmMit: (id) => mitTon(nimmMit(s, id), 'hinstellen'),
     entlasse: (id) => mitTon(entlasse(s, id), 'zu'),

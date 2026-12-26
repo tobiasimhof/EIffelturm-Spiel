@@ -1,22 +1,24 @@
 // Das Fenster des dritten Händlers: links wer sich anwerben lässt oder die eigene Mannschaft, rechts die Karte zu dem, den man angetippt hat.
 // Antippen tut noch nichts. Was man tun kann, steht als Knopf unter der Karte.
 
-import { BERUFE, SELTEN } from '../daten/arbeiter.js';
-import { HOECHSTE, arbeiterNr, besetzung, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
+import { BERUFE, MARKT, SELTEN } from '../daten/arbeiter.js';
+import { HOECHSTE, arbeiterNr, besetzung, chanceFuer, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
+import { koennen } from '../regeln/ausbau.js';
 import { jeMinute } from '../regeln/monteur.js';
 import { HAKEN, kopf } from './symbole.js';
 
+const geld = (n) => n.toLocaleString('de-DE');
 const uhr = (sek) => `${Math.floor(Math.ceil(sek) / 60)}:${String(Math.ceil(sek) % 60).padStart(2, '0')}`;
 const mal = (n, einer, viele) => (n === 1 ? `1 ${einer}` : `${n} ${viele}`);
 const punkte = (stufe) => `<span class="stufen" aria-label="Stufe ${stufe}">${Array.from({ length: HOECHSTE }, (_, i) => `<i${i < stufe ? ' class="an"' : ''}></i>`).join('')}</span>`;
 const bild = (l) => `<span class="bild">${kopf(SELTEN[l.selten].farbe, BERUFE[l.beruf].hemd, l.bart)}</span>`;
 const seltenheit = (l) => `<span class="selten" style="--farbe:${SELTEN[l.selten].farbe}">${SELTEN[l.selten].name}</span>`;
 
-// tu: { stelleEin(nr), bildeAus(id), nimmMit(id), entlasse(id) } geben zurück, ob es geklappt hat
+// tu: { stelleEin(nr), holeNeue(), bildeAus(id), nimmMit(id), entlasse(id) } geben zurück, ob es geklappt hat
 export function baueMannschaft({ tu, angesehen, nein }) {
   const reiter = document.createElement('div'), inhalt = document.createElement('div'), karte = document.createElement('div');
   reiter.className = 'reiter'; inhalt.className = 'mannschaft'; karte.id = 'mann';
-  let stand = null, seite = 'angebot', wahl = null, sicher = false, alt = '', allein = false;
+  let stand = null, seite = 'angebot', wahl = null, sicher = false, trotzdem = false, alt = '', allein = false;
 
   const SEITEN = { angebot: 'Neue Leute', mannschaft: 'Meine Mannschaft' };
   for (const [id, name] of Object.entries(SEITEN)) {
@@ -25,9 +27,17 @@ export function baueMannschaft({ tu, angesehen, nein }) {
     k.addEventListener('click', () => { angesehen(); seite = id; wahl = null; frisch(); });
     reiter.append(k);
   }
-  const frisch = () => { alt = ''; sicher = false; api.zeige(); };
+  const frisch = () => { alt = ''; sicher = trotzdem = false; api.zeige(); };
+  // Steht noch jemand Mythisches da, fragt der Knopf erst nach
+  const mythisch = () => stand.markt.leute.find((l) => l?.selten === 'mythisch');
   // Ein Zuhörer für alles: Die Karten werden beim Auffrischen neu gebaut
   inhalt.addEventListener('click', (e) => {
+    if (e.target.closest('[data-wechsel]')) {
+      if (stand.geld >= MARKT.sofort && mythisch() && !trotzdem) { trotzdem = true; alt = ''; angesehen(); api.zeige(); return; }
+      if (!tu.holeNeue()) { nein(); return; }
+      wahl = null; frisch();
+      return;
+    }
     const k = e.target.closest('[data-neu], [data-wer]');
     if (!k) return;
     wahl = k.dataset.neu ? { neu: +k.dataset.neu } : { wer: +k.dataset.wer };
@@ -49,9 +59,11 @@ export function baueMannschaft({ tu, angesehen, nein }) {
   function angebot() {
     const frei = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.frei])), alle = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.alle]));
     const leute = stand.markt.leute.map((l, i) => (l
-      ? `<button class="ware" data-neu="${i}" data-lage="${preisFuer(stand, l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${preisFuer(stand, l)}</span>${preisFuer(stand, l) < vollerPreis(l) ? `<s>${vollerPreis(l)}</s>` : ''}</span></button>`
+      ? `<button class="ware" data-neu="${i}" data-lage="${preisFuer(stand, l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${geld(preisFuer(stand, l))}</span>${preisFuer(stand, l) < vollerPreis(l) ? `<s>${geld(vollerPreis(l))}</s>` : ''}</span></button>`
       : `<div class="ware weg">${HAKEN}<b>Eingestellt</b></div>`)).join('');
-    return `<h3>Heute stehen hier</h3><div class="angebot">${leute}</div><p class="klein">Neue Leute kommen in <b data-uhr="markt"></b>.</p>
+    return `<h3>Heute stehen hier</h3><div class="angebot">${leute}</div>
+      <div class="wechsel"><span class="klein">${trotzdem && mythisch() ? `${mythisch().name} ist mythisch und geht dann.` : 'Neue Leute kommen in <b data-uhr="markt"></b>.'}</span><button data-wechsel data-lage="${stand.geld >= MARKT.sofort ? 'kaufbar' : 'teuer'}">${trotzdem && mythisch() ? 'Trotzdem wechseln' : 'Neue Leute sofort'}<i class="muenze"></i>${MARKT.sofort}</button></div>
+      <h3>So oft meldet sich wer</h3><div class="chancen">${Object.keys(SELTEN).map((id) => `<span>${seltenheit({ selten: id })}<b>${chanceFuer(stand, id)} %</b></span>`).join('')}</div>${koennen(stand).anzeige < SELTEN.mythisch.chance.length - 1 ? '<p class="klein">Mit einer Zeitungsanzeige melden sich mehr seltene Leute. Die gibt es bei den Upgrades.</p>' : ''}
       <h3>Noch frei auf deiner Baustelle</h3><div class="frei">${plaetze()}</div>`;
   }
   const plaetze = () => besetzung(stand).filter((b) => b.alle).map((b) => `<span${b.frei ? '' : ' class="voll"'}><b>${b.frei ? `${b.frei} von ${b.alle}` : HAKEN}</b> ${BERUFE[b.beruf].viele}</span>`).join('');
@@ -79,11 +91,11 @@ export function baueMannschaft({ tu, angesehen, nein }) {
     const schafft = a.beruf === 'monteur' && lage === 'arbeit' ? Math.round(jeMinute(stand, a)) : 0;
     const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>` : '';
     const grund = neu ? null : warumNichtLernen(stand, a), sek = neu ? 0 : lehrzeit(a);
-    const knoepfe = neu ? (preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${preisFuer(stand, a)}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${preisFuer(stand, a)}. Dir fehlen noch ${preisFuer(stand, a) - stand.geld}.</div>`)
+    const knoepfe = neu ? (preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${geld(preisFuer(stand, a))}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${geld(preisFuer(stand, a))}. Dir fehlen noch ${geld(preisFuer(stand, a) - stand.geld)}.</div>`)
       : sicher ? `<div class="geht-nicht">${a.name} wirklich entlassen? Das Geld kommt nicht zurück.</div><div class="paar"><button data-tu="weg">Entlassen</button><button class="haupt" data-tu="behalten">Behalten</button></div>`
         : `${lage === 'lehre' ? `<div class="geht-nicht">Fertig in <b data-uhr="${a.id}"></b></div>` : grund ? `<div class="geht-nicht">${stufe >= HOECHSTE ? HAKEN : ''}${grund}</div>` : `<button class="haupt" data-tu="ausbilden">Ausbilden, ${uhr(sek)} min</button>`}<div class="paar">${kannMitnehmen(stand, a) ? '<button data-tu="mitnehmen">Mitnehmen</button>' : ''}<button data-tu="entlassen">Entlassen</button></div>`;
     karte.innerHTML = `<div class="kopf">${bild(a)}<div><h3>${a.name}</h3><span>${b.name}</span>${seltenheit(a)}</div></div>
-      <ul class="schub">${stufen}</ul><p class="klein">So viel schneller geht: ${b.bringt}</p>${beruf}<p>${wahl.eben && lage !== 'neu' ? `<b>Willkommen, ${a.name}!</b> ` : ''}${tut}</p>${neu && preisFuer(stand, a) < vollerPreis(a) ? `<p><b>Dein erster ${b.name}:</b> nur ${preisFuer(stand, a)} statt ${vollerPreis(a)}, aber nur dieses eine Mal.</p>` : ''}<div class="knopfleiste">${knoepfe}</div>`;
+      <ul class="schub">${stufen}</ul><p class="klein">So viel schneller geht: ${b.bringt}</p>${beruf}<p>${wahl.eben && lage !== 'neu' ? `<b>Willkommen, ${a.name}!</b> ` : ''}${tut}</p>${neu && preisFuer(stand, a) < vollerPreis(a) ? `<p><b>Dein erster ${b.name}:</b> nur ${geld(preisFuer(stand, a))} statt ${geld(vollerPreis(a))}, aber nur dieses eine Mal.</p>` : ''}<div class="knopfleiste">${knoepfe}</div>`;
   }
 
   const api = {
@@ -94,7 +106,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
       frisch();
     },
     zeige() {
-      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.stufe},${a.platz},${a.lernt === null},${a.streik}`)}`;
+      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${trotzdem}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.stufe},${a.platz},${a.lernt === null},${a.streik}`)}`;
       if (neu !== alt) {
         alt = neu;
         for (const k of reiter.children) k.setAttribute('aria-pressed', k.dataset.seite === seite);

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aktionAn, laufenLassen, lohntBesuch, naechsterSchritt, neuesSpiel, schritt, stationHier } from '../src/regeln/spiel.js';
 import { alleHindernisse, alleStationen, beginneBau, stationenUeberall, stelleHin, warumNicht } from '../src/regeln/bauen.js';
-import { arbeiterAn, aufDerBank, besetzung, bildeAus, darfEinstellen, entlasse, freiePlaetze, inLehre, lageVon, leistbar, neueLeute, nimmMit, preisFuer, schubVon, stelleEin, tempoAn, warumNichtLernen } from '../src/regeln/arbeiter.js';
+import { arbeiterAn, aufDerBank, besetzung, bildeAus, chanceFuer, darfEinstellen, entlasse, freiePlaetze, holeNeueLeute, inLehre, lageVon, leistbar, neueLeute, nimmMit, preisFuer, schubVon, stelleEin, tempoAn, warumNichtLernen } from '../src/regeln/arbeiter.js';
 import { jeMinute, laufweg } from '../src/regeln/monteur.js';
 import { standplaetze } from '../src/regeln/einsetzen.js';
 import { stelleAmSteg } from '../src/regeln/aufhaengen.js';
@@ -13,7 +13,7 @@ import { ANFANG } from '../src/daten/werte.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { ARBEITER_AB, GRENZE, HINTER_DEM_ZAUN, spiegle } from '../src/daten/baustelle.js';
-import { lageVon as lageVonWare } from '../src/regeln/ausbau.js';
+import { kaufe, lageVon as lageVonWare } from '../src/regeln/ausbau.js';
 import { BERUFE, LEHRE, MARKT, NAMEN, SELTEN } from '../src/daten/arbeiter.js';
 import { abstandZu } from '../src/regeln/bewegung.js';
 import { WARE, WEGGEFALLEN } from '../src/daten/angebot.js';
@@ -65,7 +65,7 @@ test('Angebot: Seltenheit nach Chance, mindestens einer passt, und gebrauchte Be
     assert.ok(leute.some((l) => freiePlaetze(s, l.beruf).length));
     for (const l of leute) { wie[l.selten] = (wie[l.selten] ?? 0) + 1; was[l.beruf] = (was[l.beruf] ?? 0) + 1; }
   }
-  for (const [k, w] of Object.entries(SELTEN)) assert.ok(Math.abs((wie[k] / (3 * n)) * 100 - w.chance) < 1.6, `${k} ${wie[k] / (3 * n)}`);
+  for (const [k, w] of Object.entries(SELTEN)) assert.ok(Math.abs((wie[k] / (3 * n)) * 100 - w.chance[0]) < 1.6, `${k} ${wie[k] / (3 * n)}`);
   assert.ok(was.kuehlen > was.ofen && was.ofen > 2 * was.kran, JSON.stringify(was));
   assert.equal(new Set(NAMEN.map(([n2]) => n2)).size, NAMEN.length);
   // Nach drei Minuten kommen andere
@@ -75,6 +75,31 @@ test('Angebot: Seltenheit nach Chance, mindestens einer passt, und gebrauchte Be
   assert.equal(s.markt.leute, erst);
   laufen(s, 4);
   assert.notEqual(s.markt.leute, erst);
+});
+
+test('Zeitungsanzeigen: Seltene Leute melden sich öfter, mit der zweiten alle acht Minuten jemand Mythisches', () => {
+  const s = spiel(JE_PFEILER, { geld: 6000 }), arten = Object.keys(SELTEN), summe = () => arten.reduce((a, k) => a + chanceFuer(s, k), 0);
+  // So viele Minuten vergehen im Schnitt, bis jemand Mythisches dasteht
+  const alle = () => MARKT.neu / 60 / (1 - (1 - chanceFuer(s, 'mythisch') / 100) ** MARKT.leute);
+  assert.deepEqual([summe(), Math.round(alle()), lageVonWare(s, WARE['anzeige-1']), lageVonWare(s, WARE['anzeige-2'])], [100, 34, 'kaufbar', 'gesperrt']);
+  assert.ok(kaufe(s, 'anzeige-1')); assert.deepEqual([s.geld, summe(), Math.round(alle())], [4500, 100, 15]);
+  assert.ok(kaufe(s, 'anzeige-2')); assert.deepEqual([s.geld, summe(), Math.round(alle())], [500, 100, 8]);
+  let mythisch = 0; const n = 4000;
+  for (let i = 0; i < n; i++) mythisch += neueLeute(s).filter((l) => l.selten === 'mythisch').length;
+  assert.ok(Math.abs((mythisch / (3 * n)) * 100 - SELTEN.mythisch.chance[2]) < 1.6);
+  assert.equal(lageVonWare(Object.assign(neuesSpiel(), { geld: 9000, automatik: true }), WARE['anzeige-1']), 'gesperrt', 'erst mit den Arbeitern');
+  assert.deepEqual(entpacke(packe(s)).gekauft.filter((id) => /anzeige/.test(id)), ['anzeige-1', 'anzeige-2']);
+});
+
+test('Neue Leute sofort: kostet 50, und die Uhr fängt von vorn an', () => {
+  const s = spiel(JE_PFEILER, { geld: 120 }); laufen(s, 40);
+  const erst = s.markt.leute; s.ereignisse.length = 0;
+  assert.ok(s.markt.rest < MARKT.neu - 30 && holeNeueLeute(s));
+  assert.deepEqual([s.geld, s.markt.rest, s.markt.leute.length, s.ereignisse.map((e) => e.typ)], [70, MARKT.neu, MARKT.leute, ['neue-leute']]);
+  assert.notEqual(s.markt.leute, erst);
+  assert.ok(holeNeueLeute(s)); const jetzt = s.markt.leute;
+  assert.deepEqual([holeNeueLeute(s), s.geld, s.markt.leute === jetzt], [false, 20, true]);
+  assert.equal(holeNeueLeute(Object.assign(neuesSpiel(), { geld: 500 })), false, 'vor dem 500. Träger gibt es noch niemanden');
 });
 
 test('Einstellen, hintragen, einsetzen: Die Maschine läuft schneller, tauschen geht mit einem Druck', () => {

@@ -176,6 +176,8 @@ function waehle(liste, gewicht) {
   let w = Math.random() * liste.reduce((summe, x) => summe + gewicht(x), 0);
   return liste.find((x) => (w -= gewicht(x)) < 0) ?? liste.at(-1);
 }
+// So oft meldet sich jemand von dieser Seltenheit, von 100. Mit einer Zeitungsanzeige sind es mehr seltene
+export const chanceFuer = (s, selten) => SELTEN[selten].chance[koennen(s).anzeige];
 // Drei Leute zur Wahl. Der erste passt sicher auf einen freien Platz. Berufe, in denen viele fehlen, kommen öfter, aber keiner mehr als zweimal
 export function neueLeute(s) {
   const frei = Object.fromEntries(Object.keys(BERUFE).map((b) => [b, freiePlaetze(s, b).length])), namen = new Set(s.arbeiter.map((a) => a.name)), leute = [];
@@ -183,7 +185,7 @@ export function neueLeute(s) {
   while (leute.length < MARKT.leute) {
     const alle = Object.keys(BERUFE).filter((b) => schon(b) < 2), gebraucht = alle.filter(fehlt);
     const beruf = waehle(!leute.length && gebraucht.length ? gebraucht : alle, (b) => Math.sqrt(fehlt(b)) + 0.15);
-    const selten = waehle(Object.keys(SELTEN), (id) => SELTEN[id].chance), uebrig = NAMEN.filter(([n]) => !namen.has(n));
+    const selten = waehle(Object.keys(SELTEN), (id) => chanceFuer(s, id)), uebrig = NAMEN.filter(([n]) => !namen.has(n));
     const [name, bart] = waehle(uebrig.length ? uebrig : NAMEN, () => 1);
     namen.add(name);
     leute.push({ beruf, selten, name, bart: !!bart });
@@ -204,11 +206,19 @@ export function stelleEin(s, nr) {
   s.ereignisse.push({ typ: 'eingestellt', wer: a.id });
   return a.id;
 }
+const wechsle = (s) => { s.markt = { rest: MARKT.neu, leute: neueLeute(s) }; s.ereignisse.push({ typ: 'neue-leute' }); };
+// Nicht warten, sondern gleich andere kommen lassen
+export function holeNeueLeute(s) {
+  if (!darfEinstellen(s) || s.geld < MARKT.sofort) return false;
+  s.geld -= MARKT.sofort;
+  wechsle(s);
+  return true;
+}
 export const leistbar = (s) => darfEinstellen(s) && s.markt.leute.some((l) => l && preisFuer(s, l) <= s.geld && freiePlaetze(s, l.beruf).length > 0);
 
 export function laufeArbeiter(s, dt) {
   if (!darfEinstellen(s)) return;
   s.markt.rest -= dt;
-  if (s.markt.rest <= 0) { s.markt = { rest: MARKT.neu, leute: neueLeute(s) }; s.ereignisse.push({ typ: 'neue-leute' }); }
+  if (s.markt.rest <= 0) wechsle(s);
   for (const a of s.arbeiter) if (a.lernt !== null && (a.lernt -= dt) <= 0) lerneAus(s, a);
 }

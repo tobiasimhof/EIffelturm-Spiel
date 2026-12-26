@@ -11,12 +11,13 @@ export const BERUFE = {
   monteur: { art: 'sammel', hemd: '#37568c', name: 'Monteur', platz: 'eine Sammelstation', an: 'an eine Sammelstation', viele: 'Sammelstationen', bringt: 'Einsetzen', ort: { x: 0.85, y: 0, z: 0.3, blick: 0 } },
 };
 
-// schub: um so viel schneller arbeitet die Maschine auf Stufe 1 bis 5. chance: so oft kommen sie im Angebot vor (von 100)
+// schub: um so viel schneller arbeitet die Maschine auf Stufe 1 bis 5. chance: so oft kommen sie im Angebot vor (von 100),
+// ohne Zeitungsanzeige, mit der ersten und mit der zweiten
 export const SELTEN = {
-  standard: { name: 'Standard', farbe: '#f3c433', preis: 150, chance: 60, schub: [0.2, 0.4, 0.6, 0.8, 1] },
-  premium: { name: 'Premium', farbe: '#3f8ed6', preis: 300, chance: 25, schub: [0.3, 0.55, 0.8, 1.05, 1.3] },
-  super: { name: 'Super', farbe: '#9a55cf', preis: 600, chance: 12, schub: [0.4, 0.7, 1, 1.3, 1.6] },
-  mythisch: { name: 'Mythisch', farbe: '#e0392b', preis: 1200, chance: 3, schub: [0.5, 0.9, 1.25, 1.6, 2] },
+  standard: { name: 'Standard', farbe: '#f3c433', preis: 150, chance: [60, 45, 25], schub: [0.2, 0.4, 0.6, 0.8, 1] },
+  premium: { name: 'Premium', farbe: '#3f8ed6', preis: 300, chance: [25, 30, 33], schub: [0.3, 0.55, 0.8, 1.05, 1.3] },
+  super: { name: 'Super', farbe: '#9a55cf', preis: 600, chance: [12, 18, 28], schub: [0.4, 0.7, 1, 1.3, 1.6] },
+  mythisch: { name: 'Mythisch', farbe: '#e0392b', preis: 1200, chance: [3, 7, 14], schub: [0.5, 0.9, 1.25, 1.6, 2] },
 };
 
 // In der Ausbildung, von ihrer Mitte aus: an den Ambossen und auf der Bank daneben
@@ -29,6 +30,7 @@ export const MARKT = {
   erster: 50, // so viel kostet der erste in jedem Beruf, egal wie selten er ist
   leute: 3, // so viele stehen auf einmal zur Wahl
   neu: 180, // Sekunden, bis andere kommen
+  sofort: 50, // so viel kostet es, wenn man nicht warten will
 };
 export const LEHRE = {
   dauer: [60, 120, 180, 240], // Sekunden bis Stufe 2, 3, 4 und 5
