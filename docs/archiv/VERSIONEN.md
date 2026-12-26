@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.37.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 293.
+**Stand: v0.8.0 bis v0.37.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 301.
 
-### Als Nächstes: Grafikschritt, dann das nächste Turmstück (Fragerunde läuft)
+### Als Nächstes: Grafikschritt, Hebebühne, Arbeiter, dann Polieren und das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -16,14 +16,29 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 1 entschieden (Nr. 288 bis 293):** erst ein kleiner Grafikschritt (Bloom und Tonwertkurve). Zweite Etage mit Boden als eigene Version, innen ohne Zäune. Darüber ein gemeinsamer Schaft. Größere Stücke aus 5 Trägern. Am Ende ein witziger Abspann und der größere Turm. Vorher Poliermaschine und Glück.
 
-**Runde 2, je mit Vorschlag (OK steht aus)**
-1. **Reihenfolge:** *Grafikschritt, bessere Arbeiter für Geld, Poliermaschine, Glück, zweite Etage, Schaft, Spitze mit Abspann, dann der größere Turm. So hat das viele Geld bald wieder einen Zweck.*
-2. **Zäune:** *Alle Seile zur Turmmitte hin fallen weg, auch schon jetzt an der Hebebühne. Ein Sturz kostet nur 1 bis 3 Sekunden.*
-3. **Hebebühne im Schaft:** *Sie fährt innen im hohlen Schaft hinauf und füllt ihn aus, von ihr aus erreicht man alle vier Seiten. Außen gibt es kein Gerüst. Wird es oben zu eng, übernehmen die Treppe und das Geländer aus Nr. 290. Ersetzt den Vorschlag mit dem Ring außen.*
-4. **Wasserrad:** *Es fängt weiter auf der ersten Etage an, nur die Kette wird länger. Dann muss man keine Bänder neu legen.*
-5. **Arbeiter für viel Geld:** *Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, und gegen Geld wechselt das Angebot sofort. Gerechnet taucht heute nur alle 34 Minuten ein Mythischer auf, einer mit einem bestimmten Beruf alle gut 3 Stunden.*
-6. **Werte beim Polieren:** *poliert 2 Geld, Glanzstück 30, wie in `SPIEL.md` notiert. Die Maschine steht hinter dem Walzwerk und läuft von allein.*
-7. **Bestenliste:** *erst die eigene Bestzeit auf dem Gerät, die weltweite mit Steam (Nr. 12). Dafür braucht es einen Server, und Dateien kann man fälschen.*
+**In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
+
+**Plan in kleinen Versionen (OK steht aus)**
+
+| Version | Was |
+|---|---|
+| **v0.38.0** | **Grafikschritt:** Glühendes strahlt, Helles läuft weich aus, Farben etwas satter. Im Menü abschaltbar. Drei Fassungen stehen zur Wahl: heute, dezent, kräftig. |
+| **v0.39.0** | **Hebebühne ohne Umwege:** Seile zur Turmmitte weg, Monteure gehen geradeaus hinüber, dazu an jedem Pfeiler eine Leiter von der Bühne zum Steg darüber. |
+| **v0.40.0** | **Zeitungsanzeigen** im Techbaum (etwa 1.500 und 4.000 Geld) und der Knopf „Neue Leute sofort“ (50 Geld). |
+| **v0.41.0** | **Poliermaschine:** steht hinter dem Walzwerk, läuft von allein, ein polierter Träger bringt 2 Geld. |
+| **v0.42.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
+| danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
+
+**Nachgerechnet für v0.39.0:** Seile halten Monteure heute nicht auf, sie gehen einfach hindurch. Zeit kostet der Umweg: Für gut ein Drittel der Stellen müssen sie vom Steg aus um den ganzen Pfeiler herum zur Treppe und auf die Ebene darüber. Im Mittel über die Ebenen 10, 12 und 14 braucht ein Monteur ohne Zuschläge 13,4 Sekunden je Träger. Geradeaus hinüber wären es 12,2, mit einer Leiter an der Ecke zur Mitte 9,9. Das sind rund 35 % mehr Träger. Die Seile wegzunehmen, hilft vor allem Tobias selbst.
+
+**Versuch für v0.38.0:** In einer Kopie ausprobiert, nicht im Spiel. Welt und Hände werden in ein Zwischenbild mit hellen Reserven gezeichnet (HalfFloat, 4-fach geglättet), darüber kommt `UnrealBloomPass` aus three.js, dann ein eigener letzter Schritt für die Kurve. Die fertigen Kurven von three.js passten nicht: Neutral macht flüssiges Eisen rosa, ACES bleicht den Sand aus. Die eigene rechnet je Farbkanal: bis zum Knick bleibt alles, darüber `knick + (1 - knick) * (1 - exp(-(x - knick) / (1 - knick)))`. So wird Glühendes gelb. Glut und Flammen leuchten dafür bis zu 2,6-mal so hell wie heute.
+
+| | Bloom (Stärke, Radius, Schwelle) | Knick | Sättigung | Kontrast | dunkler Rand | warmes Licht |
+|---|---|---|---|---|---|---|
+| dezent | 0,2 / 0,45 / 1,15 | 0,68 | 1,05 | 1,03 | 0,10 | 0,3 |
+| kräftig | 0,42 / 0,65 / 1,1 | 0,6 | 1,16 | 1,05 | 0,26 | 1,15 |
+
+Noch zu lösen: Wolken und Papierweiß werden dabei leicht grau. Wie viel es am Tablet kostet, muss dort gemessen werden.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -45,7 +60,13 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
-**Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+**Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.37.1 – Runde 2 beantwortet, Plan für v0.38.0 bis v0.42.0 (nur Doku, 26.12.2026)
+
+**Was:** Antworten aus der zweiten Fragerunde, der Plan in kleinen Versionen, das Ergebnis des Grafikversuchs und die nachgerechneten Wege der Monteure. Am Spiel ändert sich nichts.
+
+**Geprüft:** Regel-Tests grün. Vergleichsbilder in drei Fassungen angesehen.
 
 ## v0.37.0 – Spielstand mitnehmen (26.12.2026)
 

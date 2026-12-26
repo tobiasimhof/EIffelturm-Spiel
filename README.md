@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.37.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.37.0: Den Spielstand kann man auf ein anderes Gerät mitnehmen. Dazu steht oben links, welche Pfeiler für die Hebebühne noch fehlen. |
-| **Nächster Schritt** | **Kleiner Grafikschritt** (Bloom und Tonwertkurve, vorher Vergleichsbilder). Danach geht es zum nächsten Turmstück. Runde 1 der Fragen ist beantwortet, die sieben Fragen aus Runde 2 stehen oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.37.1 vom 26.12.2026 |
+| **Letzter Schritt** | v0.37.0: Den Spielstand kann man auf ein anderes Gerät mitnehmen. Dazu steht oben links, welche Pfeiler für die Hebebühne noch fehlen. v0.37.1: nur Doku. |
+| **Nächster Schritt** | **v0.38.0 Grafikschritt:** Tobias wählt aus drei Vergleichsbildern. Danach Hebebühne ohne Umwege (v0.39.0) und Zeitungsanzeigen (v0.40.0). Der Plan bis v0.42.0 steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), das OK dafür steht noch aus. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -25,9 +25,8 @@
 5. **Aufzug und Wasserrad (v0.35.0, v0.36.0):** Aufzug und Hebebühne passen. Noch offen: Ist klar, welche Bänder man oben ziehen muss? Reicht der Platz auf der Bühne? Kommen genug Träger bei den Arbeitern an? Läuft es am Tablet flüssig?
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
-8. **Spielstand mitnehmen (v0.37.0):** Klappt das Verschicken vom Tablet und das Laden am PC?
-9. **Name** des Spiels
-10. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+8. **Name** des Spiels
+9. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 
