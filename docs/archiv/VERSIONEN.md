@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.43.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 324.
+**Stand: v0.8.0 bis v0.43.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 327.
 
 ### Als Nächstes: Glück, dann das nächste Turmstück
 
@@ -22,8 +22,13 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.44.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
+| **v0.44.0** | **Polierte Träger am Turm sehen** (Nr. 327). Das Spiel merkt sich ab dann zu jedem Teil, ob es poliert ist. Was vorher eingesetzt wurde, bleibt braun, denn das steht in keinem Spielstand. |
+| **v0.45.0** | **Glück und Glanzstücke:** sechs Stufen im Techbaum (Nr. 325), ein Glanzstück bringt 30 Geld und ist überall zu erkennen, auch am Turm. Funkeln und Klingeln nur bei 1 und 5 % (Nr. 326). |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
+
+**Offen für v0.44.0 und v0.45.0:** Welche Farben? Vergleich am Turm: [Bild](entwuerfe/v0.44.0-plan-glanz.jpg). A: polierte aus Stahl, Glanzstücke spiegeln. B: polierte aus Stahl, Glanzstücke golden (Empfehlung, aus der Ferne am besten zu unterscheiden). C: polierte aus Bronze, Glanzstücke spiegeln. Bei B wäre auch der zweite Turm golden statt spiegelblank.
+
+**Technik dafür** (in einer Kopie ausprobiert): Die Farbe je Teil geht über `setColorAt` an den Scheiben in `src/welt3d/turm.js`, das kostet keine zusätzlichen Dreiecke. Glanzstücke spiegeln Himmel und Sonne ohne Bilddatei, gerechnet in `materialStoff` (`src/welt3d/stoffe.js`), nur mit `inWelt`. Die Güte je Teil muss in den Spielstand.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
