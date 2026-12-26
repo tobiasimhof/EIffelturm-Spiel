@@ -10,6 +10,14 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 - Ich-Perspektive (First Person): Man läuft selbst über die Baustelle und sieht seine Hände, das Werkzeug und was man trägt.
 - Solange das Spiel geschlossen ist, wird nicht weitergebaut.
 
+## Spielstand
+
+- Das Spiel speichert von allein, und zwar nur in dem Browser, in dem man spielt.
+- **Mitnehmen auf ein anderes Gerät:** im Menü „Mitnehmen oder laden“ oder auf dem Startbild. „Verschicken“ öffnet das Teilen-Menü des Geräts (Google Drive, E-Mail und so weiter), „Als Datei speichern“ legt die Datei in „Downloads“. Wo es kein Teilen-Menü gibt, bleibt nur die Datei.
+- **Laden:** Datei auswählen. Vor dem Ersetzen stehen Träger, Geld und Spielzeit beider Stände nebeneinander. Hat man auf diesem Gerät schon länger gespielt, warnt das Spiel.
+- **Sicherung:** Der ersetzte Stand bleibt liegen und lässt sich zurückholen. Es gibt genau eine Sicherung.
+- Einstellungen wie Lautstärke und Schatten gehören zum Gerät und reisen nicht mit. Von selbst gleichen sich die Geräte nicht ab.
+
 ## Steuerung
 
 | Eingabe | Wirkung |
@@ -289,7 +297,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 - Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
 - **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Vom Boden zur Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
-- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege, mit Geländer rundherum. Oben geht man auf ihr zu Fuß von Pfeiler zu Pfeiler. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. In Trägern je Pfeiler: 1.942, 2.192, 2.442 und 2.692. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht.
+- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege, mit Geländer rundherum. Oben geht man auf ihr zu Fuß von Pfeiler zu Pfeiler. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. In Trägern je Pfeiler: 1.942, 2.192, 2.442 und 2.692. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
 - **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, 30 in der Minute, ausgebaut 60 und 120. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
 - **Bänder auf der ersten Etage:** Man zieht sie mit B von den Sammelstationen, die dort außen an den Stegen hängen, zum Wasserrad. Sie fangen direkt an der Station an, einen Greifarm braucht man oben nicht. Am Rad ist Platz für acht Bänder.
 - **Auf der Hebebühne** stellt man Sammelstationen frei hin und zieht Bänder vom Wasserrad dorthin. **Alle Bänder bekommen gleich viel**, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band zur selben Station.
@@ -336,10 +344,13 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 293). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Das nächste Turmstück:** Über der zweiten Etage laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger. Es soll bald kommen, weil Aufzug und Wasserrad an der zweiten Etage sonst nichts mehr zu tun haben.
-2. Ist der Turm fertig, fährt die **Kabine** wie bei Touristen bis ganz nach oben.
+1. **Kleiner Grafikschritt:** Bloom und eine Tonwertkurve, vorher mit Vergleichsbildern.
+2. **Poliermaschine und Glück,** siehe „Polieren, Glück und der zweite Turm“. Wann genau, ist offen, auf jeden Fall vor dem größeren Turm.
+3. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt, auf ihrer Ebene gibt es innen keine Zäune.
+4. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Für die letzten Meter gibt es notfalls ein Geländer um die Spitze und eine Treppe ohne Zaun.
+5. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 

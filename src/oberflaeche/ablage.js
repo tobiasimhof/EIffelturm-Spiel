@@ -1,9 +1,9 @@
 // Spielstand und Einstellungen im Browser ablegen
 
-import { packe, entpacke } from '../regeln/speichern.js';
+import { alsDatei, packe, entpacke, liesDatei } from '../regeln/speichern.js';
 import { STAND_VERSION } from '../regeln/spiel.js';
 
-const STAND = 'eiffelturm-spielstand', EINSTELLUNGEN = 'eiffelturm-einstellungen';
+const STAND = 'eiffelturm-spielstand', SICHERUNG = 'eiffelturm-spielstand-vorher', EINSTELLUNGEN = 'eiffelturm-einstellungen';
 // Wer am Gerät weniger Bewegung eingestellt hat, bei dem wackelt das Bild beim Gehen nicht
 const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true, fein: true, sichtfeld: 65, wackeln: !ruhig };
@@ -16,6 +16,20 @@ export const ladeStand = () => entpacke(lies(STAND));
 // Liegt da noch ein Spielstand aus einer Fassung, die nicht mehr passt?
 export function alterStand() {
   try { return JSON.parse(lies(STAND)).version < STAND_VERSION; } catch { return false; }
+}
+export const fuerDatei = alsDatei; // zum Mitnehmen auf ein anderes Gerät
+// Ein anderer Stand kommt an die Stelle von diesem. Der bisherige (s) bleibt als Sicherung liegen, man kann ihn zurückholen
+export function ersetzeStand(text, s) {
+  const war = lies(SICHERUNG);
+  if (s.spielzeit > 0 && !schreibe(SICHERUNG, alsDatei(s))) return false;
+  if (schreibe(STAND, text)) return true;
+  if (war !== null) schreibe(SICHERUNG, war);
+  return false;
+}
+// Der Stand von vor dem letzten Laden: { text, stand, am } oder null
+export function sicherung() {
+  const text = lies(SICHERUNG), d = text ? liesDatei(text) : null;
+  return d?.stand ? { text, ...d } : null;
 }
 export const speichereEinstellungen = (e) => schreibe(EINSTELLUNGEN, JSON.stringify(e));
 

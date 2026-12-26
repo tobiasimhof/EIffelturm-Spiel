@@ -6,6 +6,7 @@
 import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, SCHACHT, TUER, UM_DEN_SCHACHT } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, ebeneNr } from '../daten/geruest.js';
+import { ALLE_PFEILER } from '../daten/turm.js';
 import { neuesRad } from './rad.js';
 import { etageFertig, jePfeiler } from './turmbau.js';
 
@@ -19,6 +20,11 @@ export function buehneBis(s) {
   if (!hatAufzug(s)) return null;
   const je = jePfeiler(s);
   return BUEHNEN.findLast((b) => je.every((n) => n >= b.ab)) ?? null;
+}
+// Worauf wartet sie? { stufe: die nächste Ebene, auf der sie hält, fehlen: welche Pfeiler dafür noch nicht hoch genug sind }. null: Sie ist ganz oben, oder es gibt keinen Aufzug
+export function buehneWartet(s) {
+  const je = jePfeiler(s), b = hatAufzug(s) && BUEHNEN.find((x) => je.some((n) => n < x.ab));
+  return b ? { stufe: b.stufe, fehlen: ALLE_PFEILER.filter((p) => je[p] < b.ab) } : null;
 }
 // Auf welcher Ebene steht die Bühne gerade fest? 0: Sie steigt noch, oder es gibt sie noch nicht
 export function buehneRuht(s) {

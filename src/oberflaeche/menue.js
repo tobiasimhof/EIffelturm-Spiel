@@ -6,12 +6,12 @@ import { VERSION } from '../version.js';
 import { KOENNEN, ausgelernt, brauchtXp } from '../regeln/training.js';
 
 const el = (id) => document.getElementById(id);
-const dauer = (sek) => {
+export const dauer = (sek) => {
   const m = Math.floor(sek / 60), h = Math.floor(m / 60);
   return h ? `${h} Std. ${m % 60} Min.` : `${m}:${String(Math.floor(sek % 60)).padStart(2, '0')} Min.`;
 };
 
-export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
+export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = `Version ${VERSION}`;
   const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
@@ -34,6 +34,7 @@ export function baueMenue(einst, { weiter, speichern, neu, geaendert, klick }) {
   for (const name of ['schatten', 'fein', 'wackeln']) regler[name].addEventListener('change', () => { einst[name] = regler[name].checked; klick(); geaendert(); });
   el('weiter').addEventListener('click', () => { klick(); weiter(); });
   el('speichern').addEventListener('click', () => { klick(); el('gespeichert').textContent = speichern() ? 'Gespeichert' : 'Speichern ist in diesem Browser nicht möglich'; });
+  el('zum-mitnehmen').addEventListener('click', () => { klick(); mitnehmen(); });
   el('neu').addEventListener('click', () => {
     klick();
     if (!sicher) { sicher = true; el('neu').textContent = 'Wirklich alles löschen?'; el('neu').classList.add('warnung'); return; }

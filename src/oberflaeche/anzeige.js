@@ -5,7 +5,7 @@ import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
-import { haltHoehe, inKabine, kabineSteht } from '../regeln/aufzug.js';
+import { buehneWartet, haltHoehe, inKabine, kabineSteht } from '../regeln/aufzug.js';
 import { HALTE } from '../daten/aufzug.js';
 import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
@@ -133,6 +133,10 @@ export function baueAnzeige() {
         zeige(`anderer-${i}`, q !== undefined);
         if (q !== undefined) { setze(`anderer-rest-${i}`, b ? `Noch ${b.voll - je[q]} zur Prämie` : 'Fertig'); setze(`anderer-zahl-${i}`, `Pfeiler ${q + 1}: ${ZAHL(je[q])}`); }
       }
+      // Wann kommt oder steigt die Hebebühne? Darunter, welche Pfeiler dafür noch fehlen
+      const hebt = buehneWartet(s), fehlen = hebt?.fehlen.length;
+      for (const id of ['buehne-wann', 'buehne-fehlt']) zeige(id, !!hebt);
+      if (hebt) { setze('buehne-bereit', `${je.length - fehlen} von ${je.length}`); setze('buehne-stufe', `Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? 'fehlen' : 'fehlt'}`); setze('buehne-pfeiler', fehlen === je.length ? 'alle Pfeiler' : `Pfeiler ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
       const b = `${(drin / alle) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);
