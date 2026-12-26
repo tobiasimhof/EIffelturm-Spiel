@@ -61,7 +61,7 @@ export function raeumePlatz(s, nur) {
 
 export function insLager(s, b) {
   s.bauten.splice(s.bauten.indexOf(b), 1);
-  delete b.x; delete b.z; delete b.nr; delete b.ebene;
+  for (const was of ['x', 'z', 'nr', 'ebene', 'boden', 'y']) delete b[was];
   s.lager.push(b);
   s.umbau++;
 }

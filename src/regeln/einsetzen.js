@@ -7,6 +7,7 @@ import { ARME, EBENEN, ETAGENSTEG, ETAGE_AB, GERUEST, STEGE_JE, darueber, ebeneN
 import { REICHT } from '../daten/werte.js';
 import { buehneRuht, hatAufzug, inKabine, istOffen, kabineSteht } from './aufzug.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
+import { platzNeben } from './oben.js';
 import { jePfeiler, naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
 
 const UNGEFAEHR = 0.6; // so weit (etwa 34 Grad) darf man daran vorbeischauen
@@ -271,15 +272,19 @@ function zeigeWeg(s, hier, ziel, punkt, durch = durchDieMitte(s, s.figur, hier))
 
 // ---------- Welche Sammelstation liegt am günstigsten? ----------
 
-// Hier steht man, um sie zu bedienen. Oben auf dem Steg dicht am Seil
-export function platzVor({ x, z, dreh, ebene = 0 }) {
+// Hier steht man, um sie zu bedienen. Oben auf dem Steg dicht am Seil, auf der Hebebühne daneben
+export function platzVor({ x, z, dreh, ebene = 0, boden }) {
+  if (boden) return platzNeben({ x, z, dreh, ebene });
   if (!ebene) return { ebene, x, z };
   const a = GERUEST[ebene].aussen;
   return dreh === 3 ? { ebene, x: a.x1 + 0.3, z } : dreh === 1 ? { ebene, x: a.x2 - 0.3, z } : { ebene, x, z: dreh === 2 ? a.z1 + 0.3 : a.z2 - 0.3 };
 }
+// Steht man schon auf der Höhe der Bühne, geht es geradeaus über sie hinweg
+const gleichDa = (s, b) => !!b.boden && !inKabine(s) && Math.abs(s.figur.y - b.y) < 0.3;
 // Der Weg zu einer Station oben am Turm, in derselben Form wie zielAmTurm
 export function wegZu(s, baute) {
   const p = platzVor(baute);
+  if (gleichDa(s, baute)) return { ...p, teil: null, punkt: { x: baute.x, y: baute.y + 1.6, z: baute.z }, hinauf: 0, drueben: false, etage: false };
   return { ...p, teil: null, ...zeigeWeg(s, ebeneVon(s), p, { x: baute.x, y: GERUEST[p.ebene].y + 1.6, z: baute.z }) };
 }
 // Von dort bis zur nächsten freien Stelle, an ihrem eigenen Pfeiler, solange dort gebaut wird. Ändert sich nur, wenn etwas eingesetzt oder umgestellt wird
@@ -299,6 +304,6 @@ export function bisZurBaustelle(s, baute) {
 // Es zählt der ganze Weg: hin und von dort weiter zur Baustelle
 export function bestesLager(s, liste) {
   if (liste.length < 2) return liste[0] ?? null;
-  const hier = ebeneVon(s), durch = durchDieMitte(s, s.figur, hier), wert = new Map(liste.map((b) => { const p = platzVor(b); return [b, Math.min(wegBis(s.figur, hier, p, s), durch(p)?.d ?? Infinity) + bisZurBaustelle(s, b)]; }));
+  const hier = ebeneVon(s), durch = durchDieMitte(s, s.figur, hier), wert = new Map(liste.map((b) => { const p = platzVor(b); return [b, gleichDa(s, b) ? weitVon(s.figur, p) + bisZurBaustelle(s, b) : Math.min(wegBis(s.figur, hier, p, s), durch(p)?.d ?? Infinity) + bisZurBaustelle(s, b)]; }));
   return liste.reduce((a, b) => (wert.get(b) < wert.get(a) ? b : a));
 }

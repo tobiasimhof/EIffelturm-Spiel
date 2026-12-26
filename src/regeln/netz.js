@@ -2,18 +2,22 @@
 //
 // Ein Band führt an seinem Ende in eine Station oder auf ein anderes Band. Von jedem Stück kann man in jede freie Richtung abzweigen.
 // Der Ast ist ein eigenes Band und merkt sich, von welchem Stück er abgeht (ab: [x, z]). Liegt dort gerade keins, ist er lose.
+// Oben im Turm fängt ein Band ohne Greifarm an, direkt an einer Sammelstation oder am Wasserrad (oben.js).
 // An so einer Weiche verteilt transport.js die Waren. „zu“ sind alle Stationen, zu denen es auf einem Weg geht.
 
 import { BAND, GREIFARM } from '../daten/werte.js';
 import { EIN_ARM, GIBT, alleStationen, quellenBei } from './bauen.js';
 import { teil } from './bruecke.js';
-import { RICHTUNGEN, gleich, nr, weit } from './raster.js';
+import { quellenOben, quelleAn, zieleOben } from './oben.js';
+import { RICHTUNGEN, bodenVon, gleich, neben, nr, weit } from './raster.js';
 import { verbinde } from './rinne.js';
 
-export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], sammel: ['traeger'] };
-export const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', sammel: 'zur Sammelstation' };
+export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], sammel: ['traeger'], radunten: ['traeger'] };
+export const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', sammel: 'zur Sammelstation', radunten: 'zum Wasserrad' };
 export const zumZiel = (art) => ZUM[Object.keys(NIMMT).find((st) => NIMMT[st].includes(art))];
 
+// Alle Stationen, zu denen ein Band führen kann, unten und oben
+export const bandZiele = (s) => [...alleStationen(s), ...zieleOben(s)];
 // Der Eingang einer Station, vor dem dieses Bandstück liegt
 export function eingangBei(stationen, c, arten = null) {
   for (const st of stationen) {
@@ -28,7 +32,7 @@ const gemerkt = new WeakMap(); // ändert sich nur beim Umbauen
 export function netz(s) {
   const alt = gemerkt.get(s);
   if (alt && alt.bauten === s.bauten && alt.n === s.bauten.length && alt.baender === s.baender && alt.m === s.baender.length && alt.umbau === s.umbau) return alt;
-  const stationen = alleStationen(s), baender = s.baender.filter((b) => !b.rinne);
+  const stationen = alleStationen(s), ziele = bandZiele(s), baender = s.baender.filter((b) => !b.rinne);
   const n = { bauten: s.bauten, n: s.bauten.length, baender: s.baender, m: s.baender.length, umbau: s.umbau, enden: new Map(), rinnen: verbinde(s), arme: [], vor: new Map(), weichen: new Map(), faehrt: new Map() };
   // Auf einer Brücke und ihren Auffahrten zweigt nichts ab, und nichts kommt dazu (bruecke.js)
   // Fängt ein Band gleich mit der Auffahrt an, schließt eins davor nur geradeaus an (nur: diese Richtung)
@@ -47,11 +51,11 @@ export function netz(s) {
 
   for (const b of s.baender) {
     if (b.rinne) { n.enden.set(b, { dort: [], rein: null, weiter: null }); continue; }
-    const ende = b.zellen.at(-1), rein = eingangBei(stationen, ende);
+    const ende = b.zellen.at(-1), rein = eingangBei(ziele, ende);
     // Kein Eingang: Führt ein anderes Band weiter? Die eigenen Äste zählen hier nicht, und zurück auf die Weiche geht es auch nicht
     // Vom Ende einer Brücke geht es nur geradeaus weiter
-    const vorn = teil(b, b.zellen.length - 1) && b.zellen.at(-2), nurVorn = ([dx, dz]) => !vorn || gleich([ende[0] - dx * BAND.zelle, ende[1] - dz * BAND.zelle], vorn);
-    const daneben = rein ? [] : RICHTUNGEN.filter(nurVorn).map(([dx, dz]) => { const o = stellen.get(nr([ende[0] + dx * BAND.zelle, ende[1] + dz * BAND.zelle])); return o?.nur && !gleich(o.nur, [dx * BAND.zelle, dz * BAND.zelle]) ? null : o; })
+    const vorn = teil(b, b.zellen.length - 1) && b.zellen.at(-2), nurVorn = ([dx, dz]) => !vorn || gleich(neben(ende, -dx, -dz), vorn);
+    const daneben = rein ? [] : RICHTUNGEN.filter(nurVorn).map(([dx, dz]) => { const o = stellen.get(nr(neben(ende, dx, dz))); return o?.nur && !gleich(o.nur, [dx * BAND.zelle, dz * BAND.zelle]) ? null : o; })
       .filter((o) => o && o.band !== b && !(o.band.ab && gleich(o.band.ab, ende)) && !(b.ab && gleich(b.ab, o.band.zellen[o.i]))).sort((x, y) => x.i - y.i || x.reihe - y.reihe);
     n.enden.set(b, { dort: rein ? [rein.st] : [], rein, weiter: daneben.length ? { band: daneben[0].band, i: daneben[0].i } : null });
   }
@@ -112,6 +116,14 @@ export function netz(s) {
     for (const w of wege) if (wegAb(band, 0).some((st) => st.schluessel !== w.von.schluessel && NIMMT[st.art].includes(w.art))) { w.ziele.push(aufBand(band, 0)); versorgt.add(band); }
   }
 
+  // Oben: { st: die Station, wege: [{ band, her: von hier rutscht es aufs Band, zu, stand }] }. Fangen dort mehrere Bänder an, geht es reihum
+  const quellen = quellenOben(s);
+  n.quellen = quellen.map(({ st }) => ({ st, wege: [] }));
+  for (const band of baender) {
+    const q = bodenVon(band) && !n.vor.has(band) ? quelleAn(s, band.zellen[0], quellen) : null;
+    if (q) n.quellen.find((o) => o.st === q.st).wege.push({ band, her: [q.zelle[0] - q.n[0] * 0.7, q.zelle[1] - q.n[1] * 0.7], zu: wegAb(band, 0), stand: {} });
+  }
+
   // Alle Stationen, zu denen ein Greifarm etwas auf einem seiner Wege bringt
   const wege = n.arme.flatMap((a) => a.wege);
   for (const w of wege) w.zu = [...new Map(w.ziele.flatMap((z) => z.zu).filter((st) => st.schluessel !== w.von.schluessel && NIMMT[st.art].includes(w.art)).map((st) => [st.schluessel, st])).values()];
@@ -150,7 +162,7 @@ function vorDerWeiche(n, nah) {
 
 // Was fehlt noch, damit überall etwas fährt?
 function hinweiseFuer(s, n) {
-  const aus = [], sage = ([x, z], text) => aus.push({ x, z, text });
+  const aus = [], sage = ([x, z, boden], text) => aus.push({ x, z, text, ...(boden ? { boden } : {}) });
   for (const { band, am, vor, wege } of n.rinnen) {
     if (!am && !vor) sage(band.zellen[0], 'Diese Gießrinne ist nicht mit dem Ofen verbunden');
     else if (!wege.length) sage(band.zellen.at(-1), 'Neben der Rinne steht noch keine Form');
@@ -158,6 +170,7 @@ function hinweiseFuer(s, n) {
   for (const { baute, wege, zuviel } of n.arme) if (zuviel && !wege.length) sage([baute.x, baute.z], `${EIN_ARM}. Zweig sein Band ab`);
   // Wo überall etwas ankommt, und was. Hört dort ein Band im Freien auf, fährt auf diesen Ast noch nichts
   const { faehrt } = n, dran = n.arme.flatMap((a) => a.wege.flatMap((w) => w.ziele.filter((z) => z.band).map((z) => [z.band, w.art])));
+  dran.push(...n.quellen.flatMap((q) => q.wege.map(({ band }) => [band, 'traeger'])));
   for (const [band, art] of dran) { // dran wächst dabei
     if (faehrt.has(band)) continue;
     faehrt.set(band, art);
@@ -165,13 +178,14 @@ function hinweiseFuer(s, n) {
     if (weiter) dran.push([weiter.band, art]);
     for (const w of n.weichen.get(band) ?? []) for (const ast of w.aeste) dran.push([ast, art]);
   }
-  const muss = (band, art) => sage(band.zellen.at(-1), `Das Band muss bis ${zumZiel(art)} führen`);
+  const muss = (band, art) => sage(band.zellen.at(-1), `Das Band muss bis ${bodenVon(band) === 'etage' ? ZUM.radunten : zumZiel(art)} führen`);
   const lose = (band) => { const { rein, weiter } = n.enden.get(band); return !rein && !weiter && n.weichen.get(band)?.at(-1).i !== band.zellen.length - 1; };
   const gespeist = new Set([...n.vor.keys(), ...[...n.enden.values()].map((e) => e.weiter?.band)]);
   for (const b of s.baender) {
     if (b.rinne) continue;
     if (faehrt.has(b)) { if (lose(b)) muss(b, faehrt.get(b)); continue; }
     if (gespeist.has(b)) continue;
+    if (bodenVon(b)) { sage(b.zellen[0], b.ab ? 'Hier fehlt das Band davor' : bodenVon(b) === 'buehne' ? 'Das Band muss am Wasserrad anfangen' : 'Das Band muss an einer Sammelstation am Steg anfangen'); continue; }
     const arm = n.arme.find((a) => !a.wege.length && b.zellen.some((c) => weit(c, [a.baute.x, a.baute.z]) <= GREIFARM.weit));
     if (arm?.zuviel) continue; // der sagt schon, was los ist
     const art = arm && GIBT[quellenBei(s, arm.baute.x, arm.baute.z)[0]?.art];

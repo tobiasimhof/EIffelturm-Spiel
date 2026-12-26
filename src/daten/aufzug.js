@@ -4,7 +4,7 @@
 // des Schachts, und man steigt vorn ein.
 
 import { TURM_MITTE } from './baustelle.js';
-import { BUEHNEN_STUFEN, EBENEN, ETAGE_AB, GERUEST, ebeneNr } from './geruest.js';
+import { BUEHNEN_STUFEN, EBENEN, ETAGENBODEN, ETAGENSTEG, ETAGE_AB, GERUEST, ebeneNr } from './geruest.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
@@ -24,6 +24,20 @@ export const HALTE = [
   { id: 'etage', name: 'Erste Etage', nach: 'zur ersten Etage' },
   { id: 'buehne', name: 'Hebebühne', nach: 'zur Hebebühne' },
 ];
+// Das Wasserrad in der hinteren Hälfte des Schachts: eine endlose Kette über zwei Räder. Unten schöpft es Träger aus dem Trog auf der ersten Etage,
+// links steigen sie hinauf, oben über das Rad, und rechts landen sie im Trog auf der Hebebühne. Wie viele je Minute, steht in werte.js (rad)
+const R = 0.8;
+export const RAD = {
+  r: R, y: 1.55, // so groß sind die Räder, und so hoch über dem Boden liegt ihre Achse
+  abstand: 0.9, // von Haken zu Haken
+  vor: 0.5 * Math.PI * R, // Weg auf der Kette vom Trog bis links ans untere Rad. Von dort geht es senkrecht hinauf
+  nach: Math.PI * R + 0.75, // und vom oberen Rad links bis in den Trog dort
+  // Der Trog, unten und oben gleich: von der Mitte aus
+  trog: { x: 0, z: -0.5, b: 2, t: 1, h: 0.62 },
+  // Rundherum liegen die Bandstücke, die dort ankommen oder anfangen: hinten vier, links und rechts je zwei. Stelle und Richtung nach außen
+  zellen: [...[-0.75, -0.25, 0.25, 0.75].map((x) => [x, -1.25, 0, -1]), ...[-1, 1].flatMap((i) => [-0.75, -0.25].map((z) => [i * 1.25, z, i, 0]))],
+};
+export const WARTET = 30; // so viele Sekunden wartet die Bühne höchstens, bis alle Monteure zurück sind
 // Hier steht man vor der Tür
 export const TUER = { x: X, z: Z + KABINE.vorn + 0.55 };
 
@@ -36,6 +50,10 @@ const rundherum = (r, y) => [flaeche(-r, r, SCHACHT, r, y), flaeche(-r, r, -r, -
 // Der Boden in der Mitte der ersten Etage. Er liegt da, sobald alle vier Pfeiler mit ihrem Teil fertig sind
 export const LOCH = X - GERUEST[EBENEN].aussen.x2; // so weit reicht er von der Mitte aus
 export const MITTENBODEN = { pfeiler: 0, ab: ETAGE_AB, alle: true, y: ETAGE_Y, flaechen: rundherum(LOCH, ETAGE_Y), seile: [], bretter: [], treppe: null };
+// Auf diesem Holz liegen auf der ersten Etage Förderbänder. Der Boden in den Pfeilern ist ein Brett höher und gehört nicht dazu
+const PFEILER = [0, 1, 2, 3];
+export const BANDBODEN = [...PFEILER.flatMap((p) => GERUEST[ETAGENSTEG(p)].flaechen).filter((f) => Math.abs(f.y - ETAGE_Y) < 1e-6), ...ETAGENBODEN.filter((e) => e.feld).flatMap((e) => e.flaechen), ...MITTENBODEN.flaechen];
+export const ETAGENTREPPEN = PFEILER.flatMap((p) => [EBENEN, EBENEN + 1].map((stufe) => GERUEST[ebeneNr(p, stufe)].treppe));
 // Seile um den leeren Schacht, bis der Aufzug da ist
 const S = SCHACHT;
 export const UM_DEN_SCHACHT = [seil(-S, S, S, S), seil(S, S, S, -S), seil(S, -S, -S, -S), seil(-S, -S, -S, S)];
@@ -46,9 +64,10 @@ export const AUFZUG_PLATZ = { schluessel: 'aufzug', art: 'aufzug', x: X, z: Z + 
 // Die Hebebühne auf jeder Ebene, auf der sie hält: ein Kreuz, das genau zwischen die Stege passt. Weil der Turm schmaler wird, wird sie es auch.
 // { stufe, y, ab, halb, lang, flaechen, seile (sie steht), rand (sie steigt) }, Flächen und Seile auf Höhe 0
 function buehne(stufe) {
-  const { aussen: a, y, ab, treppe: t } = GERUEST[ebeneNr(0, stufe)], g = X - a.x2, lang = X - a.x1, aus = { stufe, y, ab, halb: g, lang, flaechen: rundherum(g, 0), seile: [], rand: [] };
+  const { aussen: a, y, ab, treppe: t } = GERUEST[ebeneNr(0, stufe)], g = X - a.x2, lang = X - a.x1, aus = { stufe, y, ab, halb: g, lang, auf: null, flaechen: rundherum(g, 0), seile: [], rand: [] };
   // Kommt zwischen zwei Pfeilern eine Treppe herauf, bleibt dort offen. Nur das letzte Stück: Weiter unten ist genug Platz für den Kopf
   const auf = t.seite === 2 ? { innen: t.z1 - Z, von: X - t.x2 + 0.8, bis: X - t.x1 } : null;
+  aus.auf = auf; // die Öffnung für die Treppe, links und rechts: zwischen „innen“ und halb, von „von“ bis „bis“
   for (const s of [-1, 1]) {
     aus.flaechen.push(s > 0 ? flaeche(-g, g, g, lang) : flaeche(-g, g, -lang, -g));
     aus.seile.push(seil(-g, s * lang, g, s * lang), seil(s * lang, -g, s * lang, g));
@@ -67,3 +86,8 @@ function buehne(stufe) {
   return aus;
 }
 export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
+
+// Was auf der Bühne steht, fährt mit nach oben und bleibt an seinem Platz. Gebaut wird deshalb nur dort, wo sie auf jeder Ebene breit genug ist:
+// drei Rechtecke um die Mitte herum, { b, t } jeweils bis zur halben Breite und Tiefe
+const [HALB, LANG] = ['halb', 'lang'].map((was) => Math.min(...BUEHNEN.map((b) => b[was]))), OFFEN = BUEHNEN.map((b) => b.auf).filter(Boolean);
+export const BAUFELD = [{ b: HALB, t: LANG }, { b: LANG, t: Math.min(...OFFEN.map((o) => o.innen)) }, { b: Math.min(...OFFEN.map((o) => o.von)), t: HALB }];

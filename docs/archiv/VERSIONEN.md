@@ -4,31 +4,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.35.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 271.
+**Stand: v0.8.0 bis v0.36.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 280.
 
-### Als Nächstes: Wasserrad im Aufzug (v0.36.0, OK liegt vor)
+### Als Nächstes: das nächste Turmstück (noch nicht geplant)
 
-[Zeichnung mit den echten Maßen](entwuerfe/v0.34.0-plan-aufzug.jpg)
-
-- Förderbänder und Zwischenstationen auf der ersten Etage und auf der Bühne. Bänder zieht man selbst, zum Aufzug hin und von ihm weg.
-- Das Wasserrad bringt laufend Träger nach oben, 30 je Minute. Ausbau auf 60 (500 Geld) und 120 (1.000 Geld).
-- Die Bühne nimmt Bänder, Zwischenstationen und Arbeiter mit, die Länge der Bänder passt sich an.
-
-**Entschieden:** Nr. 225 bis 234, 247 bis 253, 255 bis 259, 262, 263 und 265.
+- Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen. Die Hebebühne endet auf Ebene 16. Sobald 11.000 Träger sitzen, haben Aufzug und Wasserrad nichts mehr zu tun.
+- Erst soll Tobias den Aufzug spielen. Passt das Konzept, folgt eine Fragerunde zum nächsten Stück.
 
 **Technik für den Aufzug**
-- Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, die Kabine füllt die vordere Hälfte. Die hintere ist für das Wasserrad frei, dort läuft bisher nur das Gegengewicht.
-- Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Die Bühne wird mit jeder Stufe schmaler.
-- Förderbänder und Greifarme gibt es bisher nur am Boden. Aufteilen können die Regeln schon (`reihum` in `transport.js`).
-- Fährt die Bühne nur bis zur zweiten Etage, hat der Aufzug nichts mehr zu tun, sobald 11.000 Träger sitzen. Das nächste Turmstück sollte bald folgen.
-
-- **Danach:** Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
+- Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
+- Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Die Bühne wird mit jeder Stufe schmaler, deshalb gibt es die feste Baufläche `BAUFELD`.
+- Bandstücke oben haben einen dritten Wert: `[x, z, 'etage']` oder `[x, z, 'buehne']`. Ohne ihn liegt das Stück am Boden. Was oben gilt, steht in `src/regeln/oben.js`.
 
 **Gemessen**
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt`): 457.000, 261.000, 524.000 und 648.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, mitten auf der ersten Etage bei ganz hohem Turm. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): 457.000, 261.000, 524.000, 648.000 und 654.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.750). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
@@ -40,6 +32,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.36.0 – Wasserrad für die Träger (26.12.2026)
+
+**Plan:** zweiter von zwei Schritten zum Aufzug, OK von Tobias (Nr. 265): ein Wasserrad, das laufend Träger zur Hebebühne hebt, dazu Förderbänder und Zwischenstationen auf der ersten Etage und auf der Bühne ([Zeichnung](entwuerfe/v0.34.0-plan-aufzug.jpg)).
+
+**Was**
+- **Wasserrad** hinter der Kabine: zwei Räder, eine endlose Kette mit Haken und je ein Trog unten und oben. Es ist im Aufzug dabei und hebt 30 Träger je Minute. Im Techbaum gibt es „Größeres Zahnrad“ (60 je Minute, 500 Geld) und „Stahlkette“ (120 je Minute, 1.000 Geld).
+- **Förderbänder auf der ersten Etage und auf der Hebebühne**, gezogen wie am Boden. Sie fangen direkt an einer Sammelstation oder am Wasserrad an, ohne Greifarm. Mehrere Bänder bekommen gleich viel.
+- **Sammelstationen auf der Hebebühne:** frei hinstellen und drehen, dort, wo die Bühne auf jeder Höhe breit genug ist. Diese Fläche leuchtet beim Bauen.
+- **Alles fährt mit**, wenn die Bühne steigt. Vorher wartet sie höchstens 30 Sekunden auf ihre Monteure.
+- **Monteure** arbeiten von der Bühne aus am nächsten Pfeiler.
+- **Hinweise, Pfeile und Schilder** führen auch oben Schritt für Schritt.
+- **Alte Spielstände** laufen weiter. Wer den Aufzug schon hat, bekommt eine Meldung zum Wasserrad (Fassung 23).
+
+**Technik:** Neu sind `src/regeln/oben.js` (Bauen auf Etage und Bühne), `src/regeln/rad.js` (Kette und Tröge) und `src/welt3d/wasserrad.js`. Bandstücke kennen jetzt ihren Boden (siehe Ausblick), gezeichnet wird je Boden eine eigene Gruppe. Stationen auf der Bühne haben `boden: 'buehne'` und bekommen ihre Höhe von ihr.
+
+**Geprüft:** 223 Regel-Tests (18 neue in `tests/rad.test.js`), 26 Durchläufe im Browser, neu `tests/browser/rad.cjs`: Band auf der Etage mit der Taste, Station auf der Bühne mit der Maus, Band dorthin mit dem Stift, Träger nehmen, mitfahren, Band aufheben, laden und alter Spielstand. Bilder angesehen (`rad-…` in `bilder.cjs`), dabei fiel ein fehlendes Symbol im Techbaum auf, jetzt prüft das ein Test. Dreiecke: höchstens 654.000 statt bisher 648.000, mit allen Bändern, Stationen und Monteuren.
 
 ## v0.35.0 – Aufzug mit Kabine und Hebebühne (26.12.2026)
 

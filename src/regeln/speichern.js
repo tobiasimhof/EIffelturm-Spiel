@@ -1,7 +1,7 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
 import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
-import { alleHindernisse, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
+import { alleHindernisse, alsStation, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
 import { HOECHSTE, darfEinstellen, plaetzeFuer, streikt } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
@@ -12,10 +12,13 @@ import { haengeAn, hebeBandAuf } from './transport.js';
 import { verbinde } from './rinne.js';
 import { inhaltVon } from './werke.js';
 import { schiebeHeraus } from './bewegung.js';
-import { neuerAufzug } from './aufzug.js';
+import { hatAufzug, neuerAufzug } from './aufzug.js';
+import { aufBauflaeche, bodenZelle, lagerAufBuehne, rueckeMit } from './oben.js';
+import { radWeg } from './rad.js';
+import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
 import { bauplatz, etageFertig, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
-import { BUEHNEN, ETAGE_Y, HALTE, KABINE } from '../daten/aufzug.js';
+import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
@@ -45,8 +48,10 @@ const liste = (w) => (Array.isArray(w) ? w : []);
 const WAREN = ['erz', 'kohle', 'block', 'traeger'];
 // Ein Band ist nur gültig, wenn jedes Stück im Raster liegt und an das vorige anschließt. g: so weit reicht der Bauplatz
 function lesBand(b, id, g) {
-  const zellen = liste(b?.zellen).slice(0, 600);
-  const gut = zellen.length > 0 && zellen.every((c, i) => Array.isArray(c) && c.length === 2 && c.every((w) => Number.isFinite(w) && Number.isInteger(w / BAND.zelle))
+  const boden = ['etage', 'buehne'].includes(b?.zellen?.[0]?.[2]) ? b.zellen[0][2] : null, passt = (c) => Array.isArray(c) && c.length === 3 && c[2] === boden && Number.isFinite(c[0]) && Number.isFinite(c[1]);
+  const zellen = liste(b?.zellen).slice(0, 600).map((c) => (boden && passt(c) ? aufZelle(...c) : c)), neben = (c, d) => Math.abs(weit(c, d) - BAND.zelle) < 1e-6;
+  // Oben im Turm: auf der Etage oder der Hebebühne, im Raster dort (raster.js)
+  const gut = boden ? zellen.every((c, i) => passt(c) && bodenZelle(c) && (!i || neben(c, zellen[i - 1]))) : zellen.length > 0 && zellen.every((c, i) => Array.isArray(c) && c.length === 2 && c.every((w) => Number.isFinite(w) && Number.isInteger(w / BAND.zelle))
     && c[0] > g.x1 && c[0] < g.x2 && c[1] > g.z1 && c[1] < g.z2
     && (!i || Math.abs(c[0] - zellen[i - 1][0]) + Math.abs(c[1] - zellen[i - 1][1]) === BAND.zelle));
   if (!gut) return null;
@@ -54,7 +59,7 @@ function lesBand(b, id, g) {
   const oben = b.rinne === true ? null : lesHoch(zellen, liste(b.hoch)), hoch = oben?.length ? { hoch: oben } : {};
   if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
   // Von welchem Stück es abzweigt. Das liegt immer direkt daneben
-  const ab = Array.isArray(b.ab) && b.ab.length === 2 && Math.abs(b.ab[0] - zellen[0][0]) + Math.abs(b.ab[1] - zellen[0][1]) === BAND.zelle ? { ab: [b.ab[0], b.ab[1]] } : {};
+  const ab = boden ? (passt(b.ab) && neben(aufZelle(...b.ab), zellen[0]) ? { ab: aufZelle(...b.ab) } : {}) : Array.isArray(b.ab) && b.ab.length === 2 && Math.abs(b.ab[0] - zellen[0][0]) + Math.abs(b.ab[1] - zellen[0][1]) === BAND.zelle ? { ab: [b.ab[0], b.ab[1]] } : {};
   return { id, zellen, ...ab, ...hoch, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
 }
 
@@ -70,8 +75,9 @@ function lesBaute(b, id, g, fassung) {
   if (b.art === 'ofen') Object.assign(aus, lesOfen(b));
   if (b.art === 'walzwerk') Object.assign(aus, lesWalzwerk(b));
   if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) });
+  if (b.art === 'sammel' && b.boden === 'buehne') aus.boden = 'buehne'; // ob es dort passt, prüft entpacke
   // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
-  if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
+  else if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
     const p = stelleAmSteg(b.ebene, b.art, aus.x, aus.z);
     // Bis v0.31.0 war der oberste Steg vorn und links schmaler. Was dort hing, rückt mit nach außen
     Object.assign(aus, p?.d < (fassung >= 20 || b.ebene % EBENEN ? 0.05 : 0.6) ? { ebene: b.ebene, x: p.x, z: p.z, dreh: p.dreh } : { x: NaN });
@@ -113,6 +119,9 @@ function lesAufzug(a, s) {
   const neu = neuerAufzug(), je = jePfeiler(s), hoechstens = BUEHNEN.findLast((b) => je.every((n) => n >= b.ab))?.y ?? 0;
   if (hoechstens && a?.buehne > 0) neu.buehne = zahl(a.buehne, ETAGE_Y, hoechstens, 0);
   if (HALTE.some((h) => h.id === a?.nach) && (a.nach !== 'buehne' || neu.buehne)) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, neu.buehne || ETAGE_Y, KABINE.boden) });
+  // Das Wasserrad und seine beiden Tröge. Vorn auf der Kette ist, wer schon am weitesten ist
+  for (const was of ['unten', 'oben']) neu[was].traeger = ganz(a?.[was]?.traeger, 1000);
+  if (neu.buehne) Object.assign(neu, { kette: liste(a?.kette).filter((l) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y - x), lauf: zahl(a?.lauf, 0, RAD.abstand, 0) });
   return neu;
 }
 
@@ -155,10 +164,11 @@ export function entpacke(text) {
   if (alle.some((b) => b.art === 'form')) {
     s.bauten = alle.filter(steht);
     s.lager = alle.filter((b) => !steht(b));
-    for (const b of s.lager) delete b.ebene;
+    for (const b of s.lager) for (const was of ['ebene', 'boden']) delete b[was];
     s.naechsteId = id;
   }
-  s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter(Boolean);
+  for (const b of lagerAufBuehne(s)) if (hatAufzug(s) && s.aufzug.buehne && aufBauflaeche(alsStation(b))) rueckeMit(s, b); else insLager(s, b);
+  s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter((b) => b && (!b.zellen[0][2] || hatAufzug(s)));
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
@@ -189,6 +199,7 @@ export function entpacke(text) {
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= 19 + i) && jePfeiler(s).every((n) => n === x.davor)); // seit Fassung 20 gibt es die Etage, seit 21 geht es darüber weiter
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
+  else if (!(roh.fassung >= 23) && hatAufzug(s)) s.ereignisse.push({ typ: 'rad-neu' }); // und seit 23 das Wasserrad darin
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

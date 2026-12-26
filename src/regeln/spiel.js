@@ -22,6 +22,10 @@ import { ZUM, bestesLager, turmstelle, wegZu, zielAmTurm } from './einsetzen.js'
 import { ebeneVon } from './klettern.js';
 import { bringtHinauf, laufeKraene, verbindung } from './kran.js';
 import { laufeMonteure } from './monteur.js';
+import { eingangBei } from './netz.js';
+import { bodenHier, fahreMit, lagerAufBuehne, quellenOben, zieleOben } from './oben.js';
+import { laufeRad } from './rad.js';
+import { bodenVon } from './raster.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
 import { fertig, setzeEin } from './turmbau.js';
 import { stelleStaende } from './umzug.js';
@@ -31,7 +35,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 22;
+export const FASSUNG = 23; // seit 23 gehört das Wasserrad zum Aufzug
 
 export function neuesSpiel() {
   return {
@@ -66,7 +70,7 @@ export function neuesSpiel() {
     lager: [], // gekauft, aber noch nicht hingestellt
     freiBauen: false, // Formen rasten beim Hinstellen in einer Linie ein. true: ausgeschaltet
     bau: null, // was man gerade hinstellt: { baute, dreh, alt }
-    baender: [], // Förderbänder: { id, zellen: [[x, z], …], ware: [{ art, ort }], ab: [x, z] bei einem Abzweig, rinne: true bei einer Gießrinne }
+    baender: [], // Förderbänder: { id, zellen: [[x, z], …] (oben im Turm mit Boden, siehe raster.js), ware: [{ art, ort }], ab: [x, z] bei einem Abzweig, rinne: true bei einer Gießrinne }
     bandbau: null, // man verlegt gerade ein Band: { von: [x, z] oder null, band: das Band, das dort endet, rinne }
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
@@ -195,16 +199,16 @@ const AKTIONEN = [
     geht: (s, st) => inhaltVon(s, st).traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
     tu: (s, st) => { const w = inhaltVon(s, st), m = nehmbar(s, st); w.traeger -= m; nimm(s, 'traeger', m); if (w.traeger) merkeZuSchwer(s); },
   },
-  {
-    id: 'lager-nehmen', art: 'sammel', text: (s, k, st) => { const m = ausLager(s, st.baute), alle = st.baute.traeger; return m < alle ? `${m} von ${alle} Trägern nehmen` : `${mehrere(m, 'Träger', 'Träger')} nehmen`; },
-    geht: (s, st) => st.baute.traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
-    tu: (s, st) => { const m = ausLager(s, st.baute); st.baute.traeger -= m; nimm(s, 'traeger', m); if (st.baute.traeger) merkeZuSchwer(s); },
-  },
-  {
-    id: 'ablegen', art: 'sammel', text: (s, k, st) => { const m = Math.min(s.hand.menge, platzIn(s, st.baute)); return `${m < s.hand.menge ? `${m} von ${s.hand.menge} Trägern` : mehrere(m, 'Träger', 'Träger')} ablegen`; },
-    geht: (s, st) => traegt(s, 'traeger') && platzIn(s, st.baute) > 0,
-    tu: (s, st) => { const m = Math.min(s.hand.menge, platzIn(s, st.baute)); st.baute.traeger = (st.baute.traeger ?? 0) + m; gib(s, m); },
-  },
+  ...['sammel', 'radoben'].map((art) => ({
+    id: 'lager-nehmen', art, text: (s, k, st) => { const m = ausLager(s, inhaltVon(s, st)), alle = inhaltVon(s, st).traeger; return m < alle ? `${m} von ${alle} Trägern nehmen` : `${mehrere(m, 'Träger', 'Träger')} nehmen`; },
+    geht: (s, st) => inhaltVon(s, st).traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
+    tu: (s, st) => { const lager = inhaltVon(s, st), m = ausLager(s, lager); lager.traeger -= m; nimm(s, 'traeger', m); if (lager.traeger) merkeZuSchwer(s); },
+  })),
+  ...['sammel', 'radunten'].map((art) => ({
+    id: 'ablegen', art, text: (s, k, st) => { const m = Math.min(s.hand.menge, platzIn(s, inhaltVon(s, st))); return `${m < s.hand.menge ? `${m} von ${s.hand.menge} Trägern` : mehrere(m, 'Träger', 'Träger')} ablegen`; },
+    geht: (s, st) => traegt(s, 'traeger') && platzIn(s, inhaltVon(s, st)) > 0,
+    tu: (s, st) => { const lager = inhaltVon(s, st), m = Math.min(s.hand.menge, platzIn(s, lager)); lager.traeger = (lager.traeger ?? 0) + m; gib(s, m); },
+  })),
   {
     id: 'einsetzen', art: 'turm', reihe: (k) => k.akkord, text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
     geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
@@ -296,6 +300,12 @@ export function hinweisAn(s, st) {
     const voll = `${st.baute.traeger ?? 0} von ${koennen(s).platz} Trägern`;
     return s.hand && s.hand.art !== 'traeger' ? `Hier liegen nur Träger (${voll})` : platzIn(s, st.baute) ? `Sammelstation: ${voll}` : `Voll: ${voll}`;
   }
+  if (st.art === 'radunten' || st.art === 'radoben') {
+    const { traeger } = inhaltVon(s, st), voll = `${traeger} von ${koennen(s).platz} Trägern`;
+    if (s.hand && s.hand.art !== 'traeger') return `Hier liegen nur Träger (${voll})`;
+    if (st.art === 'radoben') return s.hand && traeger ? zuSchwer(s, 'Träger', 'Träger') : `Hier kommen die Träger oben an: ${voll}`;
+    return !s.aufzug.buehne ? `Das Wasserrad dreht sich, sobald es die Hebebühne gibt (${voll})` : s.hand ? `Voll: ${voll}` : `Das Wasserrad hebt ${koennen(s).rad} Träger in der Minute. Es warten ${traeger}`;
+  }
   if (st.art === 'kran') return kranHinweis(s, st.baute);
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
   if (st.art === 'ofen') {
@@ -363,10 +373,12 @@ export function laufenLassen(s, dt) {
     }
   }
   laufeTransport(s, dt);
+  laufeRad(s, dt);
   laufeKraene(s, dt);
   laufeArbeiter(s, dt);
   laufeStreik(s, dt);
   laufeAufzug(s, dt);
+  fahreMit(s);
   laufeMonteure(s, dt);
   for (const st of werke(s, 'walzwerk')) {
     const w = inhaltVon(s, st);
@@ -438,12 +450,25 @@ function wohinMit(s) {
   return { ziel: st.schluessel, text: `Setz ${a.name} ${BERUFE[a.beruf].an}`, ...(st.ebene ? { am: wegZu(s, st.baute) } : {}) };
 }
 
+// Auf der Etage und auf der Hebebühne: Was fehlt noch, damit die Träger von selbst hinaufkommen?
+function amRad(s, boden) {
+  if (!darfBand(s)) return null;
+  const ziele = zieleOben(s), an = s.baender.filter((b) => bodenVon(b) === boden).map((b) => eingangBei(ziele, b.zellen.at(-1))?.st.schluessel).filter(Boolean);
+  if (boden === 'etage') return an.length || !quellenOben(s).some((q) => q.st.art === 'sammel') ? null : { ziel: 'rad-unten', text: 'Zieh ein Band von einer Sammelstation am Steg zum Wasserrad: Taste B' };
+  const steht = lagerAufBuehne(s), ohne = naechste(s, steht.filter((b) => !an.includes(zuForm(b))));
+  if (!steht.length) return s.lager.some((b) => b.art === 'sammel') ? { ziel: null, text: 'Stell eine Sammelstation auf die Hebebühne: Taste Q' } : null;
+  return ohne ? { ziel: zuForm(ohne), text: 'Zieh ein Band vom Wasserrad zu dieser Sammelstation: Taste B' } : null;
+}
+
 // Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.
 // ziel ist der Schlüssel einer Station.
 export function naechsterSchritt(s) {
   const k = koennen(s), menge = s.hand?.menge ?? 0;
+  const oben = bodenHier(s);
+  if (s.bau?.baute.art === 'sammel' && oben === 'buehne') return { ziel: null, text: 'Such einen Platz auf der Hebebühne. R\u00a0dreht' };
   if (s.bau && s.figur.y > 1) return { ziel: null, text: `Schau ${haengeSeiten(pfeilerBei(s.figur.x, s.figur.z)).replace(' und ', ' oder ')} über das Seil am Steg` };
   if (s.bau) return { ziel: null, text: s.bau.baute.anlage ? `Such einen neuen Platz für ${STATIONEN[s.bau.baute.anlage].wen}. R\u00a0dreht` : PLATZ[s.bau.baute.art] };
+  if (s.bandbau && oben && !s.bandbau.von) return { ziel: null, text: oben === 'etage' ? 'Fang an einer Sammelstation am Steg an' : 'Fang am Wasserrad an' };
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? `Klick Stück für Stück oder zieh bis zum Ziel${s.baender.some((b) => b !== s.bandbau.band) ? '. Über andere Bänder führt eine Brücke' : ''}` : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
@@ -479,14 +504,17 @@ export function naechsterSchritt(s) {
   if (zeigtPark(s)) return { ziel: 'hantel', text: 'Mehr auf einmal tragen? Trainier im Trainingspark' };
   if (darfBand(s) && !s.baender.length && s.geld >= BAND_REICHT * BAND.preis && s.bauten.some((b) => b.art === 'greifarm' && !wegeVonArm(s, b).length && !ohneSammel(s, b))) return { ziel: null, text: 'Zieh ein Band vom Greifarm zum Ziel: Taste B' };
   if (darfRinne(s) && !s.baender.some((b) => b.rinne) && s.geld >= BAND_REICHT * RINNE.preis) return { ziel: 'ofen', text: 'Leg eine Gießrinne vom Ofen zu den Formen: Taste B' };
+  const fehlt = oben && amRad(s, oben);
+  if (fehlt) return fehlt;
   const holbar = walzen.filter((st) => inhalt(st).traeger && !allein.geholt.has(st.schluessel));
   const nimmMit = (liste) => { const st = naechste(s, liste); return { ziel: st.schluessel, text: inhalt(st).traeger > 1 ? 'Nimm die fertigen Träger mit' : 'Nimm den fertigen Träger mit' }; };
   // In einer Sammelstation liegt genug für einen Gang
   const lager = s.bauten.filter((b) => b.art === 'sammel' && b.traeger > 0), volle = lager.filter((b) => b.traeger >= tragkraft(s));
-  const ausDemLager = (liste) => { const b = bestesLager(s, liste), am = b.ebene || s.figur.y > 1 ? wegZu(s, b) : null; return { ziel: zuForm(b), text: am?.kabine ? am.text : b.ebene ? `Hol Träger auf Ebene\u00a0${stufeVon(b)}` : 'Hol Träger aus der Sammelstation', ...(am ? { am } : {}) }; };
+  const ausDemLager = (liste) => { const b = bestesLager(s, liste), am = b.ebene || s.figur.y > 1 ? wegZu(s, b) : null; return { ziel: zuForm(b), text: am?.kabine ? am.text : b.boden ? 'Hol Träger auf der Hebebühne' : b.ebene ? `Hol Träger auf Ebene\u00a0${stufeVon(b)}` : 'Hol Träger aus der Sammelstation', ...(am ? { am } : {}) }; };
   // Oben lohnt es sich, auf den Kran zu warten
   const kommt = ebeneVon(s).nr > 0 && !volle.some((b) => b.ebene) && bringtHinauf(s)[0];
   if (kommt) return { ziel: zuForm(kommt), text: 'Warte auf den Kran', am: wegZu(s, kommt) };
+  if (oben === 'buehne' && s.aufzug.oben.traeger >= tragkraft(s) && !volle.some((b) => b.boden)) return { ziel: 'rad-oben', text: 'Nimm Träger am Wasserrad' };
   if (volle.length) return ausDemLager(volle);
   // Liegen noch Träger im Weg, passt nur ein Teil der Blöcke durch die Walze: erst Platz machen
   const imWeg = (st) => !laeuftSelbst(s, st) && walzbar(s, k, st) < Math.min(k.walze, inhalt(st).bloecke);

@@ -4,12 +4,14 @@
 // weg: Punkte { x, y, z, l } mit der Weglänge bis dorthin. ort: wo er gerade ist { x, y, z, blick, laeuft }
 
 import { MONTEUR } from '../daten/arbeiter.js';
+import { WARTET } from '../daten/aufzug.js';
 import { SOCKEL, pfeilerBei } from '../daten/baustelle.js';
 import { ETAGENSTEG, GERUEST, darueber } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
 import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaetze, stelleAuf, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
+import { bleibtHier } from './oben.js';
 import { fertig, istGesetzt, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
@@ -41,8 +43,13 @@ function umgehe([ax, az], [bx, bz], hohe, tiefe = 0) {
 }
 
 // Der ganze Weg von einer Stelle zu einer anderen, über Stege, Treppen und die Etage. von, nach: { ebene, x, z }
+// ueber: Die Stelle ist auf der Hebebühne, und über diese Punkte geht es hinüber auf den Steg
 export function laufweg(s, von, nach) {
   const punkte = [{ x: von.x, y: von.ebene ? GERUEST[von.ebene].y : bodenhoehe(von.x, von.z), z: von.z }];
+  const herein = nach.ueber ? [...[...nach.ueber].reverse(), [nach.x, nach.z]] : null;
+  for (const [x, z] of von.ueber ?? []) punkte.push({ x, y: GERUEST[von.ebene].y, z });
+  if (von.ueber) von = { ebene: von.ebene, x: punkte.at(-1).x, z: punkte.at(-1).z };
+  if (herein) nach = { ebene: nach.ebene, x: herein[0][0], z: herein[0][1] };
   const hohe = alleHindernisse(s).filter((o) => o.art !== 'stein' && o.art !== 'form');
   let nr = von.ebene;
   const zu = (x, y, z) => { const p = punkte.at(-1); if (Math.hypot(p.x - x, p.y - y, p.z - z) > 0.02) punkte.push({ x, y, z }); };
@@ -86,6 +93,7 @@ export function laufweg(s, von, nach) {
     gehe(nach.x, nach.z);
     if (nr) zu(nach.x, ziel.y, nach.z);
   }
+  for (const [x, z] of herein ?? []) zu(x, GERUEST[nach.ebene].y, z);
   let l = 0;
   return punkte.map((p, i) => { if (i) l += Math.hypot(p.x - punkte[i - 1].x, p.y - punkte[i - 1].y, p.z - punkte[i - 1].z); return { ...p, l }; });
 }
@@ -121,14 +129,16 @@ function arbeite(s, a, dt) {
   const lager = lagerVon(s, a);
   if (!lager) { stehBleiben(s, a); return; } // seine Station wird gerade umgestellt
   const start = platzVor(lager), ruhe = ortVon(s, { ...a, gang: null });
+  const bleibt = bleibtHier(s, lager);
+  if (bleibt && a.gang && s.aufzug.wartet > WARTET) { stehBleiben(s, a); return; } // Er braucht zu lange: Die Bühne nimmt ihn so mit
   if (!a.gang) {
-    if (!lager.traeger || fertig(s)) return;
+    if (!lager.traeger || fertig(s) || bleibt) return;
     const hin = sucheStelle(s, start, lager);
     if (!hin) return;
     lager.traeger -= 1;
     a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
   }
-  const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z };
+  const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z, ueber: start.ueber };
   g.t += dt * tempoAn(s, a.platz);
   if (g.t >= g.dauer) {
     const mehr = g.t - g.dauer;
@@ -136,7 +146,7 @@ function arbeite(s, a, dt) {
     else if (g.phase === 'hin') {
       if (istGesetzt(s, g.teil) || fertig(s)) { // jemand war schneller: gleich die nächste Stelle
         g.teil = null;
-        const neu = fertig(s) ? null : sucheStelle(s, g.nach, lager);
+        const neu = fertig(s) || bleibt ? null : sucheStelle(s, g.nach, lager);
         if (neu) { g.teil = neu.teil; gehe(s, g, 'hin', g.nach, neu.p); } else gehe(s, g, 'zurueck', g.nach, zuhause);
       } else phase(g, 'setzt', MONTEUR.griff);
     } else if (g.phase === 'setzt') {

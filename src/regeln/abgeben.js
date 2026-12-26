@@ -16,7 +16,7 @@ export function lagereEin(s) {
   if (!kannEinlagern(s)) return false;
   const { baute } = s.bau;
   verliertPlatz(s, baute);
-  for (const was of ['x', 'z', 'nr', 'ebene']) delete baute[was];
+  for (const was of ['x', 'z', 'nr', 'ebene', 'boden', 'y']) delete baute[was];
   s.lager.push(Object.assign(baute, { weg: true }));
   s.bau = null;
   s.umbau++;

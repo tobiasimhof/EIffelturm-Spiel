@@ -54,6 +54,7 @@ export const inLehre = (s) => s.arbeiter.filter((a) => a.lernt !== null);
 export function ortVon(s, a, st = stationenUeberall(s).find((x) => x.schluessel === a.platz)) {
   if (a.gang) return a.gang.ort;
   if (!st) return null;
+  if (st.boden) { const p = platzVor(st.baute); return { x: p.x, y: st.y, z: p.z, blick: Math.atan2(st.x - p.x, st.z - p.z) }; } // auf der Hebebühne daneben
   if (st.baute?.ebene) { const p = platzVor(st.baute), quer = st.baute.dreh % 2; return { x: p.x + (quer ? 0 : 0.45), y: st.y, z: p.z + (quer ? 0.45 : 0), blick: (st.baute.dreh * Math.PI) / 2 }; } // oben am Seil neben der Station
   const { ort } = BERUFE[a.beruf], dreh = st.baute?.dreh ?? st.dreh ?? 0, [dx, dz] = gedreht(ort.x, ort.z, dreh);
   return { x: st.x + dx, y: (st.y ?? 0) + ort.y, z: st.z + dz, blick: ort.blick + (dreh * Math.PI) / 2 };

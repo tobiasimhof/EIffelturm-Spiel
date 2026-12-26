@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { BAND, GREIFARM } from '../daten/werte.js';
 import { koennen } from '../regeln/ausbau.js';
 import { teil } from '../regeln/bruecke.js';
+import { bodenVon } from '../regeln/raster.js';
 import { anschlussVon, rinneVon } from '../regeln/transport.js';
 import { kasten, rolle, verschmelze, stoff, stoffEisen } from './formen.js';
 import { glut, standschatten } from './stoffe.js';
@@ -67,6 +68,7 @@ const STUECKE = {
     ...[-0.49, 0.49].map((z) => ({ g: kasten(0.32, 0.17, 0.1), f: ZIEGEL, p: [0, 0.225, z] })),
   ],
 };
+const NUR_UNTEN = new Set(['rinne', 'rinneEnde', 'rinneVorn', 'rinneHinten', 'kreuzung', 'wand', 'ablauf', 'trichter']); // Gießrinnen gibt es nur am Boden
 // Gießrinne: ein gemauerter Trog, innen schwarz von der Schlacke
 const STEIN2 = '#bfb199', ZIEGEL = '#a35540', ZIEGEL2 = '#b0604a', SCHLACKE = '#352c2c', RINNE_HOCH = 0.235;
 const trog = (...waende) => [
@@ -150,9 +152,10 @@ function schar(geo, stoff, gruppe, reihe = 0) {
   };
 }
 
-export function baueBaender(waren) {
+// boden: für die Bänder oben im Turm (regeln/oben.js). Die Gruppe hebt welt.js dann auf die richtige Höhe
+export function baueBaender(waren, boden = undefined) {
   const gruppe = new THREE.Group();
-  const stuecke = Object.fromEntries(Object.entries(STUECKE).map(([art, f]) => [art, schar(verschmelze(f()), stoff, gruppe)]));
+  const stuecke = Object.fromEntries(Object.entries(STUECKE).filter(([art]) => !boden || !NUR_UNTEN.has(art)).map(([art, f]) => [art, schar(verschmelze(f()), stoff, gruppe)]));
   const pfeile = schar(pfeilForm(), stoff, gruppe);
   const fracht = Object.fromEntries(Object.entries(waren).map(([art, w]) => [art, schar(w.geo, w.stoff, gruppe)]));
   for (const f of [...Object.values(fracht), stuecke.bruecke, stuecke.auffahrt]) f.schatten = true;
@@ -166,13 +169,14 @@ export function baueBaender(waren) {
   const vorschau = schar(kasten(0.46, 0.1, 0.46), gut, gruppe, 4);
   const vorPfeile = schar(pfeilForm(), new THREE.MeshBasicMaterial({ color: '#ffffff' }), gruppe);
 
-  let gebaut = null, umbau = -1, zeit = 0;
+  let gebaut = null, umbau = -1, zeit = 0, meine = [];
   const bahn = new Map(); // je Band der ganze Weg, mit den Nachbarn davor und danach. ab: So viele Stücke kommen vorher
   function lege(s) {
     for (const st of Object.values(stuecke)) st.beginne();
     bahn.clear();
+    meine = s.baender.filter((b) => bodenVon(b) === boden);
     const offen = new Map(), weichen = new Set(), auf = (c, zu) => offen.set(`${c}`, [...(offen.get(`${c}`) ?? []), zu]); // Stelle -> dorthin ist sie außerdem offen
-    for (const b of s.baender) {
+    for (const b of meine) {
       if (b.rinne) { legeRinne(s, b); continue; }
       const { vor, ast, nach, seitlich, rein } = anschlussVon(s, b), danach = rein ? dahinter(b.zellen.at(-1), rein.n) : nach;
       const zellen = [...(vor ? [vor] : []), ...b.zellen, ...(danach ? [danach] : [])];
@@ -182,7 +186,7 @@ export function baueBaender(waren) {
       if (seitlich) auf(nach, b.zellen.at(-1));
       if (ast) { auf(vor, b.zellen[0]); weichen.add(`${vor}`); }
     }
-    for (const b of s.baender) {
+    for (const b of meine) {
       if (b.rinne) continue;
       const weg = bahn.get(b), { zellen, ab } = weg;
       for (let i = ab; i < ab + b.zellen.length; i++) {
@@ -240,13 +244,16 @@ export function baueBaender(waren) {
     // zug: beim Verlegen { zellen, geht }, sonst null
     zeige(s, dt, zug) {
       if (gebaut !== s || umbau !== s.umbau) { lege(s); gebaut = s; umbau = s.umbau; }
+      if (zug && zug.zellen[0]?.[2] !== boden) zug = null;
+      if (boden) gruppe.visible = !!zug || !!meine.length;
+      if (!gruppe.visible) return;
       zeit = (zeit + dt * koennen(s).band) % 1;
       const weiter = zeit;
       faden.beginne(); becken.beginne();
       const laeuftAus = new Set();
       pfeile.beginne();
       for (const f of Object.values(fracht)) f.beginne();
-      for (const b of s.baender) {
+      for (const b of meine) {
         if (!b.rinne || !b.ware.length) continue;
         // Fließt es weiter in einen Ast, reißt der Faden an der Verzweigung nicht ab
         const { zellen, ab, am, vor, kinder } = bahn.get(b), abzweig = Math.max(0, ...kinder.filter((o) => o.ast.band.ware.length).map((o) => o.i));
@@ -257,7 +264,7 @@ export function baueBaender(waren) {
       }
       for (const ofen of laeuftAus) { const m = beckenOrt(ofen); becken.setze(m.x, RINNE_HOCH - 0.003, m.z, m.w); }
       faden.fertig(); becken.fertig();
-      for (const b of s.baender) {
+      for (const b of meine) {
         if (b.rinne) continue;
         const { zellen, ab, mehr, steigt, ast } = bahn.get(b), letztes = ab + b.zellen.length - 1;
         // Höhe und Neigung auf der Rampe am Ende
@@ -279,7 +286,7 @@ export function baueBaender(waren) {
       if (zug) {
         vorschau.stoff = zug.geht ? gut : schlecht;
         // Zweigt man ab, liegt die Vorschau oben auf der Rinne oder dem Band
-        const auf = s.baender.find((b) => b.zellen.some((c) => `${c}` === `${zug.zellen[0]}`)), hoch = !auf ? 0.07 : auf.rinne ? 0.29 : 0.13;
+        const auf = meine.find((b) => b.zellen.some((c) => `${c}` === `${zug.zellen[0]}`)), hoch = !auf ? 0.07 : auf.rinne ? 0.29 : 0.13;
         // Hebt sich ein Band über die Rinne, liegt die Vorschau obenauf, sonst sähe man sie dort nicht
         const gehoben = new Set((zug.heben ?? []).map(({ band, i }) => `${band.zellen[i]}`));
         zug.zellen.forEach((c, i) => vorschau.setze(c[0], (i ? (gehoben.has(`${c}`) ? 0.14 : 0.07) : hoch) + bergauf(zug, i)[0], c[1], 0));
@@ -291,7 +298,7 @@ export function baueBaender(waren) {
     // So hoch steht die Figur hier: Über Bänder kann man laufen
     hoehe(s, x, z) {
       let hoch = 0;
-      for (const b of s.baender) b.zellen.forEach((c, i) => {
+      for (const b of meine) b.zellen.forEach((c, i) => {
         if (Math.abs(c[0] - x) >= 0.36 || Math.abs(c[1] - z) >= 0.36) return;
         const t = teil(b, i), n = t === 'hinauf' ? b.zellen[i + 1] : b.zellen[i - 1], naeher = t && t !== 'oben' ? Math.min(0.5, Math.max(-0.5, ((x - c[0]) * (n[0] - c[0]) + (z - c[1]) * (n[1] - c[1])) / Z / Z)) : 0;
         hoch = Math.max(hoch, b.rinne ? RINNE_HOCH : HOCH + (t === 'oben' ? BRUECKE_HOCH : t ? BRUECKE_HOCH * (naeher + 0.5) : 0));

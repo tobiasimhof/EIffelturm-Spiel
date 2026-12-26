@@ -16,6 +16,7 @@ import { baueHaendler } from './haendler.js';
 import { baueArbeiter, baueSchule } from './arbeiter.js';
 import { baueLoeschwagen } from './loeschwagen.js';
 import { baueTrainingspark } from './park.js';
+import { bodenHier, bodenHoehe } from '../regeln/oben.js';
 import { baueBaender } from './baender.js';
 import { baueWegweiser } from './wegweiser.js';
 import { baueWaren, trageDinge } from './dinge.js';
@@ -94,12 +95,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const umgebung = baueUmgebung(szene, szenen);
   const stationen = baueStationen(traegerGeo);
   const waren = baueWaren(traegerGeo);
-  const baender = baueBaender(waren), wegweiser = baueWegweiser();
+  const baender = baueBaender(waren), baenderOben = { etage: baueBaender(waren, 'etage'), buehne: baueBaender(waren, 'buehne') }, wegweiser = baueWegweiser();
   const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin, arbeiter: geladen.werber });
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
   const loeschwagen = baueLoeschwagen(geladen.polizist);
   const park = baueTrainingspark();
-  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug();
+  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff);
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
@@ -109,7 +110,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -154,7 +155,10 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     },
     get feiert() { return turm.leuchtet; },
     // So hoch steht man hier: Am Boden läuft man auch über Bänder
-    hoehe: (s) => s.figur.y + (s.figur.y < 0.05 ? baender.hoehe(s, s.figur.x, s.figur.z) : 0),
+    hoehe(s) {
+      const { x, y, z } = s.figur, boden = y < 0.05 ? null : bodenHier(s);
+      return y + (y < 0.05 ? baender.hoehe(s, x, z) : boden && Math.abs(y - bodenHoehe(s, boden)) < 0.05 ? baenderOben[boden].hoehe(s, x, z) : 0);
+    },
     schatten(an) { sonne.castShadow = an; },
     fein: stelleFein,
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
@@ -206,6 +210,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         rauch: (p, id, stark = false) => effekte.schornstein(p, dt, stark, id),
       });
       baender.zeige(s, dt, zug);
+      for (const [boden, o] of Object.entries(baenderOben)) { o.zeige(s, dt, zug); o.gruppe.position.y = bodenHoehe(s, boden); }
       wegweiser.zeige(s, dt, kamera, ort);
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       park.zeige(s, dt);
