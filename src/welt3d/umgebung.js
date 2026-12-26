@@ -31,6 +31,7 @@ function himmel() {
 function wolken() {
   const z = zufallsquelle(21), gruppe = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, opacity: 0.9 });
+  mat.color.multiplyScalar(1.15); // sonst werden sie mit dem Leuchten grau (leuchten.js)
   for (let i = 0; i < 11; i++) {
     const teile = [];
     for (let k = 0; k < 5; k++) teile.push({ g: brocken(2 + z() * 2), p: [(k - 2) * 2.6, z() * 1.2, z() * 2], s: [1.2, 0.55, 1] });

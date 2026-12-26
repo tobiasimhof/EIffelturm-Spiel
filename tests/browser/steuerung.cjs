@@ -109,12 +109,27 @@ async function echteMaus() {
     await seite.keyboard.down('w'); await kurz(500); await seite.keyboard.up('w');
     b = await hole();
     assert.equal(b.zeit, a.zeit, 'in der Pause läuft keine Zeit'); assert.deepEqual(b.f, a.f);
-    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.uncheck('#fein'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
+    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.uncheck('#leuchten'); await seite.uncheck('#fein'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
     assert.equal(await seite.textContent('#laut-wert'), '25 %');
     assert.equal(await seite.textContent('#sichtfeld-wert'), '80°');
     assert.equal(await seite.evaluate(() => window.__spiel.kamera.kamera.fov), 80, 'das Sichtfeld ändert sich sofort');
     // Feine Oberflächen aus und wieder an: Beides zeichnet ohne Fehler (die stünden in t.fehler)
     assert.equal(await seite.evaluate(() => { const { welt, kamera } = window.__spiel; for (const an of [true, false]) { welt.fein(an); welt.zeichne(kamera.kamera); } return welt.zeichner.info.render.triangles > 1000; }), true);
+    // Leuchten aus und an: beide Male ein ganzes Bild, ähnlich hell. Die Größe darf sich dazwischen ändern
+    const hell = await seite.evaluate(() => {
+      const { welt, kamera } = window.__spiel, { zeichner: z } = welt, gl = z.getContext(), dichte = z.getPixelRatio(), aus = [];
+      for (const [an, wie] of [[false, 1], [true, 1], [true, 0.5], [false, 1]]) {
+        welt.leuchten(an); z.setPixelRatio(dichte * wie); welt.zeichne(kamera.kamera);
+        const b = gl.drawingBufferWidth, h = gl.drawingBufferHeight, p = new Uint8Array(b * h * 4);
+        gl.readPixels(0, 0, b, h, gl.RGBA, gl.UNSIGNED_BYTE, p);
+        let summe = 0; for (let i = 0; i < p.length; i += 4) summe += p[i] + p[i + 1] + p[i + 2];
+        aus.push([Math.round(summe / (b * h * 3)), gl.getError()]);
+      }
+      z.setPixelRatio(dichte);
+      return aus;
+    });
+    for (const [wert, fehler] of hell) { assert.equal(fehler, 0); assert.ok(wert > 60 && Math.abs(wert - hell[0][0]) < 25, JSON.stringify(hell)); }
+    assert.ok(hell[0][0] !== hell[1][0], 'es ändert sich etwas');
     await seite.click('#speichern');
     assert.equal(await seite.textContent('#gespeichert'), 'Gespeichert');
     await seite.click('#weiter'); await kurz(500);
@@ -134,7 +149,7 @@ async function echteMaus() {
 
     // Einstellungen überleben das Neuladen
     await t.oeffne();
-    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, fein.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, false, '80', false]);
+    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, leuchten.checked, fein.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, false, false, '80', false]);
     assert.ok(await seite.evaluate(() => document.fonts.check('700 20px "Zilla Slab"')), 'eigene Schrift ist da');
     await seite.click('#spielen'); await kurz(500);
     assert.ok((await seite.evaluate(() => window.__spiel.klang.geladen())) > 20, 'Geräusche sind geladen');

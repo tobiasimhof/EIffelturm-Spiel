@@ -36,9 +36,10 @@ class Schwarm {
   }
 }
 
+const FUNKEN = '#ffb640';
 export function baueEffekte() {
   const gruppe = new THREE.Group();
-  const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: '#ffb640' }), 110);
+  const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: FUNKEN }), 110);
   const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 200);
   const steine = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), 70);
   steine.netz.castShadow = true;
@@ -57,6 +58,8 @@ export function baueEffekte() {
   const rauchZeit = {}; // je Schornstein
   return {
     gruppe,
+    // Mit dem Leuchten strahlen auch die Funken
+    hell(an) { funken.netz.material.color.set(FUNKEN).multiplyScalar(an ? 2.6 : 1); },
     funkenBei(p, anzahl = 8, kraft = 1) {
       for (let i = 0; i < anzahl; i++) funken.neu(p, v.set(r() * 2.6 * kraft, 0.8 + Math.random() * 1.8 * kraft, r() * 2.6 * kraft), 0.35 + Math.random() * 0.4, 0.035 + Math.random() * 0.025, 6);
     },

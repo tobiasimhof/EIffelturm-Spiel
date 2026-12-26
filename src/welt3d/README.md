@@ -3,6 +3,7 @@
 Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und entscheidet nichts selbst.
 
 - `welt.js`: baut alles auf, Licht, Pfeil zum Ziel
+- `leuchten.js`: der letzte Schritt vor dem Bildschirm: Glühendes strahlt, Helles läuft weich aus, Farben etwas satter. Im Menü abschaltbar
 - `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun. Auch, was beim Öffnen des zweiten Bauplatzes verschwindet und dazukommt
 - `baufeld.js`: malt den Sandboden beider Bauplätze mit Wegen und Spuren
 - `stationen.js`: Haufen, Ofen, Walzwerk

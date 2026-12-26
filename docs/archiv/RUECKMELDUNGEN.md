@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zu den Vergleichsbildern und zum Plan
+
+- **Grafik:** zwischen dezent und kräftig, etwas näher an kräftig (1,6 bis 1,7 auf einer Skala mit dezent = 1 und kräftig = 2).
+- **Wege auf der Hebebühne:** Idee, die Treppen ab der ersten Etage zur Turmmitte zu drehen, damit dieser Abschnitt wirklich schnell geht. Leitern gehen auch.
+- **OK** für v0.38.0 bis v0.40.0, jede soll gleich live gehen.
+
+**Daraus wurde:** v0.38.0 bis v0.40.0, Nr. 302 bis 304.
+
 ## 26.12.2026 – zu v0.37.0, zweite Runde zum nächsten Turmstück
 
 - **Spielstand:** Der Umzug vom Tablet auf den PC hat geklappt.
