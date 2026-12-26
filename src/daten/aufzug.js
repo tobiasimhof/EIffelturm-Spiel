@@ -62,25 +62,34 @@ export const UM_DEN_SCHACHT = [seil(-S, S, S, S), seil(S, S, S, -S), seil(S, -S,
 export const AUFZUG_PLATZ = { schluessel: 'aufzug', art: 'aufzug', x: X, z: Z + 0.4, b: 2.5, t: 3.3, h: 3 };
 
 // Die Hebebühne auf jeder Ebene, auf der sie hält: ein Kreuz, das genau zwischen die Stege passt. Weil der Turm schmaler wird, wird sie es auch.
-// { stufe, y, ab, halb, lang, flaechen, seile (sie steht), rand (sie steigt) }, Flächen und Seile auf Höhe 0
+// { stufe, y, ab, halb, lang, auf, flaechen, seile (sie steht), rand (sie steigt) }, Flächen und Seile auf Höhe 0
+// auf: Kommt zwischen zwei Pfeilern eine Treppe herauf, bleibt dort offen, sonst null. arm: auf welchen Armen, 'x' links und rechts, 'z' vorn und hinten.
+// Die Öffnung liegt quer dazu zwischen „innen“ und halb und längs zwischen „von“ und „bis“. holz: Daneben liegt am Rand wieder Holz, der Rest ist das Podest am Steg
+function oeffnung({ aussen: a, treppe: t }, lang) {
+  const g = X - a.x2, KOPF = 0.8; // so weit unten auf der Treppe reicht der Platz für den Kopf auch unter der Bühne
+  if (t.seite === 2) { const von = X - t.x2 + KOPF; return { arm: 'x', innen: t.z1 - Z, von, bis: X - t.x1, holz: [g, von] }; }
+  if (t.seite === 1) { const bis = t.z2 - Z - KOPF; return { arm: 'z', innen: X - t.x2, von: t.z1 - Z, bis, holz: [bis, lang] }; }
+  return null;
+}
 function buehne(stufe) {
-  const { aussen: a, y, ab, treppe: t } = GERUEST[ebeneNr(0, stufe)], g = X - a.x2, lang = X - a.x1, aus = { stufe, y, ab, halb: g, lang, auf: null, flaechen: rundherum(g, 0), seile: [], rand: [] };
-  // Kommt zwischen zwei Pfeilern eine Treppe herauf, bleibt dort offen. Nur das letzte Stück: Weiter unten ist genug Platz für den Kopf
-  const auf = t.seite === 2 ? { innen: t.z1 - Z, von: X - t.x2 + 0.8, bis: X - t.x1 } : null;
-  aus.auf = auf; // die Öffnung für die Treppe, links und rechts: zwischen „innen“ und halb, von „von“ bis „bis“
-  for (const s of [-1, 1]) {
-    aus.flaechen.push(s > 0 ? flaeche(-g, g, g, lang) : flaeche(-g, g, -lang, -g));
-    aus.seile.push(seil(-g, s * lang, g, s * lang), seil(s * lang, -g, s * lang, g));
-    aus.rand.push(seil(-g, s * lang, g, s * lang), seil(-g, s * g, -g, s * lang), seil(g, s * g, g, s * lang));
-    const quer = auf ? auf.innen : g, x = (v, b) => (s > 0 ? [v, b] : [-b, -v]);
-    aus.flaechen.push(flaeche(...x(g, lang), -quer, quer));
-    aus.rand.push(seil(s * lang, -quer, s * lang, quer));
+  const e = GERUEST[ebeneNr(0, stufe)], { aussen: a, y, ab } = e, g = X - a.x2, lang = X - a.x1, auf = oeffnung(e, lang), aus = { stufe, y, ab, halb: g, lang, auf, flaechen: rundherum(g, 0), seile: [], rand: [] };
+  for (const arm of ['x', 'z']) for (const s of [-1, 1]) {
+    // u läuft den Arm entlang nach außen, v quer dazu
+    const hier = auf?.arm === arm ? auf : null, quer = hier ? hier.innen : g, ort = (u, v) => (arm === 'x' ? [s * u, v] : [v, s * u]), [aussen, innen] = [(...w) => aus.seile.push(seil(...w)), (...w) => aus.rand.push(seil(...w))];
+    const holz = (u1, u2, v1, v2) => { const [x1, z1] = ort(u1, v1), [x2, z2] = ort(u2, v2); aus.flaechen.push(flaeche(Math.min(x1, x2), Math.max(x1, x2), Math.min(z1, z2), Math.max(z1, z2))); };
+    holz(g, lang, -quer, quer);
+    aussen(...ort(lang, -g), ...ort(lang, g));
+    if (!hier) { innen(...ort(lang, -g), ...ort(lang, g)); for (const q of [-1, 1]) innen(...ort(g, q * g), ...ort(lang, q * g)); continue; }
+    const [h1, h2] = hier.holz, kante = h1 > g + 1e-6 ? h1 : h2; // dort hört das Holz am Rand auf
+    innen(...ort(lang, -(h2 === lang ? g : quer)), ...ort(lang, h2 === lang ? g : quer));
     for (const q of [-1, 1]) {
-      aus.rand.push(seil(s * g, q * g, s * (auf ? auf.von : lang), q * g));
-      if (!auf) continue;
-      aus.flaechen.push(flaeche(...x(g, auf.von), ...(q > 0 ? [auf.innen, g] : [-g, -auf.innen])));
-      aus.seile.push(seil(s * auf.von, q * auf.innen, s * auf.bis, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g)); // zum Steg hin ist sie offen
-      aus.rand.push(seil(s * auf.von, q * auf.innen, s * lang, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g));
+      holz(h1, h2, Math.min(q * quer, q * g), Math.max(q * quer, q * g));
+      innen(...ort(h1, q * g), ...ort(h2, q * g));
+      // Um die Öffnung herum. Zum Steg hin ist sie offen, solange die Bühne steht
+      for (const lege of [aussen, innen]) lege(...ort(kante, q * quer), ...ort(kante, q * g));
+      aussen(...ort(hier.von, q * quer), ...ort(hier.bis, q * quer));
+      innen(...ort(h1 > g + 1e-6 ? g : kante, q * quer), ...ort(h1 > g + 1e-6 ? kante : lang, q * quer));
+      if (h1 > g + 1e-6) innen(...ort(g, q * quer), ...ort(g, q * g));
     }
   }
   return aus;
@@ -89,7 +98,7 @@ export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
 
 // Was auf der Bühne steht, fährt mit nach oben und bleibt an seinem Platz. Gebaut wird deshalb nur dort, wo sie auf jeder Ebene breit genug ist:
 // drei Rechtecke um die Mitte herum, { b, t } jeweils bis zur halben Breite und Tiefe
-const [HALB, LANG] = ['halb', 'lang'].map((was) => Math.min(...BUEHNEN.map((b) => b[was]))), OFFEN = BUEHNEN.map((b) => b.auf).filter(Boolean);
+const [HALB, LANG] = ['halb', 'lang'].map((was) => Math.min(...BUEHNEN.map((b) => b[was]))), OFFEN = BUEHNEN.map((b) => b.auf).filter((o) => o?.arm === 'x'); // vorn und hinten reicht keine Öffnung bis in die Baufläche
 export const BAUFELD = [{ b: HALB, t: LANG }, { b: LANG, t: Math.min(...OFFEN.map((o) => o.innen)) }, { b: Math.min(...OFFEN.map((o) => o.von)), t: HALB }];
 
 // Darum geht man auf der Bühne herum, je Ebene: die vier Pfeiler, der Schacht, die Öffnungen an den Treppen und die Leitern. { x, z, b, t }
@@ -98,7 +107,7 @@ const stiegenNach = (p, stufe) => { const e = stufe <= STEGE_JE ? GERUEST[ebeneN
 export const UM_HERUM = Object.fromEntries(BUEHNEN.map(({ stufe, auf, halb }) => [stufe, [
   { x: X, z: Z, b: 2 * SCHACHT, t: 2 * SCHACHT },
   ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)].innen, ...stiegenNach(p, stufe + 1)]).map(kasten),
-  ...(auf ? [-1, 1].flatMap((s) => [-1, 1].map((q) => ({ x: X + (s * (auf.von + auf.bis)) / 2, z: Z + (q * (auf.innen + halb)) / 2, b: auf.bis - auf.von, t: halb - auf.innen }))) : []),
+  ...(auf ? [-1, 1].flatMap((s) => [-1, 1].map((q) => { const laengs = (s * (auf.von + auf.bis)) / 2, quer = (q * (auf.innen + halb)) / 2, l = auf.bis - auf.von, w = halb - auf.innen; return auf.arm === 'x' ? { x: X + laengs, z: Z + quer, b: l, t: w } : { x: X + quer, z: Z + laengs, b: w, t: l }; })) : []),
 ]]));
 // Vor den Leitern muss auf der Baufläche Platz bleiben: Rechtecke um die Mitte herum, eins für jede der vier Ecken. Von innen nach außen
 export const VOR_LEITERN = BUEHNEN.map((b) => b.stufe < STEGE_JE && GERUEST[ebeneNr(0, b.stufe + 1)].leiter).filter((t) => t && X - t.fuss[0] < HALB).map((t) => ({ x1: X - t.fuss[0] - 0.3, x2: HALB, z1: t.z1 - Z, z2: t.z2 - Z }));

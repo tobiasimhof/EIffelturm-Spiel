@@ -3,7 +3,7 @@
 import { neuesSpiel, formen, FASSUNG, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, alsStation, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
-import { HOECHSTE, darfEinstellen, plaetzeFuer, streikt } from './arbeiter.js';
+import { HOECHSTE, darfEinstellen, plaetzeFuer, schubVon, streikt, vollerPreis } from './arbeiter.js';
 import { kraene, leereHaken } from './kran.js';
 import { FUER_ARBEITER, insLager, liesAnlagen, neueGeraete, raeumePlatz, seilzugWeg, zieheUm } from './umzug.js';
 import { KOENNEN, brauchtXp, hoechstens } from './training.js';
@@ -23,7 +23,7 @@ import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
-import { BERUFE, LEHRE, MARKT, SELTEN } from '../daten/arbeiter.js';
+import { BERUFE, LEHRE, MARKT, MONTEUR, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
 import { BAND } from '../daten/werte.js';
 import { BAUARTEN, HINTER_DEM_ZAUN } from '../daten/baustelle.js';
@@ -101,14 +101,20 @@ function lesArbeiter(roh, s, neueNr) {
     const stufe = Math.max(1, ganz(a.stufe, HOECHSTE)), lernt = stufe < HOECHSTE && Number.isFinite(a.lernt) ? zahl(a.lernt, 0.1, LEHRE.dauer[stufe - 1], 0.1) : null, platz = lernt === null ? nr(a.platz) : null;
     if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); legeZu(lager ?? s.walzwerk, 1, a.gang.poliert === true); }
     return {
-      id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck),
+      id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck), ...(m.beruf === 'monteur' && platz && ALLE_PFEILER.includes(a.pfeiler) ? { pfeiler: a.pfeiler } : {}),
       ...(roh.streik?.an === true && platz && ['an', 'nass'].includes(a.streik) ? { streik: a.streik } : {}), ...(a.eifer > 0 ? { eifer: zahl(a.eifer, 0, STREIK.eifer, 0) } : {}),
     };
   }).filter(Boolean);
+  // Bis v0.41.0 durfte man beliebig viele Monteure haben. Die besten bleiben, für die anderen gibt es den vollen Preis zurück
+  const zuViel = s.arbeiter.filter((a) => a.beruf === 'monteur').sort((a, b) => schubVon(b) - schubVon(a)).slice(MONTEUR.hoechstens);
+  s.arbeiter = s.arbeiter.filter((a) => !zuViel.includes(a));
   s.schonEingestellt = Object.keys(BERUFE).filter((b) => liste(roh.schonEingestellt).includes(b) || s.arbeiter.some((a) => a.beruf === b));
   s.markt = { rest: zahl(roh.markt?.rest, 0, MARKT.neu, 0), leute: liste(roh.markt?.leute).slice(0, MARKT.leute).map((l) => mensch(l) || null) };
   s.kenntArbeiter = roh.kenntArbeiter === true;
+  const zurueck = zuViel.reduce((summe, a) => summe + vollerPreis(a), 0);
+  s.geld += zurueck;
   if (roh.streik) s.streik = { an: roh.streik.an === true, anteil: zahl(roh.streik.anteil, 0, 1, 0), wahl: ganz(roh.streik.wahl, STREIK.laenger.length - 1), naechster: zahl(roh.streik.naechster, 0, STREIK.weiter, STREIK.weiter) };
+  return { zahl: zuViel.length, geld: zurueck };
 }
 // Gibt es den Platz noch, und ist er nicht doppelt vergeben? Sonst wartet er auf der Bank
 function pruefeArbeiter(s) {
@@ -191,7 +197,7 @@ export function entpacke(text) {
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
-  lesArbeiter(roh, s, neueNr);
+  const gegangen = lesArbeiter(roh, s, neueNr);
   // Bis v0.26.0 gab es Arbeiter erst mit dem ersten Pfeiler. Wer sie schon hatte, behält ihre Stände, wo sie sind
   const drueben = roh.fassung === 18 && zweiterOffen(s);
   s.mitArbeitern = drueben || roh.mitArbeitern === true;
@@ -214,6 +220,7 @@ export function entpacke(text) {
   pruefeArbeiter(s);
   s.ereignisse.length = 0;
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
+  if (gegangen.zahl) s.ereignisse.push({ typ: 'monteure-weg', ...gegangen });
   // Bis v0.31.0 war hier Schluss
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= 19 + i) && jePfeiler(s).every((n) => n === x.davor)); // seit Fassung 20 gibt es die Etage, seit 21 geht es darüber weiter
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });

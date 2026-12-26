@@ -3,14 +3,16 @@
 
 import * as THREE from 'three';
 import { AUFZUG_PLATZ, BAUFELD, ETAGE_Y, HALTE, KABINE, LOCH, MITTENBODEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
+import { GERUEST } from '../daten/geruest.js';
+import { stehtEbene } from '../regeln/klettern.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { EBENEN } from '../daten/geruest.js';
-import { KNOPF, buehneForm, buehneRuht, haltHoehe, hatAufzug, istOffen, kabineSteht, kenntAufzug } from '../regeln/aufzug.js';
+import { KNOPF, buehneForm, buehneRuht, haltHoehe, hatAufzug, istOffen, kabineSteht, kenntAufzug, leiterAuf } from '../regeln/aufzug.js';
 import { aufzugPlatzFrei } from '../regeln/bauen.js';
 import { bodenHier } from '../regeln/oben.js';
 import { etageFertig } from '../regeln/turmbau.js';
 import { kasten, modell, rolle, stoff, verschmelze, zufallsquelle } from './formen.js';
-import { balken, belag, seile } from './geruest.js';
+import { balken, belag, leiter, seile } from './geruest.js';
 import { schild } from './haendler.js';
 import { EISEN, HOLZ, HOLZ2, MESSING } from './stationen.js';
 import { standschatten } from './stoffe.js';
@@ -144,7 +146,12 @@ function buehne(form, stufe) {
   for (const f of form.flaechen) belag(herum(f), z, teile, stufe > 0);
   // Ein roter Rahmen rundherum, darunter Träger von einem Ende zum anderen
   for (const f of form.rand.map(herum)) { const quer = f.von[0] === f.bis[0]; teile.push({ g: quer ? kasten(0.07, 0.26, f.z2 - f.z1 + 0.07) : kasten(f.x2 - f.x1 + 0.07, 0.26, 0.07), f: ROT, p: [(f.x1 + f.x2) / 2, -0.17, (f.z1 + f.z2) / 2] }); }
-  for (const s of [-1, 1]) for (const v of [SCHACHT + 0.14, g - 0.3]) teile.push(balken([s * v, -0.24, -l], [s * v, -0.24, l], 0.18, TURMROT), balken([-l, -0.42, s * v], [l, -0.42, s * v], 0.18, TURMROT2));
+  // Wo eine Treppe durch die Bühne kommt, liegen sie neben der Öffnung
+  const rand = (arm) => (form.auf?.arm === arm ? form.auf.innen - 0.13 : g - 0.3);
+  for (const s of [-1, 1]) {
+    for (const v of [SCHACHT + 0.14, rand('z')]) teile.push(balken([s * v, -0.24, -l], [s * v, -0.24, l], 0.18, TURMROT));
+    for (const v of [SCHACHT + 0.14, rand('x')]) teile.push(balken([-l, -0.42, s * v], [l, -0.42, s * v], 0.18, TURMROT2));
+  }
   // Schräge Streben stützen sie am Schacht ab
   if (stufe < 2) for (const s of [-1, 1]) for (const q of [-1, 1]) teile.push(
     balken([s * (P + 0.08), -1.7, q * P], [s * Math.min(l - 0.5, 3.6), -0.45, q * P], 0.1, TURMROT), balken([q * P, -1.7, s * (P + 0.08)], [q * P, -0.45, s * Math.min(l - 0.5, 3.6)], 0.1, TURMROT));
@@ -206,6 +213,8 @@ export function baueAufzug(traegerStoff) {
     w.felder.count = n;
     w.felder.instanceMatrix.needsUpdate = true;
   }
+  // Die Leitern der Bühne, von jeder Ebene eine je Pfeiler. Sie stehen nur, solange die Bühne darunter hält und der Steg darüber schon da ist
+  const LEITERN = GERUEST.filter((e) => e.leiter), baueLeiter = (e, grob) => { const teile = []; leiter(e.leiter, teile, grob); const o = modell(teile); o.position.set(-X, 0, -Z); return o; };
   return {
     gruppe,
     zeige(s, dt, station = null) {
@@ -249,6 +258,7 @@ export function baueAufzug(traegerStoff) {
       if ((s.bandbau || s.bau?.baute.art === 'sammel') && bodenHier(s) === 'buehne') { const o = hole('baufeld', baufeld); o.visible = true; o.position.y = a.buehne; }
       genauBuehne = genauigkeit(weit(a.buehne), neu ? null : genauBuehne);
       const ruht = !!buehneRuht(s), nr = `${form.stufe}-${genauBuehne}`;
+      for (const e of LEITERN) if (leiterAuf(e, buehneRuht(s)) && stehtEbene(s, e.nr)) hole(`leiter-${e.nr}-${genauBuehne ? 1 : 0}`, () => baueLeiter(e, genauBuehne > 0)).visible = true;
       // Eine Spur tiefer als die Stege, damit an den Kanten nichts flimmert
       for (const o of [hole(`buehne-${nr}`, () => buehne(form, genauBuehne)), hole(`seile-${ruht}-${nr}`, () => gelaender(ruht ? form.seile : form.rand, genauBuehne))]) { o.visible = true; o.position.y = a.buehne - 0.015; }
     },

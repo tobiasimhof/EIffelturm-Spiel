@@ -1,9 +1,10 @@
 // Das Fenster des dritten Händlers: links wer sich anwerben lässt oder die eigene Mannschaft, rechts die Karte zu dem, den man angetippt hat.
 // Antippen tut noch nichts. Was man tun kann, steht als Knopf unter der Karte.
 
-import { BERUFE, MARKT, SELTEN } from '../daten/arbeiter.js';
-import { HOECHSTE, arbeiterNr, besetzung, chanceFuer, freiePlaetze, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
+import { BERUFE, MARKT, MONTEUR, SELTEN } from '../daten/arbeiter.js';
+import { HOECHSTE, arbeiterNr, besetzung, chanceFuer, freiePlaetze, genugDavon, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
 import { koennen } from '../regeln/ausbau.js';
+import { ZUM } from '../regeln/einsetzen.js';
 import { jeMinute } from '../regeln/monteur.js';
 import { HAKEN, kopf } from './symbole.js';
 
@@ -59,7 +60,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
   function angebot() {
     const frei = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.frei])), alle = Object.fromEntries(besetzung(stand).map((b) => [b.beruf, b.alle]));
     const leute = stand.markt.leute.map((l, i) => (l
-      ? `<button class="ware" data-neu="${i}" data-lage="${preisFuer(stand, l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${geld(preisFuer(stand, l))}</span>${preisFuer(stand, l) < vollerPreis(l) ? `<s>${geld(vollerPreis(l))}</s>` : ''}</span></button>`
+      ? `<button class="ware" data-neu="${i}" data-lage="${genugDavon(stand, l.beruf) ? 'gesperrt' : preisFuer(stand, l) <= stand.geld ? 'kaufbar' : 'teuer'}" aria-pressed="${wahl?.neu === i}">${bild(l)}<b>${l.name}</b><span>${BERUFE[l.beruf].name}</span>${seltenheit(l)}<span class="klein">${frei[l.beruf] ? `${frei[l.beruf]} ${frei[l.beruf] === 1 ? 'Platz' : 'Plätze'} frei` : alle[l.beruf] ? 'alle Plätze besetzt' : 'noch kein Platz'}</span><span class="preis"><i class="muenze"></i><span>${geld(preisFuer(stand, l))}</span>${preisFuer(stand, l) < vollerPreis(l) ? `<s>${geld(vollerPreis(l))}</s>` : ''}</span></button>`
       : `<div class="ware weg">${HAKEN}<b>Eingestellt</b></div>`)).join('');
     return `<h3>Heute stehen hier</h3><div class="angebot">${leute}</div>
       <div class="wechsel"><span class="klein">${trotzdem && mythisch() ? `${mythisch().name} ist mythisch und geht dann.` : 'Neue Leute kommen in <b data-uhr="markt"></b>.'}</span><button data-wechsel data-lage="${stand.geld >= MARKT.sofort ? 'kaufbar' : 'teuer'}">${trotzdem && mythisch() ? 'Trotzdem wechseln' : 'Neue Leute sofort'}<i class="muenze"></i>${MARKT.sofort}</button></div>
@@ -87,11 +88,11 @@ export function baueMannschaft({ tu, angesehen, nein }) {
     if (!a) { karte.innerHTML = `<p class="leer">${seite === 'angebot' ? 'Tippe jemanden an. Jeder kann genau einen Beruf und arbeitet an einer einzigen Maschine.' : 'Tippe jemanden an, um ihn auszubilden, mitzunehmen oder zu entlassen.'}</p>`; return; }
     const b = BERUFE[a.beruf], stufe = a.stufe ?? 1, lage = neu ? 'neu' : streikt(a) ? 'streik' : lageVon(stand, a), frei = freiePlaetze(stand, a.beruf).length;
     const stufen = SELTEN[a.selten].schub.map((w, i) => `<li${i + 1 === stufe ? ' class="an"' : i + 1 < stufe ? ' class="hat"' : ''}><small>Stufe ${i + 1}</small><b>${prozent(w)}</b></li>`).join('');
-    const tut = { neu: frei ? `Passt an: ${mal(frei, 'freier Platz', 'freie Plätze')}.` : plaetzeFuer(stand, a.beruf).length ? 'Zurzeit ist kein Platz frei. Du kannst tauschen oder jemanden auf die Bank setzen.' : `Passt nur ${b.an}. So etwas steht noch nicht auf deiner Baustelle.`, arbeit: `Arbeitet gerade für dich: ${b.bringt} geht ${prozent(schubVon(a)).slice(1)} schneller.`, lehre: 'Lernt gerade für die nächste Stufe. So lange läuft die Maschine ohne Schub.', hand: `Kommt mit dir. Setz ${a.name} ${b.an}: hinschauen und E drücken.`, bank: 'Wartet auf der Bank neben der Ausbildung.', streik: `Streikt gerade: ${b.bringt} geht nicht schneller als ohne Arbeiter. Hol den Schlauch am Löschwagen und spritz ${a.name} nass.` }[lage];
+    const tut = { neu: genugDavon(stand, a.beruf) ? '' : frei ? `Passt an: ${mal(frei, 'freier Platz', 'freie Plätze')}.` : plaetzeFuer(stand, a.beruf).length ? 'Zurzeit ist kein Platz frei. Du kannst tauschen oder jemanden auf die Bank setzen.' : `Passt nur ${b.an}. So etwas steht noch nicht auf deiner Baustelle.`, arbeit: `Arbeitet gerade für dich: ${b.bringt} geht ${prozent(schubVon(a)).slice(1)} schneller.`, lehre: 'Lernt gerade für die nächste Stufe. So lange läuft die Maschine ohne Schub.', hand: `Kommt mit dir. Setz ${a.name} ${b.an}: hinschauen und E drücken.`, bank: 'Wartet auf der Bank neben der Ausbildung.', streik: `Streikt gerade: ${b.bringt} geht nicht schneller als ohne Arbeiter. Hol den Schlauch am Löschwagen und spritz ${a.name} nass.` }[lage];
     const schafft = a.beruf === 'monteur' && lage === 'arbeit' ? Math.round(jeMinute(stand, a)) : 0;
-    const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>` : '';
+    const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>${lage === 'arbeit' && a.pfeiler !== undefined ? `<p>Baut am <b>${ZUM[a.pfeiler]} Pfeiler</b>.</p>` : ''}` : '';
     const grund = neu ? null : warumNichtLernen(stand, a), sek = neu ? 0 : lehrzeit(a);
-    const knoepfe = neu ? (preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${geld(preisFuer(stand, a))}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${geld(preisFuer(stand, a))}. Dir fehlen noch ${geld(preisFuer(stand, a) - stand.geld)}.</div>`)
+    const knoepfe = neu ? (genugDavon(stand, a.beruf) ? `<div class="geht-nicht">Du hast schon ${MONTEUR.hoechstens} Monteure, einen je Pfeiler. Mehr braucht es nicht.</div>` : preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${geld(preisFuer(stand, a))}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${geld(preisFuer(stand, a))}. Dir fehlen noch ${geld(preisFuer(stand, a) - stand.geld)}.</div>`)
       : sicher ? `<div class="geht-nicht">${a.name} wirklich entlassen? Das Geld kommt nicht zurück.</div><div class="paar"><button data-tu="weg">Entlassen</button><button class="haupt" data-tu="behalten">Behalten</button></div>`
         : `${lage === 'lehre' ? `<div class="geht-nicht">Fertig in <b data-uhr="${a.id}"></b></div>` : grund ? `<div class="geht-nicht">${stufe >= HOECHSTE ? HAKEN : ''}${grund}</div>` : `<button class="haupt" data-tu="ausbilden">Ausbilden, ${uhr(sek)} min</button>`}<div class="paar">${kannMitnehmen(stand, a) ? '<button data-tu="mitnehmen">Mitnehmen</button>' : ''}<button data-tu="entlassen">Entlassen</button></div>`;
     karte.innerHTML = `<div class="kopf">${bild(a)}<div><h3>${a.name}</h3><span>${b.name}</span>${seltenheit(a)}</div></div>
@@ -106,11 +107,11 @@ export function baueMannschaft({ tu, angesehen, nein }) {
       frisch();
     },
     zeige() {
-      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${trotzdem}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.stufe},${a.platz},${a.lernt === null},${a.streik}`)}`;
+      const neu = `${seite}|${JSON.stringify(wahl)}|${sicher}|${trotzdem}|${stand.geld}|${stand.umbau}|${stand.hand?.wer}|${stand.gekauft.length}|${JSON.stringify(stand.markt.leute)}|${stand.arbeiter.map((a) => `${a.id},${a.pfeiler},${a.stufe},${a.platz},${a.lernt === null},${a.streik}`)}`;
       if (neu !== alt) {
         alt = neu;
         for (const k of reiter.children) k.setAttribute('aria-pressed', k.dataset.seite === seite);
-        reiter.children[0].classList.toggle('lohnt', stand.markt.leute.some((l) => l && preisFuer(stand, l) <= stand.geld && freiePlaetze(stand, l.beruf).length));
+        reiter.children[0].classList.toggle('lohnt', stand.markt.leute.some((l) => l && !genugDavon(stand, l.beruf) && preisFuer(stand, l) <= stand.geld && freiePlaetze(stand, l.beruf).length));
         const { scrollTop } = inhalt.parentElement ?? {};
         inhalt.innerHTML = seite === 'angebot' ? angebot() : mannschaft();
         if (inhalt.parentElement) inhalt.parentElement.scrollTop = scrollTop;

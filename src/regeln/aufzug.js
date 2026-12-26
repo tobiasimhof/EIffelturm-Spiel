@@ -32,6 +32,9 @@ export function buehneRuht(s) {
   return y ? BUEHNEN.find((b) => Math.abs(b.y - y) < 1e-6)?.stufe ?? 0 : 0;
 }
 
+// Die Leiter hinauf zu diesem Steg (e: ein Eintrag aus GERUEST). Sie gehört zur Bühne und steht nur, solange die eine Ebene tiefer hält. ruht: siehe buehneRuht
+export const leiterAuf = (e, ruht) => (e.leiter && ruht && e.stufe === ruht + 1 ? e.leiter : null);
+
 // Soll sie gleich steigen? Dann wartet sie nur noch, bis die Monteure ihrer Sammelstationen zurück sind
 export const buehneWill = (s) => { const bis = s.aufzug.buehne ? buehneBis(s) : null; return !!bis && !!buehneRuht(s) && Math.abs(s.aufzug.buehne - bis.y) > 1e-6; };
 const unterwegs = (s) => s.arbeiter.some((a) => a.gang && s.bauten.some((b) => b.boden && `baute-${b.id}` === a.platz));
@@ -107,6 +110,8 @@ function nimmMit(f, alt, neu) {
   delete f.luft;
 }
 const darauf = (form, f, rand = 0.1) => form.flaechen.some((q) => f.x > q.x1 - rand && f.x < q.x2 + rand && f.z > q.z1 - rand && f.z < q.z2 + rand);
+// Steht man so dicht am Ende eines Arms, dass das Seil dort einen hinausschieben würde?
+const amEnde = (form, f) => Math.max(Math.abs(f.x - X), Math.abs(f.z - Z)) > form.lang - 0.27;
 // Die Bühne wird beim Steigen schmaler. Wer ganz am Rand steht, rückt mit nach innen
 function rueckeHerein(f, form) {
   const k = (v, a, b) => Math.min(b - 0.3, Math.max(a + 0.3, v));
@@ -123,7 +128,7 @@ export function laufeAufzug(s, dt) {
     const vorher = buehneForm(s), steht = !inKabine(s) && Math.abs(f.y - alt) < 0.05;
     a.buehne = Math.min(bis.y, alt + BUEHNE_TEMPO * dt);
     const form = buehneForm(s), amSteg = { flaechen: GERUEST[ebeneNr(pfeilerBei(f.x, f.z), vorher?.stufe ?? EBENEN)].flaechen };
-    if (steht && vorher && vorher !== form && darauf(vorher, f) && !darauf(form, f) && !darauf(amSteg, f, 0)) rueckeHerein(f, form);
+    if (steht && vorher && vorher !== form && darauf(vorher, f) && (!darauf(form, f, 0) || amEnde(form, f)) && !darauf(amSteg, f, 0)) rueckeHerein(f, form);
     if (!inKabine(s) && darauf(form, f)) nimmMit(f, alt, a.buehne);
     if (a.buehne === bis.y) s.ereignisse.push({ typ: 'buehne-da', stufe: bis.stufe });
   }

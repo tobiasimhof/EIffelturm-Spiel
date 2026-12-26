@@ -6,7 +6,7 @@
 // gang: nur bei Monteuren, solange sie unterwegs sind (monteur.js). streik, nass, eifer: siehe streik.js
 // Trägt man Arbeiter, stehen sie in s.hand: { art: 'arbeiter', menge, wer: [id, …] }
 
-import { BERUFE, LEHRE, MARKT, NAMEN, SCHULE, SELTEN } from '../daten/arbeiter.js';
+import { BERUFE, LEHRE, MARKT, MONTEUR, NAMEN, SCHULE, SELTEN } from '../daten/arbeiter.js';
 import { ARBEITER_AB, gedreht } from '../daten/baustelle.js';
 import { STREIK } from '../daten/streik.js';
 import { koennen } from './ausbau.js';
@@ -43,8 +43,15 @@ export function freiePlaetze(s, beruf) {
   const belegt = new Set(s.arbeiter.flatMap((a) => [a.platz, a.lernt === null ? null : a.zurueck]));
   return plaetzeFuer(s, beruf).filter((st) => !belegt.has(st.schluessel));
 }
-// Übersicht für „Meine Mannschaft“: je Beruf, wie viele Plätze es gibt und wie viele davon besetzt sind
-export const besetzung = (s) => Object.keys(BERUFE).map((beruf) => { const alle = plaetzeFuer(s, beruf).length, frei = freiePlaetze(s, beruf).length; return { beruf, alle, frei }; });
+// Von manchen Berufen braucht man nur eine bestimmte Zahl: höchstens vier Monteure, einer je Pfeiler. So viele fehlen noch
+const hoechstens = (beruf) => (beruf === 'monteur' ? MONTEUR.hoechstens : Infinity);
+const nochErlaubt = (s, beruf) => Math.max(0, hoechstens(beruf) - s.arbeiter.filter((a) => a.beruf === beruf).length);
+export const genugDavon = (s, beruf) => !nochErlaubt(s, beruf);
+// Übersicht für „Meine Mannschaft“: je Beruf, wie viele Plätze es gibt und für wie viele davon noch jemand fehlt
+export const besetzung = (s) => Object.keys(BERUFE).map((beruf) => {
+  const da = s.arbeiter.filter((a) => a.beruf === beruf && (a.platz || a.lernt !== null)).length;
+  return { beruf, alle: Math.min(hoechstens(beruf), plaetzeFuer(s, beruf).length), frei: Math.min(hoechstens(beruf) - da, freiePlaetze(s, beruf).length) };
+});
 
 // Wo er gerade ist: 'arbeit', 'lehre', 'hand' oder 'bank'
 export const lageVon = (s, a) => (a.platz ? 'arbeit' : a.lernt !== null ? 'lehre' : s.hand?.art === 'arbeiter' && s.hand.wer.includes(a.id) ? 'hand' : 'bank');
@@ -104,7 +111,7 @@ export function nimmMit(s, id) {
   const a = arbeiterNr(s, id);
   if (!a || !kannMitnehmen(s, a)) return false;
   stehBleiben(s, a);
-  a.platz = null;
+  a.platz = null; delete a.pfeiler;
   s.hand = { art: 'arbeiter', menge: traeger(s).length + 1, wer: [...traeger(s), id] };
   return true;
 }
@@ -121,7 +128,7 @@ export function passender(s, st) {
 export function teileEin(s, st) {
   const a = passender(s, st), da = arbeiterAn(s, st.schluessel);
   if (!a || streikt(da)) return false;
-  if (da) { stehBleiben(s, da); da.platz = null; }
+  if (da) { stehBleiben(s, da); da.platz = null; delete da.pfeiler; }
   lass(s, a.id);
   a.platz = st.schluessel;
   if (da) s.hand = { art: 'arbeiter', menge: traeger(s).length + 1, wer: [...traeger(s), da.id] };
@@ -131,7 +138,7 @@ export function teileEin(s, st) {
 // Die Maschine ist weg (verkauft oder im Lager): Er setzt sich auf die Bank
 export function verliertPlatz(s, baute) {
   for (const a of s.arbeiter) {
-    if (a.platz === `baute-${baute.id}`) { stehBleiben(s, a); a.platz = null; }
+    if (a.platz === `baute-${baute.id}`) { stehBleiben(s, a); a.platz = null; delete a.pfeiler; }
     if (a.zurueck === `baute-${baute.id}`) a.zurueck = null;
   }
 }
@@ -161,7 +168,7 @@ export function bildeAus(s, id) {
   if (!a || warumNichtLernen(s, a)) return false;
   stehBleiben(s, a);
   if (lageVon(s, a) === 'hand') lass(s, id);
-  Object.assign(a, { zurueck: a.platz, platz: null, lernt: lehrzeit(a) });
+  Object.assign(a, { zurueck: a.platz, platz: null, lernt: lehrzeit(a) }); delete a.pfeiler;
   s.ereignisse.push({ typ: 'lernt', wer: id });
   return true;
 }
@@ -181,10 +188,10 @@ function waehle(liste, gewicht) {
 export const chanceFuer = (s, selten) => SELTEN[selten].chance[koennen(s).anzeige];
 // Drei Leute zur Wahl. Der erste passt sicher auf einen freien Platz. Berufe, in denen viele fehlen, kommen öfter, aber keiner mehr als zweimal
 export function neueLeute(s) {
-  const frei = Object.fromEntries(Object.keys(BERUFE).map((b) => [b, freiePlaetze(s, b).length])), namen = new Set(s.arbeiter.map((a) => a.name)), leute = [];
+  const frei = Object.fromEntries(Object.keys(BERUFE).map((b) => [b, Math.min(nochErlaubt(s, b), freiePlaetze(s, b).length)])), namen = new Set(s.arbeiter.map((a) => a.name)), leute = [];
   const schon = (b) => leute.filter((l) => l.beruf === b).length, fehlt = (b) => Math.max(0, frei[b] - schon(b));
   while (leute.length < MARKT.leute) {
-    const alle = Object.keys(BERUFE).filter((b) => schon(b) < 2), gebraucht = alle.filter(fehlt);
+    const alle = Object.keys(BERUFE).filter((b) => schon(b) < 2 && !genugDavon(s, b)), gebraucht = alle.filter(fehlt);
     const beruf = waehle(!leute.length && gebraucht.length ? gebraucht : alle, (b) => Math.sqrt(fehlt(b)) + 0.15);
     const selten = waehle(Object.keys(SELTEN), (id) => chanceFuer(s, id)), uebrig = NAMEN.filter(([n]) => !namen.has(n));
     const [name, bart] = waehle(uebrig.length ? uebrig : NAMEN, () => 1);
@@ -197,7 +204,7 @@ export const darfEinstellen = (s) => s.platziert >= ARBEITER_AB; // Dann kommt d
 // nr: der wievielte im Angebot. Gibt die Nummer des neuen Arbeiters zurück, sonst null
 export function stelleEin(s, nr) {
   const l = s.markt.leute[nr];
-  if (!l || s.geld < preisFuer(s, l)) return null;
+  if (!l || s.geld < preisFuer(s, l) || genugDavon(s, l.beruf)) return null;
   s.geld -= preisFuer(s, l);
   if (!s.schonEingestellt.includes(l.beruf)) s.schonEingestellt = [...s.schonEingestellt, l.beruf];
   s.markt.leute = s.markt.leute.map((x, i) => (i === nr ? null : x));
@@ -215,7 +222,7 @@ export function holeNeueLeute(s) {
   wechsle(s);
   return true;
 }
-export const leistbar = (s) => darfEinstellen(s) && s.markt.leute.some((l) => l && preisFuer(s, l) <= s.geld && freiePlaetze(s, l.beruf).length > 0);
+export const leistbar = (s) => darfEinstellen(s) && s.markt.leute.some((l) => l && preisFuer(s, l) <= s.geld && !genugDavon(s, l.beruf) && freiePlaetze(s, l.beruf).length > 0);
 
 export function laufeArbeiter(s, dt) {
   if (!darfEinstellen(s)) return;
