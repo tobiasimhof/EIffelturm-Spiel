@@ -1,6 +1,6 @@
 // Spielstand in Text umwandeln und zurück. Wo der Text liegt, entscheidet die Oberfläche.
 
-import { neuesSpiel, formen, STAND_VERSION } from './spiel.js';
+import { neuesSpiel, formen, FASSUNG, STAND_VERSION } from './spiel.js';
 import { alleHindernisse, alsStation, liegtImWeg, leereGreifer, rueckeMaschinen, stehtImWeg } from './bauen.js';
 import { kannHaengen, stelleAmSteg } from './aufhaengen.js';
 import { HOECHSTE, darfEinstellen, plaetzeFuer, streikt } from './arbeiter.js';
@@ -91,7 +91,7 @@ function lesBaute(b, id, g, fassung) {
 // Arbeiter. neueNr: Baute von damals → ihre Nummer jetzt. Was ein Monteur gerade trug, liegt wieder in seiner Station
 function lesArbeiter(roh, s, neueNr) {
   const nr = (platz) => { const alt = /^baute-(\d+)$/.exec(platz ?? ''); return alt ? (neueNr.has(+alt[1]) ? `baute-${neueNr.get(+alt[1])}` : null) : typeof platz === 'string' ? platz : null; };
-  const mensch = (a) => Object.hasOwn(BERUFE, a?.beruf ?? '') && Object.hasOwn(SELTEN, a.selten ?? '') && { beruf: a.beruf, selten: a.selten, name: String(a.name ?? 'Luc').slice(0, 20), bart: a.bart !== false };
+  const mensch = (a) => Object.hasOwn(BERUFE, a?.beruf ?? '') && Object.hasOwn(SELTEN, a.selten ?? '') && { beruf: a.beruf, selten: a.selten, name: String(a.name ?? 'Luc').replace(/[<>&"]/g, '').slice(0, 20), bart: a.bart !== false };
   s.arbeiter = liste(roh.arbeiter).slice(0, 300).map((a) => {
     const m = mensch(a);
     if (!m) return null;
@@ -123,6 +123,20 @@ function lesAufzug(a, s) {
   for (const was of ['unten', 'oben']) neu[was].traeger = ganz(a?.[was]?.traeger, 1000);
   if (neu.buehne) Object.assign(neu, { kette: liste(a?.kette).filter((l) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y - x), lauf: zahl(a?.lauf, 0, RAD.abstand, 0) });
   return neu;
+}
+
+// ---------- Auf ein anderes Gerät mitnehmen ----------
+
+// Der Text für die Datei. am: wann sie entstanden ist
+export const alsDatei = (s, am = new Date()) => JSON.stringify({ ...JSON.parse(packe(s)), am: am.toISOString() });
+// Was steckt in einer Datei? { stand, am } oder { fehler }: 'fremd' (kein Spielstand), 'alt' (passt nicht mehr) oder 'neu' (dieses Gerät hat noch eine ältere Fassung vom Spiel)
+export function liesDatei(text) {
+  let roh;
+  try { roh = JSON.parse(text); } catch { return { fehler: 'fremd' }; }
+  if (!Number.isInteger(roh?.version) || !Array.isArray(roh.bauten) || !roh.figur) return { fehler: 'fremd' };
+  if (roh.version > STAND_VERSION || roh.fassung > FASSUNG) return { fehler: 'neu' };
+  const stand = entpacke(text), am = new Date(roh.am ?? NaN);
+  return stand ? { stand, am: Number.isNaN(am.getTime()) ? null : am } : { fehler: 'alt' };
 }
 
 // Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist. Das gilt auch für alles vor v0.5.0:

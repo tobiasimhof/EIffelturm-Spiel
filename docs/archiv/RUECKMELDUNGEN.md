@@ -2,6 +2,18 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – erste Runde zum nächsten Turmstück
+
+- **Zuerst der Spielstand:** Tobias ist die nächsten Tage mehr am PC und will den Stand vom Tablet dort weiterspielen. Danach darf es an die Grafik gehen, dabei hilft der Unity-Skill.
+- **Zweite Etage:** Die Hebebühne mit ihren Zwischenstationen soll im Mittelpunkt stehen. Auf ihrer Ebene soll es innen keine Zäune geben, damit man leichter an die Teile kommt.
+- **Ein gemeinsamer Schaft** ist in Ordnung. Für die letzten Meter notfalls ein Geländer um die Spitze und eine Treppe ohne Zaun.
+- **Größere Stücke aus fünf Trägern:** ja, auch wenn die Erklärung noch nicht ganz klar war.
+- **Geld:** Es ist viel davon da. Tobias wartet meist auf seltene Arbeiter und hat bisher erst einen für 1.200 bekommen. Gesucht ist etwas Teures im Techbaum, das spürbar hilft.
+- **Ende:** ein witziger Abspann. Danach die Nachricht, dass man mit diesem Spielstand weiterspielt und einen deutlich größeren Turm für die weltweite Bestenliste baut. Damit der sinnvoll ist, müssen vorher Poliermaschine und Glück ins Spiel. Polierte Träger bringen mehr Geld, besonders glänzende deutlich mehr.
+- **Hebebühne:** Das Spiel soll sagen, dass dafür alle Pfeiler zwei Ebenen über die erste Etage müssen.
+
+**Daraus wurde:** v0.37.0, Nr. 284 bis 293. Die zweite Runde läuft.
+
 ## 26.12.2026 – zu v0.35.0 und v0.36.0, Aufzug und Hebebühne
 
 - **Funktioniert:** Tobias hat es im eigenen Spielstand ausprobiert. Die Hebebühne sieht gut aus. Sie ist anders umgesetzt als gedacht, ergibt so aber mehr Sinn.

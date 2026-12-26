@@ -7,5 +7,6 @@ Alles, was über dem 3D-Bild liegt. Der Aufbau steht in `index.html`, das Ausseh
 - `mannschaft.js`: Fenster der Arbeiter: Angebot, eigene Mannschaft und die Karte zu jedem
 - `symbole.js`: die kleinen Bilder darin
 - `menue.js`: Menü und Einstellungen
+- `mitnehmen.js`: Fenster zum Mitnehmen und Laden eines Spielstands
 - `klang.js`: Geräusche
 - `ablage.js`: Spielstand und Einstellungen im Browser ablegen

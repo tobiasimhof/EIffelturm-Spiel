@@ -29,6 +29,7 @@ import { baueEingabe } from './steuerung/eingabe.js';
 import { baueKamera } from './steuerung/kamera.js';
 import { baueAnzeige } from './oberflaeche/anzeige.js';
 import { baueMenue } from './oberflaeche/menue.js';
+import { baueMitnehmen, kurz } from './oberflaeche/mitnehmen.js';
 import { baueKlang } from './oberflaeche/klang.js';
 import { baueHandel } from './oberflaeche/handel.js';
 import { alterStand, ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
@@ -78,8 +79,10 @@ const handel = baueHandel({
 });
 // Ein Knopf im Fenster der Arbeiter: Hat es geklappt?
 function mitTon(ok, ton) { klang.spiele(ok ? ton : 'nein'); if (ok) speichereStand(s); return ok; }
+// zustand 'start': Beim Neuladen darf der bisherige Stand den neuen nicht wieder überschreiben
+const mitnehmen = baueMitnehmen({ stand: () => s, klick: () => klang.spiele('klick'), neuLaden() { zustand = 'start'; location.reload(); } });
 const menue = baueMenue(einst, {
-  weiter, klick: () => klang.spiele('klick'),
+  weiter, mitnehmen: mitnehmen.oeffne, klick: () => klang.spiele('klick'),
   speichern: () => speichereStand(s),
   neu() { s = neuesSpiel(); kamera.schaue(s.figur.blick - Math.PI); speichereStand(s); weiter(); },
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
@@ -88,7 +91,7 @@ const menue = baueMenue(einst, {
 function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
-function menueTaste() { ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(); }
+function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(); }
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   sammleKaeufe();
@@ -129,6 +132,10 @@ function sprich(haendler, mehr) {
 
 el('spielen').textContent = s.spielzeit > 0 ? 'Weiterspielen' : 'Spielen';
 el('spielen').addEventListener('click', weiter);
+el('start-was').textContent = s.spielzeit > 0 ? `Dein Stand: ${kurz(s)}` : '';
+el('start-was').hidden = !(s.spielzeit > 0);
+el('start-umzug').textContent = s.spielzeit > 0 ? 'Spielstand mitnehmen oder laden' : 'Spielstand von einem anderen Gerät laden';
+el('start-umzug').addEventListener('click', () => { klang.spiele('klick'); mitnehmen.oeffne(); });
 el('menueknopf').addEventListener('click', pause);
 addEventListener('pointerdown', (e) => eingabe.merkeZeiger(e.pointerType), true);
 document.addEventListener('visibilitychange', () => {
@@ -565,4 +572,4 @@ window.__spiel = {
 
 // Alles bereit
 el('laden').hidden = true;
-el('spielen').hidden = false;
+el('spielen').hidden = false; el('start-stand').hidden = false;

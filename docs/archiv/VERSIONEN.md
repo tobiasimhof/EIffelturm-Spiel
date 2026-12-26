@@ -4,28 +4,26 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.36.1 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 283.
+**Stand: v0.8.0 bis v0.37.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 293.
 
-### Als Nächstes: das nächste Turmstück (Vorschlag, OK steht aus)
+### Als Nächstes: Grafikschritt, dann das nächste Turmstück (Fragerunde läuft)
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
 - Die Pfeiler enden auf Höhe der zweiten Etage (37 Einheiten), mit gut 6 Einheiten Abstand zueinander. Den Boden der zweiten Etage gibt es noch nicht (Nr. 245).
-- Ab da laufen die Pfeiler beim echten Turm zu einem einzigen Schaft zusammen. Die dritte Plattform liegt auf 276 Metern, das wären im Spiel rund 88 Einheiten. Die echten Maße vor dem Bauen noch einmal nachschlagen.
+- **Echte Maße, nachgeschlagen** ([Quelle](https://www.wonders-of-the-world.net/Eiffel-Tower/Description-of-the-Eiffel-tower.php)): Über der zweiten Etage (115,73 m) verschwinden die Innenseiten der Pfeiler, und es bleibt ein einziger hohler Kasten. Außen ist er dort 31,70 m breit, unter der dritten Plattform (276,13 m) noch 10,00 m. Im Spiel sind das 10,1 und 3,2 Einheiten, von Höhe 37 bis 88. Auf halber Strecke gab es früher eine Zwischenplattform zum Umsteigen.
 - Ziel für das Spiel: Der letzte Teil soll kurz sein (Nr. 198). Gerechnet dauern 7.038 Träger mit einem guten Monteur je Pfeiler (zusammen rund 65 je Minute) knapp 110 Minuten, mit dem vollen Wasserrad (120 je Minute) knapp 60. Beides, ohne dass Tobias selbst mitbaut.
 
-**Fragen für die Fragerunde („Grill Me“), je mit Vorschlag**
-1. **Zweite Etage:** Kommt sie zuerst, als eigene kleine Version mit einem Boden, der alle vier Pfeiler verbindet? *Vorschlag: ja, so wie bei der ersten Etage, der Schacht für den Aufzug bleibt frei.*
-2. **Vier Baustellen oder eine:** Wächst der Turm darüber als ein gemeinsamer Schaft weiter? *Vorschlag: ja, ein Bauabschnitt für alle. Arbeiter und Stationen helfen dann überall mit.*
-3. **Hebebühne:** In der Mitte wird es für sie zu eng. Wie geht es weiter? *Vorschlag: Sie liegt ab der zweiten Etage als Ring außen um den Schaft und steigt wie bisher von selbst mit.*
-4. **Wasserrad:** Beginnt es weiter auf der ersten Etage, oder zieht der untere Trog auf die zweite um? *Vorschlag: Es bleibt unten, nur die Kette wird länger. Dann muss man keine Bänder neu legen.*
-5. **Tempo:** Sollen es wirklich 7.038 einzelne Handgriffe sein? *Vorschlag: ja bei der Zahl, sie entspricht dem echten Turm. Dafür setzt man oben größere, fertig vernietete Stücke aus mehreren Trägern auf einmal ein.*
-6. **Neues zum Kaufen:** Gibt es in diesem Teil noch etwas? *Vorschlag: nur wenig, höchstens eine Sache je Etage. Die Fabrik ist dann ausgereizt.*
-7. **Das Ende:** Was passiert, wenn der letzte Träger sitzt? *Vorschlag: Fahne auf die Spitze, ein Fest auf dem Bauplatz und die Fahrt mit der Kabine bis ganz nach oben (Nr. 253), bei Tag.*
+**In Runde 1 entschieden (Nr. 288 bis 293):** erst ein kleiner Grafikschritt (Bloom und Tonwertkurve). Zweite Etage mit Boden als eigene Version, innen ohne Zäune. Darüber ein gemeinsamer Schaft. Größere Stücke aus 5 Trägern. Am Ende ein witziger Abspann und der größere Turm. Vorher Poliermaschine und Glück.
 
-**Kleine Verbesserung vorab:** Das Spiel sagt bisher nicht, wann die Hebebühne kommt. Danach hat Tobias gefragt. *Vorschlag (Nr. 282): Solange sie fehlt oder auf einen Pfeiler wartet, steht oben links eine Zeile wie „Hebebühne: 1 von 4 Pfeilern hoch genug“.* Das passt als v0.36.2 oder in den nächsten Schritt.
-
-**Mögliche Reihenfolge:** v0.37.0 zweite Etage mit Boden, v0.38.0 gemeinsamer Schaft und Hebebühne als Ring, v0.39.0 Spitze und Schluss.
+**Runde 2, je mit Vorschlag (OK steht aus)**
+1. **Reihenfolge:** *Grafikschritt, bessere Arbeiter für Geld, Poliermaschine, Glück, zweite Etage, Schaft, Spitze mit Abspann, dann der größere Turm. So hat das viele Geld bald wieder einen Zweck.*
+2. **Zäune:** *Alle Seile zur Turmmitte hin fallen weg, auch schon jetzt an der Hebebühne. Ein Sturz kostet nur 1 bis 3 Sekunden.*
+3. **Hebebühne im Schaft:** *Sie fährt innen im hohlen Schaft hinauf und füllt ihn aus, von ihr aus erreicht man alle vier Seiten. Außen gibt es kein Gerüst. Wird es oben zu eng, übernehmen die Treppe und das Geländer aus Nr. 290. Ersetzt den Vorschlag mit dem Ring außen.*
+4. **Wasserrad:** *Es fängt weiter auf der ersten Etage an, nur die Kette wird länger. Dann muss man keine Bänder neu legen.*
+5. **Arbeiter für viel Geld:** *Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, und gegen Geld wechselt das Angebot sofort. Gerechnet taucht heute nur alle 34 Minuten ein Mythischer auf, einer mit einem bestimmten Beruf alle gut 3 Stunden.*
+6. **Werte beim Polieren:** *poliert 2 Geld, Glanzstück 30, wie in `SPIEL.md` notiert. Die Maschine steht hinter dem Walzwerk und läuft von allein.*
+7. **Bestenliste:** *erst die eigene Bestzeit auf dem Gerät, die weltweite mit Steam (Nr. 12). Dafür braucht es einen Server, und Dateien kann man fälschen.*
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -48,6 +46,21 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.37.0 – Spielstand mitnehmen (26.12.2026)
+
+**Plan:** Wunsch von Tobias: Der Stand vom Tablet soll am PC weitergehen. Dazu die kleine Anzeige zur Hebebühne aus Nr. 282.
+
+**Was**
+- **Neues Fenster „Mitnehmen oder laden“** im Menü und auf dem Startbild. „Verschicken“ öffnet das Teilen-Menü des Tablets, „Als Datei speichern“ geht überall.
+- **Laden mit Vergleich:** Träger, Geld und Spielzeit beider Stände nebeneinander, mit Warnung, wenn man hier schon länger gespielt hat. Fremde, zu alte und zu neue Dateien erkennt das Spiel.
+- **Sicherung:** Der ersetzte Stand bleibt liegen und lässt sich zurückholen.
+- **Startbild:** zeigt kurz, wie weit man ist.
+- **Hebebühne:** Oben links steht, wie viele Pfeiler bereit sind, bis zu welcher Ebene und welche fehlen. Beim Kauf des Aufzugs steht es auch in der Meldung.
+
+**Technik:** `alsDatei` und `liesDatei` in `src/regeln/speichern.js`, das Fenster in `src/oberflaeche/mitnehmen.js`, die Sicherung in `ablage.js`. Nach dem Laden lädt sich die Seite neu, damit alles so anfängt wie immer. Namen von Arbeitern verlieren beim Laden Zeichen, die in einer fremden Datei Schaden anrichten könnten. `buehneWartet` in `src/regeln/aufzug.js`.
+
+**Geprüft:** 226 Regel-Tests (3 neue in `tests/mitnehmen.test.js`), 27 Durchläufe im Browser. Neu ist `tests/browser/mitnehmen.cjs` mit zwei getrennten Browsern, einer als Tablet, einer als PC: verschicken, als Datei speichern, falsche Datei, laden, weiterspielen, Warnung, Sicherung zurückholen, voller Speicher. Das Teilen-Menü ist dort nachgebaut, am echten Tablet muss Tobias es ausprobieren. Bilder angesehen: Fehlten alle vier Pfeiler, ragte der Text zur Hebebühne aus dem Kasten, das prüft jetzt ein Test.
 
 ## v0.36.1 – Aufzug bestätigt, Vorbereitung für das nächste Turmstück (26.12.2026, nur Doku)
 
