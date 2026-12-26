@@ -74,7 +74,7 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(st.x, st.z - 1.1, O); await t.blicke(`baute-${st.id}`); await passt('nehmen'); await taste('e');
     await bis(() => window.__spiel.stand.hand?.art === 'traeger');
     await s((n) => Object.assign(window.__spiel.stand, { platziert: 4 * n, jePfeiler: [n, n, n, n], gesetzt: [] }), BUEHNEN[1].ab);
-    await meldung('Die Hebebühne steigt auf Ebene 12');
+    await meldung('Die Hebebühne steigt auf Ebene 11');
     await bis((h) => { const x = window.__spiel.stand; return x.aufzug.buehne === h && x.figur.y === h && x.bauten.find((b) => b.boden).y === h; }, BUEHNEN[1].y);
     await t.foto('rad-mitgefahren');
     assert.deepEqual(await s(() => { const b = window.__spiel.stand.bauten.find((x) => x.boden); return [b.x, b.z]; }), [st.x, st.z]);

@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – OK für v0.42.0 und v0.43.0
+
+- **Monteure:** Es sind genau vier, niemand muss gehen. Sie sollen weiter an einer Zwischenstation hängen und sich von dort den nächsten Pfeiler suchen, an dem noch keiner baut.
+- **Training:** alles wie vorgeschlagen, also Stärke bis 16 in etwa zehn Minuten, 72 % mehr Tempo und auf Sprungkraft 10 eine ganze Ebene hoch.
+- **Hantel:** Ein Treffer darf mehr als 5 XP bringen. Dafür soll der Zeiger immer schneller laufen, je mehr Punkte ein Treffer bringt.
+
+**Daraus wurde:** v0.42.0 und v0.43.0, Nr. 317 bis 321.
+
 ## 26.12.2026 – zur Poliermaschine und aus dem Spielen am PC
 
 - **Poliermaschine:** direkt am Walzwerk ja, Geld aber nur beim Einsetzen. Preis 1.000 für jede, weil man sie auch früh kaufen kann.

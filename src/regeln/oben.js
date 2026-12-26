@@ -96,10 +96,10 @@ const NEBEN = 0.2;
 export function platzNeben({ x, z, dreh, ebene }) {
   const { pfeiler: p } = GERUEST[ebene], sx = istRechts(p) ? 1 : -1, sz = istHinten(p) ? -1 : 1;
   const u = (x - X) * sx, v = (z - Z) * sz, { b, t } = BAUARTEN.sammel, [hb, ht] = dreh % 2 ? [t / 2, b / 2] : [b / 2, t / 2], fertig = (c, d) => ({ ebene, x: X + c * sx, z: Z + d * sz, frei: true });
-  if (v >= u) return fertig(u + hb + NEBEN, v);
-  // Links und rechts ist auf manchen Ebenen der Platz für die Treppe offen: Dort steht er auf der anderen Seite
-  const neben = v + ht + NEBEN, innen = BUEHNEN.some(({ auf: e }) => e && u + hb > e.von - 0.4 && neben > e.innen - 0.1);
-  return fertig(u, innen ? v - ht - NEBEN : neben);
+  // Wo auf irgendeiner Ebene der Platz für eine Treppe offen ist, steht er auf der anderen Seite. laengs, quer: von der Mitte aus auf diesem Arm
+  const offen = (arm, laengs, breit, quer) => BUEHNEN.some(({ auf: e }) => e?.arm === arm && laengs + breit > e.von - 0.4 && laengs - breit < e.bis + 0.4 && quer > e.innen - 0.1);
+  if (v >= u) return fertig(offen('z', v, 0, u + hb + NEBEN) ? u - hb - NEBEN : u + hb + NEBEN, v);
+  return fertig(u, offen('x', u, hb, v + ht + NEBEN) ? v - ht - NEBEN : v + ht + NEBEN);
 }
 // Geradeaus über die Bühne von a nach b, nur um das herum, was dort im Weg ist. Gibt die Punkte nach a zurück
 export const quer = (stufe, a, b) => umgehe(a, b, UM_HERUM[stufe]);

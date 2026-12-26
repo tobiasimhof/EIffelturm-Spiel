@@ -38,6 +38,8 @@ export const LEHRE = {
 
 // Der Monteur holt Träger einzeln aus seiner Sammelstation, läuft damit zur nächsten freien Stelle und setzt sie ein
 export const MONTEUR = {
+  hoechstens: 4, // einer je Pfeiler
+  zurueck: 40, // So viele Träger darf ein Pfeiler ohne eigenen Monteur zurückliegen, bevor einer von der Hebebühne aus dort weitermacht
   griff: 1, // Sekunden zum Aufnehmen und noch einmal so viel zum Einsetzen
   tempo: 2.4, // Einheiten je Sekunde. Sein Schub macht alles zusammen schneller
 };

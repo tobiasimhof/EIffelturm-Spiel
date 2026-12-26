@@ -7,7 +7,7 @@ import { MITTENBODEN } from '../daten/aufzug.js';
 import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
-import { aufzugTeile, inKabine } from './aufzug.js';
+import { aufzugTeile, buehneRuht, inKabine, leiterAuf } from './aufzug.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
 import { bauplatz, istGesetzt, jePfeiler } from './turmbau.js';
@@ -47,7 +47,8 @@ export function holz(s) {
   return alt.da;
 }
 const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
-const KEINE = [], STIEGEN = new Map(HOLZ.map((e) => [e, [e.treppe, e.leiter].filter(Boolean)])), stiegen = (e) => STIEGEN.get(e) ?? KEINE;
+// Die Treppe hinauf zu diesem Steg, dazu die Leiter, wenn sie gerade steht
+const KEINE = [], OHNE = new Map(HOLZ.map((e) => [e, e.treppe ? [e.treppe] : KEINE])), stiegen = (e, ruht) => (leiterAuf(e, ruht) ? [e.treppe, e.leiter] : OHNE.get(e) ?? KEINE);
 function aufTreppe(t, x, z) {
   if (!darin(t, x, z, 0)) return null;
   const l = t.lauf ?? Math.max(t.richtung[0] ? t.x2 - t.x1 : t.z2 - t.z1, 1e-6);
@@ -60,10 +61,11 @@ function jedeHoehe(s, x, z, ruf) {
   for (const f of STUFEN) if (darin(f, x, z)) ruf(f.y);
   for (const b of s.bauten) if (b.art === 'form') { const { b: lang, t: kurz, h } = BAUARTEN.form, quer = b.dreh % 2; if (Math.abs(x - b.x) < (quer ? kurz : lang) / 2 + FORM_RAND && Math.abs(z - b.z) < (quer ? lang : kurz) / 2 + FORM_RAND) ruf(h); }
   for (const h of HEUHAUFEN) { const d = Math.hypot(x - h.x, z - h.z) / h.r; if (d < 1) ruf(h.h * (1 - d * d), true); }
+  const ruht = buehneRuht(s);
   for (const e of holz(s)) {
     for (const f of e.flaechen) if (darin(f, x, z)) ruf(f.y);
     for (const f of e.bretter) if (darin(f, x, z)) ruf(f.y);
-    for (const q of stiegen(e)) { const h = aufTreppe(q, x, z); if (h !== null) ruf(h); }
+    for (const q of stiegen(e, ruht)) { const h = aufTreppe(q, x, z); if (h !== null) ruf(h); }
   }
   for (const nr of KACHELN.get(kachel(x, z)) ?? []) {
     const { von: a, bis: b } = TURMTEILE[nr], dx = b[0] - a[0], dz = b[2] - a[2];
@@ -79,8 +81,8 @@ export function grund(s, x, z, bis) {
 }
 // Ein Brett, ein Steg oder eine Treppe auf Höhe von Bauch oder Kopf
 function stoesstAn(s, x, z, y) {
-  const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
-  return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || stiegen(e).some((q) => zu(aufTreppe(q, x, z) ?? NaN)));
+  const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF, ruht = buehneRuht(s);
+  return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || stiegen(e, ruht).some((q) => zu(aufTreppe(q, x, z) ?? NaN)));
 }
 // Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen
 function imWeg(s, y, hindernisse) {
@@ -92,7 +94,7 @@ function imWeg(s, y, hindernisse) {
 // Auf einer Leiter kommt man hinauf wie hinunter nur langsam vorwärts, dafür geht es steil nach oben
 const KLETTERN = 0.7; // so schnell, verglichen mit dem Laufen
 function aufLeiter(s, x, z, y) {
-  const t = holz(s).find((e) => e.leiter && y > e.leiter.y1 - 0.3 && y < e.leiter.y2 + 0.1 && darin(e.leiter, x, z, 0))?.leiter;
+  const ruht = buehneRuht(s), t = ruht && holz(s).find((e) => leiterAuf(e, ruht) && y > e.leiter.y1 - 0.3 && y < e.leiter.y2 + 0.1 && darin(e.leiter, x, z, 0))?.leiter;
   return t ? (KLETTERN * t.lauf) / (t.y2 - t.y1) : 1;
 }
 
@@ -140,6 +142,6 @@ export function ebeneVon(s) {
   const { x, z, y = 0 } = s.figur;
   let nr = 0, ueber = darueber(0, x, z);
   while (stehtEbene(s, ueber) && GERUEST[ueber].y <= y + 0.05) { nr = ueber; ueber = darueber(nr); }
-  const treppe = stehtEbene(s, ueber) && stiegen(GERUEST[ueber]).find((t) => Math.abs((aufTreppe(t, x, z) ?? NaN) - y) < 0.4);
+  const treppe = stehtEbene(s, ueber) && stiegen(GERUEST[ueber], buehneRuht(s)).find((t) => Math.abs((aufTreppe(t, x, z) ?? NaN) - y) < 0.4);
   return { nr, ueber, treppe: treppe || false };
 }

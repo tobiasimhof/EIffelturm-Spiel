@@ -5,7 +5,7 @@
 
 import { MONTEUR } from '../daten/arbeiter.js';
 import { WARTET } from '../daten/aufzug.js';
-import { SOCKEL, pfeilerBei } from '../daten/baustelle.js';
+import { PFEILER, SOCKEL, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
 import { ETAGENSTEG, GERUEST, ebeneNr } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
@@ -14,7 +14,7 @@ import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaet
 import { stehtEbene } from './klettern.js';
 import { bleibtHier, quer } from './oben.js';
 import { legeZu, nimmVon } from './sorten.js';
-import { fertig, istGesetzt, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
+import { fertig, imBau, istGesetzt, jePfeiler, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
 const lagerVon = (s, a) => s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === a.platz) ?? null;
@@ -59,7 +59,7 @@ export function laufweg(s, von, nach) {
   const hoch = (t) => (t.leiter ? [[t.fuss[0], t.y1, t.fuss[1]], [t.start[0], t.y1, t.start[1]], [t.start[0] + t.richtung[0] * t.lauf, t.y2, t.start[1] + t.richtung[1] * t.lauf], [t.kopf[0], t.y2, t.kopf[1]]] : [[t.fuss[0], t.y1, t.fuss[1]], [t.kopf[0], t.y2, t.kopf[1]]]);
   // Zu einem anderen Pfeiler: oben über die Etage, wenn das kürzer ist
   const herum = von.ebene && nach.ebene && GERUEST[von.ebene].pfeiler !== GERUEST[nach.ebene].pfeiler ? obenHerum(s, von, start, nach) : null;
-  if (herum && herum.d <= wegBis(von, start, nach)) for (const { gerade, nach: n } of herum.etappen) {
+  if (herum && herum.d <= wegBis(von, start, nach, s)) for (const { gerade, nach: n } of herum.etappen) {
     if (gerade) { nr = ETAGENSTEG(pfeilerBei(n.x, n.z)); zu(n.x, GERUEST[nr].y, n.z); } else anDiesem(n);
   } else anDiesem(nach);
   function anDiesem(nach) {
@@ -71,7 +71,7 @@ export function laufweg(s, von, nach) {
   }
   // Alle Treppen und Leitern bis auf diese Ebene
   function steige(ziel) {
-    const alle = wegAmPfeiler(punkte.at(-1), { nr, treppe: false, frei }, ziel).stiegen;
+    const alle = wegAmPfeiler(punkte.at(-1), { nr, treppe: false, frei }, ziel, s).stiegen;
     alle.forEach(({ t, nr: neu }, i) => {
       if (GERUEST[neu].stufe > GERUEST[nr].stufe) {
         // Vor eine Leiter kommt man vom Steg aus nur an ihr vorbei, von der Bühne aus gleich
@@ -96,12 +96,33 @@ function stelleBei(weg, l) {
   return { x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w, z: a.z + (b.z - a.z) * w, ...(Math.hypot(b.x - a.x, b.z - a.z) > 0.01 ? { blick: Math.atan2(b.x - a.x, b.z - a.z) } : {}) };
 }
 
-// Die nächste Stelle, zu der noch keiner unterwegs ist. In jedem Strang der Reihe nach. von: { ebene, x, z }
-// Er bleibt an dem Pfeiler, an dem seine Station steht. Ist der fertig, hilft er am nächstgelegenen
-function sucheStelle(s, von, lager) {
+// ---------- Wer baut an welchem Pfeiler? ----------
+
+// a.pfeiler: Jeder Monteur hat seinen eigenen Pfeiler und behält ihn, bis der fertig ist oder seine Station woanders steht.
+// Auf der Hebebühne nimmt er den nächsten zu seiner Station, an dem noch keiner baut. Sind alle vergeben, hilft er dort, wo die wenigsten sind.
+// Hängt die Station an einem Steg oder steht sie am Boden, bleibt er an diesem Pfeiler: Zu einem anderen wäre der Weg zu weit
+export function verteile(s) {
+  const offen = imBau(s), je = jePfeiler(s), alle = s.arbeiter.filter((a) => a.beruf === 'monteur' && a.platz).map((a) => ({ a, lager: lagerVon(s, a) })).filter((m) => m.lager);
+  if (!offen.length) { for (const { a } of alle) delete a.pfeiler; return; }
+  for (const { a, lager } of alle) if (!lager.boden) a.pfeiler = pfeilerFuer(s, lager); else if (!offen.includes(a.pfeiler)) delete a.pfeiler;
+  const zahl = (p) => alle.filter((m) => m.a.pfeiler === p).length, weit = (lager, p) => { const [x, z] = amPfeiler(p, PFEILER.x, PFEILER.z); return Math.hypot(x - lager.x, z - lager.z); };
+  // Erst die kürzesten Wege: Wer am dichtesten an einem freien Pfeiler steht, bekommt ihn
+  for (let ohne = alle.filter((m) => m.a.pfeiler === undefined); ohne.length; ohne = ohne.filter((m) => m.a.pfeiler === undefined)) {
+    const wahl = ohne.flatMap((m) => offen.map((p) => ({ m, p, n: zahl(p), d: weit(m.lager, p) }))).reduce((x, y) => (y.n - x.n || (y.n ? je[y.p] - je[x.p] : 0) || y.d - x.d) < 0 ? y : x);
+    wahl.m.a.pfeiler = wahl.p;
+  }
+  // Ein Pfeiler ohne Monteur liegt zu weit zurück, oder zwei teilen sich einen anderen: Dann wechselt einer, sobald er wieder auf der Bühne steht
+  const leer = offen.filter((p) => !zahl(p)).sort((p, q) => je[p] - je[q])[0];
+  if (leer === undefined) return;
+  const geht = alle.filter((m) => m.lager.boden && !m.a.gang).sort((x, y) => zahl(y.a.pfeiler) - zahl(x.a.pfeiler) || je[y.a.pfeiler] - je[x.a.pfeiler])[0];
+  if (geht && (zahl(geht.a.pfeiler) > 1 || je[geht.a.pfeiler] - je[leer] > MONTEUR.zurueck)) geht.a.pfeiler = leer;
+}
+
+// Die nächste Stelle an diesem Pfeiler, zu der noch keiner unterwegs ist. In jedem Strang der Reihe nach. von: { ebene, x, z }
+function sucheStelle(s, von, pfeiler) {
   const vergeben = new Set(s.arbeiter.map((a) => a.gang?.teil)), straenge = new Set(), hier = { nr: von.ebene, treppe: false, frei: von.frei };
   let gut = null;
-  for (const teil of offeneTeile(s, pfeilerFuer(s, lager))) {
+  for (const teil of pfeiler === undefined ? [] : offeneTeile(s, pfeiler)) {
     if (vergeben.has(teil) || straenge.has(TURMTEILE[teil].strang)) continue;
     straenge.add(TURMTEILE[teil].strang);
     for (const p of standplaetze(teil)) {
@@ -118,13 +139,13 @@ function gehe(s, g, name, von, nach) { g.weg = laufweg(s, von, nach); g.nach = n
 
 function arbeite(s, a, dt) {
   const lager = lagerVon(s, a);
-  if (!lager) { stehBleiben(s, a); return; } // seine Station wird gerade umgestellt
+  if (!lager) { stehBleiben(s, a); delete a.pfeiler; return; } // seine Station wird gerade umgestellt
   const start = platzVor(lager), ruhe = ortVon(s, { ...a, gang: null });
   const bleibt = bleibtHier(s, lager);
   if (bleibt && a.gang && s.aufzug.wartet > WARTET) { stehBleiben(s, a); return; } // Er braucht zu lange: Die Bühne nimmt ihn so mit
   if (!a.gang) {
     if (!lager.traeger || fertig(s) || bleibt) return;
-    const hin = sucheStelle(s, start, lager);
+    const hin = sucheStelle(s, start, a.pfeiler);
     if (!hin) return;
     const poliert = nimmVon(lager) > 0;
     a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, ...(poliert ? { poliert } : {}), weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
@@ -137,7 +158,7 @@ function arbeite(s, a, dt) {
     else if (g.phase === 'hin') {
       if (istGesetzt(s, g.teil) || fertig(s)) { // jemand war schneller: gleich die nächste Stelle
         g.teil = null;
-        const neu = fertig(s) || bleibt ? null : sucheStelle(s, g.nach, lager);
+        const neu = fertig(s) || bleibt ? null : sucheStelle(s, g.nach, a.pfeiler);
         if (neu) { g.teil = neu.teil; gehe(s, g, 'hin', g.nach, neu.p); } else gehe(s, g, 'zurueck', g.nach, zuhause);
       } else phase(g, 'setzt', MONTEUR.griff);
     } else if (g.phase === 'setzt') {
@@ -158,11 +179,12 @@ function arbeite(s, a, dt) {
   }
 }
 export function laufeMonteure(s, dt) {
+  if (s.arbeiter.some((a) => a.beruf === 'monteur' && a.platz)) verteile(s);
   for (const a of s.arbeiter) if (a.beruf === 'monteur' && a.platz && !streikt(a)) arbeite(s, a, dt);
 }
 
 // So viele Träger setzt er in der Minute ein, wenn seine Station nie leer ist
 export function jeMinute(s, a) {
-  const lager = streikt(a) ? null : lagerVon(s, a), weg = lager && bisZurBaustelle(s, lager);
+  const lager = streikt(a) ? null : lagerVon(s, a), weg = lager && bisZurBaustelle(s, lager, a.pfeiler);
   return weg < Infinity && lager ? 60 * tempoAn(s, a.platz) / (2 * MONTEUR.griff + (2 * weg) / MONTEUR.tempo) : 0;
 }

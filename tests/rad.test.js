@@ -151,7 +151,7 @@ test('Alles fährt mit: Stationen, Bänder und Arbeiter behalten ihren Platz, we
   assert.equal(stationenUeberall(s).find((st) => st.baute === b).y, b.y);
   stelle(s, 1.5, 2, s.aufzug.buehne); assert.equal(zielOrtOben(s, M.x - 1.2, M.z + 7).warum, 'Warte, bis die Hebebühne steht');
   brichBauAb(s);
-  for (const n of [12, 14, 16]) {
+  for (const n of [12, 13, 14, 15, 16]) {
     setze(s, ALLE_PFEILER.map(() => AB + stufe(n))); lass(s, 8);
     assert.deepEqual([[b.x, b.z], GERUEST[b.ebene].stufe, b.y, band.zellen], [ort, n, BUEHNEN.find((x) => x.stufe === n).y, zellen]);
     s.aufzug.oben.traeger = 5; b.traeger = 0; lass(s, 12); assert.ok(b.traeger >= 5, `Ebene ${n}`);

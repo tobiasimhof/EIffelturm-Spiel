@@ -84,9 +84,9 @@ const { starte } = require('./hilfe.cjs');
     assert.equal(await s(() => window.__spiel.stand.figur.y), BUEHNEN[0].y);
     await t.foto('aufzug-oben');
 
-    // Steht der nächste Steg, führt an der Ecke zur Mitte eine Leiter hinauf. Kein Seil hält einen auf, und zurück springt man einfach
+    // Ist der erste Pfeiler schon eine Ebene weiter, führt an der Ecke zur Mitte eine Leiter hinauf. Kein Seil hält einen auf, und zurück springt man einfach
     const elf = GERUEST[ebeneNr(0, 11)], { leiter } = elf;
-    await setze(elf.ab);
+    await setze([elf.ab, ...Array(3).fill(BUEHNEN[0].ab)]);
     await geheZu(...leiter.fuss, leiter.y1);
     await laufe([leiter.kopf[0], leiter.y1 + 1.4, leiter.kopf[1]], (y) => window.__spiel.stand.figur.y > y, leiter.y1 + 1);
     await t.foto('aufzug-leiter');
@@ -115,7 +115,7 @@ const { starte } = require('./hilfe.cjs');
 
     // Steigt die Bühne, während man woanders ist, steht es da, und die Kabine fährt danach bis zur neuen Höhe
     await setze(BUEHNEN[1].ab);
-    await meldung('Die Hebebühne steigt auf Ebene 12');
+    await meldung('Die Hebebühne steigt auf Ebene 11');
     await taste('3');
     await hoehe(BUEHNEN[1].y);
 

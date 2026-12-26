@@ -7,21 +7,21 @@
 // Der achte Steg liegt auf Höhe der ersten Etage. Ihr Boden schließt rechts und hinten daran an und wächst Feld für Feld (ETAGENBODEN).
 // Darüber geht es genauso weiter bis zur zweiten Etage. Dort neigt sich der Pfeiler weniger, vorn und links stehen die Treppen deshalb
 // außen neben dem Steg, und man läuft dicht am Turm. Rechts und hinten geht es dort zur Turmmitte: Da hängen keine Seile,
-// und wo die nächste Treppe von der Hebebühne aus weit weg ist, führt an der Ecke zur Mitte zusätzlich eine Leiter hinauf.
+// und wo die nächste Treppe von der Hebebühne aus weit weg ist, stellt sie an der Ecke zur Mitte zusätzlich eine Leiter auf.
 
 import { PFEILERZAHL, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
 import { ABSCHNITTE, ETAGE, JE_PFEILER, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
 
 export const EBENEN = 8; // so viele Stege hat jeder Pfeiler bis zur ersten Etage
 export const STEGE_JE = 16; // und so viele im Ganzen
-export const BUEHNEN_STUFEN = [10, 12, 14, 16]; // auf diesen hält die Hebebühne in der Mitte (aufzug.js)
+export const BUEHNEN_STUFEN = [10, 11, 12, 13, 14, 15, 16]; // auf diesen hält die Hebebühne in der Mitte (aufzug.js)
 const BREIT = 1; // Breite der Stege
-const TREPPE = 0.62, TREPPE_AUSSEN = 0.9; // Breite der Treppen über einem Steg und außen daneben
+const TREPPE = 0.62, TREPPE_AUSSEN = 0.9, TREPPE_DURCH = 0.52; // Breite der Treppen über einem Steg, außen daneben und vorn durch die Hebebühne hindurch
 const STEIL = 0.745; // Höhe je Länge einer Treppe
 const PODEST = 0.95;
-const LEITERN = [11, 15]; // zu diesen Stegen gibt es zusätzlich eine. Zum 13. steht die Treppe schon auf der Seite zur Mitte
+const LEITERN = [11, 12, 15, 16]; // zu diesen Stegen gibt es zusätzlich eine. Zum 13. und 14. steht die Treppe schon auf der Seite zur Mitte
 // Eine Leiter braucht nur wenig Boden: tief davon, und nach „lauf“ ist man oben
-const LEITER = { breit: 0.6, tief: 0.5, lauf: 0.36, daneben: 0.6 }; // daneben: So breit ist der Weg vom Steg an ihr vorbei
+const LEITER = { breit: 0.6, tief: 0.5, lauf: 0.36 };
 export const DICK = 0.07; // so dick sind die Bohlen
 
 // Die vier Seiten: n zeigt nach außen, d läuft im Kreis daran entlang
@@ -46,11 +46,10 @@ function rahmen(nr) {
   return { nr, y, innen, aussen };
 }
 
-// Rechts an der Ecke zur Turmmitte. Man steigt quer zum Steg hinauf. Unten führt ein Podest daran vorbei bis vor die Leiter, falls die Hebebühne nicht da ist
+// Rechts an der Ecke zur Turmmitte, quer zum Steg. Sie gehört zur Hebebühne und steht nur da, solange die auf der Ebene darunter hält (leiterAuf in aufzug.js)
 // neben: Über diese beiden Punkte kommt man vom Steg vor die Leiter
 function baueLeiter(e, unten) {
-  const n = aussenBei(e.aussen, 1), bis = laengs(unten.aussen, 1)[1], d = [bis - LEITER.breit, bis], mitte = bis - LEITER.breit / 2, vor = n + LEITER.tief + 0.4, vorbei = d[0] - LEITER.daneben / 2, { n: [nx, nz] } = SEITEN[1];
-  e.flaechen.push(flaeche(1, [aussenBei(unten.aussen, 1), vor + 0.3], [d[0] - LEITER.daneben, bis], unten.y, { podest: true }));
+  const n = aussenBei(e.aussen, 1), bis = laengs(unten.aussen, 1)[1], d = [bis - LEITER.breit, bis], mitte = bis - LEITER.breit / 2, vor = n + LEITER.tief + 0.4, vorbei = d[0] - 0.3, { n: [nx, nz] } = SEITEN[1];
   return {
     leiter: true, lauf: LEITER.lauf, ...flaeche(1, [n, n + LEITER.tief], d, unten.y), y1: unten.y, y2: e.y, start: ort(1, n + LEITER.tief, mitte),
     richtung: [-nx, -nz], fuss: ort(1, vor, mitte), kopf: ort(1, n - 0.4, mitte),
@@ -72,7 +71,7 @@ function baue() {
     // Von der Etage geht es rechts weiter: Dort steht sie auf ihrem Boden, und vorn und links bleibt Platz für Kräne
     const hoch2 = nr > EBENEN, i = (hoch2 ? nr : nr - 1) % 4, n = aussenBei(b, i), ende = laengs(b, i)[1], oben = ende - PODEST, start = oben - (y - unten.y) / STEIL;
     // aussen: Sie steht neben dem unteren Steg, von n1 an. Liegt der obere Steg weiter innen, reicht sein Podest bis dorthin
-    const aussen = hoch2 || !vorneOderLinks(i), breite = aussen ? TREPPE_AUSSEN : TREPPE, rand = nr > 1 ? aussenBei(unten.aussen, i) : n, n1 = aussen ? Math.max(n, rand) : n;
+    const aussen = hoch2 || !vorneOderLinks(i), breite = i === 1 && BUEHNEN_STUFEN.includes(nr) ? TREPPE_DURCH : aussen ? TREPPE_AUSSEN : TREPPE, rand = nr > 1 ? aussenBei(unten.aussen, i) : n, n1 = aussen ? Math.max(n, rand) : n;
     e.treppe = { seite: i, ...flaeche(i, [n1, n1 + breite], [start, oben], unten.y), y1: unten.y, y2: y, start: ort(i, 0, start), richtung: SEITEN[i].d, fuss: ort(i, n1 + breite / 2, start - 0.4), kopf: ort(i, n1 + breite / 2, oben + 0.4) };
     e.flaechen.push(flaeche(i, [n, n1 + breite], [oben, ende], y, { podest: true }));
     luecken[nr][i].push([oben - 0.42, ende]); // schon von der letzten Stufe kommt man auf den Steg

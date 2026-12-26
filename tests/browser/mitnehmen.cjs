@@ -10,7 +10,7 @@ const KEY = 'eiffelturm-spielstand';
 (async () => {
   const { ganzeAnlage, setze, stufe, AB } = await import('../oben.js'), { packe } = await import('../../src/regeln/speichern.js');
   const gross = Object.assign(ganzeAnlage(10, 20), { geld: 12345, spielzeit: 45000 });
-  setze(gross, [stufe(12), stufe(12) - 5, stufe(12) + 40, stufe(10)].map((n) => AB + n));
+  setze(gross, [stufe(12), stufe(11) - 5, stufe(12) + 40, stufe(10)].map((n) => AB + n));
   const text = packe(gross), tablet = await starte({ breite: 1186, hoehe: 741, hasTouch: true, acceptDownloads: true }), pc = await starte({ breite: 1920, hoehe: 1080, acceptDownloads: true });
   const helfer = ({ seite }) => ({ s: (f, x) => seite.evaluate(f, x), bis: (f, x = null) => seite.waitForFunction(f, x, { timeout: 20000, polling: 30 }), sichtbar: (id) => seite.isVisible(`#${id}`), lies: (id) => seite.textContent(`#${id}`) });
   const a = helfer(tablet), b = helfer(pc);
@@ -32,10 +32,10 @@ const KEY = 'eiffelturm-spielstand';
 
     // Oben links steht, welche Pfeiler für die Hebebühne noch fehlen
     await a.bis(() => document.getElementById('buehne-wann').offsetParent && document.getElementById('buehne-bereit').textContent === '2 von 4');
-    assert.deepEqual([await a.lies('buehne-stufe'), await a.lies('buehne-pfeiler')], ['Bis Ebene\u00a012 fehlen', 'Pfeiler 2, 4']);
+    assert.deepEqual([await a.lies('buehne-stufe'), await a.lies('buehne-pfeiler')], ['Bis Ebene\u00a011 fehlen', 'Pfeiler 2, 4']);
     await tablet.foto('mitnehmen-hebebuehne');
     // Es passt immer in den Kasten, auch wenn drei oder alle vier fehlen
-    for (const [je, was] of [[[12, 10, 10, 10], 'Pfeiler 2, 3, 4'], [[10, 10, 10, 10], 'alle Pfeiler'], [[12, 12, 10, 12], 'Pfeiler 3']]) {
+    for (const [je, was] of [[[11, 10, 10, 10], 'Pfeiler 2, 3, 4'], [[10, 10, 10, 10], 'alle Pfeiler'], [[12, 11, 10, 11], 'Pfeiler 3']]) {
       await a.s((j) => Object.assign(window.__spiel.stand, { jePfeiler: j, gesetzt: [], platziert: j.reduce((x, y) => x + y) }), je.map((n) => AB + stufe(n)));
       await a.bis((w) => document.getElementById('buehne-pfeiler').textContent === w, was);
       assert.ok(await a.s(() => { const k = document.getElementById('turmkasten').getBoundingClientRect().right - 10; return ['buehne-bereit', 'buehne-pfeiler'].every((id) => document.getElementById(id).getBoundingClientRect().right <= k); }), `${was} ragt hinaus`);

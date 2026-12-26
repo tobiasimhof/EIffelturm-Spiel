@@ -12,7 +12,7 @@ import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
 import { bodenHier, bodenHoehe, kannBand } from './regeln/oben.js';
-import { faehrtMit, fahre, haltHoehe, inKabine } from './regeln/aufzug.js';
+import { buehneRuht, buehneWill, faehrtMit, fahre, haltHoehe, inKabine, leiterAuf } from './regeln/aufzug.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, holeNeueLeute, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
@@ -432,6 +432,7 @@ function meldeEreignisse() {
     }
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
     if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
+    if (x.typ === 'monteure-weg') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Vier Monteure reichen jetzt', [[`+${x.geld}`, `für ${x.zahl === 1 ? 'einen Monteur, der' : `${x.zahl} Monteure, die`} jetzt woanders arbeitet${x.zahl === 1 ? '' : 'en'}. Deine besten vier sind geblieben.`], 'Jeder baut an seinem eigenen Pfeiler.'], 'gold'); speichereStand(s); }
     if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde('Neu: die Poliermaschine', ['Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.', 'Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.'], 'gold'); }
     if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
     meldeAufzug(x);
@@ -455,7 +456,7 @@ function meldeEreignisse() {
       klang.spiele('hinstellen');
       if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', [`Sammelstationen und Kräne hängst du an diesem Pfeiler ${haengeSeiten(x.pfeiler)} an den Steg.`]);
       else if (x.stufe === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
-      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(s.aufzug.buehne && GERUEST[ebeneNr(x.pfeiler, x.stufe)].leiter ? ['Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.'] : [])]);
+      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(leiterAuf(GERUEST[ebeneNr(x.pfeiler, x.stufe)], buehneRuht(s)) && !buehneWill(s) ? ['Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.'] : [])]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
     if (x.typ === 'mannschaft') sprich('arbeiter', { wer: x.wer, eigene: true });
@@ -475,7 +476,7 @@ function meldeAufzug(x) {
   if (x.typ === 'buehne-steigt') {
     klang.spiele('blech', { hoehe: 0.5, leiser: 0.8 });
     klang.spiele('glocke', { hoehe: 0.9, leiser: 0.7 });
-    anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie steigt von selbst mit, sobald alle vier Pfeiler wieder zwei Ebenen höher sind. Was darauf steht, fährt mit. Im Aufzug bringt dich Taste 3 hinauf.', 'Das Wasserrad dreht sich jetzt und hebt Träger hinauf. Zieh oben Bänder von dort zu Sammelstationen, die du auf die Bühne stellst: Taste B.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
+    anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie steigt von selbst mit, sobald alle vier Pfeiler den nächsten Steg haben. Was darauf steht, fährt mit. Im Aufzug bringt dich Taste 3 hinauf.', 'Das Wasserrad dreht sich jetzt und hebt Träger hinauf. Zieh oben Bänder von dort zu Sammelstationen, die du auf die Bühne stellst: Taste B.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
     speichereStand(s);
   }
   if (x.typ === 'buehne-da') { klang.spiele('hinstellen', { hoehe: 0.7 }); speichereStand(s); }

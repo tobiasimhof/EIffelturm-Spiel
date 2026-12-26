@@ -11,7 +11,7 @@ import { zielAmTurm } from '../src/regeln/einsetzen.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { jePfeiler, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { WARE } from '../src/daten/angebot.js';
-import { AUFZUG_PLATZ, BUEHNEN, ETAGE_Y, HALTE, KABINE, LOCH, SCHACHT, TUER } from '../src/daten/aufzug.js';
+import { AUFZUG_PLATZ, BAUFELD, BUEHNEN, ETAGE_Y, HALTE, KABINE, LOCH, SCHACHT, TUER } from '../src/daten/aufzug.js';
 import { TURM_MITTE as M } from '../src/daten/baustelle.js';
 import { GERUEST, ebeneNr } from '../src/daten/geruest.js';
 import { ALLE_PFEILER, SCHRITTE } from '../src/daten/turm.js';
@@ -102,7 +102,7 @@ test('In den Schacht fällt man nie: von allen Seiten, auf jeder Höhe, auch spr
   }
 });
 
-test('Hebebühne: wartet auf den langsamsten Pfeiler, steigt je zwei Ebenen und nimmt mit, wer darauf steht', () => {
+test('Hebebühne: wartet auf den langsamsten Pfeiler, steigt auf jede Ebene und nimmt mit, wer darauf steht', () => {
   const s = mitAufzug([stufe(12), stufe(10), stufe(16), stufe(10) - 1]);
   lass(s, 2);
   assert.deepEqual([s.aufzug.buehne, haltHoehe(s, 'buehne'), buehneRuht(s)], [0, null, 0]);
@@ -120,10 +120,13 @@ test('Hebebühne: wartet auf den langsamsten Pfeiler, steigt je zwei Ebenen und 
     assert.ok(Math.hypot(s.figur.x - M.x, s.figur.z - M.z) > 4.5 && b);
   }
   for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { stelle(s, dx * 6 + dz * 1.6, dz * 6 + dx * 1.6, BUEHNEN[0].y); lass(s, 4, [dx, dz]); assert.ok(Math.abs(s.figur.y - BUEHNEN[0].y) < 0.01, 'außen hält das Seil'); }
-  // Steht der Langsamste weiter, geht es gleich zwei Ebenen höher
-  setze(s, [stufe(12), stufe(13), stufe(16), stufe(12)].map((n) => AB + n));
+  // Haben alle vier den nächsten Steg, geht es eine Ebene höher. Sind sie schon weiter, gleich bis zum langsamsten
+  setze(s, [stufe(12), stufe(13), stufe(16), stufe(11)].map((n) => AB + n));
   fertigGehoben(s);
-  assert.equal(buehneRuht(s), 12);
+  assert.equal(buehneRuht(s), 11);
+  setze(s, [stufe(14), stufe(13), stufe(16), stufe(15)].map((n) => AB + n));
+  fertigGehoben(s);
+  assert.equal(buehneRuht(s), 13);
 });
 
 test('Auf jeder Ebene passt die Bühne genau zwischen die Stege, und die Treppen bleiben frei', () => {
@@ -133,7 +136,9 @@ test('Auf jeder Ebene passt die Bühne genau zwischen die Stege, und die Treppen
     // Vom Schacht bis zur Außenkante der Stege keine Lücke, außer an den Treppen
     let luecken = 0;
     for (let x = -b.lang + 0.05; x < b.lang; x += 0.13) for (let z = -b.halb + 0.05; z < b.halb; z += 0.13) if (Math.max(Math.abs(x), Math.abs(z)) > SCHACHT) for (const [u, v] of [[x, z], [z, x]]) if (!drin(M.x + u, M.z + v)) luecken++;
-    assert.equal(luecken > 0, b.stufe === 10 || b.stufe === 14, `${b.stufe}: ${luecken}`);
+    assert.equal(luecken > 0, [10, 13, 14].includes(b.stufe), `${b.stufe}: ${luecken}`);
+    // Keine Öffnung reicht in die Baufläche: Was dort steht, passt auf jeder Ebene
+    for (const f of BAUFELD) for (let x = -f.b + 0.02; x < f.b; x += 0.11) for (let z = -f.t + 0.02; z < f.t; z += 0.11) if (Math.max(Math.abs(x), Math.abs(z)) > SCHACHT) assert.ok(drin(M.x + x, M.z + z), `Baufläche auf ${b.stufe}: ${x} ${z}`);
     // Beim Heraufgehen stößt man nicht an: Über der Treppe ist frei
     for (const p of ALLE_PFEILER) for (const k of [b.stufe, b.stufe + 1]) {
       const e = GERUEST[ebeneNr(p, k)], t = e?.treppe;
@@ -148,7 +153,7 @@ test('Auf jeder Ebene passt die Bühne genau zwischen die Stege, und die Treppen
 });
 
 test('Wer beim Steigen auf der Bühne steht, bleibt darauf, auch ganz am Rand und in der offenen Kabine', () => {
-  for (const [von, nach] of [[10, 12], [12, 14], [14, 16], [10, 16]]) for (const [x, z] of [[0, 0.99], [3, 0], [0, 99], [99, 0], [-99, 0.6], [0.6, -99]]) {
+  for (const [von, nach] of [[10, 11], [11, 12], [12, 13], [13, 14], [14, 15], [15, 16], [10, 16]]) for (const [x, z] of [[0, 0.99], [3, 0], [0, 99], [99, 0], [-99, 0.6], [0.6, -99]]) {
     const a = BUEHNEN.find((b) => b.stufe === von), s = mitAufzug(a.ab - AB); fertigGehoben(s);
     const k = (v) => Math.max(-a.lang + 0.3, Math.min(a.lang - 0.3, v));
     if (z === 0.99) { s.aufzug.y = a.y; s.aufzug.nach = 'buehne'; stelle(s, 0, 0.5, a.y); assert.ok(inKabine(s)); } else stelle(s, k(x), k(z), a.y);
@@ -177,8 +182,8 @@ test('Wegweiser: Der Pfeil führt über Aufzug, Etage und Bühne, wenn das kürz
     if (mitte && GERUEST[am.ebene]) break; // oben angekommen, ab hier gehen die Stege wie immer
     lass(s, DT, [(zx - s.figur.x) / d, (zz - s.figur.z) / d]);
   }
-  assert.deepEqual([faehrt, buehneRuht(s)], [1, 12]);
-  assert.ok(Math.abs(s.figur.y - BUEHNEN[1].y) < 0.1, JSON.stringify([s.figur, naechsterSchritt(s).text]));
+  assert.deepEqual([faehrt, buehneRuht(s)], [1, 13]);
+  assert.ok(Math.abs(s.figur.y - BUEHNEN.find((b) => b.stufe === 13).y) < 0.1, JSON.stringify([s.figur, naechsterSchritt(s).text]));
   // Ohne Aufzug bleibt alles beim Alten
   const ohne = stelle(spiel(stufe(14) - 1), 0, 8); ohne.hand = { art: 'traeger', menge: 3 };
   assert.doesNotMatch(naechsterSchritt(ohne).text, /Aufzug|Bühne/);
