@@ -5,7 +5,7 @@ import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
 import { lagereEin, tauscheImLager, verkaufe } from './regeln/abgeben.js';
-import { darfRinne, kaufe } from './regeln/ausbau.js';
+import { koennen, darfRinne, kaufe } from './regeln/ausbau.js';
 import { abschnittVon, jePfeiler } from './regeln/turmbau.js';
 import { alleHindernisse, alleVon, beginneBau, brichBauAb, dreheBau, hebeAnlageAuf, hebeAuf, hindernisseUeberall, kannDrehen, kannEinrasten, naechstesAusLager, stationenUeberall, stelleHin, zielOrt, zielOrtOben } from './regeln/bauen.js';
 import { aufstellText } from './regeln/kran.js';
@@ -317,8 +317,8 @@ function spielzug(dt) {
   // Der Stift meldet das Antippen erst beim Abheben. Beim Training zählt, wann er aufgesetzt hat
   const vor = e.tipp ? Math.max(0, performance.now() - e.tipp.seit) / 1000 * tempo : 0;
   if (e.tipp) { const [x, y] = imBild(e.tipp); tipp = { x, y, rest: KLICK_GILT }; } else if (tipp && !haelt && (tipp.rest -= dt) <= 0) tipp = null;
-  // Das Wasser aus dem Schlauch folgt dem Stift
-  if (e.halt && tipp && hatSchlauch(s)) [tipp.x, tipp.y] = imBild(e.halt);
+  // Das Wasser aus dem Schlauch folgt dem Stift, und beim Einsetzen im Akkord auch die Stelle am Turm
+  if (e.halt && tipp && (hatSchlauch(s) || (koennen(s).akkord && s.hand?.art === 'traeger'))) [tipp.x, tipp.y] = imBild(e.halt);
   const richtung = kamera.laufrichtung(tasten('vor', 'zurueck'), tasten('rechts', 'links'));
   let laeuft = false, arbeitet = false, station = null;
   const hindernisse = hindernisseUeberall(s);

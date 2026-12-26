@@ -19,7 +19,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **Maus** | umsehen. Ein Klick ins Bild fängt den Mauszeiger. |
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
 | **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
-| **E gedrückt halten** (auch Maustaste oder Stift) | nur zum Walzen. Lässt man los, läuft der Balken langsam zurück. |
+| **E gedrückt halten** (auch Maustaste oder Stift) | zum Walzen. Lässt man los, läuft der Balken langsam zurück. Mit dem Upgrade „Im Akkord“ setzt Halten auch Träger am Turm ein. |
 | **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Fängt man auf einem Bandstück an, zweigt man dort ab. Der Stift zeichnet direkt auf den Boden. |
 | **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
@@ -49,7 +49,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz.
 - **Das Spiel sagt, was geht:** Unten links steht „1 von 3 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „2 von 3 Trägern nehmen“ oder „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
 - **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 8 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
-- **Einsetzen:** Jeden Träger setzt man selbst am Turm ein, mit einem Klick je Träger (siehe „Der Turm“). In dem Moment gibt es das Geld.
+- **Einsetzen:** Jeden Träger setzt man selbst am Turm ein, mit einem Klick je Träger (siehe „Der Turm“). Mit dem Upgrade „Im Akkord“ (500) hält man die Taste, und es geht ohne Pause weiter: 5 Träger je Sekunde, bis die Hände leer sind oder man nicht mehr heranreicht. In dem Moment gibt es das Geld.
 - **Geld** gibt es für eingesetzte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
 
@@ -155,12 +155,12 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 
 **Baustelle**
 
-| Sammelstation | Kran |
-|---|---|
-| Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 |
-| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 |
-| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 |
-| | Dampfwinde (20 Träger), 120, braucht nur den Bauplan |
+| Sammelstation | Kran | Einsetzen |
+|---|---|---|
+| Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 | Im Akkord (halten statt klicken), 500, ab dem ersten fertigen Pfeiler |
+| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | |
+| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | |
+| | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | |
 
 **Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450. Kantine, 320 (siehe „Streik“).
 

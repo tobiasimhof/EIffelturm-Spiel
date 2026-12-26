@@ -4,25 +4,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 261.
+**Stand: v0.8.0 bis v0.34.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 265.
 
-### Als Nächstes: Aufzug in der Mitte (v0.34.0 und v0.35.0, OK steht aus)
+### Als Nächstes: Aufzug in der Mitte (v0.35.0 und v0.36.0, OK liegt vor)
 
 [Zeichnung mit den echten Maßen](entwuerfe/v0.34.0-plan-aufzug.jpg)
 
-**v0.34.0 – Boden, Hebebühne und deine Kabine**
+**v0.35.0 – Boden, Hebebühne und deine Kabine**
 - Das Loch in der ersten Etage bekommt einen Boden, sobald sie ganz steht. In der Mitte bleibt Platz für den Aufzug.
 - Bauplan (500) und Aufzug (1.000) kaufen, sobald die erste Etage steht und der Platz am Boden frei ist.
-- Die Kabine fährt vom Boden zur ersten Etage und zur Hebebühne.
+- Die Kabine fährt vom Boden zur ersten Etage und zur Hebebühne. Man geht hinein und wählt mit drei Knöpfen, wohin.
 - Die Hebebühne füllt den Raum zwischen den vier Pfeilern, mit Geländer rundherum. Sie steigt um je zwei Ebenen, sobald alle vier Pfeiler so weit sind.
-- Kleinigkeit: Das Feld mit dem Geld oben links zieht sich seit v0.32.0 so hoch wie die Pfeilerliste daneben (`#kasse` in `stil.css`, `align-items`).
 
-**v0.35.0 – Wasserrad für die Träger**
+**v0.36.0 – Wasserrad für die Träger**
 - Förderbänder und Zwischenstationen auf der ersten Etage und auf der Bühne. Bänder zieht man selbst, zum Aufzug hin und von ihm weg.
 - Das Wasserrad bringt laufend Träger nach oben, 30 je Minute. Ausbau auf 60 (500 Geld) und 120 (1.000 Geld).
-- Die Bühne nimmt die Bänder mit, ihre Länge passt sich an.
+- Die Bühne nimmt Bänder, Zwischenstationen und Arbeiter mit, die Länge der Bänder passt sich an.
 
-**Entschieden:** Nr. 225 bis 234, 247 bis 253 und 255 bis 259. **Noch offen (Nr. 260):** ob die Zwischenstationen mit der Bühne mitfahren oder man sie auf jeder Höhe neu hinstellt.
+**Entschieden:** Nr. 225 bis 234, 247 bis 253, 255 bis 259, 262, 263 und 265.
 
 **Technik für den Aufzug**
 - Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Ein Schacht von 2,4 × 2,4 passt überall.
@@ -48,6 +47,19 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.34.0 – Im Akkord (26.12.2026)
+
+**Plan:** Wunsch von Tobias, vor dem Aufzug eingeschoben: Für 500 Geld hält man die Taste, statt jeden Träger einzeln anzuklicken. Das schont die Tastatur am Tablet.
+
+**Was**
+- **Neues Upgrade „Im Akkord“** im Techbaum auf der Seite „Baustelle“, eigene Spalte „Einsetzen“, 500 Geld, ab dem ersten fertigen Pfeiler. Halten setzt 5 Träger je Sekunde ein, mit E, Maustaste und Stift. Man kann dabei laufen und sich umsehen.
+- Ein kurzer Druck setzt weiter genau einen Träger ein. Auch nach dem Nehmen an einer Sammelstation wartet das Halten 0,35 Sekunden, damit keiner aus Versehen am Turm landet.
+- **Behoben:** Das Feld mit dem Geld oben links zog sich auf breiten Bildschirmen so hoch wie die Pfeilerliste daneben.
+
+**Technik:** `reihe` an einer Aktion in `spiel.js`, der Wert heißt `akkord` (`werte.js`).
+
+**Geprüft:** 195 Regel-Tests, 24 Durchläufe im Browser, neu `tests/browser/akkord.cjs` mit Tastatur, Maus und Stift. Bilder angesehen.
 
 ## v0.33.2 – Plan für den Aufzug (26.12.2026, nur Doku)
 

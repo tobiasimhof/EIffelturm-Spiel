@@ -265,3 +265,7 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 259 | 26.12.2026 | Aufgeteilt wird nur über die Bänder: Jedes bekommt gleich viel, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band. Der Ausbau kostet 500 und 1.000. | Von Tobias bestätigt. |
 | 260 | 26.12.2026 | Offen: ob die Zwischenstationen mit der Bühne mitfahren (Vorschlag) oder man sie auf jeder Höhe neu hinstellt (so von Tobias beschrieben). | Stehen sie auf der Bühne, könnten sie ohne Pause mitfahren. |
 | 261 | 26.12.2026 | Vorschlag, OK steht aus: zwei Versionen, erst Boden, Bühne und Kabine (v0.34.0), dann das Wasserrad für die Träger (v0.35.0). | Kleine Schritte, die man einzeln ausprobieren kann. |
+| 262 | 26.12.2026 | Die Zwischenstationen fahren mit der Hebebühne mit. Beantwortet Nr. 260. | Von Tobias entschieden: Ab jetzt soll es zügig gehen. Wer mehr schaffen will, hilft selbst mit oder nimmt mehr Arbeiter und Stationen. |
+| 263 | 26.12.2026 | In der Kabine wählt man mit drei Knöpfen: Boden, erste Etage, Hebebühne. | Von Tobias bestätigt. Geht mit Taste, Maus und Stift. |
+| 264 | 26.12.2026 | Upgrade „Im Akkord“, 500 Geld: Gedrückt halten setzt 5 Träger je Sekunde ein. Es gibt es ab dem ersten fertigen Pfeiler. | Wunsch von Tobias, das ständige Drücken geht auf die Tablet-Tastatur. |
+| 265 | 26.12.2026 | Der Plan für den Aufzug steht, gebaut wird in zwei Schritten: v0.35.0 Boden, Hebebühne und Kabine, v0.36.0 Wasserrad. Bestätigt Nr. 261, eine Nummer später. | OK von Tobias. „Im Akkord“ kam als v0.34.0 dazwischen. |

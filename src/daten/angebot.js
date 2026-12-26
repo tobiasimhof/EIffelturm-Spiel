@@ -19,7 +19,7 @@ export const HAENDLER = {
 export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', maschinen: 'Maschinen', transport: 'Transport' } },
-  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran' } },
+  turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran', einsetzen: 'Einsetzen' } },
   leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung' } },
 };
 
@@ -38,6 +38,7 @@ export const WERTE = {
   band: ['Bandstücke je Sekunde', ''],
   hebt: ['Ebenen nach oben', ''],
   last: ['Träger auf einmal heben', ''],
+  akkord: ['Träger je Sekunde beim Halten', ''],
   lehre: ['Lehrplätze', ''],
   ruhe: ['Ruhe bis zum nächsten Streik, mindestens', 'min'],
 };
@@ -124,6 +125,8 @@ export const ANGEBOT = [
     text: 'Noch höher trägt ein Mast sich nicht. Weiter oben hängst du den nächsten Kran an den Steg, der dort weiterhebt.', neu: 'Kräne heben 4 Ebenen hoch' },
   { id: 'winde', bei: 'upgrades', spalte: 'kran', name: 'Dampfwinde', preis: 120, spaeter: true, braucht: ['plan-kran'], wirkt: { last: 20 }, hilft: ['tragen'],
     text: 'Eine kräftige Winde mit eigenem Kessel. Sie hebt doppelt so viel auf einmal.', neu: 'Kräne heben 20 Träger auf einmal' },
+  { id: 'akkord', bei: 'upgrades', spalte: 'einsetzen', name: 'Im Akkord', preis: 500, ab: 1, spaeter: true, wirkt: { akkord: 5 }, hilft: ['tragen'],
+    text: 'Jeder Handgriff sitzt: Halte E gedrückt, und du setzt am Turm einen Träger nach dem anderen ein, bis deine Hände leer sind. Mit Maus und Stift geht es genauso.', tipp: 'Du kannst dabei weiterlaufen und dich umsehen. Eingesetzt wird immer dort, wohin du schaust.', neu: 'E halten setzt Träger ohne Pause ein' },
   { id: 'lehre-2', bei: 'upgrades', spalte: 'lehre', name: 'Zweiter Lehrplatz', preis: 250, arbeiter: true, wirkt: { lehre: 2 }, hilft: [],
     text: 'Ein zweiter Amboss in der Ausbildung. So lernen zwei Arbeiter gleichzeitig.', neu: 'Zwei Arbeiter lernen gleichzeitig' },
   { id: 'lehre-3', bei: 'upgrades', spalte: 'lehre', name: 'Dritter Lehrplatz', preis: 450, arbeiter: true, braucht: ['lehre-2'], wirkt: { lehre: 3 }, hilft: [],

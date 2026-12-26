@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – letzte Runde zum Aufzug, Wunsch zum Einsetzen
+
+- **Zeichnung und Kabine** passen so.
+- **Zwischenstationen** sollen mit der Bühne mitfahren. Im mittleren Teil des Spiels soll es zügig gehen. Wer mehr will, hilft beim Einsetzen oder stellt mehr Arbeiter und Stationen auf.
+- **Einsetzen:** Das ständige Drücken von E ist für die Tablet-Tastatur auf Dauer zu viel. Wunsch: für etwa 500 Geld halten statt klicken.
+- **Pause am Turm:** Tobias wartet mit dem Weiterbauen, bis der Aufzug da ist, um ihn richtig zu erleben.
+
+**Daraus wurde:** v0.34.0 „Im Akkord“, Nr. 262 bis 265, OK für v0.35.0 und v0.36.0.
+
 ## 26.12.2026 – vierte Runde zum Aufzug
 
 - **Kran:** noch einmal nachgesehen, die Höhe passt. Es muss nichts geändert werden.

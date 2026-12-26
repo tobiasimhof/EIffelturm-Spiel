@@ -48,7 +48,7 @@ export function neuesSpiel() {
     sprung: { stufe: 1, xp: 0 }, // wie hoch man springt
     parkBis: null, // bis zu diesem Träger zeigt der Hinweis den Weg zum Trainingspark. null: noch nie gebraucht
     los: { erz: 0, kohle: 0 }, // so viel vom nächsten Kilo ist schon losgeschlagen (0 bis 1)
-    pause: 0, // Sekunden bis zum nächsten Schlag
+    pause: 0, // Sekunden bis zum nächsten Schlag, beim Halten auch bis zum nächsten Träger
     hand: null, // { art: 'erz' | 'kohle' | 'kelle' | 'block' | 'traeger' | 'arbeiter' | 'schlauch', menge }
     arbeiter: [], // siehe arbeiter.js
     schonEingestellt: [], // Berufe, in denen man schon jemanden hatte. Der erste ist billiger
@@ -103,7 +103,7 @@ const tischFrei = (s, k, st) => Math.max(0, k.walze - inhaltVon(s, st).traeger);
 const mehrere = (n, einer, viele) => (n > 1 ? `${n} ${viele}` : einer);
 
 // Jede Aktion: wann sie geht und was sie bewirkt. Mit „dauer“ muss man halten, sonst reicht ein Klick.
-// Mit „strahl“ wirkt sie, solange man hält. Mit „schlag“ zählt jeder Klick nur ein Stück weiter, mit „uebung“ kommt es auf den richtigen Moment an. An jeder Station gilt die erste Aktion, die gerade möglich ist.
+// Mit „strahl“ wirkt sie, solange man hält. Mit „reihe“ geht es beim Halten von selbst weiter, sobald man das gekauft hat. Mit „schlag“ zählt jeder Klick nur ein Stück weiter, mit „uebung“ kommt es auf den richtigen Moment an. An jeder Station gilt die erste Aktion, die gerade möglich ist.
 const AKTIONEN = [
   ...Object.values(BERUFE).map(({ art }) => ({
     id: 'einteilen', art,
@@ -203,7 +203,7 @@ const AKTIONEN = [
     tu: (s, st) => { const m = Math.min(s.hand.menge, platzIn(s, st.baute)); st.baute.traeger = (st.baute.traeger ?? 0) + m; gib(s, m); },
   },
   {
-    id: 'einsetzen', art: 'turm', text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
+    id: 'einsetzen', art: 'turm', reihe: (k) => k.akkord, text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
     geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
     tu: (s, st) => { if (setzeEin(s, st.teil)) gib(s); },
   },
@@ -388,8 +388,11 @@ export function schritt(s, dt, st, { haelt = false, klick = false, vor = 0 } = {
   if (aktion.strahl) { if (haelt) spritze(s, dt, st); return klick; }
   const k = koennen(s);
   if (!aktion.dauer) {
-    if (!klick || (aktion.schlag && s.pause > 0)) return false;
+    const weiter = !klick && haelt && s.pause <= 0 ? aktion.reihe?.(k) : 0; // so viele Male je Sekunde
+    if ((!klick && !weiter) || (aktion.schlag && s.pause > 0)) return false;
     aktion.tu(s, st, k);
+    // Wer Träger nimmt und die Taste noch hält, setzt nicht aus Versehen gleich einen ein
+    if (k.akkord && !aktion.schlag) s.pause = weiter ? 1 / weiter : ZEITEN.anlauf;
     if (!aktion.schlag) s.ereignisse.push({ typ: 'erledigt', id: aktion.id, station: st });
     return true;
   }

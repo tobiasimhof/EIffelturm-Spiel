@@ -1197,6 +1197,36 @@ test('Träger einsetzen: Den Strang wählt man frei, an jedem geht es der Reihe 
   assert.deepEqual([geladen.platziert, istGesetzt(geladen, 99), istGesetzt(geladen, 100)], [100, true, false], 'ältere Spielstände laufen weiter');
 });
 
+test('Im Akkord: Wer hält, setzt einen Träger nach dem anderen ein, aber erst nach dem Kauf', () => {
+  const halte = (s, sek, klick = true) => { for (let i = 0; i < Math.round(sek * 50); i++) schritt(s, 0.02, turmstelle(s), { haelt: true, klick: klick && !i }); };
+  const neu = (gekauft) => { const s = Object.assign(neuesSpiel(), { gekauft, hand: { art: 'traeger', menge: 6 } }), [x, , z] = TURMTEILE[9].von; Object.assign(s.figur, { x: x + 1, z }); return s; };
+  const ohne = neu([]);
+  halte(ohne, 5);
+  assert.deepEqual([ohne.platziert, ohne.hand.menge], [1, 5], 'ohne den Kauf braucht jeder Träger einen Klick');
+  const s = neu(['akkord']);
+  halte(s, 0.3);
+  assert.equal(s.platziert, 1, 'ein kurzer Druck setzt nur einen ein');
+  halte(s, 2, false);
+  assert.deepEqual([s.platziert, s.hand.menge], [4, 2], 'dann geht es von selbst weiter, so weit man reicht');
+  s.figur.x += TURMTEILE[13].von[0] - TURMTEILE[9].von[0]; s.figur.z += TURMTEILE[13].von[2] - TURMTEILE[9].von[2];
+  halte(s, 1, false);
+  assert.deepEqual([s.platziert, s.hand], [6, null], 'am nächsten Fuß geht es weiter, ohne loszulassen, bis die Hände leer sind');
+  assert.equal(s.ereignisse.filter((e) => e.id === 'einsetzen').length, 6);
+  // Nimmt man Träger und hält die Taste dabei etwas zu lang, sitzt noch keiner am Turm
+  const lager = { id: 9, art: 'sammel', x: s.figur.x, z: s.figur.z, dreh: 0, traeger: 5 };
+  s.bauten.push(lager); s.staerke.stufe = 5;
+  mach(s, alsStation(lager), 'lager-nehmen');
+  halte(s, 0.3, false);
+  assert.deepEqual([s.platziert, s.hand.menge], [6, 5]);
+  // Kaufen kann man es, sobald der erste Pfeiler steht
+  const k = Object.assign(neuesSpiel(), { automatik: true, geld: 600, platziert: JE_PFEILER - 1 });
+  assert.equal(lageVon(k, WARE.akkord), 'gesperrt');
+  k.platziert++;
+  assert.ok(kaufe(k, 'akkord'));
+  assert.deepEqual([k.geld, koennen(k).akkord], [100, 5]);
+  assert.deepEqual(entpacke(packe(k)).gekauft, ['akkord']);
+});
+
 test('jedes Teil ist erreichbar: bis zur ersten Treppe vom Boden, danach von einem Steg, der schon steht', () => {
   const s = neuesSpiel();
   s.hand = { art: 'traeger', menge: 1 };
