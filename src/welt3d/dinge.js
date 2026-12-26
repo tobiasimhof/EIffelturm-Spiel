@@ -1,6 +1,7 @@
 // Was die Figur trägt. Jedes Ding zeigt auch, wie viel es ist.
 
 import * as THREE from 'three';
+import { hoechstens } from '../regeln/training.js';
 import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, stoffBlank, stoffEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -80,7 +81,7 @@ export function hantel() {
     { g: rolle(0.017, 0.62, 12), f: '#8c8a9e', r: [0, 0, Math.PI / 2] },
     ...[-0.13, 0.13].map((x) => ({ g: rolle(0.0205, 0.13, 12), f: '#7d4f27', r: [0, 0, Math.PI / 2], p: [x, 0, 0] })),
   ], stoffEisen));
-  g.userData.stufe = (n) => kugeln.forEach((o) => o.scale.setScalar(0.82 + Math.min(n, 5) * 0.13 + Math.max(0, n - 5) * 0.035));
+  g.userData.stufe = (n) => kugeln.forEach((o) => o.scale.setScalar(0.82 + Math.min(n, 5) * 0.13 + Math.min(3, Math.max(0, n - 5)) * 0.035 + Math.max(0, n - 8) * 0.03));
   g.userData.stufe(1);
   return g;
 }
@@ -100,9 +101,9 @@ function kohleOderErz(farben) {
   return g;
 }
 
-// Mehrere gleiche Stücke übereinander
-function stapel(bau, hoehe) {
-  const g = new THREE.Group(), teile = Array.from({ length: 8 }, (_, i) => { const o = bau(); o.position.y += i * hoehe; g.add(o); return o; });
+// Mehrere gleiche Stücke übereinander, ab dem neunten in einem zweiten Stapel davor
+function stapel(bau, hoehe, tief) {
+  const g = new THREE.Group(), teile = Array.from({ length: hoechstens('staerke') }, (_, i) => { const o = bau(); o.position.y += (i % 8) * hoehe; o.position.z += Math.floor(i / 8) * tief; g.add(o); return o; });
   g.userData.menge = (m) => teile.forEach((t, i) => { t.visible = i < m; });
   return g;
 }
@@ -143,14 +144,14 @@ export function trageDinge(traegerGeo) {
     erz: kohleOderErz(FARBE_ERZ),
     kohle: kohleOderErz(FARBE_KOHLE),
     kelle,
-    block: stapel(() => new THREE.Mesh(kasten(0.5, 0.13, 0.24), warm), 0.137),
+    block: stapel(() => new THREE.Mesh(kasten(0.5, 0.13, 0.24), warm), 0.137, 0.25),
     traeger: stapel(() => {
       const o = new THREE.Mesh(traegerGeo, stoffEisen);
       o.scale.set(1, 1, 1.25);
       o.rotation.y = Math.PI / 2;
       o.position.x = -0.62;
       return o;
-    }, 0.16),
+    }, 0.16, 0.17),
   };
   for (const d of Object.values(dinge)) d.traverse((o) => { o.castShadow = true; });
   return dinge;

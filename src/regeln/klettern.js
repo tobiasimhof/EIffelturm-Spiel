@@ -84,9 +84,22 @@ function stoesstAn(s, x, z, y) {
   const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF, ruht = buehneRuht(s);
   return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || stiegen(e, ruht).some((q) => zu(aufTreppe(q, x, z) ?? NaN)));
 }
-// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen
+// Wie hoch darf man hier steigen, bis der Kopf an ein Brett, einen Steg oder eine Treppe darüber stößt?
+function bisDecke(s, x, z, y) {
+  const ruht = buehneRuht(s);
+  let bis = Infinity;
+  const ruf = (h) => { if (h - y >= KOPF && h - KOPF < bis) bis = h - KOPF; };
+  for (const e of holz(s)) {
+    for (const f of e.flaechen) if (darin(f, x, z)) ruf(f.y);
+    for (const f of e.bretter) if (darin(f, x, z)) ruf(f.y);
+    for (const q of stiegen(e, ruht)) ruf(aufTreppe(q, x, z) ?? NaN);
+  }
+  return bis;
+}
+// Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen,
+// über Maschinen auch mit der höchsten Sprungkraft nicht: Sonst landete man mittendrin
 function imWeg(s, y, hindernisse) {
-  const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && ((o.art !== 'stein' && o.art !== 'form') || y < FUSS_HOCH)));
+  const hoch = s.figur.luft?.ab < 1 ? Infinity : 1.8, aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < hoch && ((o.art !== 'stein' && o.art !== 'form') || y < FUSS_HOCH)));
   for (const e of holz(s)) for (const o of e.stangen ?? SEILE.get(e)) if (y > o.y - 0.3 && y < o.y + (o.hoch ?? SEIL)) aus.push(o);
   return aus;
 }
@@ -121,7 +134,8 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
       return laeuft;
     }
   }
-  const neu = f.y + f.luft.vy * dt - (FIGUR.schwere * dt * dt) / 2;
+  let neu = f.y + f.luft.vy * dt - (FIGUR.schwere * dt * dt) / 2;
+  if (neu > f.y) { const bis = bisDecke(s, f.x, f.z, f.y); if (neu > bis) { neu = bis; f.luft.vy = 0; } }
   f.luft.vy = Math.max(-FIGUR.fallHoechstens, f.luft.vy - FIGUR.schwere * dt);
   if (neu < f.y) {
     const u = grund(s, f.x, f.z, f.y + FIGUR.stufe);

@@ -91,14 +91,22 @@ test('Kabine: kommt von selbst, fährt hinauf und hinunter, die Tür ist nur off
   assert.ok(inKabine(s) && s.figur.y === KABINE.boden && kabineSteht(s));
 });
 
-test('In den Schacht fällt man nie: von allen Seiten, auf jeder Höhe, auch springend', () => {
-  const s = mitAufzug(stufe(10)); fertigGehoben(s);
+test('In den Schacht fällt man nie: von allen Seiten, auf jeder Höhe, auch springend mit der höchsten Sprungkraft', () => {
+  const s = mitAufzug(stufe(10)); fertigGehoben(s); s.sprung.stufe = 10; s.tempo.stufe = 10;
   let saat = 3; const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
   for (const y of [0, ETAGE_Y, BUEHNEN[0].y]) for (let n = 0; n < 40; n++) {
     const w = zufall() * 7; stelle(s, Math.cos(w) * 2.6, Math.sin(w) * 2.6, y);
     for (let i = 0; i < 90; i++) { const r = w + Math.PI + (zufall() - 0.5) * 1.6; laufe(s, Math.cos(r), Math.sin(r), DT, hindernisseUeberall(s), zufall() < 0.1); laufenLassen(s, DT); }
     const f = s.figur;
     assert.ok(inKabine(s) || (Math.max(Math.abs(f.x - M.x), Math.abs(f.z - M.z)) >= SCHACHT && f.y > y - 0.05), `${y}: ${JSON.stringify([f.x - M.x, f.z - M.z, f.y])}`);
+  }
+  // Auch nicht, wer von einem Steg eine oder zwei Ebenen höher zur Mitte springt
+  setze(s, [stufe(12), stufe(12), stufe(12), stufe(10)].map((n) => AB + n)); lass(s, 0.1); assert.equal(buehneRuht(s), 10);
+  for (const n of [11, 12]) for (const p of [0, 1, 2]) for (const ab of [0.2, 0.5, 0.8, 1.2]) {
+    const e = GERUEST[ebeneNr(p, n)], qx = p % 2 ? 1 : -1, qz = p > 1 ? -1 : 1, x = qx * ((qx > 0 ? e.aussen.x1 - M.x : M.x - e.aussen.x2) + ab), z = qz * ((qz > 0 ? e.aussen.z1 - M.z : M.z - e.aussen.z2) + ab);
+    stelle(s, x, z, e.y);
+    for (let i = 0; i < 260; i++) { const { x: fx, z: fz } = s.figur; laufe(s, M.x - fx, M.z - fz, DT, hindernisseUeberall(s), i === 6); }
+    assert.ok((inKabine(s) || Math.max(Math.abs(s.figur.x - M.x), Math.abs(s.figur.z - M.z)) >= SCHACHT) && s.figur.y === s.aufzug.buehne, `von Ebene ${n} an ${p + 1}: ${JSON.stringify(s.figur)}`);
   }
 });
 

@@ -38,19 +38,25 @@ export const ANFANG = {
 
 // Trainingspark. Wie viel Eisen (Blöcke oder Träger) man trägt, hängt nur von der Stärke ab: Stufe 1 trägt eins, jede weitere eins mehr.
 export const TRAINING = {
-  // XP bis zur nächsten Stufe. Stärke geht bis 8, damit man beim Einsetzen auch mit vollen Sammelstationen Schritt hält
-  xp: { staerke: [80, 105, 140, 180, 235, 305, 400], tempo: [80, 105, 140, 180], sprung: [80, 105, 140, 180] },
+  // XP bis zur nächsten Stufe. Stärke geht bis 16, damit man beim Einsetzen auch mit vollen Sammelstationen Schritt hält.
+  // Ab Stufe 8 wächst es langsamer: Die zweite Hälfte dauert zusammen etwa zehn Minuten
+  xp: {
+    staerke: [80, 105, 140, 180, 235, 305, 400, 460, 520, 580, 640, 700, 760, 820, 880],
+    tempo: [80, 105, 140, 180, 210, 240, 270, 300, 330], sprung: [80, 105, 140, 180, 210, 240, 270, 300, 330],
+  },
   sperre: 0.6, // Sekunden nach einem Fehler, in denen kein Klick zählt. Es läuft weiter
   anfang: 0.3, // Sekunden am Anfang, in denen noch kein Klick zählt
 };
 // treffer: XP für den ersten, zweiten, dritten … Treffer in Folge, danach immer so viel wie der letzte. Daneben gibt es nichts.
 // Hantel: Der Zeiger läuft hin und her, geklickt wird im grünen Bereich
 export const HANTEL = {
-  treffer: [2, 2, 2, 3, 3, 4, 4, 5],
-  tempo: 0.85, // so viel der Skala schafft der Zeiger je Sekunde
+  treffer: [2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  tempo: 0.85, // so viel der Skala schafft der Zeiger am Anfang je Sekunde
+  schneller: 0.05, // so viel mehr mit jedem Treffer in Folge
+  schnellster: 1.5, // schneller wird er nicht
   breit: 0.3, // Anteil der Skala, der am Anfang grün ist
   kleiner: 0.88, // so viel davon bleibt nach jedem Treffer
-  schmal: 0.12, // schmaler wird er nicht
+  schmal: 0.15, // schmaler wird er nicht
   voraus: [0.42, 0.7], // so weit läuft der Zeiger bis zur Mitte des nächsten grünen Bereichs
 };
 // Laufband: Fußspuren kommen im Takt angelaufen, geklickt wird, wenn eine im grünen Bereich ist
@@ -72,7 +78,7 @@ export const SPRUNG = {
   breit: 0.24, kleiner: 0.9, schmal: 0.11, // wie bei der Hantel
   mitte: [0.45, 0.86], // dazwischen liegt die Mitte des grünen Bereichs
   daneben: 0.12, // so hoch hüpft man, wenn es nicht klappt
-  hoch: [0.65, 0.8, 0.95, 1.1, 1.3], // so hoch springt man auf jeder Stufe. Die Bretter mit rotem Rand liegen 1,1 hoch
+  hoch: [0.65, 0.8, 0.95, 1.1, 1.3, 1.5, 1.7, 1.85, 2, 2.4], // so hoch springt man auf jeder Stufe. Die Bretter mit rotem Rand liegen 1,1 hoch, von Steg zu Steg sind es 2,32
 };
 
 // Förderbänder

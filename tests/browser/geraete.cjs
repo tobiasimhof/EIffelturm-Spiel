@@ -63,9 +63,9 @@ const { starte } = require('./hilfe.cjs');
     await spurDa();
     await seite.keyboard.press('e', { delay: 20 });
     await bis(() => /Tempo 2!.*8 % schneller/.test(document.getElementById('meldung').textContent));
-    await s(() => { window.__spiel.tempo = 1; window.__spiel.stand.tempo.stufe = 5; });
+    await s(() => { window.__spiel.tempo = 1; window.__spiel.stand.tempo.stufe = 10; });
     const flott = await laeuftWeit();
-    assert.ok(flott > langsam * 1.2 && flott < langsam * 1.45, `${langsam} und ${flott}`);
+    assert.ok(flott > langsam * 1.55 && flott < langsam * 1.9, `${langsam} und ${flott}`);
 
     // Sprungglocke: halten, im Grünen loslassen
     await zu('glocke', 12.9, 4.1);
@@ -99,17 +99,17 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { window.__spiel.tempo = 1; });
 
     // Mit viel Sprungkraft springt man auch sonst höher
-    await s(() => { window.__spiel.stand.sprung = { stufe: 5, xp: 0 }; });
+    await s(() => { window.__spiel.stand.sprung = { stufe: 10, xp: 0 }; });
     await zu('glocke', 12.9, 4.1);
     await steht('info', 'Höher geht es nicht');
     await bis(() => !window.__spiel.stand.figur.luft);
     await seite.keyboard.press(' ', { delay: 40 });
-    await bis(() => window.__spiel.stand.figur.y > 1.1);
+    await bis(() => window.__spiel.stand.figur.y > 2.2);
     await seite.keyboard.press('Escape');
     await bis(() => window.__spiel.zustand === 'pause');
-    assert.match(await seite.textContent('#menue'), /Stärke 1 \(0 von 80 XP\), Tempo 5, Sprungkraft 5/);
+    assert.match(await seite.textContent('#menue'), /Stärke 1 \(0 von 80 XP\), Tempo 10, Sprungkraft 10/);
     await t.oeffne();
-    assert.deepEqual([(await wert('tempo')).stufe, (await wert('sprung')).stufe], [5, 5]);
+    assert.deepEqual([(await wert('tempo')).stufe, (await wert('sprung')).stufe], [10, 10]);
     assert.deepEqual(t.fehler, []);
     console.log('ok: Laufband und Sprungglocke mit Tastatur und Stift');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Laufband und Sprungglocke', e); await t.foto('geraete-fehler'); }

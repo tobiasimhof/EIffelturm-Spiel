@@ -8,7 +8,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Training:** alles wie vorgeschlagen, also Stärke bis 16 in etwa zehn Minuten, 72 % mehr Tempo und auf Sprungkraft 10 eine ganze Ebene hoch.
 - **Hantel:** Ein Treffer darf mehr als 5 XP bringen. Dafür soll der Zeiger immer schneller laufen, je mehr Punkte ein Treffer bringt.
 
-**Daraus wurde:** v0.42.0 und v0.43.0, Nr. 317 bis 321.
+**Daraus wurde:** v0.42.0 und v0.43.0, Nr. 317 bis 324.
 
 ## 26.12.2026 – zur Poliermaschine und aus dem Spielen am PC
 

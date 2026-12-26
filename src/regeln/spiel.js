@@ -36,7 +36,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 24; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen
+export const FASSUNG = 25; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter
 
 export function neuesSpiel() {
   return {

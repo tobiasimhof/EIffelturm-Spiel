@@ -230,6 +230,12 @@ const BILDER = {
   'techbaum-kran': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', seite: 'turm', ware: 'kran-2' },
   'kran-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, geld: 190, automatik: true, gekauft: KRAN, taste: 'e', ware: 'kran' },
   // Stärke 8: acht Träger auf der Schulter, acht Blöcke vor dem Bauch, die Hantel dazu
+  'sechzehn-traeger': { hin: [6.35, 2.27, -7.5], figur: { x: 5.2, z: -5.5 }, platziert: 75, gekauft: ALLES, staerke: { stufe: 16, xp: 0 }, hand: { art: 'traeger', menge: 16 } },
+  'sechzehn-tragen': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: ALLES, staerke: { stufe: 16, xp: 0 }, hand: { art: 'traeger', menge: 16, poliert: 6 } },
+  'zwoelf-tragen': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: ALLES, staerke: { stufe: 16, xp: 0 }, hand: { art: 'traeger', menge: 12 } },
+  'sechzehn-bloecke': { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, gekauft: ALLES, staerke: { stufe: 16, xp: 0 }, hand: { art: 'block', menge: 16 } },
+  'hantel-serie': { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 15, xp: 340 }, uebt: { serie: 15, breit: 0.15, mitte: 0.62, phase: 0.6, sperre: 0 } },
+  'park-sechzehn': { hin: [10.4, 1.2, 5.2], figur: { x: 10.2, z: 1.2 }, staerke: { stufe: 16, xp: 0 }, tempo: { stufe: 10, xp: 0 }, sprung: { stufe: 10, xp: 0 } },
   'acht-traeger': { hin: [0.7, 0.6, -4.9], figur: { x: 1.4, z: -2.8 }, gekauft: ALLES, staerke: { stufe: 8, xp: 0 }, hand: { art: 'traeger', menge: 8 } },
   'acht-bloecke': { hin: 'walzwerk', figur: { x: 2.4, z: -0.5 }, gekauft: ALLES, staerke: { stufe: 8, xp: 0 }, hand: { art: 'block', menge: 8 } },
   'hantel-sieben': { hin: [8.2, 0.55, 5.2], figur: { x: 8.2, z: 4.3 }, staerke: { stufe: 7, xp: 140 }, stemmt: 'treffer' },

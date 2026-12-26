@@ -227,6 +227,8 @@ export function entpacke(text) {
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
   else if (!(roh.fassung >= 23) && hatAufzug(s)) s.ereignisse.push({ typ: 'rad-neu' }); // und seit 23 das Wasserrad darin
   else if (roh.fassung === 23 && s.automatik) s.ereignisse.push({ typ: 'polier-neu' }); // seit 24 die Poliermaschine
+  // Bis Fassung 24 war bei Stärke 8, Tempo 5 und Sprungkraft 5 Schluss
+  if (roh.fassung < 25 && (s.staerke.stufe >= 8 || s.tempo.stufe >= 5 || s.sprung.stufe >= 5)) s.ereignisse.push({ typ: 'training-neu' });
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

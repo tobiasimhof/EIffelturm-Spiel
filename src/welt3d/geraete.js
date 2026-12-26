@@ -59,7 +59,7 @@ export function laufband() {
   };
 }
 
-const BALKEN = 2.62; // so hoch hängt die Glocke am Querbalken
+const BALKEN = FIGUR.auge + SPRUNG.hoch.at(-1) + 0.48; // so hoch hängt die Glocke am Querbalken. Auch auf der höchsten Stufe passt sie noch darunter
 export function sprungglocke() {
   const { b, t } = STATIONEN.glocke, g = new THREE.Group(), z0 = -0.2;
   const seite = b / 2 - 0.12;

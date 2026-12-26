@@ -17,7 +17,7 @@ const { starte } = require('./hilfe.cjs');
     // Ein Stand von vor der Maschine sagt beim Laden Bescheid
     await s(() => Object.assign(window.__spiel.stand, { geld: 1500, warBeimHaendler: true, kenntArbeiter: true, automatik: true, gekauft: ['transport-1'], platziert: 1500, jePfeiler: [1500, 0, 0, 0], naechsteId: 60, staerke: { stufe: 4, xp: 0 }, walzwerk: { bloecke: 0, traeger: 3, lauf: 0 } }));
     await taste('Escape'); await bis(() => window.__spiel.zustand === 'pause');
-    await seite.addInitScript(() => { const k = 'eiffelturm-spielstand', x = JSON.parse(localStorage.getItem(k)); if (x.fassung === 24 && !sessionStorage.war) { sessionStorage.war = 1; x.fassung = 23; delete x.polierer; localStorage.setItem(k, JSON.stringify(x)); } });
+    await seite.addInitScript(() => { const k = 'eiffelturm-spielstand', x = JSON.parse(localStorage.getItem(k)); if (x.fassung > 23 && !sessionStorage.war) { sessionStorage.war = 1; x.fassung = 23; delete x.polierer; localStorage.setItem(k, JSON.stringify(x)); } });
     await t.oeffne(); await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel' && document.querySelector('#meldung b')?.textContent === 'Neu: die Poliermaschine');
 
