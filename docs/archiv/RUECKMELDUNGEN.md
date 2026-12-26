@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zu v0.33.0, dritte Runde zum Aufzug
+
+- **Kran:** Die Zwischenstation hing ganz oben, dort kam der Kran nicht mehr hin. Sie musste eine Ebene tiefer. Oben ist sie aber am besten, für einen selbst und für die Arbeiter. Idee: Kräne auf 5 Ebenen ausbauen, sobald alle vier Pfeiler fertig sind, oder ein anderer Weg.
+- **Aufzug für die Träger:** Er soll ähnlich aussehen wie ein Wasserrad. Er bringt die Träger immer bis zur aktuellen Höhe, dort fängt eine Zwischenstation alles auf, und von ihr zieht man Förderbänder zu jedem Pfeiler. Ob das spielbar ist, soll geprüft werden.
+- **Ausbauen:** erst so viel, wie ein Ofen liefert, dann zwei, dann vier.
+- **Kräne bleiben** und sind der erste Weg nach oben. Den Aufzug gibt es erst mit der fertigen Plattform.
+- **Reihenfolge:** erst nur der Aufzug. Am Ende bleibt er und fährt einen wie Touristen bis ganz nach oben.
+
+**Daraus wurde:** v0.33.1, Nr. 247 bis 254. Am Kran war nichts kaputt, siehe `VERSIONEN.md`.
+
 ## 25.12.2026 – OK für v0.31.0 bis v0.33.0, erste Runde zum Aufzug
 
 - **v0.31.0 bis v0.33.0** dürfen gebaut werden.

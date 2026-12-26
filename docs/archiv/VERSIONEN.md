@@ -4,12 +4,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 246.
+**Stand: v0.8.0 bis v0.33.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 254.
 
-### Als Nächstes: Aufzug in der Mitte (v0.34.0, „Grill Me“ läuft)
+### Als Nächstes: höherer Kranmast, dann der Aufzug in der Mitte
 
-- **Entschieden (Nr. 225 bis 234):** ein Kauf, zwei Kabinen, eine für die Figur (ab dem Boden) und eine für Träger (ab der ersten Etage). Freischaltbar, sobald alle vier Pfeiler die erste Etage tragen. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben: Von der obersten Zwischenstation jedes Pfeilers führt ein Förderband über die Etage zum Aufzug. Oben, wo gerade gebaut wird, laufen die Träger wieder zu vier Zwischenstationen auseinander, an denen Monteure arbeiten.
-- **Noch offen:** ob man die Bänder oben selbst zieht, wie man die Aufteilung oben einstellt, Tempo und Lademenge, was über der zweiten Etage kommt, und was am Ende mit dem Aufzug passiert.
+**Höherer Kranmast (Vorschlag, OK steht aus, Nr. 254)**
+- Ein drittes Upgrade für den Kran: 5 statt 4 Ebenen, freigeschaltet mit dem vierten Pfeiler.
+- Durchgerechnet für alle Plätze am ersten und vierten Pfeiler: Von Ebene 3 auf 8, von 4 auf 9, von 7 auf 12, von 8 auf 13 und von 11 auf 16 geht es, vom Boden auf 5 mit wenigen Plätzen. Von 5 auf 10 und von 10 auf 15 geht es nicht, dort stehen Treppen im Weg.
+
+**Aufzug („Grill Me“ läuft, Runde 4)**
+- **Entschieden (Nr. 225 bis 234 und 247 bis 253):** Kaufen kann man ihn, sobald die erste Etage ganz steht. Bauplan 500, kaufen 1.000. Kräne und Bänder unten bleiben. Von der obersten Zwischenstation jedes Pfeilers führt ein Band über die Etage zum Aufzug. Die Träger fahren dort wie in einem Wasserrad laufend hinauf. Oben fängt eine Zwischenstation alles auf, von ihr zieht man selbst Bänder zu jedem Pfeiler. Ausbaubar in drei Stufen (ein Ofen, zwei, vier). Eigene Kabine für die Figur ab dem Boden, am Ende fährt sie bis zur Spitze. Die Version bringt nur den Aufzug, kein neues Turmstück.
+- **Noch offen:** worauf die Zwischenstation und die Bänder oben stehen, was beim Hochwandern mit den Bändern passiert, wie oft es höher geht, wie man einem Pfeiler mehr gibt, und die Preise für die zwei Ausbaustufen.
+- **Technik:** Förderbänder und Greifarme gibt es bisher nur am Boden, sie müssen auch auf der Etage und oben gehen. Aufteilen können die Regeln schon: Mehrere Bänder kommen reihum dran, jede Station bekommt gleich viel, volle werden übersprungen (`reihum` in `transport.js`).
 - **Danach:** Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen.
 
 **Gemessen**
@@ -28,6 +34,16 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.33.1 – Rückmeldung zum Kran, dritte Runde zum Aufzug (26.12.2026, nur Doku)
+
+**Anlass:** Tobias musste eine Zwischenstation von der obersten Ebene eine tiefer hängen, damit der Kran sie wieder füllt.
+
+**Geprüft, ob ein Update schuld ist:** nein. Rund 13.000 Aufstellungen aus v0.31.0 mit einer Station auf Ebene 8 geladen, alle laufen in der neuen Version weiter. Auch wenn der Turm wächst, bleiben die Ketten heil. Die einzige Ausnahme sind 2 seltene Plätze ganz oben (Station auf Ebene 13, mit dem letzten Steg).
+
+**Vermutliche Ursache** (Tobias' Spielstand liegt nicht vor): Ein Kran hebt höchstens 4 Ebenen. Hängt der zweite auf Ebene 3, ist auf 7 Schluss. Bis Ebene 8 reicht es nur, wenn er auf Ebene 4 hängt. Das Schild am Kran sagt dann nur, dass man noch einen zweiten Kran braucht, aber nicht, dass der vorhandene bloß eine Ebene zu tief hängt.
+
+**Festgehalten:** die Antworten zum Aufzug (Nr. 247 bis 253) und der Vorschlag für einen Mast über 5 Ebenen (Nr. 254).
 
 ## v0.33.0 – Bis zur zweiten Etage (25.12.2026)
 
