@@ -13,7 +13,7 @@ import { koennen } from './ausbau.js';
 import { stationenUeberall } from './bauen.js';
 import { trifft } from './blick.js';
 import { platzVor } from './einsetzen.js';
-import { legeZu } from './sorten.js';
+import { legeEinen } from './sorten.js';
 import { tragkraft } from './training.js';
 
 export const HOECHSTE = LEHRE.dauer.length + 1;
@@ -103,7 +103,7 @@ function lass(s, id) {
 }
 // Was ein Monteur gerade trägt, liegt wieder in seiner Sammelstation, auch wenn man sie gerade umstellt
 export function stehBleiben(s, a) {
-  if (a.gang?.traegt) { const lager = [...s.bauten, s.bau?.baute].find((b) => b && `baute-${b.id}` === a.platz); legeZu(lager ?? s.walzwerk, 1, !!a.gang.poliert); }
+  if (a.gang?.traegt) { const lager = [...s.bauten, s.bau?.baute].find((b) => b && `baute-${b.id}` === a.platz); legeEinen(lager ?? s.walzwerk, a.gang.guete); }
   delete a.gang;
 }
 export const kannMitnehmen = (s, a) => a.lernt === null && !streikt(a) && lageVon(s, a) !== 'hand' && !s.bau && !s.bandbau && (!s.hand || (s.hand.art === 'arbeiter' && s.hand.menge < tragkraft(s)));

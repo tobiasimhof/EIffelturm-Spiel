@@ -15,7 +15,7 @@ import { koennen } from './ausbau.js';
 import { alsStation, bauText, rette } from './bauen.js';
 import { ZUM } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
-import { legeZu, nimmVon } from './sorten.js';
+import { legeZu, nimmEinen, nimmVon } from './sorten.js';
 import { platzIn } from './transport.js';
 import { fertig } from './turmbau.js';
 
@@ -128,7 +128,7 @@ const wohin = (s, nach) => nach.filter((b) => platzIn(s, b) > 0).sort((a, b) => 
 export function leereHaken(s, kran) {
   const { von } = verbindung(s, kran);
   if (kran.hand && von) legeZu(von, kran.menge, nimmVon(kran, kran.menge, 'menge'));
-  else if (kran.hand) for (let i = kran.menge; i > 0; i--) rette(s, kran.hand, null, nimmVon(kran, 1, 'menge') > 0);
+  else if (kran.hand) for (let i = kran.menge; i > 0; i--) rette(s, kran.hand, null, nimmEinen(kran, 'menge'));
   Object.assign(kran, { hand: null, menge: 0, hub: null, wartet: 0 });
 }
 
@@ -154,8 +154,8 @@ export function laufeKraene(s, dt) {
     const voll = Math.min(koennen(s).last, platzIn(s, ziel));
     b.wartet = (b.wartet ?? 0) + dt;
     if (von.traeger < voll && b.wartet < KRAN.geduld) continue;
-    const menge = Math.min(voll, von.traeger), poliert = nimmVon(von, menge);
-    Object.assign(b, { hand: 'traeger', menge, ...(poliert ? { poliert } : {}), wartet: 0, hub: { nach: ziel.id, t: 0, zurueck: false } });
+    const menge = Math.min(voll, von.traeger);
+    Object.assign(b, { hand: 'traeger', menge, ...nimmVon(von, menge), wartet: 0, hub: { nach: ziel.id, t: 0, zurueck: false } });
     s.ereignisse.push({ typ: 'angehaengt', station: alsStation(von) });
   }
 }

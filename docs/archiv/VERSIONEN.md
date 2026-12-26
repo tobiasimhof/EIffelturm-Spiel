@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.44.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 330.
+**Stand: v0.8.0 bis v0.45.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 333.
 
-### Als Nächstes: Glück, dann das nächste Turmstück
+### Als Nächstes: das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -22,10 +22,8 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.45.0** | **Glück und Glanzstücke:** sechs Stufen im Techbaum (Nr. 325), ein Glanzstück bringt 30 Geld und ist überall zu erkennen, auch am Turm. Funkeln und Klingeln nur bei 1 und 5 % (Nr. 326). |
-| danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
-
-**Technik für v0.45.0** (in einer Kopie ausprobiert): Glanzstücke spiegeln Himmel und Sonne ohne Bilddatei, gerechnet in `materialStoff` (`src/welt3d/stoffe.js`).
+| **v0.46.0** | **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. |
+| danach | Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -49,6 +47,20 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.45.0 – Glück und Glanzstücke (26.12.2026)
+
+**Plan:** Nr. 296 und 325 bis 329. Tobias hat viel Geld, und die Fabrik soll am Ende des Turms noch einmal deutlich mehr einbringen.
+
+**Was**
+- **Glück:** eigene Seite im Techbaum mit sechs Stufen von 1 bis 100 %, zusammen 30.000 Geld, sobald man eine Poliermaschine hat.
+- **Glanzstücke:** Beim Polieren wird ein Träger mit dieser Wahrscheinlichkeit golden und bringt beim Einsetzen 30 Geld, auch wenn ein Monteur es tut. Man sieht das Gold überall und am Turm.
+- **Funkeln und Klingeln** nur bei 1 und 5 %. Das erste Glanzstück bekommt eine Meldung.
+- **Meldung** für alle, die schon eine Poliermaschine haben.
+
+**Technik:** `src/regeln/sorten.js` kennt drei Güten (0 normal, 1 poliert, 2 Glanzstück). Einzelne Träger tragen `guete`, Stapel zählen `poliert` und `glanz`, auf der Kette steht die Güte in `aufzug.blank`. Ältere Stände mit `poliert: true` werden umgerechnet. Gewürfelt wird in `poliere()` (`src/regeln/werke.js`). `FUNKELT_BIS` und `GELD.glanz` stehen in `src/daten/werte.js`. Glanzstücke spiegeln Himmel, Boden und Sonne ohne Bilddatei: `SPIEGELT` in `src/welt3d/stoffe.js`, die Farben `GUETE` und `STOFF_GUETE` in `src/welt3d/formen.js`. Fassung 27.
+
+**Geprüft:** 254 Regel-Tests (3 neue: die sechs Käufe, der Zufall je Stufe mit 20.000 Trägern, die Fabrik mit 100 %; die Tests zum Polieren rechnen jetzt mit drei Güten), 29 Durchläufe im Browser, neu ist `tests/browser/glueck.cjs`. Fünf neue Bilder (`gold-…`, `glueck-seite`) angesehen. Dabei fiel auf: Am Turm und im Lager war das Gold zuerst grün, weil die Spiegelung dort nicht ankam, und danach zu blass. Beides ist behoben. An der Zahl der Dreiecke ändert sich nichts.
 
 ## v0.44.0 – Blanker Stahl am Turm (26.12.2026)
 

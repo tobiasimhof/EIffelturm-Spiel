@@ -5,7 +5,7 @@ import { ABSCHNITTE, SCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../da
 import { gueteVon } from '../regeln/sorten.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
 import { SOCKEL } from '../daten/baustelle.js';
-import { GUETE, kasten, modell, stoffBlank, stoffEisen, stoffTurm } from './formen.js';
+import { GUETE, STOFF_GUETE, kasten, modell, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { genauigkeit, hinterDemBoden, teilLage, traegerEinfach, traegerFern, traegerWeit } from './traeger.js';
 
@@ -101,10 +101,10 @@ export function baueTurm(traegerGeo) {
       if (e.typ === 'abschnitt') feiern.push(e.abschnitt);
       if (e.typ !== 'platziert') return;
       const o = kamera && haende.find((x) => !x.visible);
-      const guete = e.poliert ? 1 : 0;
+      const { guete = 0 } = e;
       if (!o) { sitzt(e.teil, guete); return; }
       o.visible = true;
-      o.material = guete ? stoffBlank : stoffEisen;
+      o.material = STOFF_GUETE[guete];
       fluege.push({ teil: e.teil, guete, geld: e.geld, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
     },
     // stelle: der Platz, auf den man gerade schaut. am: dorthin führt der Pfeil (beides Nummern oder null).

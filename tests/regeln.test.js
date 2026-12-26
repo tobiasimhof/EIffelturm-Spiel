@@ -210,8 +210,9 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
   for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
   // Die Lehrplätze gehören noch zum ersten Pfeiler. Die Kantine und alles, was es dann mehr gibt, bezahlt man vom Geld des zweiten
-  // Die Poliermaschine zählt nicht mit: Sie holt ihren Preis mit 1.000 Trägern selbst wieder herein
-  const summe = 1e6 - s.geld - WARE.poliermaschine.preis * s.polierer + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + ABSCHNITTE.filter((a) => a.voll <= JE_PFEILER && !a.pfeiler).reduce((n, a) => n + a.praemie, 0);
+  // Poliermaschine und Glück zählen nicht mit: Sie holen ihren Preis mit rund 1.000 Trägern selbst wieder herein
+  const glueck = ANGEBOT.filter((w) => w.wirkt?.glueck).reduce((n, w) => n + w.preis, 0);
+  const summe = 1e6 - s.geld - WARE.poliermaschine.preis * s.polierer - glueck + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + ABSCHNITTE.filter((a) => a.voll <= JE_PFEILER && !a.pfeiler).reduce((n, a) => n + a.praemie, 0);
   s.platziert = JE_PFEILER;
   for (const id of ['noch-ein-ofen', 'noch-ein-walzwerk']) assert.equal(lageVon(s, WARE[id]), 'kaufbar', `${id}: eins davon nach dem ersten Pfeiler`);
   alles();

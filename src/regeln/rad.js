@@ -1,14 +1,14 @@
 // Das Wasserrad im Aufzug: hebt Träger ohne Pause von der ersten Etage zur Hebebühne. Es dreht sich, sobald es die Bühne gibt. Ohne 3D.
 //
 // In s.aufzug stehen dafür: unten und oben, die beiden Tröge { traeger }, kette: wie weit jeder Träger auf der Kette schon ist (der vorderste zuerst),
-// blank: für jeden davon, ob er poliert ist,
+// blank: für jeden davon, welche Güte er hat (sorten.js),
 // lauf: wie weit die Kette seit dem letzten Haken gelaufen ist
 
 import { ETAGE_Y, RAD } from '../daten/aufzug.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { koennen } from './ausbau.js';
 import { aufZelle } from './raster.js';
-import { legeZu, nimmVon } from './sorten.js';
+import { legeEinen, nimmEinen } from './sorten.js';
 import { fertig } from './turmbau.js';
 
 const { x: X, z: Z } = TURM_MITTE;
@@ -26,10 +26,10 @@ export function laufeRad(s, dt) {
   // Ist der Trog oben voll, hält die Kette an, sobald der nächste Träger dort ist
   const weit = Math.max(0, Math.min(radTempo(s) * dt, a.oben.traeger >= platz && a.kette.length ? ende - a.kette[0] : Infinity));
   for (let i = 0; i < a.kette.length; i++) a.kette[i] += weit;
-  while (a.kette[0] >= ende - 1e-9 && a.oben.traeger < platz) { a.kette.shift(); legeZu(a.oben, 1, !!a.blank.shift()); }
+  while (a.kette[0] >= ende - 1e-9 && a.oben.traeger < platz) { a.kette.shift(); legeEinen(a.oben, a.blank.shift()); }
   for (a.lauf += weit; a.lauf >= RAD.abstand; ) {
     a.lauf -= RAD.abstand;
-    if (a.unten.traeger > 0 && !fertig(s)) { a.blank[a.kette.length] = nimmVon(a.unten) > 0; a.kette.push(a.lauf); }
+    if (a.unten.traeger > 0 && !fertig(s)) { a.blank[a.kette.length] = nimmEinen(a.unten); a.kette.push(a.lauf); }
   }
 }
 

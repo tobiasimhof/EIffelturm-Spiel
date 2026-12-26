@@ -9,7 +9,7 @@ import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, PFEILER, amPfeiler, pfeilerBei } from
 import { ABSCHNITTE, ALLE_PFEILER, JE_PFEILER, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
 import { GERUEST } from '../daten/geruest.js';
 import { GELD } from '../daten/werte.js';
-import { merkeGuete } from './sorten.js';
+import { merkeGuete, mitGuete } from './sorten.js';
 
 // Passt es nicht zur Summe (Spielstand bis v0.24.1), sitzen alle der Reihe nach
 export function jePfeiler(s) {
@@ -86,17 +86,17 @@ export function istGesetzt(s, nr) {
 export const offeneTeile = (s, p = null) => (p === null ? lage(s).offene : lage(s).pfeiler[p].offene);
 export const naechsteTeile = (s, p = null) => (p === null ? lage(s).dran : lage(s).pfeiler[p].dran);
 
-// Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }. poliert: Dann bringt es mehr Geld, und man sieht es am Turm
-export function setzeEin(s, teil, von = null, poliert = false) {
+// Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }. guete: poliert und Glanzstück bringen mehr Geld (sorten.js)
+export function setzeEin(s, teil, von = null, guete = 0) {
   const p = pfeilerVon(teil);
   if (!(teil >= 0) || !wirdGebaut(s, p) || istGesetzt(s, teil)) return false;
   const a = abschnittVon(s, p), drin = [...gesetzte(s), teil];
   s.jePfeiler = jePfeiler(s).map((n, i) => (i === p ? n + 1 : n));
   s.platziert += 1;
-  merkeGuete(s, teil, poliert ? 1 : 0);
-  const geld = poliert ? GELD.poliert : GELD.jeTraeger;
+  merkeGuete(s, teil, guete);
+  const geld = [GELD.jeTraeger, GELD.poliert, GELD.glanz][guete];
   s.geld += geld;
-  s.ereignisse.push({ typ: 'platziert', menge: 1, geld, teil, von, ...(poliert ? { poliert: true } : {}) });
+  s.ereignisse.push({ typ: 'platziert', menge: 1, geld, teil, von, ...mitGuete(guete) });
   const bis = jePfeiler(s)[p], voll = bis >= a.voll;
   s.gesetzt = voll ? drin.filter((i) => pfeilerVon(i) !== p) : drin;
   if (voll) {

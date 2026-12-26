@@ -334,3 +334,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 328 | 26.12.2026 | Polierte Träger sind blanker Stahl, Glanzstücke golden, überall und auch am Turm. Damit wird auch der zweite Turm golden statt spiegelblank, ändert dazu Nr. 39. | Von Tobias nach Vergleichsbildern gewählt. Braun, Stahl und Gold erkennt man auch von weitem. |
 | 329 | 26.12.2026 | OK für v0.44.0 und v0.45.0, beide gehen nach der Prüfung gleich live. | Von Tobias entschieden. |
 | 330 | 26.12.2026 | Was vor v0.44.0 eingesetzt wurde, bleibt braun. | In älteren Spielständen steht nicht, welche Teile poliert waren. |
+| 331 | 26.12.2026 | Glück gibt es, sobald man eine Poliermaschine hat, auf einer eigenen Seite im Techbaum. Die Stufen heißen Kleeblatt, Hufeisen, Glücksmünze, Marienkäfer, Schornsteinfeger und Goldenes Händchen. | Ohne Politur gibt es keine Glanzstücke. Sechs Stufen passen in keine der vorhandenen Spalten. |
+| 332 | 26.12.2026 | Gewürfelt wird für jeden Träger einmal, wenn er poliert wird. Es zählt der reine Zufall. | Leicht zu verstehen: 5 % heißt, dass im Schnitt 5 von 100 golden sind. |
+| 333 | 26.12.2026 | Das Gold spiegelt einen grauen statt blauen Himmel. | Blau mal Gold ergibt Oliv, auf den ersten Bildern sah der Turm grünlich aus. |

@@ -2,7 +2,8 @@
 // Dazu die kleine Bühne unter allem, was oben an einem Steg hängt.
 
 import * as THREE from 'three';
-import { kasten, modell, rolle, stoffEisen, verschmelze, stoff, zeigeBlank } from './formen.js';
+import { gueteBei } from '../regeln/sorten.js';
+import { kasten, modell, rolle, stoffEisen, verschmelze, stoff, zeigeGuete } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
@@ -133,7 +134,7 @@ export function kran({ geo, stoff: eisen }) {
       menge = buendel.count = jetzt;
       for (let i = 0; i < jetzt; i++) buendel.setMatrixAt(i, m.compose(ort.set(i % 2 ? 0.31 : -0.31, -AB - LAGE * (1 + Math.floor(i / JE_LAGE)), 0.14 - Math.floor((i % JE_LAGE) / 2) * 0.14), quer, gross.set(0.95, 0.95, 0.9)));
       buendel.instanceMatrix.needsUpdate = true;
-      zeigeBlank(buendel, (i) => i >= jetzt - (b.poliert ?? 0));
+      zeigeGuete(buendel, (i) => gueteBei(b, i, jetzt));
     },
   };
 }

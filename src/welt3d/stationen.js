@@ -6,7 +6,8 @@ import { ANFANG } from '../daten/werte.js';
 import { polierbuersten, ruehrwerk, walzmotor } from './maschinen.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatBaute } from '../regeln/bauen.js';
-import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffBlank, stoffEisen, zufallsquelle } from './formen.js';
+import { gueteBei } from '../regeln/sorten.js';
+import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, STOFF_GUETE, stoffEisen, zufallsquelle } from './formen.js';
 import { feuerStoff, glut, hof, schein, standschatten } from './stoffe.js';
 
 const ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
@@ -335,6 +336,7 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
   return {
     gruppe: g,
     get spalt() { return inWelt(g, 0, 0.65, 0); },
+    get ausgang() { return inWelt(g, 0.85, 0.85, 0); }, // über den fertigen Trägern
     raucht: (t) => (motorTeil && t.bloecke > 0 ? inWelt(g, ...motorTeil.rauch.clone().add(motorTeil.gruppe.position)) : null),
     // t: was darauf liegt. selbst: Der Walzmotor zieht. arbeit: was man gerade selbst macht, und ob man die Taste hält. poliert: Hier sitzt eine Poliermaschine
     zeige(t, k, dt, { selbst = eingebaut, arbeit = null, haelt = false, poliert = false } = {}) {
@@ -359,7 +361,7 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
       dunst.visible = boden.visible = n > 0;
       dunst.position.x = -0.5 + w * 0.9;
       dunstStoff.opacity = 0.34 - w * 0.14; bodenStoff.opacity = 0.22 - w * 0.1;
-      stapel.forEach((o, i) => { o.visible = i < t.traeger; o.material = i >= t.traeger - (t.poliert ?? 0) ? stoffBlank : stoffEisen; });
+      stapel.forEach((o, i) => { o.visible = i < t.traeger; o.material = STOFF_GUETE[gueteBei(t, i)]; });
       wartet.forEach((o, i) => { o.visible = i < t.bloecke - n; });
     },
   };

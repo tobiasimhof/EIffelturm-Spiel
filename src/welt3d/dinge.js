@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 import { hoechstens } from '../regeln/training.js';
-import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, stoffBlank, stoffEisen } from './formen.js';
+import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, STOFF_GUETE, stoffEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -108,6 +108,8 @@ function stapel(bau, hoehe, tief) {
   return g;
 }
 
+// So heißt es dort. Träger gibt es in drei Güten (sorten.js)
+export const wareVon = (art, guete = 0) => (art === 'traeger' ? ['traeger', 'poliert', 'glanz'][guete] : art);
 // Ein Stück von allem, so wie es auf dem Förderband liegt und am Greifarm hängt. Quer zur Fahrt.
 export function baueWaren(traegerGeo) {
   const klumpen = (f) => verschmelze([[0.1, -0.05, 0.07, -0.03], [0.085, 0.07, 0.06, 0.05], [0.07, 0.02, 0.15, 0]].map(([r, x, y, z], i) => ({ g: brocken(r), f: f[i], p: [x, y, z] })));
@@ -121,8 +123,7 @@ export function baueWaren(traegerGeo) {
     kohle: { geo: klumpen(FARBE_KOHLE), stoff },
     block: { geo: kasten(0.2, 0.13, 0.36).translate(0, 0.065, 0), stoff: warm },
     eisen: { geo: kasten(0.34, 0.05, 0.2), stoff: fluessig }, // läuft durch die Gießrinne
-    traeger: { geo: quer, stoff: stoffEisen },
-    poliert: { geo: quer, stoff: stoffBlank },
+    ...Object.fromEntries(STOFF_GUETE.map((x, guete) => [wareVon('traeger', guete), { geo: quer, stoff: x }])),
   };
 }
 

@@ -7,10 +7,11 @@ import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
 import { buehneWartet, haltHoehe, inKabine, kabineSteht } from '../regeln/aufzug.js';
 import { HALTE } from '../daten/aufzug.js';
+import { besteGuete } from '../regeln/sorten.js';
 import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
-import { LAUFBAND } from '../daten/werte.js';
+import { GELD, LAUFBAND } from '../daten/werte.js';
 import { bodenHier, kannBand } from '../regeln/oben.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon, alleOffen, drinIn, jePfeiler, offenBis, wirdGebaut } from '../regeln/turmbau.js';
@@ -20,10 +21,15 @@ const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
 const TRAEGT = {
   erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
-  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann, s) => { const p = s.hand.poliert ?? 0; return `${kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'}${p ? (p < m ? `, ${p} poliert` : ', poliert') : ''}`; },
+  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann, s) => `${kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'}${darunter(s.hand, m)}`,
   arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? `${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
   schlauch: () => 'Wasserschlauch',
 };
+// „, 2 Glanzstücke, 5 poliert“. Sind alle gleich, steht keine Zahl dabei
+function darunter({ poliert = 0, glanz = 0 }, m) {
+  if (glanz === m) return m > 1 ? ', alle golden' : ', ein Glanzstück';
+  return `${glanz ? `, ${glanz > 1 ? `${glanz} Glanzstücke` : '1 Glanzstück'}` : ''}${poliert ? (poliert < m ? `, ${poliert} poliert` : ', poliert') : ''}`;
+}
 const prozent = (w) => `${(w * 100).toFixed(1)}%`;
 const ZAHL = (n) => n.toLocaleString('de-DE');
 
@@ -91,10 +97,10 @@ export function baueAnzeige() {
       el('tun-uebung').append(o);
       setTimeout(() => o.remove(), 800);
     },
-    // „+1“ steigt dort auf, wo der Träger jetzt sitzt, bei einem polierten „+2“. x und y: Anteil des Bildes
+    // „+1“ steigt dort auf, wo der Träger jetzt sitzt, bei einem polierten „+2“, bei einem Glanzstück groß „+30“. x und y: Anteil des Bildes
     turmPlus(x, y, geld = 1) {
       const o = document.createElement('span');
-      o.className = 'turm-plus'; o.textContent = `+${geld}`; o.style.left = `${x * 100}%`; o.style.top = `${y * 100}%`;
+      o.className = `turm-plus${geld >= GELD.glanz ? ' gross' : ''}`; o.textContent = `+${geld}`; o.style.left = `${x * 100}%`; o.style.top = `${y * 100}%`;
       el('hud').append(o);
       setTimeout(() => o.remove(), 900);
     },
@@ -143,7 +149,7 @@ export function baueAnzeige() {
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge), s));
-      const inHand = s.hand && (s.hand.poliert ? 'poliert' : s.hand.art);
+      const inHand = s.hand && (['', 'poliert', 'glanz'][besteGuete(s.hand)] || s.hand.art);
       if (inHand && alt.handArt !== inHand) { alt.handArt = inHand; el('hand').dataset.art = inHand; }
       zeige('tun', !!aktion || !!bau || !!zug);
       const rinne = darfRinne(s) && !bodenHier(s); // oben im Turm gibt es nur Förderbänder

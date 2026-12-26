@@ -143,7 +143,7 @@ Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit
 
 ## Techbaum
 
-Vier Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze), **Fabrik** (Maschinen und Bänder), **Baustelle** (alles für den Turm) und **Arbeiter** (Ausbildung und Zeitung). Fabrik und Baustelle füllen sich erst mit dem Automatisieren, Arbeiter erst mit dem dritten Händler. Ein oranger Punkt zeigt, dass man sich auf einer Seite etwas leisten kann. Man entscheidet selbst, wofür man sein Geld zuerst ausgibt. Gekauft ist grün, kaufbar leuchtet orange, Gesperrtes ist grau mit Schloss und sagt, was noch fehlt.
+Fünf Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze), **Fabrik** (Maschinen und Bänder), **Baustelle** (alles für den Turm), **Glück** (siehe „Polieren, Glück und der zweite Turm“) und **Arbeiter** (Ausbildung und Zeitung). Fabrik und Baustelle füllen sich erst mit dem Automatisieren, Arbeiter erst mit dem dritten Händler. Ein oranger Punkt zeigt, dass man sich auf einer Seite etwas leisten kann. Man entscheidet selbst, wofür man sein Geld zuerst ausgibt. Gekauft ist grün, kaufbar leuchtet orange, Gesperrtes ist grau mit Schloss und sagt, was noch fehlt.
 
 **Handarbeit**
 
@@ -282,22 +282,23 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 |---|---|---|
 | **Normal** | aus dem Walzwerk | erster Turm |
 | **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt 2 Geld statt 1 |
-| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt 30 Geld, einziges Material für den zweiten Turm |
+| **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | golden, bringt 30 Geld, einziges Material für den zweiten Turm |
 
 - **Poliermaschine (im Spiel):** zwei Bürsten aus Filz direkt am Ausgang des Walzwerks. Man kauft sie beim Händler für Werkzeuge, 1.000 Geld, eine je Walzwerk, ab dem Automatisieren. Hinstellen muss man nichts, sie sitzt gleich am Walzwerk und zieht mit ihm um. Zuerst bekommt sie das erste Walzwerk, dann reihum die gekauften.
 - **Was sie macht:** Alles, was auf dem Tisch liegt, ist poliert. Das kostet keine Zeit. An Bändern, Greifarmen und Stationen ändert sich nichts.
 - **Geld gibt es erst beim Einsetzen,** 2 statt 1, egal ob man selbst einsetzt oder ein Monteur. Dann steigt „+2“ auf.
 - **Blanker Stahl:** Polierte Träger sieht man auf Bändern, in Stationen, am Haken und auf der Schulter. In der Hand steht, wie viele davon poliert sind. Genommen werden immer zuerst die polierten. Auch am Turm bleibt er blank, die anderen sind braun. Was bis v0.43.0 eingesetzt wurde, ist braun geblieben.
-- **Glück (geplant):** Sind die ersten polierten Träger durchgelaufen, kann man Glück freischalten. Vorher gibt es keine Glanzstücke.
-- Glück startet bei 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
+- **Glück (im Spiel):** eine eigene Seite im Techbaum. Man kann es kaufen, sobald an einem Walzwerk eine Poliermaschine sitzt. Dann wird ein Träger beim Polieren manchmal zum Glanzstück, egal ob von Hand oder vom Motor gewalzt.
 
-| Glück (geplant) | 1 % | 5 % | 15 % | 35 % | 65 % | 100 % |
+| Glück | Kleeblatt | Hufeisen | Glücksmünze | Marienkäfer | Schornsteinfeger | Goldenes Händchen |
 |---|---|---|---|---|---|---|
+| Glanzstücke | 1 % | 5 % | 15 % | 35 % | 65 % | 100 % |
 | Preis | 1.000 | 2.000 | 3.000 | 5.000 | 8.000 | 11.000 |
 
-- **Funkeln (geplant):** Entsteht ein Glanzstück, funkelt und klingelt es kurz, aber nur bei 1 und 5 %. Danach wäre es zu oft.
-- **Farbe (geplant):** Glanzstücke sind golden, auch am Turm. So erkennt man alle drei Sorten von weitem: braun, Stahl, Gold.
-- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
+- **Gewürfelt wird für jeden Träger einmal,** in dem Moment, in dem er poliert wird. Was schon poliert ist, bleibt poliert.
+- **Funkeln:** Entsteht ein Glanzstück, steigen goldene Sterne auf, und es klingelt, aber nur bei 1 und 5 %. Danach wäre es zu oft. Beim allerersten erklärt eine Meldung, was es damit auf sich hat.
+- **Farbe:** Glanzstücke sind golden, auf Bändern, in Stationen, am Haken, in der Hand und am Turm. So erkennt man alle drei Sorten von weitem: braun, Stahl, Gold. Genommen und eingesetzt wird immer zuerst das Beste. Setzt man selbst ein Glanzstück ein, steigt groß „+30“ auf.
+- Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus lauter goldenen Glanzstücken** (geplant), ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
 ## Der Turm
 
@@ -379,10 +380,9 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Glück,** siehe „Polieren, Glück und der zweite Turm“.
-2. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
-3. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
-4. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+1. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
+2. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+3. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 

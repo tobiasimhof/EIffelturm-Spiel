@@ -197,6 +197,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       if (['einwerfen', 'schmelzen', 'herauslassen'].includes(e.id) || e.typ === 'geschmolzen' || e.typ === 'ruehrt') effekte.funkenBei(modellVon(e.werk ?? e.station).maul, 10);
       if (e.typ === 'angekommen' && e.station.art === 'ofen') effekte.funkenBei(modellVon(e.station).maul, 3, 0.7);
+      if (e.typ === 'glanzstueck' && e.funkelt) effekte.funkelnBei(modellVon(e.werk).ausgang);
       if (e.typ === 'nass') { const o = arbeiterAnOrt(e.wer); if (o) effekte.tropfenBei(punkt.set(o.x, o.y + 0.4, o.z), 14); }
       if (e.typ === 'eingeteilt') effekte.staubBei(punkt.copy(e.ort), 8);
       const form = e.id === 'giessen' ? e.station : e.typ === 'abgekuehlt' || e.typ === 'gegossen' ? e.baute : null;

@@ -9,9 +9,10 @@ import { ANFANG, FIGUR } from '../daten/werte.js';
 import { ANGEBOT } from '../daten/angebot.js';
 import { hoechstens, tragkraft } from '../regeln/training.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
+import { gueteBei } from '../regeln/sorten.js';
 import { baueTruppe } from './arbeiter.js';
 import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
-import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandBlank, stoffHandEisen } from './formen.js';
+import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, STOFF_HAND_GUETE, stoffHand, stoffHandEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -303,7 +304,7 @@ export function baueHaende(traegerGeo) {
           setze(o, y.clone(), z.copy(ellbogen).add(x.set(0, faust * 0.3, 0)).clone(), QUER);
         }
       } else if (zeigt === 'traeger') {
-        if (menge) lang.forEach((o, i) => { o.visible = i < menge; o.material = i >= menge - (s.hand?.poliert ?? 0) ? stoffHandBlank : stoffHandEisen; });
+        if (menge) lang.forEach((o, i) => { o.visible = i < menge; o.material = STOFF_HAND_GUETE[gueteBei(s.hand, i, menge)]; });
         // Mehr als fünf sind ein dickes Bündel: etwas kleiner und tiefer, damit man daran vorbeisieht
         if (menge) { const viele = Math.min(3, Math.max(0, menge - 5)) / 3, mehr = Math.max(0, menge - 8) / 8; buendel.scale.setScalar(1 - viele * 0.2 - mehr * 0.18); buendel.position.y = -0.17 - viele * 0.05 - mehr * 0.03; }
       }

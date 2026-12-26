@@ -3,7 +3,8 @@
 
 import * as THREE from 'three';
 import { ANFANG } from '../daten/werte.js';
-import { kasten, modell, zeigeBlank } from './formen.js';
+import { gueteBei } from '../regeln/sorten.js';
+import { kasten, modell, zeigeGuete } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2 } from './stationen.js';
 import { traegerEinfach } from './traeger.js';
@@ -75,9 +76,9 @@ export function sammelstation({ stoff }) {
       stufen.forEach((o, i) => { o.visible = i === stufe; });
       stapel.count = Math.min(108, n);
       stapel.visible = n > 0;
-      // Polierte liegen oben
-      const p = b.poliert ?? 0, neu = `${n}|${p}`;
-      if (neu !== alt) { alt = neu; zeigeBlank(stapel, (i) => i >= n - p); }
+      // Die besten liegen oben
+      const neu = `${n}|${b.poliert}|${b.glanz}`;
+      if (neu !== alt) { alt = neu; zeigeGuete(stapel, (i) => gueteBei(b, i, stapel.count)); }
       brett.schreibe(n, platz);
       schilder.forEach((o) => { o.visible = b.id !== undefined; });
     },

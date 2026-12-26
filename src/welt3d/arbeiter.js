@@ -10,7 +10,7 @@ import { GROSS, alleOrte, arbeiterNr, freiePlaetze, lehrplaetze, ortVon, streikt
 import { koennen } from '../regeln/ausbau.js';
 import { hatSchlauch } from '../regeln/streik.js';
 import { inhaltVon } from '../regeln/werke.js';
-import { platte, kasten, kugel, modell, rolle, verschmelze, zeigeBlank } from './formen.js';
+import { platte, kasten, kugel, modell, rolle, verschmelze, zeigeGuete } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { schild } from './haendler.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
@@ -191,7 +191,7 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
     zeige(s, dt, { pusten, tropfen }) {
       zeit += dt;
       const leute = [];
-      last.count = 0; const blank = [];
+      last.count = 0; const gueten = [];
       for (const o of alleOrte(s)) {
         const { a, ort, wo } = o, u = uhren.get(a.id) ?? uhren.set(a.id, { t: a.id * 1.37, nass: 0, trifft: 0 }).get(a.id), vorher = u.t;
         // Trifft ihn gerade das Wasser?
@@ -208,11 +208,11 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
         if (a.gang?.traegt && last.count < 40) {
           const hebt = a.gang.phase === 'nimmt' ? Math.min(1, (a.gang.t / a.gang.dauer) * 1.4) : 1;
           last.setMatrixAt(last.count++, m.compose(p.set(ort.x, ort.y + 0.12 + hebt * 0.41, ort.z), q.setFromAxisAngle(OBEN, u.blick), g.set(0.8, 0.8, 0.72)).multiply(LIEGT));
-          blank.push(!!a.gang.poliert);
+          gueten.push(a.gang.guete ?? 0);
         }
       }
       for (const id of uhren.keys()) if (!arbeiterNr(s, id)) uhren.delete(id);
-      last.visible = last.count > 0; last.instanceMatrix.needsUpdate = true; zeigeBlank(last, (i) => blank[i]);
+      last.visible = last.count > 0; last.instanceMatrix.needsUpdate = true; zeigeGuete(last, (i) => gueten[i]);
       truppe.zeige(leute);
 
       zeichen.count = 0;

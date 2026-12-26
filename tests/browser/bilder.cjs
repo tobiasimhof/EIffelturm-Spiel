@@ -5,11 +5,11 @@ const { starte } = require('./hilfe.cjs');
 
 const f = (id, x, z, zustand = 'leer', rest = 0, dreh = 0) => ({ id, art: 'form', x, z, dreh, zustand, rest, dauer: 5 });
 // Ein gerades Band von a nach b, dazu die Waren darauf
-const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.5); return { id, zellen: Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]), ware: ware.map(([art, ort]) => ({ art, ort })) }; };
+const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.5); return { id, zellen: Array.from({ length: n + 1 }, (_, i) => [ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n]), ware: ware.map(([art, ort, guete]) => ({ art, ort, ...(guete ? { guete } : {}) })) }; };
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
 const sammel = (id, x, z, traeger = 0, dreh = 0) => ({ id, art: 'sammel', x, z, dreh, traeger });
-// Ab diesem Teil sind neun von zehn poliert, immer gleich verteilt
-const gemischt = (ab) => Array.from({ length: 11000 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : 1)).join('');
+// Ab diesem Teil sind neun von zehn poliert, immer gleich verteilt. jedes: Jeder wievielte davon ist ein Glanzstück?
+const gemischt = (ab, jedes = 0) => Array.from({ length: 11000 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : jedes && (i * 104729) % jedes === 0 ? 2 : 1)).join('');
 const AUFZUG_DA = ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'];
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
@@ -328,6 +328,12 @@ const BILDER = {
   'glanz-buehne': { hin: [16.6, 32.9, -21.4], figur: { x: 20.6, y: 30.052, z: -19.2 }, platziert: 9800, jePfeiler: [2600, 2400, 2400, 2400], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },
   'glanz-etage': { hin: [19, 27, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 10800, jePfeiler: [2700, 2700, 2700, 2700], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },
   'glanz-fuss': { hin: [2.4, 2.6, -8], figur: { x: 6.4, z: -3.4 }, platziert: 700, bauten: VIELE, zahlen: true, guete: gemischt(200) },
+  // Glück: Glanzstücke am Turm (ein Drittel, dann alle), im Lager, auf dem Band und in der Hand, dazu die Seite beim Händler
+  'gold-buehne': { hin: [16.6, 32.9, -21.4], figur: { x: 20.6, y: 30.052, z: -19.2 }, platziert: 9800, jePfeiler: [2600, 2400, 2400, 2400], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE, hand: { art: 'traeger', menge: 5, poliert: 3, glanz: 2 }, staerke: { stufe: 6, xp: 0 }, zahlen: true, guete: gemischt(7000, 3) },
+  'gold-ganz': { hin: [19, 27, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 10800, jePfeiler: [2700, 2700, 2700, 2700], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true, guete: gemischt(7000, 1) },
+  'gold-weit': { hin: [18.6, 14, -26], figur: { x: 30, z: 14 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true, guete: gemischt(0, 1) },
+  'gold-lager': { hin: [2, 0.4, -3.75], figur: { x: 2, z: -1.6 }, automatik: true, gekauft: [...ALLES, 'platz-1'], bauten: [{ ...sammel(9, 2, -3.75, 23), poliert: 14, glanz: 5 }, { ...sammel(10, 4.4, -3.75, 18), glanz: 18 }], hand: { art: 'traeger', menge: 4, poliert: 1, glanz: 2 }, staerke: { stufe: 5, xp: 0 }, platziert: 640, baender: [band(20, [-1, -3], [-1, 1], [['traeger', 6, 2], ['traeger', 4, 1], ['traeger', 2]])] },
+  'glueck-seite': { hin: 'upgrades', figur: { x: 9.2, z: 0.4 }, automatik: true, geld: 6200, polierer: 1, gekauft: [...ALLES, 'glueck-1', 'glueck-2'], taste: 'e', seite: 'glueck', ware: 'glueck-3', platziert: 700 },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 
