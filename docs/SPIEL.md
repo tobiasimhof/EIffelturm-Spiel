@@ -142,7 +142,7 @@ Rührmaschine, Walzmotor, Greifarme, Sammelstationen und Kräne gibt es erst mit
 
 ## Techbaum
 
-Vier Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze), **Fabrik** (Maschinen und Bänder), **Baustelle** (alles für den Turm) und **Arbeiter** (Ausbildung). Fabrik und Baustelle füllen sich erst mit dem Automatisieren, Arbeiter erst mit dem dritten Händler. Ein oranger Punkt zeigt, dass man sich auf einer Seite etwas leisten kann. Man entscheidet selbst, wofür man sein Geld zuerst ausgibt. Gekauft ist grün, kaufbar leuchtet orange, Gesperrtes ist grau mit Schloss und sagt, was noch fehlt.
+Vier Seiten, zwischen denen man oben umschaltet: **Handarbeit** (Ofen und Walze), **Fabrik** (Maschinen und Bänder), **Baustelle** (alles für den Turm) und **Arbeiter** (Ausbildung und Zeitung). Fabrik und Baustelle füllen sich erst mit dem Automatisieren, Arbeiter erst mit dem dritten Händler. Ein oranger Punkt zeigt, dass man sich auf einer Seite etwas leisten kann. Man entscheidet selbst, wofür man sein Geld zuerst ausgibt. Gekauft ist grün, kaufbar leuchtet orange, Gesperrtes ist grau mit Schloss und sagt, was noch fehlt.
 
 **Handarbeit**
 
@@ -172,7 +172,13 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 | Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | Stahlkette (120 Träger je Minute), 1.000 |
 | | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | | |
 
-**Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450. Kantine, 320 (siehe „Streik“).
+**Arbeiter**
+
+| Ausbildung | Zeitung |
+|---|---|
+| Zweiter Lehrplatz, 250 | Zeitungsanzeige (mehr seltene Leute), 1.500 |
+| Dritter Lehrplatz, 450 | Ganze Titelseite (noch mehr), 4.000 |
+| Kantine, 320 (siehe „Streik“) | |
 
 Mit dem Ofen wächst auch die Kelle, aber nur bis 5 Blöcke. Alles darüber läuft durch die Rinne. Jede Stufe von Ofen und Walze sieht man auf der Baustelle, ebenso das Lager.
 
@@ -197,15 +203,17 @@ Sitzen 500 Träger am Turm, öffnet rechts neben den beiden Ständen der dritte 
 | Kranführer | Kran | kurbelt an der Winde |
 | Monteur | Sammelstation | holt Träger einzeln, läuft zum Turm und setzt sie ein |
 
-| Seltenheit | Helm | Preis | Kühler und Greifarmführer | Tempo auf Stufe 1 bis 5 | Im Angebot |
-|---|---|---|---|---|---|
-| Standard | gelb | 150 | 50 | +20, 40, 60, 80, 100 % | 60 von 100 |
-| Premium | blau | 300 | 100 | +30, 55, 80, 105, 130 % | 25 |
-| Super | lila | 600 | 200 | +40, 70, 100, 130, 160 % | 12 |
-| Mythisch | rot | 1.200 | 400 | +50, 90, 125, 160, 200 % | 3 |
+| Seltenheit | Helm | Preis | Kühler und Greifarmführer | Tempo auf Stufe 1 bis 5 | Von 100 Leuten | mit Anzeige | mit Titelseite |
+|---|---|---|---|---|---|---|---|
+| Standard | gelb | 150 | 50 | +20, 40, 60, 80, 100 % | 60 | 45 | 25 |
+| Premium | blau | 300 | 100 | +30, 55, 80, 105, 130 % | 25 | 30 | 33 |
+| Super | lila | 600 | 200 | +40, 70, 100, 130, 160 % | 12 | 18 | 28 |
+| Mythisch | rot | 1.200 | 400 | +50, 90, 125, 160, 200 % | 3 | 7 | 14 |
 
 - **Der erste in jedem Beruf kostet 50,** egal wie selten er ist. Das gilt je Beruf genau einmal. Wer ihn entlässt, zahlt für den nächsten den vollen Preis. Der steht durchgestrichen daneben. In älteren Spielständen zählen die Berufe, in denen man schon jemanden hat.
 - **Einstellen:** Man bezahlt einmal, Lohn gibt es nicht. Das Angebot zeigt drei Leute und wechselt alle 3 Minuten. Mindestens einer passt zu einem freien Platz. Wer eingestellt ist, kommt gleich mit in die Hand. Darunter steht, wo auf der Baustelle noch jemand fehlt.
+- **Neue Leute sofort:** Für 50 Geld wechselt das Angebot gleich, und die drei Minuten fangen von vorn an. Steht gerade jemand Mythisches da, fragt der Knopf vorher nach. Darunter steht, wie oft sich welche Leute melden.
+- **Jemand Mythisches** steht im Schnitt alle 34 Minuten da, mit der Zeitungsanzeige alle 15, mit der Titelseite alle 8. Wer nicht wartet, zahlt für den Wechsel bis dahin im Schnitt rund 570, 260 oder 140 Geld.
 - **Ausbilden** kostet nur Zeit: 1, 2, 3 und 4 Minuten für die nächste Stufe. So lange fehlt der Arbeiter an seiner Maschine, danach geht er von selbst zurück. Anfangs lernt immer nur einer, zwei weitere Lehrplätze gibt es im Techbaum.
 - **Ersatzleute** warten auf der Bank neben der Ausbildung. Setzt man jemanden an eine besetzte Maschine, tauschen die beiden. X schickt den, den man trägt, auf die Bank. Entlassen geht auch, das Geld kommt nicht zurück.
 - **Jemanden ansehen:** Hinschauen und E öffnet seine Karte. Mit freien Händen an der Ausbildung sieht man die ganze Mannschaft, nach Berufen sortiert.
@@ -347,11 +355,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
-2. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
-3. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
-4. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
-5. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+1. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
+2. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
+3. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+4. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 

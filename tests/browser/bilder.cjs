@@ -105,6 +105,8 @@ const BILDER = {
   'streik-schild': { hin: [-0.42, 0.35, -1.2], figur: { x: 0.35, z: -0.6 }, ...LEUTE, ...streik([100, 101, 102, 103, 104]), hand: { art: 'erz', menge: 1 } },
   'streik-karte': { hin: 'schule', figur: { x: 12.1, z: -3.1 }, ...LEUTE, ...streik([101, 104, 107]), hand: null, taste: 'e', klickt: '[data-wer="101"]' },
   kantine: { hin: [21.5, 0.8, -1.4], figur: { x: 21.2, z: 0.5 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2', 'lehre-3', 'kantine'] },
+  'techbaum-anzeige': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, geld: 9000, taste: 'e', seite: 'leute', ware: 'anzeige-1' },
+  'techbaum-anzeige-2': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, gekauft: [...KRAN, 'anzeige-1'], taste: 'e', seite: 'leute', ware: 'anzeige-2' },
   'techbaum-kantine': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'kantine' },
   schule: { hin: [12.4, 0.5, -4.3], figur: { x: 12.4, z: -2.2 }, ...LEUTE, gekauft: [...KRAN, 'lehre-2'] },
   'techbaum-leute': { hin: 'upgrades', figur: { x: 9.2, z: 0.5 }, ...LEUTE, taste: 'e', seite: 'leute', ware: 'lehre-2' },

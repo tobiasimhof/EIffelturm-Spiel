@@ -53,7 +53,7 @@ const { starte } = require('./hilfe.cjs');
     await t.blicke([M.x + 3, 0, M.z + 4.4]); await seite.waitForTimeout(200); await taste('e');
     await bis(() => !window.__spiel.stand.bau);
     await haendler('werkzeuge');
-    await seite.click('[data-ware="aufzug"]'); await steht('kaufen-preis', '1000');
+    await seite.click('[data-ware="aufzug"]'); await steht('kaufen-preis', '1.000');
     await seite.click('#kaufen');
     await bis(() => window.__spiel.stand.gekauft.includes('aufzug'));
     assert.equal(await s(() => window.__spiel.stand.geld), 2500);

@@ -9,6 +9,8 @@
 // Der Preis steht dann als Liste da, oder jedes weitere Stück kostet „teurer“ mehr.
 // text, tipp und hilft (Arbeitsschritte) stehen in der Erklärung vor dem Kauf, „neu“ erscheint nach dem Kauf.
 
+import { SELTEN } from './arbeiter.js';
+
 export const HAENDLER = {
   werkzeuge: { name: 'Werkzeuge und Maschinen', gruss: 'Gutes Werkzeug spart dir Kraft.' },
   arbeiter: { name: 'Arbeiter', gruss: 'Gute Leute machen jede Maschine schneller.' },
@@ -20,13 +22,13 @@ export const SEITEN = {
   hand: { name: 'Handarbeit', spalten: { ofen: 'Ofen', walze: 'Walze' } },
   fabrik: { name: 'Fabrik', spalten: { hitze: 'Ofen', giessen: 'Gießen', maschinen: 'Maschinen', transport: 'Transport' } },
   turm: { name: 'Baustelle', spalten: { sammeln: 'Sammelstation', kran: 'Kran', einsetzen: 'Einsetzen', aufzug: 'Aufzug' } },
-  leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung' } },
+  leute: { name: 'Arbeiter', spalten: { lehre: 'Ausbildung', anzeige: 'Zeitung' } },
 };
 
 // Der Weg vom Erz zum Turm. Die Erklärung zeigt, wo ein Kauf hilft.
 export const SCHRITTE = { losschlagen: 'Losschlagen', holen: 'Holen', schmelzen: 'Schmelzen', giessen: 'Gießen', abkuehlen: 'Abkühlen', walzen: 'Walzen', tragen: 'Tragen' };
 
-// So heißen die Werte in der Erklärung
+// So heißen die Werte in der Erklärung: Name, Einheit und, falls dort etwas anderes stehen soll als die Zahl selbst, was
 export const WERTE = {
   schlaege: ['Schläge für 1 kg', ''],
   hol: ['Erz oder Kohle je Gang', 'kg'],
@@ -42,6 +44,7 @@ export const WERTE = {
   rad: ['Träger je Minute im Aufzug', ''],
   lehre: ['Lehrplätze', ''],
   ruhe: ['Ruhe bis zum nächsten Streik, mindestens', 'min'],
+  anzeige: ['Mythische unter 100 Leuten', '', (n) => SELTEN.mythisch.chance[n]],
 };
 
 export const ANGEBOT = [
@@ -142,6 +145,10 @@ export const ANGEBOT = [
     text: 'Noch ein Amboss. Mehr passen nicht auf den Platz.', neu: 'Drei Arbeiter lernen gleichzeitig' },
   { id: 'kantine', bei: 'upgrades', spalte: 'lehre', name: 'Kantine', preis: 320, arbeiter: true, wirkt: { ruhe: 10 }, hilft: [],
     text: 'Warmes Essen für alle, direkt auf der Baustelle. Beim echten Turm hat das 1888 auch geholfen. Bis zum nächsten Streik dauert es 10 bis 15 Minuten statt 5 bis 10.', neu: 'Streiks kommen nur noch alle 10 bis 15 Minuten' },
+  { id: 'anzeige-1', bei: 'upgrades', spalte: 'anzeige', name: 'Zeitungsanzeige', preis: 1500, arbeiter: true, wirkt: { anzeige: 1 }, hilft: [],
+    text: 'Ganz Paris liest, dass du gute Leute suchst. Unter allen, die sich melden, sind mehr als doppelt so viele Mythische, und auch Super und Premium kommen öfter.', tipp: 'Bei den Arbeitern siehst du, wie oft sich wer meldet. Wer nicht warten will, holt sich dort sofort neue Leute.', neu: 'Seltene Leute melden sich öfter' },
+  { id: 'anzeige-2', bei: 'upgrades', spalte: 'anzeige', name: 'Ganze Titelseite', preis: 4000, arbeiter: true, braucht: ['anzeige-1'], wirkt: { anzeige: 2 }, hilft: [],
+    text: 'Dein Turm auf der ersten Seite, darunter in großen Buchstaben: „Die Besten gesucht!“ Im Schnitt steht dann alle acht Minuten jemand Mythisches vor deinem Stand.', neu: 'Mythische melden sich fast fünfmal so oft wie am Anfang' },
 ];
 
 export const WARE = Object.fromEntries(ANGEBOT.map((w) => [w.id, w]));

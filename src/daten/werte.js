@@ -31,6 +31,7 @@ export const ANFANG = {
   winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
   rad: 30, // so viele Träger hebt das Wasserrad im Aufzug je Minute
   lehre: 1, // so viele Arbeiter lernen gleichzeitig
+  anzeige: 0, // die wievielte Zeitungsanzeige läuft: Dann melden sich mehr seltene Leute (SELTEN.chance in arbeiter.js)
   akkord: 0, // so viele Träger setzt man je Sekunde ein, solange man die Taste hält. 0: jeder braucht einen Klick
   ruhe: 5, // Minuten, die bis zum nächsten Streik mindestens vergehen (streik.js)
 };
