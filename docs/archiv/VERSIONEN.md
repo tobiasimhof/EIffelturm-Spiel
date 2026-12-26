@@ -4,19 +4,12 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.34.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 265.
+**Stand: v0.8.0 bis v0.35.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 271.
 
-### Als Nächstes: Aufzug in der Mitte (v0.35.0 und v0.36.0, OK liegt vor)
+### Als Nächstes: Wasserrad im Aufzug (v0.36.0, OK liegt vor)
 
 [Zeichnung mit den echten Maßen](entwuerfe/v0.34.0-plan-aufzug.jpg)
 
-**v0.35.0 – Boden, Hebebühne und deine Kabine**
-- Das Loch in der ersten Etage bekommt einen Boden, sobald sie ganz steht. In der Mitte bleibt Platz für den Aufzug.
-- Bauplan (500) und Aufzug (1.000) kaufen, sobald die erste Etage steht und der Platz am Boden frei ist.
-- Die Kabine fährt vom Boden zur ersten Etage und zur Hebebühne. Man geht hinein und wählt mit drei Knöpfen, wohin.
-- Die Hebebühne füllt den Raum zwischen den vier Pfeilern, mit Geländer rundherum. Sie steigt um je zwei Ebenen, sobald alle vier Pfeiler so weit sind.
-
-**v0.36.0 – Wasserrad für die Träger**
 - Förderbänder und Zwischenstationen auf der ersten Etage und auf der Bühne. Bänder zieht man selbst, zum Aufzug hin und von ihm weg.
 - Das Wasserrad bringt laufend Träger nach oben, 30 je Minute. Ausbau auf 60 (500 Geld) und 120 (1.000 Geld).
 - Die Bühne nimmt Bänder, Zwischenstationen und Arbeiter mit, die Länge der Bänder passt sich an.
@@ -24,8 +17,8 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 **Entschieden:** Nr. 225 bis 234, 247 bis 253, 255 bis 259, 262, 263 und 265.
 
 **Technik für den Aufzug**
-- Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Ein Schacht von 2,4 × 2,4 passt überall.
-- In die Bühne auf Ebene 10 und 14 gehören Öffnungen, dort kommt innen eine Treppe an.
+- Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, die Kabine füllt die vordere Hälfte. Die hintere ist für das Wasserrad frei, dort läuft bisher nur das Gegengewicht.
+- Platz bis zur Turmmitte (von der Mittelachse bis zum nächsten Steg): Ebene 8 4,96, Ebene 10 3,80, Ebene 12 2,92, Ebene 14 2,33, Ebene 16 2,07 Einheiten. Die Bühne wird mit jeder Stufe schmaler.
 - Förderbänder und Greifarme gibt es bisher nur am Boden. Aufteilen können die Regeln schon (`reihum` in `transport.js`).
 - Fährt die Bühne nur bis zur zweiten Etage, hat der Aufzug nichts mehr zu tun, sobald 11.000 Träger sitzen. Das nächste Turmstück sollte bald folgen.
 
@@ -35,7 +28,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe`): 457.000, 261.000 und 625.000 Dreiecke. Die letzte Zahl ist die höchste gemessene. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt`): 457.000, 261.000, 524.000 und 648.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, mitten auf der ersten Etage bei ganz hohem Turm. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.750). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
@@ -47,6 +40,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.35.0 – Aufzug mit Kabine und Hebebühne (26.12.2026)
+
+**Plan:** erster von zwei Schritten zum Aufzug, OK von Tobias (Nr. 265): Boden in der Mitte der ersten Etage, eigene Kabine, Hebebühne zwischen den vier Pfeilern. Das Wasserrad für die Träger folgt mit v0.36.0.
+
+**Was**
+- **Boden in der Mitte:** Steht die erste Etage ganz, schließt sich das Loch kostenlos. Nur der Schacht bleibt frei, mit einem Seil rundherum. Man geht quer über die Etage von jedem Pfeiler zu jedem anderen.
+- **Bauplan Aufzug** (500) im Techbaum auf der Seite „Baustelle“, **Aufzug** (1.000) beim Händler für Werkzeuge. Beides gibt es, sobald die erste Etage ganz steht. Mit dem Bauplan ist der Platz am Boden markiert, rot, wenn dort noch etwas steht. Weggeräumt wird nichts von selbst.
+- **Kabine** mit drei Haltestellen, bedienbar mit 1, 2 und 3, über die Knöpfe an der Wand (E, Mausklick, Stift) und über die Leiste unten im Bild. Sie kommt von selbst, wenn man vor der Tür steht.
+- **Hebebühne** auf Ebene 10, 12, 14 und 16. Sie steigt, sobald alle vier Pfeiler so weit sind, und nimmt mit, wer darauf steht.
+- **Pfeil und Hinweis** kennen den Weg durch die Mitte und sagen in der Kabine, welche Taste die richtige ist.
+- **Flüssiger:** Was der Boden der ersten Etage verdeckt, wird gröber gezeichnet.
+- **Alte Spielstände** laufen weiter. Steht die Etage schon, weist eine Meldung auf den Bauplan hin (Fassung 22).
+
+**Technik:** Kabine, Bühne, Türen und Seile sind für das Klettern Stege, die sich bewegen (`aufzugTeile` in `src/regeln/aufzug.js`, eingebunden in `holz()`). Der Boden der Mitte ist ein eigenes Stück (`MITTENBODEN`), die inneren Seile der Etage haben `bisAlle`. Seile, an denen die Bühne anliegt, haben `mitte`.
+
+**Geprüft:** 205 Regel-Tests (10 neue für Kabine, Bühne, Türen, Rand und Speichern), 25 Durchläufe im Browser, neu `tests/browser/aufzug.cjs`: Kauf mit belegtem und freiem Platz, hineingehen, Fahrt mit Taste, Maus und Stift, steigende Bühne, Laden in der Kabine und alter Spielstand. Bilder angesehen. Dreiecke: höchstens 648.000 statt bisher 625.000. Ohne das gröbere Zeichnen wären es 736.000 gewesen.
 
 ## v0.34.0 – Im Akkord (26.12.2026)
 

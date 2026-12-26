@@ -8,13 +8,13 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.34.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.34.0: Upgrade „Im Akkord“. Gedrückt halten setzt einen Träger nach dem anderen ein. |
-| **Nächster Schritt** | v0.35.0 (Boden, Hebebühne, Kabine) und v0.36.0 (Wasserrad für die Träger). [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK liegt vor. |
+| **Aktuelle Version** | v0.35.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.35.0: Aufzug in der Mitte. Boden im Loch der ersten Etage, Kabine mit drei Haltestellen und eine Hebebühne, die mit dem Turm steigt. |
+| **Nächster Schritt** | v0.36.0 (Wasserrad für die Träger, Bänder und Stationen auf Etage und Bühne). [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK liegt vor. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1, 2 und 3 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
@@ -22,10 +22,11 @@
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Erste Etage und weiter hinauf (v0.32.0, v0.33.0):** Findet man sich mit vier Baustellen zugleich zurecht? Sind die Wege oben in Ordnung? Bleibt es am Tablet flüssig?
 4. **Weitere Öfen (v0.26.0) und Bandbrücken (v0.31.0):** Mit zwei Öfen klappt es gut. Lassen sich auch drei und vier gut anschließen? Lohnt sich jeder neue Ofen spürbar? Bleibt es am Tablet flüssig, wenn alles steht? Kommt die Brücke jetzt gleich beim ersten Versuch?
-5. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
-6. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
-7. **Name** des Spiels
-8. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+5. **Aufzug (v0.35.0):** Findet man ihn, und ist die Fahrt schnell genug? Ist der Weg über die Bühne angenehmer als außen herum?
+6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
+7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
+8. **Name** des Spiels
+9. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

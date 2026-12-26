@@ -12,8 +12,10 @@ import { haengeAn, hebeBandAuf } from './transport.js';
 import { verbinde } from './rinne.js';
 import { inhaltVon } from './werke.js';
 import { schiebeHeraus } from './bewegung.js';
+import { neuerAufzug } from './aufzug.js';
 import { grund } from './klettern.js';
-import { bauplatz, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
+import { bauplatz, etageFertig, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
+import { BUEHNEN, ETAGE_Y, HALTE, KABINE } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
@@ -106,6 +108,14 @@ function pruefeArbeiter(s) {
   if (!s.arbeiter.some(streikt)) s.streik.an = false;
 }
 
+// Kabine und Hebebühne machen dort weiter, wo sie waren
+function lesAufzug(a, s) {
+  const neu = neuerAufzug(), je = jePfeiler(s), hoechstens = BUEHNEN.findLast((b) => je.every((n) => n >= b.ab))?.y ?? 0;
+  if (hoechstens && a?.buehne > 0) neu.buehne = zahl(a.buehne, ETAGE_Y, hoechstens, 0);
+  if (HALTE.some((h) => h.id === a?.nach) && (a.nach !== 'buehne' || neu.buehne)) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, neu.buehne || ETAGE_Y, KABINE.boden) });
+  return neu;
+}
+
 // Gibt null zurück, wenn der Text kein brauchbarer Spielstand ist. Das gilt auch für alles vor v0.5.0:
 // Damals waren fast alle Zahlen anders.
 export function entpacke(text) {
@@ -125,6 +135,7 @@ export function entpacke(text) {
   gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
   s.gekauft = [...new Set(liste(roh.gekauft).filter((id) => Object.hasOwn(WARE, id) && !WARE[id].hoechstens))];
+  s.aufzug = lesAufzug(roh.aufzug, s);
   s.warBeimHaendler = roh.warBeimHaendler === true;
   s.automatik = roh.automatik === true;
   s.freiBauen = roh.freiBauen === true;
@@ -177,6 +188,7 @@ export function entpacke(text) {
   // Bis v0.31.0 war hier Schluss
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= 19 + i) && jePfeiler(s).every((n) => n === x.davor)); // seit Fassung 20 gibt es die Etage, seit 21 geht es darüber weiter
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
+  if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

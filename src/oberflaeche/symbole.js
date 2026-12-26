@@ -25,6 +25,8 @@ const lager = (lagen) => o('M3 41h42v4H3z', H2) + Array.from({ length: lagen }, 
 // Kran: Gittermast, Ausleger, Haken mit Trägern
 const mast = o('M6 42h22v4H6z', H2) + l('M13 42V9M21 42V9', H, 3) + l('M13 40l8-8-8-8 8-8-8-7', H2, 2) + l('M3 9h42', H, 4) + l('M17 2v6M17 3 43 9M17 3 4 9', E, 2) + o('M2 9h7v8H2z', '#bfb199');
 const hebt = mast + l('M38 10v14', '#5a4636', 2) + o('M35 22h6v5h-6z', '#c2492a') + o('M30 30h16v2H30zM30 34h16v2H30z', R) + o('M30 32h16v2H30z', '#6f4638');
+// Aufzug: Gitterschacht, Seil und Kabine
+const lift = l('M9 46V4M39 46V4', E2, 3.4) + l('M9 6h30M9 46h30', E2, 3) + l('M9 6l30 12M39 6 9 18M9 34l30 12M39 34 9 46', E, 1.4) + l('M24 5v10', '#5a4636', 2) + o('M13 15h22v5H13z', '#5f7f6a') + o('M14 20h20v18H14z', '#b5532f') + o('M17 22h6v9h-6zM25 22h6v9h-6z', '#f4ead5') + o('M14 33h20v2H14z', M);
 const kasten = (f, glut) => o('M8 12h32l-3 24H11z', f) + o('M7 9h34v5H7z', H2) + o('M12 7l5-4 5 4zM20 8l6-5 6 5z', '#b5603c') + o('M27 8l5-4 6 4z', '#2c2b33') + o(`M9.500 ${glut}h29l-.4 3h-28.200z`, E);
 
 // Lehrplatz: ein Amboss und so viele Hämmer
@@ -49,6 +51,7 @@ const SYMBOLE = {
   rinne: o('M3 6h17v18H3z', Z) + o('M6 24v-9a5.500 5.500 0 0 1 11 0v9z', E2) + o('M8 24c0-7 7-7 7 0z', G) + o('M9 22h34v13H9z', '#8d7b69') + o('M9 25h34v5H9z', G) + o('M9 26h34v2H9z', G2) + o('M31 34h13v11H31z', H2) + o('M33 36h9v7h-9z', G),
   'ofen-6': o('M12 44 17 12h14l5 32z', Z) + o('M15 8h18v5H15z', '#c9bda6') + o('M14.500 27h19l.5 3h-20z', E) + o('M18 44v-7a6 6 0 0 1 12 0v7z', E2) + o('M20 44c0-9 8-9 8 0z', G) + o('M18 8c0-4 3-4 4-8 3 3 6 4 6 8z', G) + zahl(8),
   sammel: lager(2), 'platz-1': lager(2) + zahl(25), 'platz-2': lager(3) + zahl(50), 'platz-3': lager(3) + o('M28 29h20v18H28z', '#fff6e0') + `<text x="38" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="${E2}">100</text>`,
+  aufzug: lift, 'plan-aufzug': plan(lift),
   kran: hebt, 'plan-kran': plan(hebt), 'kran-2': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(3), 'kran-3': mast + l('M34 32V18m0 0-5 6m5-6 5 6', G, 4) + zahl(4),
   winde: kessel('#5f7f6a') + o('M28 27h20v20H28z', '#fff6e0') + o('M30 31h16v2H30zM30 35h16v2H30zM30 40h16v2H30zM30 44h16v2H30z', R) + o('M30 33h16v2H30zM30 42h16v2H30z', '#6f4638'),
   'band-1': bandstueck + l('M5 8h7M3 14h9M5 20h7M17 14h15m0 0-5-5m5 5-5 5', G, 3),

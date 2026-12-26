@@ -215,7 +215,7 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   for (const id of ['noch-ein-ofen', 'noch-ein-walzwerk']) assert.equal(lageVon(s, WARE[id]), 'kaufbar', `${id}: eins davon nach dem ersten Pfeiler`);
   alles();
   for (const w of ANGEBOT) {
-    assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)) || w.id === 'sammel', w.id);
+    assert.ok(['gekauft', 'voll'].includes(lageVon(s, w)) || w.id === 'sammel' || w.etage, w.id); // der Aufzug kommt erst mit der Etage (aufzug.test.js)
     assert.ok(HAENDLER[w.bei] && (w.bei !== 'upgrades' || Object.values(SEITEN).filter((x) => x.spalten[w.spalte]).length === 1), w.id);
     for (const k of Object.keys(w.wirkt ?? {})) assert.ok(k in ANFANG && WERTE[k], k);
     assert.ok(w.text.length > 30 && (w.hilft.length || w.arbeiter) && w.hilft.every((h) => SCHRITTE[h]), `${w.id} braucht eine Erklärung`);

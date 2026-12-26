@@ -141,7 +141,7 @@ test('Pfeil und Hinweis führen die Treppen hinauf und über die Etage hinüber'
 
 test('Spielstände: v0.32.0 mit fertiger Etage baut gleich weiter, und oben Aufgehängtes bleibt', () => {
   const s = spiel([0, 0, 0, 0]), alt = (fassung, x = s) => entpacke(JSON.stringify({ ...JSON.parse(packe(x)), fassung }));
-  assert.deepEqual([alt(20).ereignisse, alt(21).ereignisse, jePfeiler(alt(20)), imBau(alt(20))], [[{ typ: 'neu-oben', nr: 2 }], [], [AB, AB, AB, AB], [0, 1, 2, 3]]);
+  assert.deepEqual([alt(20).ereignisse, alt(21).ereignisse, jePfeiler(alt(20)), imBau(alt(20))], [[{ typ: 'neu-oben', nr: 2 }, { typ: 'aufzug-neu' }], [{ typ: 'aufzug-neu' }], [AB, AB, AB, AB], [0, 1, 2, 3]]);
   const t = spiel([700, 100, 300, 999]), hoch = haenge(t, 0, 12, 'sammel', -21.5, { traeger: 9 }), e = GERUEST[ebeneNr(3, 16)];
   Object.assign(t.figur, { x: e.bahn.x1 + 1, z: e.bahn.z1, y: e.y });
   setzeEin(t, offeneTeile(t, 1).at(-1));

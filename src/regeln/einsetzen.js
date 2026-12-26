@@ -1,9 +1,11 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
 import { ABSCHNITTE, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
-import { pfeilerBei } from '../daten/baustelle.js';
+import { HALTE, TUER } from '../daten/aufzug.js';
+import { TURM_MITTE, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
 import { ARME, EBENEN, ETAGENSTEG, ETAGE_AB, GERUEST, STEGE_JE, darueber, ebeneNr, ersteEbene } from '../daten/geruest.js';
 import { REICHT } from '../daten/werte.js';
+import { buehneRuht, hatAufzug, inKabine, istOffen, kabineSteht } from './aufzug.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
 import { jePfeiler, naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
 
@@ -187,14 +189,65 @@ export function obenHerum(s, f, hier, p) {
   return gut;
 }
 
+// ---------- Durch die Mitte: mit dem Aufzug, über die Etage und die Hebebühne ----------
+
+const FAHRT = 5; // so viel Laufweg darf man sich mit einer Fahrt sparen, damit sie sich lohnt
+// Die Ecke des Stegs zur Mitte hin. Dort geht man hinüber
+const zurMitte = (p, stufe) => { const nr = ebeneNr(p, stufe), { bahn: b } = GERUEST[nr]; return { ebene: nr, x: istRechts(p) ? b.x1 : b.x2, z: istHinten(p) ? b.z2 : b.z1 }; };
+const weitVon = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+// Gibt eine Suche zurück: zu einem Platz p der kürzeste Weg durch die Mitte, { d, von, nach (Haltestellen), hin (bis dahin läuft man noch auf den Stegen), hinaus }.
+// Steht man an der Bühne und will auf derselben Höhe zu einem anderen Pfeiler, sind von und nach gleich. null: Es gibt keinen
+function durchDieMitte(s, f, hier) {
+  if (!hatAufzug(s)) return () => null;
+  const oben = buehneRuht(s), stufen = [0, EBENEN, ...(oben ? [oben] : [])], drin = inKabine(s), an = hier.nr || hier.treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = pfeilerBei(f.x, f.z);
+  // Steht man schon in der Mitte dieser Haltestelle?
+  const mittig = (stufe) => {
+    if (hier.treppe || GERUEST[hier.nr].stufe !== stufe) return false;
+    if (!stufe) return true;
+    const { aussen: a, y } = GERUEST[ebeneNr(dort, stufe)];
+    return Math.abs(f.y - y) < 0.3 && !(f.x > a.x1 && f.x < a.x2 && f.z > a.z1 && f.z < a.z2);
+  };
+  const hin = stufen.map((stufe) => {
+    if (drin) return { d: 0, stufe };
+    if (mittig(stufe)) return { d: weitVon(f, TUER), stufe, ab: f };
+    if (!stufe || an === null) return null;
+    const e = zurMitte(an, stufe), d = wegBis(f, hier, e);
+    return { d: d + weitVon(e, TUER), stufe, ab: e, bis: d, hin: e };
+  });
+  return (p) => {
+    const ziel = p.ebene ? GERUEST[p.ebene].pfeiler : null;
+    let gut = null;
+    stufen.forEach((stufe, j) => {
+      if (!stufe !== !p.ebene) return; // unten steigt man nur aus, wenn es unten weitergeht
+      const e = stufe ? zurMitte(ziel, stufe) : null, weg = e ? wegBis(e, { nr: e.ebene, treppe: false }, p) : 0;
+      hin.forEach((h, i) => {
+        if (!h || (i === j && (drin || !stufe || (ziel === an && !mittig(stufe))))) return;
+        const d = i === j ? (h.bis ?? 0) + weitVon(h.ab, e) + weg : h.d + FAHRT + (e ? weitVon(TUER, e) + weg : weitVon(TUER, p));
+        if (!gut || d < gut.d) gut = { d, von: i, nach: j, hin: h.hin ?? null, hinaus: e, pfeiler: ziel, stufe };
+      });
+    });
+    return gut;
+  };
+}
+export const ZUM = ['ersten', 'zweiten', 'dritten', 'vierten'];
+// Der Pfeil dafür, und was im Hinweis steht. zeige: der Pfeil auf den Stegen
+function zeigeMitte(s, hier, m, zeige) {
+  const quer = m.von === m.nach, y = m.von ? GERUEST[ebeneNr(0, m.von === 1 ? EBENEN : buehneRuht(s))].y : 0, rest = { hinauf: 0, drueben: true, etage: false };
+  if (inKabine(s)) return { ...rest, kabine: true, punkt: { x: TURM_MITTE.x, y: s.aufzug.y + 1.35, z: TURM_MITTE.z + 0.25 }, text: istOffen(s, HALTE[m.nach].id) ? 'Du bist da: Steig aus' : !kabineSteht(s) && s.aufzug.nach === HALTE[m.nach].id ? 'Gleich bist du da' : `Fahr ${HALTE[m.nach].nach}: Taste ${m.nach + 1}` };
+  const text = quer ? `Geh ${m.von === 1 ? 'über die Etage' : 'über die Hebebühne'} hinüber zum ${ZUM[m.pfeiler]} Pfeiler` : 'Geh zum Aufzug in der Mitte';
+  if (m.hin) return { ...zeige(m.hin, { x: m.hin.x, y: GERUEST[m.hin.ebene].y + 1.2, z: m.hin.z }), text };
+  const o = quer ? m.hinaus : TUER;
+  return { ...rest, punkt: { x: o.x, y: y + 1.3, z: o.z }, text };
+}
+
 // Die nächste freie Stelle an dem Pfeiler, bei dem man gerade ist. ebene, x, z: dort stellt man sich hin. punkt: Darüber steht der Pfeil, bei anderen Ebenen erst an der Treppe
 const zuletzt = new WeakMap(); // Spiel → Nummer des Teils: So springt der Pfeil nicht hin und her
 export function zielAmTurm(s) {
-  const f = s.figur, hier = ebeneVon(s);
+  const f = s.figur, hier = ebeneVon(s), durch = durchDieMitte(s, f, hier);
   let ziel = null;
   for (const teil of naechsteTeile(s, pfeilerHier(s)).values()) for (const p of standplaetze(teil)) {
     if (p.ebene && !stehtEbene(s, p.ebene)) continue;
-    const wert = wegBis(f, hier, p, s) - (zuletzt.get(s) === teil ? 1 : 0);
+    const wert = Math.min(wegBis(f, hier, p, s), durch(p)?.d ?? Infinity) - (zuletzt.get(s) === teil ? 1 : 0);
     if (!ziel || wert < ziel.wert) ziel = { ...p, teil, wert };
   }
   if (!ziel) return null;
@@ -204,8 +257,10 @@ export function zielAmTurm(s) {
 }
 // Ist das Ziel auf einer anderen Ebene, zeigt der Pfeil erst auf die Treppe dorthin. drueben: Es ist an einem anderen Pfeiler.
 // etage: Dorthin geht es oben über die Etage
-function zeigeWeg(s, hier, ziel, punkt) {
-  const { ebene } = ziel, f = s.figur, drueben = !!hier.nr && (ebene ? GERUEST[ebene].pfeiler : pfeilerBei(punkt.x, punkt.z)) !== GERUEST[hier.nr].pfeiler;
+function zeigeWeg(s, hier, ziel, punkt, durch = durchDieMitte(s, s.figur, hier)) {
+  const m = durch?.(ziel), { ebene } = ziel, f = s.figur;
+  if (m && (inKabine(s) || m.d < wegBis(f, hier, ziel, s) - 0.01)) return zeigeMitte(s, hier, m, (e, p) => zeigeWeg(s, hier, e, p, null));
+  const drueben = !!hier.nr && (ebene ? GERUEST[ebene].pfeiler : pfeilerBei(punkt.x, punkt.z)) !== GERUEST[hier.nr].pfeiler;
   const herum = drueben && ebene ? obenHerum(s, f, hier, ziel) : null, etage = !!herum && herum.d < wegBis(f, hier, ziel) + 1e-6;
   const hinauf = Math.sign((etage ? EBENEN : drueben ? 0 : GERUEST[ebene].stufe) - GERUEST[hier.nr].stufe);
   if (etage && !hinauf) { const { nach } = herum.etappen.find((e) => e.gerade); return { punkt: { x: nach.x, y: GERUEST[hier.nr].y + 1.2, z: nach.z }, hinauf, drueben, etage }; }
@@ -244,6 +299,6 @@ export function bisZurBaustelle(s, baute) {
 // Es zählt der ganze Weg: hin und von dort weiter zur Baustelle
 export function bestesLager(s, liste) {
   if (liste.length < 2) return liste[0] ?? null;
-  const hier = ebeneVon(s), wert = new Map(liste.map((b) => [b, wegBis(s.figur, hier, platzVor(b), s) + bisZurBaustelle(s, b)]));
+  const hier = ebeneVon(s), durch = durchDieMitte(s, s.figur, hier), wert = new Map(liste.map((b) => { const p = platzVor(b); return [b, Math.min(wegBis(s.figur, hier, p, s), durch(p)?.d ?? Infinity) + bisZurBaustelle(s, b)]; }));
   return liste.reduce((a, b) => (wert.get(b) < wert.get(a) ? b : a));
 }

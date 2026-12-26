@@ -1,6 +1,8 @@
 // Der Träger aus Eisen: ein I-Profil mit Nieten. Ein Modell für alle Stellen.
 
 import * as THREE from 'three';
+import { ETAGE } from '../daten/turm.js';
+import { etageFertig } from '../regeln/turmbau.js';
 import { kasten, verschmelze } from './formen.js';
 
 const EISEN = '#8a5a48', DUNKEL = '#6f4638', NIETE = '#a87460';
@@ -43,6 +45,8 @@ export function genauigkeit(weg, bisher = null) {
   const neu = weg > WEIT ? 2 : weg > FERN ? 1 : 0;
   return bisher !== null && (Math.abs(weg - FERN) <= 1 || Math.abs(weg - WEIT) <= 1) ? bisher : neu;
 }
+// Liegt der Boden der ersten Etage dazwischen, sieht man fast nichts davon: Dann zählt es, als wäre es so viel weiter weg
+export const hinterDemBoden = (s, y) => (etageFertig(s) && Math.abs(y - ETAGE.y) > 2 && (s.figur.y > ETAGE.y - 0.5) !== (y > ETAGE.y) ? FERN : 0);
 
 const DICKE = { kante: 1.15, ring: 0.6, strebe: 0.55, kreuz: 0.95, riegel: 0.95, steg: 0.55 };
 const vor = new THREE.Vector3(0, 0, 1), dir = new THREE.Vector3();

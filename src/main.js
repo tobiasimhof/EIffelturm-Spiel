@@ -11,11 +11,13 @@ import { alleHindernisse, alleVon, beginneBau, brichBauAb, dreheBau, hebeAnlageA
 import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
+import { faehrtMit, fahre, haltHoehe, inKabine } from './regeln/aufzug.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { inhaltVon, werke } from './regeln/werke.js';
 import { WARE } from './daten/angebot.js';
+import { HALTE } from './daten/aufzug.js';
 import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { haengeSeiten } from './daten/geruest.js';
@@ -55,7 +57,7 @@ const welt = await baueWelt(leinwand, {
 });
 const eingabe = baueEingabe(leinwand, {
   aufMenue: menueTaste, aufEsc: () => beendeBauen() || menueTaste(),
-  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), wechseln: el('wahl'), nimmBand: el('wahl-band'), nimmRinne: el('wahl-rinne'), fertig: el('fertig'), einlagern: el('einlagern'), verkaufen: el('verkaufen'), anderes: el('anderes'), springen: el('springen') },
+  knoepfe: { tun: el('tun'), drehen: el('drehen'), frei: el('frei'), umstellen: el('umstellen'), band: el('band'), wechseln: el('wahl'), nimmBand: el('wahl-band'), nimmRinne: el('wahl-rinne'), fertig: el('fertig'), einlagern: el('einlagern'), verkaufen: el('verkaufen'), anderes: el('anderes'), springen: el('springen'), halt1: el('halt1'), halt2: el('halt2'), halt3: el('halt3') },
 });
 const handel = baueHandel({
   zu: weiter, angesehen: () => klang.spiele('klick'),
@@ -188,6 +190,7 @@ function stueckBei(rinne, x, y, weit, hindernisse) {
 function umstellbar() {
   if (s.bandbau) return s.bandbau.von ? { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' } : null;
   if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
+  if (inKabine(s)) return null; // hier drückt man nur Knöpfe
   const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
   if (wartet && !wartet.weg) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
@@ -195,7 +198,7 @@ function umstellbar() {
   const b = genau || oben ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
-  if (genau && !genau.baute) return genau.art === 'loeschwagen' || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  if (genau && !genau.baute) return ['loeschwagen', 'aufzug'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
   // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
   if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
@@ -287,14 +290,15 @@ function spielzug(dt) {
   kamera.drehe(e.dx * k + mit + tasten('blickRechts', 'blickLinks') * dt * 2.2, e.dy * k + tasten('blickRunter', 'blickHoch') * dt * 1.3);
 
   if (e.klicks.has('umstellen')) stelleUm();
+  if (inKabine(s)) HALTE.forEach(({ id }, i) => { if (e.klicks.has(`halt${i + 1}`) && !fahre(s, id) && haltHoehe(s, id) === null) klang.spiele('nein'); });
   // Was man gerade in der Hand hat: weglegen, verkaufen oder gegen etwas anderes aus dem Lager tauschen
   if (e.klicks.has('einlagern') && (!s.bau && hatSchlauch(s) ? lasseSchlauch(s) : s.hand?.art === 'arbeiter' && !s.bau ? setzeAufBank(s) : lagereEin(s))) klang.spiele('hinstellen');
   if (e.klicks.has('verkaufen') && s.bau && !verkaufe(s)) klang.spiele('nein');
   const tauscht = !!s.bau && (e.klicks.has('band') || e.klicks.has('anderes'));
   if (tauscht && tauscheImLager(s)) klang.spiele('klick');
-  if (s.figur.y > 1) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
+  if (s.figur.y > 1 || inKabine(s)) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
   // B öffnet das Bauen und wechselt dann zwischen Förderband und Gießrinne. Ohne Gießrinne hört man mit B wieder auf
-  if (e.klicks.has('band') && !s.bandbau && !s.bau) { beginneBauen(); klang.spiele('klick'); }
+  if (e.klicks.has('band') && !s.bandbau && !s.bau && !inKabine(s)) { beginneBauen(); klang.spiele('klick'); }
   else if (s.bandbau) {
     if (e.klicks.has('fertig') || (e.klicks.has('band') && !darfRinne(s))) beendeBauen();
     else if (e.klicks.has('band') || e.klicks.has('wechseln')) { waehle(); klang.spiele('klick'); }
@@ -407,10 +411,12 @@ function meldeEreignisse() {
     }
     if (x.typ === 'schritt-fertig') {
       klang.spiele('glocke', { hoehe: 0.8 });
-      anzeige.melde(...(x.nr === 1 ? ['Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen.', ...WEITER_HINAUF]] : ['Die zweite Etage ist erreicht!', ['Alle vier Pfeiler sind jetzt gleich hoch, mehr als doppelt so hoch wie die erste Etage.', 'Bald geht es weiter.']]), 'gold');
+      anzeige.melde(...(x.nr === 1 ? ['Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen. Auch in der Mitte liegt jetzt Boden.', ...WEITER_HINAUF, AUFZUG_NEU]] : ['Die zweite Etage ist erreicht!', ['Alle vier Pfeiler sind jetzt gleich hoch, mehr als doppelt so hoch wie die erste Etage.', 'Bald geht es weiter.']]), 'gold');
       speichereStand(s);
     }
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
+    if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
+    meldeAufzug(x);
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
     if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
@@ -442,6 +448,19 @@ function meldeEreignisse() {
 const eingearbeitet = new Set();
 const ETAGE_BEGINNT = ['Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.', 'Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.'];
 const WEITER_HINAUF = ['Alle vier Pfeiler wachsen jetzt gleichzeitig weiter, bis zur zweiten Etage. Die Treppen gehen von der ersten Etage aus hinauf.', 'Kräne darfst du jetzt bis zu 16 haben. Häng sie auf Höhe der Etage außen an den Steg, dort heben sie weiter.'];
+const AUFZUG_NEU = 'Bei den Upgrades gibt es dafür einen neuen Bauplan.';
+// Kabine und Hebebühne
+function meldeAufzug(x) {
+  if (x.typ === 'kabine-los') { klang.spiele('klick'); klang.spiele('blech', { hoehe: 0.6, leiser: 0.5 }); }
+  if (x.typ === 'kabine-da') klang.spiele('glocke', { hoehe: 1.6, leiser: x.drin ? 0.45 : 0.3 });
+  if (x.typ === 'buehne-steigt') {
+    klang.spiele('blech', { hoehe: 0.5, leiser: 0.8 });
+    klang.spiele('glocke', { hoehe: 0.9, leiser: 0.7 });
+    anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie liegt in der Mitte zwischen den vier Pfeilern und steigt von selbst mit, sobald alle vier wieder zwei Ebenen höher sind.', 'Im Aufzug bringt dich Taste 3 hinauf.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
+    speichereStand(s);
+  }
+  if (x.typ === 'buehne-da') { klang.spiele('hinstellen', { hoehe: 0.7 }); speichereStand(s); }
+}
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
   if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
@@ -506,7 +525,7 @@ function bild(jetzt) {
   const naechster = naechsterSchritt(s), ort = bauOrt();
   if (zustand !== 'pause') {
     if (zustand === 'start') kamera.ueberblick(dt);
-    else kamera.folge(s.figur, dt, { ...laufschritt(zug), hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln });
+    else kamera.folge(s.figur, dt, { ...laufschritt(zug), hoehe: welt.hoehe(s), luft: !!s.figur.luft, liegt: s.liegt > 0.45 ? 1 : 0, wackeln: einst.wackeln, faehrt: faehrtMit(s) });
     welt.zeige(s, dt, { ...zug, ich: zustand !== 'start', gang: kamera.gang, wackeln: einst.wackeln, ort, zug: bandZug, kamera: kamera.kamera, ziel: stationenUeberall(s).find((st) => st.schluessel === naechster.ziel), am: naechster.am ?? null });
     if (zeichnen) welt.zeichne(kamera.kamera);
     anzeige.richtung(zustand === 'spiel' ? welt.zielImBild(kamera.kamera) : null);

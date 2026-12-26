@@ -7,7 +7,7 @@
 
 const TASTEN = {
   KeyW: 'vor', KeyS: 'zurueck', KeyA: 'links', KeyD: 'rechts', KeyE: 'tun', KeyQ: 'umstellen', KeyR: 'drehen', KeyF: 'frei', KeyB: 'band', KeyX: 'einlagern', KeyV: 'verkaufen', Space: 'springen',
-  Enter: 'fertig', NumpadEnter: 'fertig',
+  Enter: 'fertig', NumpadEnter: 'fertig', Digit1: 'halt1', Digit2: 'halt2', Digit3: 'halt3', Numpad1: 'halt1', Numpad2: 'halt2', Numpad3: 'halt3',
   ArrowUp: 'blickHoch', ArrowDown: 'blickRunter', ArrowLeft: 'blickLinks', ArrowRight: 'blickRechts',
 };
 const BUCHSTABEN = { w: 'vor', s: 'zurueck', a: 'links', d: 'rechts', e: 'tun', q: 'umstellen', r: 'drehen', f: 'frei', b: 'band', x: 'einlagern', v: 'verkaufen', ' ': 'springen' };

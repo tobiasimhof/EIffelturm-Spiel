@@ -10,7 +10,7 @@ import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { brocken, kasten, modell, rolle, zufallsquelle } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2 } from './stationen.js';
-import { genauigkeit } from './traeger.js';
+import { genauigkeit, hinterDemBoden } from './traeger.js';
 
 const BOHLEN = ['#b98d5e', '#a97e52', '#c39a6b', '#b08558'], SEILFARBE = '#d8c08e', GRIFF = '#e9dcc0', SCHWER = '#b5452c';
 const HOCH = 0.42; // so hoch hängt das obere Seil
@@ -23,11 +23,11 @@ function strecke(a, b, g, f, m) {
   e.setFromQuaternion(q.setFromUnitVectors(hoch, v.normalize()));
   return { g: g(l), f, m, p: a.map((w, i) => (w + b[i]) / 2), r: [e.x, e.y, e.z] };
 }
-const balken = (a, b, dick = 0.08, f = HOLZ2) => strecke(a, b, (l) => kasten(dick, l, dick), f, 'holz');
+export const balken = (a, b, dick = 0.08, f = HOLZ2) => strecke(a, b, (l) => kasten(dick, l, dick), f, 'holz');
 const seil = (a, b, dick = 0.014) => strecke(a, b, (l) => rolle(dick, l, 5), SEILFARBE, 'seil');
 
 // Bohlen längs, darunter alle paar Schritte ein Querholz
-function belag(f, z, teile, grob) {
+export function belag(f, z, teile, grob) {
   if (grob) { teile.push({ g: kasten(f.x2 - f.x1, DICK, f.z2 - f.z1), f: BOHLEN[0], m: 'holz', p: [(f.x1 + f.x2) / 2, f.y - DICK / 2, (f.z1 + f.z2) / 2] }); return; }
   const quer = f.x2 - f.x1 < f.z2 - f.z1, lang = quer ? f.z2 - f.z1 : f.x2 - f.x1, breit = quer ? f.x2 - f.x1 : f.z2 - f.z1;
   const n = Math.max(1, Math.round(breit / 0.26)), b = breit / n, stueck = Math.max(1, Math.round(lang / 2.6));
@@ -51,7 +51,7 @@ function treppe(t, teile) {
   }
 }
 
-function seile(e_, teile, grob) {
+export function seile(e_, teile, grob) {
   for (const s of e_.seile) {
     const [ax, az] = s.von, [bx, bz] = s.bis, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.5)), ya = s.y - s.schraeg / 2, yb = s.y + s.schraeg / 2;
     const bei = (w, h) => [ax + (bx - ax) * w, ya + (yb - ya) * w + h, az + (bz - az) * w];
@@ -130,7 +130,7 @@ function bodenAlsModell(e_, stufe, z) {
   if (e_.bohlen) for (const s of e_.seile) teile.push(balken([s.von[0], e_.y - 0.19, s.von[1]], [s.bis[0], e_.y - 0.19, s.bis[1]], 0.13, HOLZ));
   if (stufe < 2) {
     seile(e_, teile, stufe > 0);
-    if (e_.feld) for (const s of e_.seile) {
+    if (e_.feld) for (const s of e_.streben ?? []) {
       const quer = s.von[0] === s.bis[0], w = quer ? 0 : 1, innen = (quer ? traeger.x : traeger.z).reduce((a, b) => (Math.abs(b - s.von[w]) < Math.abs(a - s.von[w]) ? b : a));
       const m = [(s.von[0] + s.bis[0]) / 2, (s.von[1] + s.bis[1]) / 2], ort = (v, y) => (quer ? [v, y, m[1]] : [m[0], y, v]), rand = s.von[w] + Math.sign(innen - s.von[w]) * 0.12;
       teile.push(balken(ort(innen, e_.y - 1.05), ort(rand, e_.y - 0.16), 0.09), balken(ort(innen, e_.y - 0.16), ort(rand, e_.y - 0.16), 0.09, HOLZ));
@@ -145,7 +145,7 @@ export function baueGeruest() {
   const boeden = ETAGENBODEN.filter((e_) => !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => bodenAlsModell(e_, stufe, z)));
   const zeigeStufe = (x, s, neu) => {
     const [mx, my, mz] = x.mitte;
-    x.genau = genauigkeit(Math.hypot(s.figur.x - mx, s.figur.y - my, s.figur.z - mz) - x.halb, neu ? null : x.genau);
+    x.genau = genauigkeit(Math.hypot(s.figur.x - mx, s.figur.y - my, s.figur.z - mz) - x.halb + hinterDemBoden(s, my), neu ? null : x.genau);
     x.o.children.forEach((o, i) => { o.visible = i === x.genau; });
   };
   const inGruppe = (modelle) => { const o = new THREE.Group(); o.add(...modelle.map((m) => m.clone())); return o; };
