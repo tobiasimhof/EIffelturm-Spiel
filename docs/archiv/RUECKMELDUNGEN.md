@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zu v0.35.0 und v0.36.0, Aufzug und Hebebühne
+
+- **Funktioniert:** Tobias hat es im eigenen Spielstand ausprobiert. Die Hebebühne sieht gut aus. Sie ist anders umgesetzt als gedacht, ergibt so aber mehr Sinn.
+- **Unklar war,** wann die Hebebühne kommt und wie weit die Pfeiler dafür sein müssen. Bis dahin läuft man viel hinauf. Ein Pfeiler war schon beim dritten Abschnitt über der Etage, die anderen noch nicht.
+- **Wie es weitergeht:** alles sichern, der nächste Schritt wird in einem neuen Chat geplant.
+
+**Daraus wurde:** v0.36.1, Nr. 281 bis 283.
+
 ## 26.12.2026 – letzte Runde zum Aufzug, Wunsch zum Einsetzen
 
 - **Zeichnung und Kabine** passen so.
