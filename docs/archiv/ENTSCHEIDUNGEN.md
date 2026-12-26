@@ -313,3 +313,10 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 307 | 26.12.2026 | Monteure auf der Hebebühne laufen geradeaus, nur um Pfeiler, Schacht, Öffnungen und Leitern herum. | Vorher gingen sie immer erst auf den Steg und dann rundherum. |
 | 308 | 26.12.2026 | Mit der Zeitungsanzeige sind 7, mit der Titelseite 14 von 100 Leuten mythisch (vorher 3). Setzt Nr. 295 um. | So steht im Schnitt alle 15 und alle 8 Minuten jemand Mythisches da. |
 | 309 | 26.12.2026 | „Neue Leute sofort“ kostet immer 50, auch mehrmals hintereinander. Nur bei Mythischen fragt der Knopf nach. | Einfach zu verstehen. Mythische sind zu selten, um sie aus Versehen wegzuschicken. |
+| 310 | 26.12.2026 | Die Poliermaschine sitzt direkt am Walzwerk, eine je Walzwerk. Man stellt sie nicht hin und legt keine Bänder um. | Von Tobias bestätigt: So hängt sie ohne Umbau am Netz. |
+| 311 | 26.12.2026 | Geld für polierte Träger gibt es nur beim Einsetzen, 2 statt 1. An der Maschine selbst gibt es keins. | Von Tobias entschieden. Spart eine eigene Anzeige an der Maschine. |
+| 312 | 26.12.2026 | Jede Poliermaschine kostet 1.000, ab dem Automatisieren, ohne Bauplan. | Von Tobias entschieden. Er spielt mit zwei Walzwerken, und früh gekauft lohnt sie sich mehr. |
+| 313 | 26.12.2026 | Genommen werden immer zuerst polierte Träger. Am Turm sehen alle gleich aus. | So merkt man den Kauf sofort. Ein halb blanker, halb brauner Turm sähe unfertig aus. |
+| 314 | 26.12.2026 | Wunsch: höchstens 4 Monteure, jeder mit einem eigenen Pfeiler. Plan steht im Ausblick. | Von Tobias: Oben bauten je zwei an einem Pfeiler, und zwei Pfeiler blieben liegen. |
+| 315 | 26.12.2026 | Wunsch: Die Hebebühne steigt auf jede Ebene, sobald alle vier Pfeiler dort einen Steg haben. Ändert Nr. 257, Plan steht im Ausblick. | Von Tobias beim Spielen gemerkt. |
+| 316 | 26.12.2026 | Wunsch: Stärke bis 16, Tempo und Sprungkraft gehen auch weiter hinauf. Plan steht im Ausblick. | Von Tobias: Im späten Spiel braucht man mehr Stärke. |

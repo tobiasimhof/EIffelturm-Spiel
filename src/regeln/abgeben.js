@@ -7,6 +7,7 @@ import { ANGEBOT } from '../daten/angebot.js';
 import { verliertPlatz } from './arbeiter.js';
 import { koennen, preisVon, stueckzahl } from './ausbau.js';
 import { ausLager, leereGreifer, leereWerk, rette } from './bauen.js';
+import { legeZu, nimmVon } from './sorten.js';
 
 const inDerHand = (s) => (s.bau && !s.bau.baute.anlage ? s.bau.baute : null);
 
@@ -40,9 +41,8 @@ export function verkaufe(s) {
   leereWerk(s, baute);
   if (baute.art === 'form' && baute.zustand !== 'leer') rette(s, 'block');
   // Träger kommen in die anderen Sammelstationen. Was dort nicht hineinpasst, liegt wieder am Walzwerk
-  let rest = baute.traeger ?? 0;
-  for (const b of s.bauten) if (b.art === 'sammel' && rest) { const m = Math.min(rest, Math.max(0, koennen(s).platz - b.traeger)); b.traeger += m; rest -= m; }
-  s.walzwerk.traeger += rest;
+  for (const b of s.bauten) if (b.art === 'sammel' && baute.traeger) { const m = Math.min(baute.traeger, Math.max(0, koennen(s).platz - b.traeger)); legeZu(b, m, nimmVon(baute, m)); }
+  if (baute.traeger) legeZu(s.walzwerk, baute.traeger, nimmVon(baute, baute.traeger));
   s.geld += geld;
   s.bau = null;
   s.umbau++;

@@ -14,6 +14,7 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `kran.js`: Kräne: welche Stationen sie verbinden, wo der Haken ist, heben
 - `aufzug.js`: Kabine und Hebebühne: fahren, halten, steigen, und worauf man dort steht
 - `oben.js`: Bauen auf der ersten Etage und auf der Hebebühne, und was mit ihr mitfährt
+- `sorten.js`: normale und polierte Träger mitzählen, überall, wo sie liegen oder unterwegs sind
 - `rad.js`: das Wasserrad im Aufzug: Kette und Tröge
 - `rinne.js`: Gießrinne: wo sie anfängt, wie Äste zusammenhängen, welche Formen daneben stehen, wie das Eisen fließt
 - `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile und Tafeln am Boden

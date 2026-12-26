@@ -11,7 +11,7 @@ import { tragkraft } from '../regeln/training.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
 import { baueTruppe } from './arbeiter.js';
 import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
-import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandEisen } from './formen.js';
+import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, stoffHand, stoffHandBlank, stoffHandEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -300,7 +300,7 @@ export function baueHaende(traegerGeo) {
           setze(o, y.clone(), z.copy(ellbogen).add(x.set(0, faust * 0.3, 0)).clone(), QUER);
         }
       } else if (zeigt === 'traeger') {
-        if (menge) lang.forEach((o, i) => { o.visible = i < menge; });
+        if (menge) lang.forEach((o, i) => { o.visible = i < menge; o.material = i >= menge - (s.hand?.poliert ?? 0) ? stoffHandBlank : stoffHandEisen; });
         // Mehr als fünf sind ein dickes Bündel: etwas kleiner und tiefer, damit man daran vorbeisieht
         if (menge) { const viele = Math.max(0, menge - 5) / 3; buendel.scale.setScalar(1 - viele * 0.2); buendel.position.y = -0.17 - viele * 0.05; }
       }

@@ -49,6 +49,22 @@ export function walzmotor() {
   };
 }
 
+// Die Poliermaschine: zwei stehende Bürsten aus Filz links und rechts vom Stapel, eine Walze darüber, gehalten von einem Bogen.
+// Sie sitzt gleich hinter den Walzen, gemessen von der Mitte des Walzwerks
+export function polierbuersten() {
+  const g = new THREE.Group(), FILZ = '#f0e2c4', X = 0.4, SEITE = 0.27, HOCH = 1.4;
+  g.add(modell([
+    ...[-1, 1].flatMap((i) => [{ g: kasten(0.07, HOCH - 0.24, 0.05), f: ROT, p: [X, 0.24 + (HOCH - 0.24) / 2, i * (SEITE + 0.11)] }, { g: kasten(0.1, 0.05, 0.16), f: MESSING, p: [X, 0.56, i * (SEITE + 0.03)] }, { g: rolle(0.016, 0.8, 8), f: HELL, p: [X, 0.96, i * SEITE] }]),
+    { g: kasten(0.11, 0.08, 2 * SEITE + 0.29), f: ROT, p: [X, HOCH, 0] }, { g: rolle(0.055, 0.07, 14), f: MESSING, p: [X, HOCH + 0.07, 0] },
+    ...[-1, 1].map((i) => ({ g: rolle(0.05, 0.05, 12), f: MESSING, p: [X, HOCH + 0.06, i * SEITE] })),
+  ], stoffEisen));
+  // Vier Leisten je Bürste, damit man sieht, dass sie sich dreht
+  const buerste = (r, l) => modell([{ g: rolle(r, l, 14), f: FILZ, m: 'glatt' }, ...[0, 1, 2, 3].map((i) => ({ g: kasten(0.02, l * 0.96, 0.02), f: '#cdb68a', m: 'glatt', p: [Math.cos((i * Math.PI) / 2) * r, 0, Math.sin((i * Math.PI) / 2) * r] })), ...[-1, 1].map((i) => ({ g: rolle(r * 0.7, 0.03, 12), f: MESSING, p: [0, i * (l / 2 + 0.01), 0] }))]);
+  const stehend = [-1, 1].map((i) => { const o = buerste(0.075, 0.56); o.position.set(X, 0.92, i * SEITE); g.add(o); return o; });
+  g.visible = false;
+  return { gruppe: g, dreh(w) { stehend.forEach((o, i) => { o.rotation.y = (i ? -1 : 1) * w * 2.2; }); } };
+}
+
 // Steht vorn neben dem Ofen und schiebt eine lange Stange durch das flüssige Eisen in der Rinne
 export function ruehrmaschine() {
   const g = new THREE.Group(), stange = new THREE.Group();

@@ -27,15 +27,16 @@ import { bodenHier, fahreMit, lagerAufBuehne, quellenOben, zieleOben } from './o
 import { laufeRad } from './rad.js';
 import { bodenVon } from './raster.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
+import { legeZu, nimmVon } from './sorten.js';
 import { fertig, setzeEin } from './turmbau.js';
 import { stelleStaende } from './umzug.js';
-import { inhaltVon, laeuftSelbst, neuerOfen, neuesWalzwerk, werke } from './werke.js';
+import { inhaltVon, laeuftSelbst, neuerOfen, neuesWalzwerk, poliere, werke } from './werke.js';
 
 export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 23; // seit 23 gehört das Wasserrad zum Aufzug
+export const FASSUNG = 24; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen
 
 export function neuesSpiel() {
   return {
@@ -65,6 +66,7 @@ export function neuesSpiel() {
     aufzug: neuerAufzug(), // wo Kabine und Hebebühne gerade sind (aufzug.js)
     ofen: neuerOfen(), // was im ersten Ofen und auf dem ersten Walzwerk liegt. Weitere sind Bauten, siehe werke.js
     walzwerk: neuesWalzwerk(),
+    polierer: 0, // so viele Poliermaschinen hat man. Sie sitzen an den Walzwerken (werke.js)
     anlagen: {}, // welche Anlagen nicht mehr an ihrem Anfangsplatz stehen (anlagen.js)
     bauten: [{ id: 1, ...ERSTE_FORM, zustand: 'leer', rest: 0 }], // Formen (leer, kuehlt, fertig) und Maschinen
     lager: [], // gekauft, aber noch nicht hingestellt
@@ -101,8 +103,9 @@ function starteSchmelze(s, menge, k, st) {
   Object.assign(o, { schmilzt: menge, rest: k.schmelzen, dauer: k.schmelzen });
 }
 
-function nimm(s, art, menge) { s.hand = { art, menge: (s.hand?.menge ?? 0) + menge }; }
-function gib(s, menge = 1) { s.hand = s.hand.menge > menge ? { ...s.hand, menge: s.hand.menge - menge } : null; }
+function nimm(s, art, menge, poliert = 0) { s.hand = { ...s.hand, art }; legeZu(s.hand, menge, poliert, 'menge'); }
+// Gibt zurück, wie viele davon poliert waren
+function gib(s, menge = 1) { const h = { ...s.hand }, p = nimmVon(h, menge, 'menge'); s.hand = h.menge > 0 ? h : null; return p; }
 const traegt = (s, art) => s.hand?.art === art;
 const platzFuer = (s, art, max) => !s.hand || (s.hand.art === art && s.hand.menge < max);
 // So viele Träger passen noch auf den Tisch an diesem Walzwerk
@@ -191,28 +194,29 @@ const AKTIONEN = [
       const w = inhaltVon(s, st), menge = walzbar(s, k, st);
       w.bloecke -= menge;
       w.traeger += menge;
+      poliere(s, st);
       if (w.traeger >= MENGEN.meilenstein && !s.automatik) { s.automatik = true; s.ereignisse.push({ typ: 'automatik' }); }
     },
   },
   {
     id: 'traeger-nehmen', art: 'walzwerk', text: (s, k, st) => nimmText(s, k, st),
     geht: (s, st) => inhaltVon(s, st).traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
-    tu: (s, st) => { const w = inhaltVon(s, st), m = nehmbar(s, st); w.traeger -= m; nimm(s, 'traeger', m); if (w.traeger) merkeZuSchwer(s); },
+    tu: (s, st) => { const w = inhaltVon(s, st), m = nehmbar(s, st); nimm(s, 'traeger', m, nimmVon(w, m)); if (w.traeger) merkeZuSchwer(s); },
   },
   ...['sammel', 'radoben'].map((art) => ({
     id: 'lager-nehmen', art, text: (s, k, st) => { const m = ausLager(s, inhaltVon(s, st)), alle = inhaltVon(s, st).traeger; return m < alle ? `${m} von ${alle} Trägern nehmen` : `${mehrere(m, 'Träger', 'Träger')} nehmen`; },
     geht: (s, st) => inhaltVon(s, st).traeger > 0 && platzFuer(s, 'traeger', tragkraft(s)),
-    tu: (s, st) => { const lager = inhaltVon(s, st), m = ausLager(s, lager); lager.traeger -= m; nimm(s, 'traeger', m); if (lager.traeger) merkeZuSchwer(s); },
+    tu: (s, st) => { const lager = inhaltVon(s, st), m = ausLager(s, lager); nimm(s, 'traeger', m, nimmVon(lager, m)); if (lager.traeger) merkeZuSchwer(s); },
   })),
   ...['sammel', 'radunten'].map((art) => ({
     id: 'ablegen', art, text: (s, k, st) => { const m = Math.min(s.hand.menge, platzIn(s, inhaltVon(s, st))); return `${m < s.hand.menge ? `${m} von ${s.hand.menge} Trägern` : mehrere(m, 'Träger', 'Träger')} ablegen`; },
     geht: (s, st) => traegt(s, 'traeger') && platzIn(s, inhaltVon(s, st)) > 0,
-    tu: (s, st) => { const lager = inhaltVon(s, st), m = Math.min(s.hand.menge, platzIn(s, lager)); lager.traeger = (lager.traeger ?? 0) + m; gib(s, m); },
+    tu: (s, st) => { const lager = inhaltVon(s, st), m = Math.min(s.hand.menge, platzIn(s, lager)); legeZu(lager, m, gib(s, m)); },
   })),
   {
     id: 'einsetzen', art: 'turm', reihe: (k) => k.akkord, text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
     geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
-    tu: (s, st) => { if (setzeEin(s, st.teil)) gib(s); },
+    tu: (s, st) => { if (setzeEin(s, st.teil, null, s.hand.poliert > 0)) gib(s); },
   },
   { id: 'fahren', art: 'knopf', text: (s, k, st) => `Fahr ${haltNr(st.halt).nach}`, geht: (s, st) => kannFahren(s, st.halt), tu: (s, st) => fahre(s, st.halt) },
   { id: 'schlauch-holen', art: 'loeschwagen', text: 'Schlauch holen', geht: (s) => !s.hand, tu: (s) => holeSchlauch(s) },
@@ -392,6 +396,7 @@ export function laufenLassen(s, dt) {
         s.ereignisse.push({ typ: 'gewalzt', werk: st });
       }
     } else w.lauf = 0;
+    poliere(s, st);
   }
 }
 

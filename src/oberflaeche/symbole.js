@@ -51,6 +51,7 @@ const SYMBOLE = {
   'transport-1': o('M10 17h11v7H10z', '#c2492a') + bandstueck,
   greifarm: kran,
   form, ruehrmaschine: kessel('#c07a4f'), walzmotor: kessel('#5f7f6a'),
+  poliermaschine: traeger(33).replaceAll(R, '#c3c8d6').replaceAll('#6f4638', '#9aa0b2') + o('M9 5h5v27H9zM34 5h5v27h-5z', '#b5532f') + o('M7 4h34v5H7z', '#b5532f') + `<rect x="17" y="11" width="14" height="20" rx="4" fill="#f0e2c4"/>` + l('M20 14v14M24 14v14M28 14v14', '#cdb68a', 1.6) + o('M21 7h6v5h-6z', M) + o('M42 24l1.2 3.200 3.300 1.200-3.300 1.200L42 33l-1.200-3.400-3.300-1.200 3.300-1.200z', '#ffe49a'),
   'noch-ein-ofen': ofen + plus, 'noch-ein-walzwerk': walzen + plus,
   'ofen-2': ofen + zahl(2), 'ofen-3': o('M33 4h7v20h-7z', '#a0573e') + o('M32 3h9v3h-9z', '#c9bda6') + ofen + zahl(3),
   'ofen-4': ofen + o('M1 27h11v3H1zM1 38h11v3H1z', H) + o('M2 30h9l-1.5 4 1.5 4H2l1.5-4z', '#83523a') + zahl(4), 'ofen-5': o('M33 2h7v22h-7zM8 2h7v22H8z', '#a0573e') + o('M32 1h9v3h-9zM7 1h9v3H7z', '#c9bda6') + ofen + zahl(5),

@@ -4,6 +4,7 @@
 // spaeter: gibt es erst, wenn man automatisieren darf (MENGEN.meilenstein in werte.js). arbeiter: erst, wenn es Arbeiter gibt.
 // ab: erst, wenn so viele Pfeiler stehen. etage: erst, wenn die erste Etage ganz steht. platz: braucht am Boden freien Platz in der Mitte (aufzug.js).
 // bringt: eine Baute, die man selbst hinstellt. Förderbänder kauft man nicht hier, die bezahlt man beim Ziehen (BAND.preis in werte.js).
+// zaehlt: Man stellt es nicht hin, es zählt nur mit (Name im Spielstand). jeWerk: höchstens so viele, wie man davon hat.
 // Mit „hoechstens“ kann man etwas mehrmals kaufen, „anfangs“ ist die Grenze vor dem Automatisieren.
 // „mitPfeiler“ sind die Grenzen, solange erst 0, 1, … Pfeiler stehen. Danach gilt „hoechstens“.
 // Der Preis steht dann als Liste da, oder jedes weitere Stück kostet „teurer“ mehr.
@@ -73,6 +74,8 @@ export const ANGEBOT = [
     text: 'Ein ganzer Ofen mit eigenem Vorrat. Die Rührmaschine ist schon eingebaut, er startet also von allein. Alles, was du am Ofen verbessert hast, kann er auch.', tipp: 'Er steht nur auf dem ersten Bauplatz. Erz und Kohle dürfen zusammen auf einem Band fahren: Führ es an allen Öfen vorbei und zweig an jedem einmal ab. Die Haufen kannst du mit Taste Q dichter zusammenstellen.', neu: 'Erz und Kohle dürfen auf dasselbe Band. Jeder Ofen nimmt sich, was er braucht' },
   { id: 'noch-ein-walzwerk', bei: 'werkzeuge', name: 'Weiteres Walzwerk', preis: [400, 700, 1000], ab: 1, mitPfeiler: [1, 2], hoechstens: 4, spaeter: true, bringt: 'walzwerk', hilft: ['walzen'],
     text: 'Noch ein Walzwerk mit eigenem Tisch. Der Walzmotor ist schon eingebaut. Alles, was du an der Walze verbessert hast, kann es auch.', tipp: 'Lohnt sich, sobald sich vor der ersten Walze die Blöcke stauen. Es darf überall stehen, auch auf der anderen Seite.' },
+  { id: 'poliermaschine', bei: 'werkzeuge', name: 'Poliermaschine', preis: 1000, hoechstens: 4, spaeter: true, zaehlt: 'polierer', jeWerk: 'walzwerk', hilft: ['walzen'],
+    text: 'Bürsten aus Filz am Ausgang des Walzwerks. Jeder Träger, der dort herauskommt, ist blank poliert und bringt beim Einsetzen 2 Geld statt 1. Es ist egal, ob du ihn einsetzt oder ein Monteur.', tipp: 'Sie sitzt gleich am Walzwerk und zieht mit ihm um. An Bändern und Greifarmen musst du nichts ändern.', neu: 'Polierte Träger bringen beim Einsetzen 2 Geld' },
   { id: 'greifarm', bei: 'werkzeuge', name: 'Greifarm', preis: 28, teurer: 4, mitPfeiler: [12, 20], hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'greifarm', hilft: ['losschlagen', 'holen', 'tragen'],
     text: 'Schlägt Erz oder Kohle selbst los und hebt sie auf ein Förderband, genauso Blöcke und Träger. Er reicht rundum und leert alle Formen in seinem Kreis der Reihe nach. Fangen mehrere Bänder bei ihm an, belädt er sie abwechselnd. Aus jedem Walzwerk nimmt nur einer.', tipp: 'Beim Hinstellen siehst du den Kreis am Boden. Stell ihn zwischen zwei Formen, dann bedient er gleich beide. Das Band ziehst du danach mit Taste B bis zum Ziel.' },
   { id: 'sammel', bei: 'werkzeuge', name: 'Sammelstation', preis: 25, teurer: 5, hoechstens: 30, spaeter: true, braucht: ['transport-1'], bringt: 'sammel', hilft: ['tragen'],

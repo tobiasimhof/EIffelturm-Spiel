@@ -62,6 +62,7 @@ const MUSTER = `
 #ifdef FEIN
 {
   float art = floor(vOrt.w), saat = fract(vOrt.w) * 40.;
+  bool blank = diffuseColor.b > diffuseColor.r * .8;
   vec3 o = vOrt.xyz, seite = abs(normalize(cross(dFdx(o), dFdy(o)) + 1e-9));
   vec3 pixel = fwidth(o); // so groß ist ein Bildpunkt hier
   float weit = length(vViewPosition), nah = smoothstep(15., 4., weit), farbig = smoothstep(30., 6., weit);
@@ -135,6 +136,7 @@ const MUSTER = `
     float m = rausch(t * 5.), g = rausch(t * 46.);
     diffuseColor.rgb *= mix(1., .82 + .24 * m + .14 * g, farbig);
     rauh += .2 * m - .1;
+    if (blank) rauh -= .32; // poliert glänzt er
   }
   // Kanten: abgerundet und etwas abgewetzt
   if (art > 0. && vHalb.x > 0.) {

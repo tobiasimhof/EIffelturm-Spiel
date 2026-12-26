@@ -232,7 +232,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       aufzug.zeige(s, dt, station);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
-        gelandet: (p, von) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von); },
+        gelandet: (p, von, geld) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von, geld); },
         geschafft: (orte) => {
           for (const p of orte) effekte.schnipselBei(p, 13);
           // Auch direkt vor einem

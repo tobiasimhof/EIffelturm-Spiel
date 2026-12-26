@@ -47,14 +47,14 @@ const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
 const welt = await baueWelt(leinwand, {
   fortschritt: (w) => { el('ladebalken').style.width = `${w * 100}%`; },
-  // Ein Träger sitzt: Dort steigt „+1“ auf. Je weiter weg, desto leiser. von: wo der Monteur steht, der ihn eingesetzt hat
-  gelandet(p, von) {
+  // Ein Träger sitzt: Dort steigt „+1“ auf, bei einem polierten „+2“. Je weiter weg, desto leiser. von: wo der Monteur steht, der ihn eingesetzt hat
+  gelandet(p, von, geld = 1) {
     const weit = Math.hypot(p.x - s.figur.x, p.y - s.figur.y - 0.8, p.z - s.figur.z);
     klang.spiele('hammer', { leiser: (von ? 0.5 : 1) / (1 + weit / (von ? 3 : 8)) });
     if (von) return; // ein Monteur war es
     kamera.ruck(0.012);
     p.project(kamera.kamera);
-    anzeige.turmPlus((p.x + 1) / 2, (1 - p.y) / 2);
+    anzeige.turmPlus((p.x + 1) / 2, (1 - p.y) / 2, geld);
   },
 });
 const eingabe = baueEingabe(leinwand, {
@@ -432,6 +432,7 @@ function meldeEreignisse() {
     }
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
     if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
+    if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde('Neu: die Poliermaschine', ['Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.', 'Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.'], 'gold'); }
     if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
     meldeAufzug(x);
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });

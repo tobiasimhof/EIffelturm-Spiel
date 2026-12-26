@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { ETAGE_Y, RAD } from '../daten/aufzug.js';
-import { kasten, modell, rolle, stoff, stoffEisen } from './formen.js';
+import { kasten, modell, rolle, stoff, stoffEisen, zeigeBlank } from './formen.js';
 import { balken } from './geruest.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 import { traegerEinfach } from './traeger.js';
@@ -76,7 +76,7 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
       lief = a.lauf;
       raeder.forEach((o) => { o.rotation.z = -weg / R; });
       oben.visible = haken.visible = traeger.visible = ketten.visible = !steht;
-      liegt.forEach((o, i) => { o.count = Math.min(STAPEL, a[i ? 'oben' : 'unten'].traeger); o.visible = o.count > 0; });
+      liegt.forEach((o, i) => { o.count = Math.min(STAPEL, a[i ? 'oben' : 'unten'].traeger); o.visible = o.count > 0; const { poliert = 0, traeger: n } = a[i ? 'oben' : 'unten']; zeigeBlank(o, (k) => k >= Math.min(STAPEL, n) - poliert); });
       if (steht) return;
       oben.position.y = a.buehne;
       const rund = 2 * hoch + 2 * Math.PI * R, setze = (netz, i, l, dy, dz, tiefe) => { const [x, y] = aufDerKette(l, hoch); netz.setMatrixAt(i, m.makeScale(1, 1, tiefe).setPosition(x, ETAGE_Y + y + dy, dz)); };
@@ -86,6 +86,7 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
       n = 0;
       for (const l of a.kette) if (n < 40) setze(traeger, n++, l, -0.2, HINTEN + 0.02, lang);
       traeger.count = n;
+      zeigeBlank(traeger, (i) => !!a.blank?.[i]);
       n = 0;
       for (const x of [-R, R]) for (const z of [VORN - 0.04, HINTEN + 0.04]) ketten.setMatrixAt(n++, m.makeScale(1, Math.max(0.001, hoch), 1).setPosition(x, ETAGE_Y + ACHSE, z));
       ketten.count = 4;

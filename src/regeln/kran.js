@@ -15,6 +15,7 @@ import { koennen } from './ausbau.js';
 import { alsStation, bauText, rette } from './bauen.js';
 import { ZUM } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
+import { legeZu, nimmVon } from './sorten.js';
 import { platzIn } from './transport.js';
 import { fertig } from './turmbau.js';
 
@@ -126,7 +127,8 @@ const wohin = (s, nach) => nach.filter((b) => platzIn(s, b) > 0).sort((a, b) => 
 // Was am Haken hängt, geht nicht verloren: zurück nach unten, sonst zum Walzwerk
 export function leereHaken(s, kran) {
   const { von } = verbindung(s, kran);
-  if (kran.hand) { if (von) von.traeger = (von.traeger ?? 0) + kran.menge; else for (let i = 0; i < kran.menge; i++) rette(s, kran.hand); }
+  if (kran.hand && von) legeZu(von, kran.menge, nimmVon(kran, kran.menge, 'menge'));
+  else if (kran.hand) for (let i = kran.menge; i > 0; i--) rette(s, kran.hand, null, nimmVon(kran, 1, 'menge') > 0);
   Object.assign(kran, { hand: null, menge: 0, hub: null, wartet: 0 });
 }
 
@@ -141,7 +143,7 @@ export function laufeKraene(s, dt) {
       if (b.hub.t < dauer(zeiten(s, b, von, ziel, b.hub.zurueck))) continue;
       if (b.hub.zurueck) { b.hub = null; continue; }
       const m = Math.min(b.menge, platzIn(s, ziel));
-      if (m) { ziel.traeger = (ziel.traeger ?? 0) + m; b.menge -= m; s.ereignisse.push({ typ: 'gehoben', menge: m, station: alsStation(ziel) }); }
+      if (m) { legeZu(ziel, m, nimmVon(b, m, 'menge')); s.ereignisse.push({ typ: 'gehoben', menge: m, station: alsStation(ziel) }); }
       if (b.menge) continue; // inzwischen voll: wartet, bis wieder Platz ist
       b.hand = null;
       b.hub = { nach: ziel.id, t: 0, zurueck: true };
@@ -152,9 +154,8 @@ export function laufeKraene(s, dt) {
     const voll = Math.min(koennen(s).last, platzIn(s, ziel));
     b.wartet = (b.wartet ?? 0) + dt;
     if (von.traeger < voll && b.wartet < KRAN.geduld) continue;
-    const menge = Math.min(voll, von.traeger);
-    von.traeger -= menge;
-    Object.assign(b, { hand: 'traeger', menge, wartet: 0, hub: { nach: ziel.id, t: 0, zurueck: false } });
+    const menge = Math.min(voll, von.traeger), poliert = nimmVon(von, menge);
+    Object.assign(b, { hand: 'traeger', menge, ...(poliert ? { poliert } : {}), wartet: 0, hub: { nach: ziel.id, t: 0, zurueck: false } });
     s.ereignisse.push({ typ: 'angehaengt', station: alsStation(von) });
   }
 }
