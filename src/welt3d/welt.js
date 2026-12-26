@@ -8,6 +8,7 @@ import { anlage } from '../regeln/anlagen.js';
 import { abstandZu } from '../regeln/bewegung.js';
 import { arbeiterNr, ortVon } from '../regeln/arbeiter.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
+import { baueLeuchten } from './leuchten.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
 import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -27,7 +28,7 @@ import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
-import { stelleFein } from './stoffe.js';
+import { stelleFein, stelleGlut } from './stoffe.js';
 import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
@@ -137,21 +138,26 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     const l = Math.hypot(e.x - st.x, e.z - st.z) || 1;
     return punkt.set(st.x + ((e.x - st.x) / l) * st.r * 0.72, 0.42, st.z + ((e.z - st.z) / l) * st.r * 0.72);
   }
-  let bilder = 0, schattenSeit = -1e9;
+  let bilder = 0, schattenSeit = -1e9, leuchtet = false;
+  const leuchten = baueLeuchten(zeichner);
+  // Erst die Welt, dann die Hände darüber
+  function male(kamera) {
+    zeichner.render(szene, kamera);
+    if (!mitHaenden) return;
+    zeichner.autoClear = false;
+    zeichner.clearDepth();
+    zeichner.render(haende.szene, haende.kamera);
+    zeichner.autoClear = true;
+  }
   return {
     szene, zeichner,
-    // Erst die Welt, dann die Hände darüber. Die Schatten neu zu berechnen kostet fast so viel wie das Bild selbst:
+    // Die Schatten neu zu berechnen kostet fast so viel wie das Bild selbst:
     // höchstens bei jedem zweiten Bild und höchstens vierzigmal in der Sekunde. Dazwischen bleiben sie stehen
     zeichne(kamera) {
       zeichner.info.reset();
       const jetzt = performance.now();
       if (++bilder >= 2 && jetzt - schattenSeit > 24) { bilder = 0; schattenSeit = jetzt; zeichner.shadowMap.needsUpdate = true; }
-      zeichner.render(szene, kamera);
-      if (!mitHaenden) return;
-      zeichner.autoClear = false;
-      zeichner.clearDepth();
-      zeichner.render(haende.szene, haende.kamera);
-      zeichner.autoClear = true;
+      if (leuchtet) leuchten.zeichne(() => male(kamera)); else male(kamera);
     },
     get feiert() { return turm.leuchtet; },
     // So hoch steht man hier: Am Boden läuft man auch über Bänder
@@ -161,6 +167,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     },
     schatten(an) { sonne.castShadow = an; },
     fein: stelleFein,
+    leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {
       turm.ereignis(e, kamera);

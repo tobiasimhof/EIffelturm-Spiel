@@ -346,13 +346,12 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Kleiner Grafikschritt:** Bloom und eine Tonwertkurve, vorher mit Vergleichsbildern.
-2. **Hebebühne ohne Umwege:** Seile, die zur Turmmitte zeigen, fallen weg, und die Monteure bekommen kürzere Wege.
-3. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
-4. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
-5. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
-6. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
-7. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+1. **Hebebühne ohne Umwege:** Seile, die zur Turmmitte zeigen, fallen weg, und die Monteure bekommen kürzere Wege.
+2. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
+3. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
+4. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
+5. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+6. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 
@@ -425,7 +424,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
-- **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung.
+- **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Poliermaschine und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
@@ -442,7 +441,7 @@ Wenn das Spiel inhaltlich steht, bekommt es einen eigenen Grafik-Block, ausgeric
 
 | Reihenfolge | Was | Heute | Ziel |
 |---|---|---|---|
-| 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | Eisen, Ofen und Formen leuchten schon, das Strahlen ist mit Lichtflecken nachgeahmt | Flüssiges Eisen, Ofen und Funken glühen richtig |
+| 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | seit v0.38.0 im Spiel | erledigt |
 | 2 | **Bewegtes Wasser** (animated normals) | Die Seine ist eine glatte blaue Fläche | Kleine Wellen, die fließen und glitzern |
 | 3 | **Weiche Schatten** | überall gleich scharf | je weiter weg vom Gegenstand, desto weicher |
 | 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | schlichte, eckige Körper | dichter und lebendiger, passend zum übrigen Stil |

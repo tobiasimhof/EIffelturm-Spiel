@@ -231,16 +231,21 @@ export function bodenStoff(bild, feines = null, feld = null) {
   return merke(mat);
 }
 
+// So viel heller als sonst ist Glühendes, damit es strahlt (leuchten.js). 0: Das Leuchten ist abgeschaltet
+const GLIMMEN = { value: 0 };
+export function stelleGlut(an) { GLIMMEN.value = an ? 1.6 : 0; }
+
 // Glühendes Eisen: Die Leuchtfarbe lässt sich ändern (heiss von 0 bis 1), dunkle Schuppen bilden sich beim Abkühlen
 const KALT = new THREE.Color('#5d4a45'), ROT = new THREE.Color('#d8401c'), HELL = new THREE.Color('#ffb347');
 export function glut() {
   const mat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.6 }), hitze = { value: 1 };
   mat.onBeforeCompile = (s) => {
-    s.uniforms.hitze = hitze;
+    s.uniforms.hitze = hitze; s.uniforms.glimmen = GLIMMEN;
     s.vertexShader = ersetze(s.vertexShader, [['#include <common>', '#include <common>\nvarying vec3 vLok;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvLok = position;']]);
     s.fragmentShader = ersetze(s.fragmentShader, [
-      ['#include <common>', `#include <common>\nvarying vec3 vLok; uniform float hitze;${RAUSCH}`],
+      ['#include <common>', `#include <common>\nvarying vec3 vLok; uniform float hitze, glimmen;${RAUSCH}`],
       ['#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+totalEmissiveRadiance *= 1. + glimmen * hitze * hitze;
 #ifdef FEIN
 {
   float schuppe = smoothstep(.42, .72, rausch(vLok * 17.) * .7 + rausch(vLok * 55.) * .3) * (1. - .75 * hitze);
@@ -265,9 +270,9 @@ export function glut() {
 // Züngelnde Flammen für den Feuerraum
 export function feuerStoff() {
   return new THREE.ShaderMaterial({
-    uniforms: { zeit: { value: 0 }, hitze: { value: 0.4 } },
+    uniforms: { zeit: { value: 0 }, hitze: { value: 0.4 }, glimmen: GLIMMEN },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `varying vec2 vUv; uniform float zeit, hitze;${RAUSCH}
+    fragmentShader: `varying vec2 vUv; uniform float zeit, hitze, glimmen;${RAUSCH}
 void main() {
   vec2 u = vUv;
   float n = rausch(vec3(u.x * 5., u.y * 3.2 - zeit * 1.9, zeit * .5)) * .65 + rausch(vec3(u.x * 12., u.y * 7. - zeit * 3.4, 3.)) * .35;
@@ -275,7 +280,7 @@ void main() {
   vec3 f = mix(vec3(.10, .015, .005), vec3(.95, .16, .02), smoothstep(.12, .5, flamme));
   f = mix(f, vec3(1., .52, .09), smoothstep(.45, .8, flamme));
   f = mix(f, vec3(1., .86, .42), smoothstep(.8, 1., flamme));
-  gl_FragColor = vec4(f, 1.);
+  gl_FragColor = vec4(f * (1. + .55 * glimmen * smoothstep(.45, 1., flamme)), 1.);
   #include <colorspace_fragment>
 }`,
   });

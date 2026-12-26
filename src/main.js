@@ -88,7 +88,7 @@ const menue = baueMenue(einst, {
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
 });
 
-function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
+function wendeAn() { klang.lautstaerke(einst.laut); welt.schatten(einst.schatten); welt.leuchten(einst.leuchten); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
 function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(); }
