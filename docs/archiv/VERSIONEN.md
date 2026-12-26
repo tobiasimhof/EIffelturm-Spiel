@@ -4,12 +4,28 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.36.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 280.
+**Stand: v0.8.0 bis v0.36.1 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 283.
 
-### Als Nächstes: das nächste Turmstück (noch nicht geplant)
+### Als Nächstes: das nächste Turmstück (Vorschlag, OK steht aus)
 
-- Von der zweiten Etage bis zur Spitze bleiben rund 7.000 Träger, die Pfeiler laufen dort zusammen. Die Hebebühne endet auf Ebene 16. Sobald 11.000 Träger sitzen, haben Aufzug und Wasserrad nichts mehr zu tun.
-- Erst soll Tobias den Aufzug spielen. Passt das Konzept, folgt eine Fragerunde zum nächsten Stück.
+**Ausgangslage**
+- 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
+- Die Pfeiler enden auf Höhe der zweiten Etage (37 Einheiten), mit gut 6 Einheiten Abstand zueinander. Den Boden der zweiten Etage gibt es noch nicht (Nr. 245).
+- Ab da laufen die Pfeiler beim echten Turm zu einem einzigen Schaft zusammen. Die dritte Plattform liegt auf 276 Metern, das wären im Spiel rund 88 Einheiten. Die echten Maße vor dem Bauen noch einmal nachschlagen.
+- Ziel für das Spiel: Der letzte Teil soll kurz sein (Nr. 198). Gerechnet dauern 7.038 Träger mit einem guten Monteur je Pfeiler (zusammen rund 65 je Minute) knapp 110 Minuten, mit dem vollen Wasserrad (120 je Minute) knapp 60. Beides, ohne dass Tobias selbst mitbaut.
+
+**Fragen für die Fragerunde („Grill Me“), je mit Vorschlag**
+1. **Zweite Etage:** Kommt sie zuerst, als eigene kleine Version mit einem Boden, der alle vier Pfeiler verbindet? *Vorschlag: ja, so wie bei der ersten Etage, der Schacht für den Aufzug bleibt frei.*
+2. **Vier Baustellen oder eine:** Wächst der Turm darüber als ein gemeinsamer Schaft weiter? *Vorschlag: ja, ein Bauabschnitt für alle. Arbeiter und Stationen helfen dann überall mit.*
+3. **Hebebühne:** In der Mitte wird es für sie zu eng. Wie geht es weiter? *Vorschlag: Sie liegt ab der zweiten Etage als Ring außen um den Schaft und steigt wie bisher von selbst mit.*
+4. **Wasserrad:** Beginnt es weiter auf der ersten Etage, oder zieht der untere Trog auf die zweite um? *Vorschlag: Es bleibt unten, nur die Kette wird länger. Dann muss man keine Bänder neu legen.*
+5. **Tempo:** Sollen es wirklich 7.038 einzelne Handgriffe sein? *Vorschlag: ja bei der Zahl, sie entspricht dem echten Turm. Dafür setzt man oben größere, fertig vernietete Stücke aus mehreren Trägern auf einmal ein.*
+6. **Neues zum Kaufen:** Gibt es in diesem Teil noch etwas? *Vorschlag: nur wenig, höchstens eine Sache je Etage. Die Fabrik ist dann ausgereizt.*
+7. **Das Ende:** Was passiert, wenn der letzte Träger sitzt? *Vorschlag: Fahne auf die Spitze, ein Fest auf dem Bauplatz und die Fahrt mit der Kabine bis ganz nach oben (Nr. 253), bei Tag.*
+
+**Kleine Verbesserung vorab:** Das Spiel sagt bisher nicht, wann die Hebebühne kommt. Danach hat Tobias gefragt. *Vorschlag (Nr. 282): Solange sie fehlt oder auf einen Pfeiler wartet, steht oben links eine Zeile wie „Hebebühne: 1 von 4 Pfeilern hoch genug“.* Das passt als v0.36.2 oder in den nächsten Schritt.
+
+**Mögliche Reihenfolge:** v0.37.0 zweite Etage mit Boden, v0.38.0 gemeinsamer Schaft und Hebebühne als Ring, v0.39.0 Spitze und Schluss.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -32,6 +48,12 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** Poliermaschine und Glück, die Baustelle beleben.
+
+## v0.36.1 – Aufzug bestätigt, Vorbereitung für das nächste Turmstück (26.12.2026, nur Doku)
+
+**Anlass:** Tobias hat Aufzug und Hebebühne gespielt. Beides funktioniert und gefällt. Weiter geht es in einem neuen Chat.
+
+**Festgehalten:** Nr. 281 bis 283, die genauen Trägerzahlen für die Hebebühne in `SPIEL.md` und oben im Ausblick sieben Fragen mit Vorschlägen für das nächste Turmstück. Am Spiel selbst hat sich nichts geändert.
 
 ## v0.36.0 – Wasserrad für die Träger (26.12.2026)
 

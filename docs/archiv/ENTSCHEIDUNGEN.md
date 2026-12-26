@@ -284,3 +284,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 278 | 26.12.2026 | Eine Station auf der Bühne gehört zum nächstgelegenen Pfeiler. Beim Hinstellen steht dabei, zu welchem. | So lassen sich die Arbeiter weiter auf die Pfeiler verteilen. |
 | 279 | 26.12.2026 | Ohne Hebebühne steht das Wasserrad still, der untere Trog füllt sich aber schon. | Man kann die Bänder auf der Etage vorbereiten, während die Pfeiler bis Ebene 10 wachsen. |
 | 280 | 26.12.2026 | Kräne kümmern sich nicht um Stationen auf der Hebebühne. | Die Bühne bewegt sich. Hinauf geht es dort nur mit dem Wasserrad oder von Hand. |
+| 281 | 26.12.2026 | Aufzug, Hebebühne und Bauen auf der Bühne bleiben so, wie sie mit v0.35.0 und v0.36.0 umgesetzt sind. Bestätigt Nr. 272. | Von Tobias gespielt: anders als gedacht, aber sinnvoller. |
+| 282 | 26.12.2026 | Vorschlag, OK steht aus: Oben links steht, wie viele Pfeiler für die Hebebühne schon hoch genug sind. | Tobias musste nachfragen, wann sie kommt. Das Spiel sagt es bisher nicht. |
+| 283 | 26.12.2026 | Als Nächstes wird das Turmstück über der zweiten Etage geplant, mit einer Fragerunde in einem neuen Chat. Der Vorschlag steht im Ausblick in `VERSIONEN.md`, das OK steht aus. | Sind alle 11.000 Träger gesetzt, gibt es sonst nichts mehr zu bauen. |
