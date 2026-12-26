@@ -199,7 +199,9 @@ export function baueAnzeige() {
       if (hinweis) setze('info', hinweis);
       if (aktion) {
         setze('tun-text', aktion.text);
-        zeige('tun-halten', !!(aktion.dauer || aktion.strahl));
+        const reihe = !!aktion.reihe?.(k);
+        zeige('tun-halten', !!(aktion.dauer || aktion.strahl) || reihe);
+        zeige('tun-balken-feld', !reihe);
         const w = Math.round((aktion.strahl ? wieNass(s, station) : s.arbeit?.fortschritt ?? 0) * 100);
         if (alt.w !== w) { alt.w = w; el('tun-balken').style.width = `${w}%`; }
         if (alt.haelt !== haelt) { alt.haelt = haelt; el('tun').classList.toggle('haelt', haelt); }

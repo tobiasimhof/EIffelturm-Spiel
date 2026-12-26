@@ -8,13 +8,13 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.33.2 vom 26.12.2026 |
-| **Letzter Schritt** | v0.33.2 (nur Doku): Plan und Zeichnung für den Aufzug. Davor v0.33.0: Von der ersten Etage wachsen alle vier Pfeiler gleichzeitig weiter bis zur zweiten, mit Treppen, Stegen und bis zu 16 Kränen. |
-| **Nächster Schritt** | v0.34.0 und v0.35.0: Aufzug in der Mitte. [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK steht noch aus. |
+| **Aktuelle Version** | v0.34.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.34.0: Upgrade „Im Akkord“. Gedrückt halten setzt einen Träger nach dem anderen ein. |
+| **Nächster Schritt** | v0.35.0 (Boden, Hebebühne, Kabine) und v0.36.0 (Wasserrad für die Träger). [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK liegt vor. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten nur beim Walzen. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 

@@ -2,6 +2,7 @@
 
 export const ZEITEN = {
   schlag: 0.25, // Sekunden zwischen zwei Schlägen. Schneller klicken bringt nichts.
+  anlauf: 0.35, // Sekunden nach einem Klick, bis es beim Halten von selbst weitergeht („Im Akkord“)
 };
 
 export const MENGEN = {
@@ -29,6 +30,7 @@ export const ANFANG = {
   last: 10, // so viele Träger hebt er auf einmal
   winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
   lehre: 1, // so viele Arbeiter lernen gleichzeitig
+  akkord: 0, // so viele Träger setzt man je Sekunde ein, solange man die Taste hält. 0: jeder braucht einen Klick
   ruhe: 5, // Minuten, die bis zum nächsten Streik mindestens vergehen (streik.js)
 };
 
