@@ -17,7 +17,7 @@ const { starte } = require('./hilfe.cjs');
   const hoehe = (y) => bis((h) => { const { figur, aufzug } = window.__spiel.stand; return Math.abs(figur.y - h) < 0.01 && Math.abs(aufzug.y - h) < 0.01; }, y);
   const tippe = async (x, y) => { await seite.touchscreen.tap(x, y); };
   try {
-    const { ETAGE_Y, BUEHNEN } = await import('../../src/daten/aufzug.js'), { TURM_MITTE: M } = await import('../../src/daten/baustelle.js');
+    const { ETAGE_Y, BUEHNEN } = await import('../../src/daten/aufzug.js'), { TURM_MITTE: M } = await import('../../src/daten/baustelle.js'), { GERUEST, ebeneNr } = await import('../../src/daten/geruest.js');
     await t.oeffne();
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
@@ -83,6 +83,15 @@ const { starte } = require('./hilfe.cjs');
     await laufe([M.x - 9, BUEHNEN[0].y + 0.8, M.z + 5.4], (x) => window.__spiel.stand.figur.x < x, M.x - 4.6);
     assert.equal(await s(() => window.__spiel.stand.figur.y), BUEHNEN[0].y);
     await t.foto('aufzug-oben');
+
+    // Steht der nächste Steg, führt an der Ecke zur Mitte eine Leiter hinauf. Kein Seil hält einen auf, und zurück springt man einfach
+    const elf = GERUEST[ebeneNr(0, 11)], { leiter } = elf;
+    await setze(elf.ab);
+    await geheZu(...leiter.fuss, leiter.y1);
+    await laufe([leiter.kopf[0], leiter.y1 + 1.4, leiter.kopf[1]], (y) => window.__spiel.stand.figur.y > y, leiter.y1 + 1);
+    await t.foto('aufzug-leiter');
+    await laufe([leiter.kopf[0] - 2, elf.y + 0.8, leiter.kopf[1]], ([x, y]) => { const f = window.__spiel.stand.figur; return f.x < x && f.y === y; }, [leiter.kopf[0] + 0.1, elf.y]);
+    await laufe([M.x, elf.y, leiter.kopf[1] + 2.4], (y) => { const f = window.__spiel.stand.figur; return f.y === y && !f.luft; }, leiter.y1);
 
     // Zurück mit der Maus auf dem Knopf an der Wand: Die Kabine kommt von selbst zur Bühne
     await geheZu(M.x, M.z + 1.8, BUEHNEN[0].y);

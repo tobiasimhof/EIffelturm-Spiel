@@ -158,7 +158,7 @@ test('Alles fährt mit: Stationen, Bänder und Arbeiter behalten ihren Platz, we
   }
 });
 
-test('Monteure auf der Bühne: neben ihrer Station, über den Steg zur Baustelle und zurück', () => {
+test('Monteure auf der Bühne: neben ihrer Station, geradeaus zur Baustelle und zurück', () => {
   const s = oben();
   for (const [x, z, d] of [[1.2, 7.6, 0], [-1.2, -7.6, 0], [7.6, 0.8, 1], [-4.8, 0.8, 0]]) {
     const b = stelleAuf(s, x, z, d, 10), p = platzVor(b), e = GERUEST[b.ebene], st = alsStation(b);
@@ -166,7 +166,7 @@ test('Monteure auf der Bühne: neben ihrer Station, über den Steg zur Baustelle
       const q = platzNeben({ ...b, ebene: ebeneNr(e.pfeiler, f.stufe) }), steg = GERUEST[q.ebene];
       assert.ok([...f.flaechen, ...steg.flaechen].some((r) => q.x > r.x1 && q.x < r.x2 && q.z > r.z1 && q.z < r.z2), `Platz ${x} ${z} Ebene ${f.stufe}`);
       assert.ok(Math.abs(q.x - st.x) > st.b / 2 || Math.abs(q.z - st.z) > st.t / 2);
-      const [ex, ez] = q.ueber.at(-1); assert.ok(steg.flaechen.some((r) => ex > r.x1 - 0.01 && ex < r.x2 + 0.01 && ez > r.z1 - 0.01 && ez < r.z2 + 0.01), `Steg ${x} ${z} Ebene ${f.stufe}`);
+      assert.ok(q.frei);
     }
     const weg = laufweg(s, p, { ebene: b.ebene, x: e.bahn.x1, z: e.bahn.z1 }), zurueck = laufweg(s, { ebene: b.ebene, x: e.bahn.x1, z: e.bahn.z1 }, p);
     assert.ok(weg.every((q) => Math.abs(q.y - e.y) < 0.2)); assert.ok(Math.hypot(zurueck.at(-1).x - p.x, zurueck.at(-1).z - p.z) < 1e-6);

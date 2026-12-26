@@ -51,6 +51,14 @@ function treppe(t, teile) {
   }
 }
 
+// Zwei Holme und Sprossen. Oben ragen die Holme über den Steg, damit man sie von Weitem sieht
+function leiter(t, teile, grob) {
+  const [dx, dz] = t.richtung, breit = (dx ? t.z2 - t.z1 : t.x2 - t.x1) - 0.1, hoch = t.y2 - t.y1, weiter = 0.5;
+  const ort = (y, quer) => { const w = (y / hoch) * t.lauf; return [t.start[0] + dx * w + (dx ? 0 : quer), t.y1 + y, t.start[1] + dz * w + (dz ? 0 : quer)]; };
+  for (const s of [-1, 1]) teile.push(balken(ort(0, (s * breit) / 2), ort(hoch + weiter, (s * breit) / 2), 0.075, HOLZ));
+  if (!grob) for (let y = 0.2; y < hoch + 0.1; y += 0.24) teile.push(balken(ort(y, -breit / 2), ort(y, breit / 2), 0.05, BOHLEN[2]));
+}
+
 export function seile(e_, teile, grob) {
   for (const s of e_.seile) {
     const [ax, az] = s.von, [bx, bz] = s.bis, l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(l / 1.5)), ya = s.y - s.schraeg / 2, yb = s.y + s.schraeg / 2;
@@ -110,12 +118,14 @@ function ebeneAlsModell(e_, stufe, z) {
   for (const f of e_.flaechen) belag(f, z, teile, stufe > 0);
   if (stufe < 2) {
     treppe(t, teile);
+    if (e_.leiter) leiter(e_.leiter, teile, false);
     seile(e_, teile, stufe > 0);
     stuetzen(e_, teile);
   } else {
     // Die Treppe als schräges Brett, das Geländer als ein Balken je Strecke
     const [dx, dz] = t.richtung, lang = dx ? t.x2 - t.x1 : t.z2 - t.z1, breit = dx ? t.z2 - t.z1 : t.x2 - t.x1, hoehe = t.y2 - t.y1, schraeg = Math.atan2(hoehe, lang);
     teile.push({ g: dx ? kasten(Math.hypot(lang, hoehe), 0.08, breit) : kasten(breit, 0.08, Math.hypot(lang, hoehe)), f: BOHLEN[1], m: 'holz', p: [(t.x1 + t.x2) / 2, (t.y1 + t.y2) / 2, (t.z1 + t.z2) / 2], r: dx ? [0, 0, dx * schraeg] : [-dz * schraeg, 0, 0] });
+    if (e_.leiter) leiter(e_.leiter, teile, true);
     for (const s of e_.seile) teile.push(balken([s.von[0], s.y - s.schraeg / 2 + HOCH, s.von[1]], [s.bis[0], s.y + s.schraeg / 2 + HOCH, s.bis[1]], 0.05, SEILFARBE));
   }
   if (!stufe) for (const f of e_.bretter) brett(f, e_.y, teile);

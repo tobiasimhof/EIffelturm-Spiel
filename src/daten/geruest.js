@@ -6,7 +6,8 @@
 //
 // Der achte Steg liegt auf Höhe der ersten Etage. Ihr Boden schließt rechts und hinten daran an und wächst Feld für Feld (ETAGENBODEN).
 // Darüber geht es genauso weiter bis zur zweiten Etage. Dort neigt sich der Pfeiler weniger, vorn und links stehen die Treppen deshalb
-// außen neben dem Steg, und man läuft dicht am Turm.
+// außen neben dem Steg, und man läuft dicht am Turm. Rechts und hinten geht es dort zur Turmmitte: Da hängen keine Seile,
+// und wo die nächste Treppe von der Hebebühne aus weit weg ist, führt an der Ecke zur Mitte zusätzlich eine Leiter hinauf.
 
 import { PFEILERZAHL, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
 import { ABSCHNITTE, ETAGE, JE_PFEILER, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
@@ -18,6 +19,9 @@ const BREIT = 1; // Breite der Stege
 const TREPPE = 0.62, TREPPE_AUSSEN = 0.9; // Breite der Treppen über einem Steg und außen daneben
 const STEIL = 0.745; // Höhe je Länge einer Treppe
 const PODEST = 0.95;
+const LEITERN = [11, 15]; // zu diesen Stegen gibt es zusätzlich eine. Zum 13. steht die Treppe schon auf der Seite zur Mitte
+// Eine Leiter braucht nur wenig Boden: tief davon, und nach „lauf“ ist man oben
+const LEITER = { breit: 0.6, tief: 0.5, lauf: 0.36, daneben: 0.6 }; // daneben: So breit ist der Weg vom Steg an ihr vorbei
 export const DICK = 0.07; // so dick sind die Bohlen
 
 // Die vier Seiten: n zeigt nach außen, d läuft im Kreis daran entlang
@@ -40,6 +44,18 @@ function rahmen(nr) {
   // Vorn und links ragen Treppen und Bretter der nächsten Ebene über den Steg. Dort ist er breiter, damit man daran vorbeikommt
   aussen.z2 += 0.45; aussen.x1 -= 0.45;
   return { nr, y, innen, aussen };
+}
+
+// Rechts an der Ecke zur Turmmitte. Man steigt quer zum Steg hinauf. Unten führt ein Podest daran vorbei bis vor die Leiter, falls die Hebebühne nicht da ist
+// neben: Über diese beiden Punkte kommt man vom Steg vor die Leiter
+function baueLeiter(e, unten) {
+  const n = aussenBei(e.aussen, 1), bis = laengs(unten.aussen, 1)[1], d = [bis - LEITER.breit, bis], mitte = bis - LEITER.breit / 2, vor = n + LEITER.tief + 0.4, vorbei = d[0] - LEITER.daneben / 2, { n: [nx, nz] } = SEITEN[1];
+  e.flaechen.push(flaeche(1, [aussenBei(unten.aussen, 1), vor + 0.3], [d[0] - LEITER.daneben, bis], unten.y, { podest: true }));
+  return {
+    leiter: true, lauf: LEITER.lauf, ...flaeche(1, [n, n + LEITER.tief], d, unten.y), y1: unten.y, y2: e.y, start: ort(1, n + LEITER.tief, mitte),
+    richtung: [-nx, -nz], fuss: ort(1, vor, mitte), kopf: ort(1, n - 0.4, mitte),
+    neben: [ort(1, aussenBei(unten.aussen, 1) - BREIT / 2, vorbei), ort(1, vor, vorbei)],
+  };
 }
 
 function baue() {
@@ -80,6 +96,7 @@ function baue() {
         if (n1 > rand) e.seile.push({ i, n: [rand, n1], d: [start, start], y: unten.y });
       }
     }
+    if (LEITERN.includes(nr)) e.leiter = baueLeiter(e, unten);
 
     // Abkürzung vorn links: Bretter, über die man hinaufspringt. Von Ebene zu Ebene abwechselnd nach rechts und links
     const vorn = aussenBei(b, 0), [links] = laengs(b, 0), hoch = y - unten.y, anzahl = Math.ceil(hoch / 0.62) - 1, hin = nr % 2 || (hoch2 && !i) ? 1 : -1; // das niedrigste nicht vor eine Treppe
@@ -120,11 +137,9 @@ function baue() {
       d = Math.max(d, b);
     }
   }
-  // mitte: Auf dieser Seite liegt die Hebebühne an, wenn sie auf dieser Ebene steht. Dann ist das Seil weg
-  for (const e of ebenen) e.seile = e.seile.map(({ i, n, d, y, schraeg = 0 }) => {
-    const f = flaeche(i, n, d, y), stufe = y === e.y ? e.nr : e.nr - 1, mitte = !schraeg && !vorneOderLinks(i) && BUEHNEN_STUFEN.includes(stufe) ? { mitte: stufe } : {};
-    return { ...f, von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg, ...mitte };
-  });
+  // Über der ersten Etage bleibt die Seite zur Turmmitte offen. Nur ganz außen, am Ende der Treppen hinten, hängt noch ein Seil
+  const bleibt = (e, { i, d }) => e.nr <= EBENEN || vorneOderLinks(i) || (i === 2 && d[0] === laengs(e.aussen, i)[1]);
+  for (const e of ebenen) e.seile = e.seile.filter((q) => bleibt(e, q)).map(({ i, n, d, y, schraeg = 0 }) => ({ ...flaeche(i, n, d, y), von: ort(i, n[0], d[0]), bis: ort(i, n[1], d[1]), schraeg }));
 
   // Die Linie, auf der man rundherum läuft: an den Treppen außen vorbei. Ab der Etage innen, unter dem nächsten Steg
   for (let nr = 1; nr <= STEGE_JE; nr++) {
@@ -143,11 +158,12 @@ function gespiegelt(e, p) {
   const strecken = (liste) => liste.map((f) => ({ ...rechteck(f), von: punkt(f.von), bis: punkt(f.bis) }));
   const boden = { ...e, flaechen: alle(e.flaechen), bretter: alle(e.bretter), seile: strecken(e.seile), ...(e.streben ? { streben: strecken(e.streben) } : {}) };
   if (!t) return boden; // ein Stück vom Boden der Etage
+  const stiege = (q) => ({ ...rechteck(q), start: punkt(q.start), richtung: [istRechts(p) ? -q.richtung[0] : q.richtung[0], istHinten(p) ? -q.richtung[1] : q.richtung[1]], fuss: punkt(q.fuss), kopf: punkt(q.kopf), ...(q.neben ? { neben: q.neben.map(punkt) } : {}) });
   return {
     ...boden, innen: rechteck(e.innen), aussen: rechteck(e.aussen), bahn: rechteck(e.bahn), amTurm: rechteck(e.amTurm),
     // Gedreht wird es so, dass es wieder vom Turm weg zeigt: links wird rechts, vorn wird hinten
     haengt: e.haengt.map((h) => ({ ...h, pfeiler: p, dreh: h.dreh === 3 ? (istRechts(p) ? 1 : 3) : istHinten(p) ? 2 : 0 })),
-    treppe: { ...rechteck(t), start: punkt(t.start), richtung: [istRechts(p) ? -t.richtung[0] : t.richtung[0], istHinten(p) ? -t.richtung[1] : t.richtung[1]], fuss: punkt(t.fuss), kopf: punkt(t.kopf) },
+    treppe: stiege(t), ...(e.leiter ? { leiter: stiege(e.leiter) } : {}),
   };
 }
 // Ebene 0 ist der Boden, 1 bis 8 sind die Stege am ersten Pfeiler bis zur ersten Etage, 9 bis 16 die am zweiten und so weiter.

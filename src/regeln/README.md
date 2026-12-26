@@ -18,7 +18,7 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `rinne.js`: Gießrinne: wo sie anfängt, wie Äste zusammenhängen, welche Formen daneben stehen, wie das Eisen fließt
 - `anschluss.js`: wo etwas hineingeht und herauskommt, für die Pfeile und Tafeln am Boden
 - `arbeiter.js`: Arbeiter: Angebot, einstellen, einsetzen, tauschen, ausbilden, wie viel schneller ihre Maschine wird
-- `monteur.js`: Monteure: Weg über Boden, Treppen und Stege, Träger holen und einsetzen
+- `monteur.js`: Monteure: Weg über Boden, Treppen, Leitern, Stege und Hebebühne, Träger holen und einsetzen
 - `streik.js`: Streik: wann er kommt, wen er ansteckt, Schlauch und nass spritzen
 - `training.js`: Trainingspark: Hantel, Laufband und Sprungglocke, XP und was die Stufen bringen
 - `turmbau.js`: welche Teile sitzen, Geld dafür, Prämie für fertige Bauabschnitte
