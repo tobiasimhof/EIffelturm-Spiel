@@ -11,10 +11,11 @@ import { BAND, BRUECKE, GREIFARM, RINNE } from '../daten/werte.js';
 import { tempoAn } from './arbeiter.js';
 import { darfBand, darfRinne, koennen } from './ausbau.js';
 import { GIBT, alleStationen, anOfen, ohneRinne, quellenBei, rette, zelleFrei, zellenPruefer } from './bauen.js';
+import { bodenHier, quelleAn, quellenOben, zieleOben } from './oben.js';
 import { abstandZu } from './bewegung.js';
 import { lagen, nebenBruecke, ohneHalbe, teil, uebergaenge } from './bruecke.js';
-import { NIMMT, ZUM, eingangBei, herkunft, netz, setztAn, wegeVonArm } from './netz.js';
-import { RICHTUNGEN, gleich, nr, weit } from './raster.js';
+import { NIMMT, ZUM, bandZiele, eingangBei, herkunft, netz, setztAn, wegeVonArm } from './netz.js';
+import { RICHTUNGEN, aufZelle, bodenVon, gleich, neben, nr, weit } from './raster.js';
 import { ausgussBei, fliesse, formenAn } from './rinne.js';
 import { fertig } from './turmbau.js';
 import { inhaltVon } from './werke.js';
@@ -38,15 +39,16 @@ function legeAuf(band, i, art, her = null) {
 }
 
 function gibAb(s, st, art) {
-  if (st.art === 'sammel') { if (platzIn(s, st.baute) < 1) return false; st.baute.traeger = (st.baute.traeger ?? 0) + 1; }
+  if (art === 'traeger') { const lager = inhaltVon(s, st); if (platzIn(s, lager) < 1) return false; lager.traeger = (lager.traeger ?? 0) + 1; }
   else inhaltVon(s, st)[art === 'block' ? 'bloecke' : art] += 1;
   s.ereignisse.push({ typ: 'angekommen', art, station: st });
   return true;
 }
 
-// So viele Träger passen noch in diese Sammelstation
+// So viele Träger passen noch in diese Sammelstation oder in den Trog am Wasserrad
 export const platzIn = (s, baute) => Math.max(0, koennen(s).platz - (baute.traeger ?? 0));
-const nimmtNoch = (s, st) => st.art !== 'sammel' || platzIn(s, st.baute) >= 1;
+const fuerTraeger = (st) => st.art === 'sammel' || st.art === 'radunten';
+const nimmtNoch = (s, st) => !fuerTraeger(st) || platzIn(s, inhaltVon(s, st)) >= 1;
 // So viel fehlt einem Ofen oder Walzwerk noch, bis der Vorrat reicht. Hinein passt immer mehr
 const fehltNoch = (s, k, st, art) => Math.max(0, art === 'block' ? TISCH_VOLL - inhaltVon(s, st).bloecke : Math.max(k.lager, k.ofen * 2) - inhaltVon(s, st)[art]);
 
@@ -55,7 +57,7 @@ const fehltNoch = (s, k, st, art) => Math.max(0, art === 'block' ? TISCH_VOLL - 
 // Zuerst kommen Öfen dran, denen die Ware bald ausgeht (eilig), volle Stationen erst, wenn alle voll sind.
 // frei: Ist dort gerade Platz? ausser: Von hier kommt es
 function reihum(s, k, wege, art, frei, ausser = null) {
-  const braucht = (st) => (st.art === 'sammel' ? nimmtNoch(s, st) : fehltNoch(s, k, st, art) > 0), eilt = (st) => st.art === 'ofen' && inhaltVon(s, st)[art] < k.ofen * 2;
+  const braucht = (st) => (fuerTraeger(st) ? nimmtNoch(s, st) : fehltNoch(s, k, st, art) > 0), eilt = (st) => st.art === 'ofen' && inhaltVon(s, st)[art] < k.ofen * 2;
   const alle = wege.map((w) => { const zu = w.zu.filter((st) => NIMMT[st.art].includes(art) && st.schluessel !== ausser); return { w, ganz: zu.length, offen: zu.filter(braucht).length, eilig: zu.filter(eilt).length }; }).filter((d) => d.ganz && frei(d.w));
   const zahl = ['eilig', 'offen'].find((z) => alle.some((d) => d[z])) ?? 'ganz', dran = alle.filter((d) => d[zahl]);
   if (!dran.length) return null;
@@ -140,6 +142,11 @@ export function laufeTransport(s, dt) {
     const st = dort.find((x) => NIMMT[x.art].includes(kopf.art));
     if (st ? gibAb(s, st, kopf.art) : hinueber(kopf.art)) b.ware.shift();
   }
+  // Oben fängt ein Band direkt an einer Sammelstation oder am Wasserrad an. Ist am Ende alles voll, füllt sich das Band und wartet
+  for (const { st, wege } of n.quellen) {
+    const von = inhaltVon(s, st), weg = von.traeger > 0 && !fertig(s) ? reihum(s, k, wege, 'traeger', ({ band }) => platzAuf(band, 0)) : null;
+    if (weg) { legeAuf(weg.band, 0, 'traeger', weg.her); von.traeger -= 1; }
+  }
   if (!n.arme.length) return;
   const u = unterwegsJe(n), frei = (z) => (z.station ? nimmtNoch(s, z.station) : platzAuf(z.band, z.i));
   for (const { baute: b, wege } of n.arme) {
@@ -172,7 +179,6 @@ export function laufeTransport(s, dt) {
 
 // ---------- Verlegen und aufheben ----------
 
-const raster = (w) => Math.round(w / Z) * Z + 0; // + 0: aus -0 wird 0
 
 // Hier hört ein Band im Freien auf, man kann es also verlängern
 const loseBaender = (s) => { const { enden } = netz(s); return s.baender.filter((b) => !enden.get(b).dort.length && !enden.get(b).weiter); };
@@ -189,6 +195,7 @@ export function eigenes(s, band) {
 }
 // Was fährt auf einem Band, das hier anfängt oder abzweigt? null, wenn es noch niemand weiß
 function artenAb(s, c) {
+  if (c[2]) return ['traeger']; // oben fährt nichts anderes
   const arten = s.bauten.filter((b) => b.art === 'greifarm' && weit(c, [b.x, b.z]) <= GREIFARM.weit).flatMap((b) => quellenBei(s, b.x, b.z).map((st) => GIBT[st.art]));
   return arten.length ? arten : null;
 }
@@ -200,43 +207,49 @@ export function artenBeimZiehen(s) {
 }
 
 // Das nächste freie Bandstück zu dem Punkt, auf den man zeigt. Neben Greifarmen rastet es gern ein.
-// ende: Zeigt man auf eine Station, ist es das vor ihrem nächsten freien Eingang. null, wenn dort nirgends Platz ist
-export function bandZelle(s, x, z, ende = false) {
+// ende: Zeigt man auf eine Station, ist es das vor ihrem nächsten freien Eingang. boden: oben im Turm (oben.js). null, wenn dort nirgends Platz ist
+export function bandZelle(s, x, z, ende = false, boden = undefined) {
+  const da = [x, z, boden], an = aufZelle(x, z, boden), frei = (c) => zelleFrei(s, ...c);
+  if (boden && !ende) {
+    // Oben fängt man direkt an einer Station an: auf sie zeigen reicht
+    const nah = quellenOben(s).flatMap(({ st, anfaenge }) => anfaenge.filter((e) => e.zelle[2] === boden).map((e) => ({ c: e.zelle, d: weit(e.zelle, da), gemeint: abstandZu(st, x, z).d < 0.4 || weit(e.zelle, da) < 0.6 }))).filter((e) => e.gemeint && frei(e.c)).sort((a, b) => a.d - b.d)[0];
+    if (nah) return nah.c;
+  }
   if (ende && !s.bandbau?.rinne) {
     const arten = artenBeimZiehen(s);
-    const eingaenge = alleStationen(s).filter((st) => NIMMT[st.art] && (!arten || NIMMT[st.art].some((art) => arten.includes(art)))).flatMap((st) => {
+    const eingaenge = (boden ? zieleOben(s) : alleStationen(s)).filter((st) => NIMMT[st.art] && st.boden === boden && (!arten || NIMMT[st.art].some((art) => arten.includes(art)))).flatMap((st) => {
       const anStation = abstandZu(st, x, z).d;
-      return st.rein.map((e) => ({ c: e.zelle, d: weit(e.zelle, [x, z]), gemeint: anStation < 0.5 || weit(e.zelle, [x, z]) < 0.7 }));
-    }).filter((e) => e.gemeint && (zelleFrei(s, ...e.c) || (s.bandbau?.von && gleich(e.c, s.bandbau.von)))).sort((a, b) => a.d - b.d);
+      return st.rein.map((e) => ({ c: e.zelle, d: weit(e.zelle, da), gemeint: anStation < 0.5 || weit(e.zelle, da) < 0.7 }));
+    }).filter((e) => e.gemeint && (frei(e.c) || (s.bandbau?.von && gleich(e.c, s.bandbau.von)))).sort((a, b) => a.d - b.d);
     if (eingaenge.length) return eingaenge[0].c;
   }
   // Zeigt man auf ein anderes Band, endet das eigene auf der Seite, von der es kommt
-  const fremd = ende && s.bandbau?.von && !s.bandbau.rinne ? stueckAuf(s, [raster(x), raster(z)]) : null;
+  const fremd = ende && s.bandbau?.von && !s.bandbau.rinne ? stueckAuf(s, an) : null;
   if (fremd && !eigenes(s, fremd.band) && !teil(fremd.band, fremd.i)) {
-    const { von } = s.bandbau, c = fremd.band.zellen[fremd.i], neben = RICHTUNGEN.map(([dx, dz]) => [c[0] + dx * Z, c[1] + dz * Z]).filter((o) => gleich(o, von) || zelleFrei(s, ...o)).sort((a, b) => weit(a, von) - weit(b, von));
-    if (neben.length) return neben[0];
+    const { von } = s.bandbau, c = fremd.band.zellen[fremd.i], daneben = RICHTUNGEN.map((r) => neben(c, ...r)).filter((o) => gleich(o, von) || frei(o)).sort((a, b) => weit(a, von) - weit(b, von));
+    if (daneben.length) return daneben[0];
   }
   let beste = null, wert = Infinity;
   const arme = ende ? [] : s.bauten.filter((b) => b.art === 'greifarm');
   for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
-    const c = [raster(x) + i * Z, raster(z) + j * Z], d = weit(c, [x, z]);
+    const c = aufZelle(an[0] + i * Z, an[1] + j * Z, boden), d = weit(c, da);
     if (d > 1.9 || d - 0.5 >= wert) continue;
     const w = d - (arme.some((a) => weit(c, [a.x, a.z]) <= GREIFARM.weit) ? 0.5 : 0);
     // Zeigt man auf das Ende des eigenen Bandes oder dorthin, wo man abzweigt, bleibt es dabei
-    if (w < wert && (zelleFrei(s, ...c) || (ende && s.bandbau?.von && gleich(c, s.bandbau.von)))) { beste = c; wert = w; }
+    if (w < wert && (frei(c) || (ende && s.bandbau?.von && gleich(c, s.bandbau.von)))) { beste = c; wert = w; }
   }
   return beste;
 }
 // Von welchem Stück zweigt man ab, wenn man hierhin zeigt? Auf einer Brücke und auf der Rampe vor Ofen und Walzwerk geht es nicht, dann ist es das Stück davor
-function abzweigBei(s, x, z) {
-  const dort = lagen(s).get(nr([x, z])), { band, i: genau } = [dort?.oben, dort?.unten].find((o) => o && !o.band.rinne) ?? {};
+function abzweigBei(s, x, z, boden) {
+  const dort = lagen(s).get(nr(aufZelle(x, z, boden))), { band, i: genau } = [dort?.oben, dort?.unten].find((o) => o && !o.band.rinne) ?? {};
   if (!band) return null;
   const i = nebenBruecke(band, genau), rampe = i === band.zellen.length - 1 && netz(s).enden.get(band).rein?.st.rampe;
   return band.zellen[rampe ? i - 1 : i] ?? null;
 }
 // Wo ein Band anfängt: Zeigt man auf ein loses Ende, geht es dort weiter, auf jedem anderen Stück zweigt man ab. Eine Gießrinne beginnt vorn am Ofen.
 // { zelle, band (nur am losen Ende), rinne } oder null
-export function bandAnfang(s, x, z) {
+export function bandAnfang(s, x, z, boden = undefined) {
   const rinne = !!s.bandbau?.rinne, lose = loseBaender(s).filter((b) => !!b.rinne === rinne);
   if (rinne) {
     // Das nächste Stück zählt: Am Ende geht es weiter, an jedem anderen zweigt man ab
@@ -244,18 +257,18 @@ export function bandAnfang(s, x, z) {
     const zelle = nah?.c ?? ausgussBei(s, x, z);
     return zelle && { zelle, band: nah?.band ?? null, rinne };
   }
-  const nah = lose.map((band) => ({ band, zelle: band.zellen.at(-1), d: weit(band.zellen.at(-1), [x, z]) })).filter((e) => e.d < 0.75).sort((a, b) => a.d - b.d)[0];
-  const ast = abzweigBei(s, x, z);
+  const nah = lose.map((band) => ({ band, zelle: band.zellen.at(-1), d: weit(band.zellen.at(-1), [x, z, boden]) })).filter((e) => e.d < 0.75).sort((a, b) => a.d - b.d)[0];
+  const ast = abzweigBei(s, x, z, boden);
   if (nah && (!ast || nah.d < 0.45)) return { zelle: nah.zelle, band: nah.band, rinne };
-  const zelle = ast ?? bandZelle(s, x, z);
+  const zelle = ast ?? bandZelle(s, x, z, false, boden);
   return zelle && { zelle, band: null };
 }
 // Man legt gerade eine Rinne und zeigt auf eine andere Stelle, an der eine anfangen kann: ein Klick, und es geht dort weiter.
 // Beim Förderband geht das auf dem eigenen Band und allen davor. Zeigt man auf ein fremdes, soll das eigene dort enden
-export function neuerAnfang(s, x, z) {
+export function neuerAnfang(s, x, z, boden = undefined) {
   if (!s.bandbau?.von) return null;
   if (!s.bandbau.rinne) {
-    const hier = stueckAuf(s, [raster(x), raster(z)])?.band, neu = hier && eigenes(s, hier) ? bandAnfang(s, x, z) : null;
+    const hier = stueckAuf(s, aufZelle(x, z, boden))?.band, neu = hier && eigenes(s, hier) ? bandAnfang(s, x, z, boden) : null;
     return neu && !gleich(neu.zelle, s.bandbau.von) ? neu : null;
   }
   const hier = bandHier(s, [x, z], 0)?.band.rinne, neu = hier || anOfen(s, x, z, 0.05) ? bandAnfang(s, x, z) : null;
@@ -271,8 +284,8 @@ export function bandWeg(s, von, bis, band = null, rinne = !!band?.rinne) {
   if (!von || !bis) return { zellen: von ? [von] : [], geht: false, grund: 'weg' };
   const liegt = !!band || !!stueckAuf(s, von, rinne); // das erste Stück gibt es schon
   if (gleich(von, bis) && liegt) return { zellen: [von], geht: false, grund: 'kurz' };
-  const rein = rinne ? null : eingangBei(alleStationen(s), bis), hinein = rein ? RICHTUNGEN.findIndex(([dx, dz]) => dx === -rein.n[0] && dz === -rein.n[1]) : -1;
-  const z = band?.zellen ?? [], start = z.length > 1 ? RICHTUNGEN.findIndex(([dx, dz]) => gleich([z.at(-2)[0] + dx * Z, z.at(-2)[1] + dz * Z], von)) : -1;
+  const rein = rinne ? null : eingangBei(bandZiele(s), bis), hinein = rein ? RICHTUNGEN.findIndex(([dx, dz]) => dx === -rein.n[0] && dz === -rein.n[1]) : -1;
+  const z = band?.zellen ?? [], start = z.length > 1 ? RICHTUNGEN.findIndex((r) => gleich(neben(z.at(-2), ...r), von)) : -1;
   const mehr = { rinne, band, ankunft: hinein, rampe: !!rein?.st.rampe };
   // Gerade hinein ist schöner, aber keine große Schleife wert
   const hin = hinein >= 0 && !gleich(von, bis) ? sucheWeg(s, von, bis, start, hinein, mehr) : null, kurz = hin && !hin.hoch.length ? null : gleich(von, bis) ? { zellen: [von], hoch: [], heben: [] } : sucheWeg(s, von, bis, start, -1, mehr);
@@ -290,7 +303,7 @@ export function bandWeg(s, von, bis, band = null, rinne = !!band?.rinne) {
 // ankunft: die Richtung am Eingang, an dem es endet, rampe: Dort geht es hinauf. Beides verträgt sich nicht mit dem Ende einer Brücke
 function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
   const frei = new Map(), ziel = nr(bis), pruefe = zellenPruefer(s), ueber = uebergaenge(s, netz(s), rinne);
-  const neben = (c, r, n) => [c[0] + RICHTUNGEN[r][0] * Z * n, c[1] + RICHTUNGEN[r][1] * Z * n];
+  const weiter = (c, r, n) => neben(c, ...RICHTUNGEN[r], n);
   const istFrei = (c) => { const k = nr(c); if (!frei.has(k)) frei.set(k, pruefe(c)); return frei.get(k); };
   // fest: Hier endet eine Brücke, es geht also nur geradeaus weiter. steil: Hier darf keine anfangen
   const amEnde = band && teil(band, band.zellen.length - 1) === 'hinunter';
@@ -298,7 +311,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
   // Hinüber: Danach kommt sofort wieder freier Boden. Dazwischen darf auch einmal eine Lücke sein
   const hinueber = (k, r) => {
     for (let n = 1, zuletzt = false; n <= ueber.lang + 1; n++) {
-      const c = neben(k.c, r, n), da = ueber.drueber(c, RICHTUNGEN[r]);
+      const c = weiter(k.c, r, n), da = ueber.drueber(c, RICHTUNGEN[r]);
       if (!da && !istFrei(c)) return;
       if (!da && zuletzt) lege(k, c, r, n, { fest: true, steil: true, oben: true }, BRUECKE.umweg);
       zuletzt = da;
@@ -308,7 +321,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
   const darunter = (k, r) => {
     const heben = [];
     for (let n = 1; n < 40; n++) {
-      const c = neben(k.c, r, n), hier = ueber.drunter(c, RICHTUNGEN[r]);
+      const c = weiter(k.c, r, n), hier = ueber.drunter(c, RICHTUNGEN[r]);
       if (!hier) { if (n > 1 && istFrei(c)) lege(k, c, r, n, { heben }, heben.length * BRUECKE.umweg); return; }
       if (hier.heben) heben.push(hier.heben);
     }
@@ -324,7 +337,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
         if ((hinein >= 0 && k.r !== hinein) || (k.fest && k.vor && (rampe || (ankunft >= 0 && k.r !== ankunft)))) continue;
         const zellen = [], hoch = [], heben = [];
         for (let p = k; p; p = p.vor) {
-          for (let n = 0; n < (p.weit ?? 1); n++) { zellen.unshift(neben(p.c, p.r < 0 ? 0 : p.r, -n)); if (n && p.oben) hoch.push(zellen.length); }
+          for (let n = 0; n < (p.weit ?? 1); n++) { zellen.unshift(weiter(p.c, p.r < 0 ? 0 : p.r, -n)); if (n && p.oben) hoch.push(zellen.length); }
           heben.push(...(p.heben ?? []));
         }
         // Gezählt wird ab „von“, bis hier stand es vom Ende her
@@ -332,7 +345,7 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
       }
       RICHTUNGEN.forEach((_, r) => {
         if (k.fest && k.r !== r) return;
-        const c = neben(k.c, r, 1);
+        const c = weiter(k.c, r, 1);
         if (istFrei(c)) { lege(k, c, r, 1); return; }
         if (!ueber.liegt(c)) return;
         if ((k.r === r || k.r < 0) && !k.steil) hinueber(k, r); // auch gleich vom ersten Stück aus
@@ -346,13 +359,13 @@ function sucheWeg(s, von, bis, start, hinein, { rinne, band, ankunft, rampe }) {
 // Beim Ziehen: { von: Stelle, an der es weitergeht (null: noch nicht angefangen), band: das Band, das dort endet, rinne: Es ist eine Gießrinne }
 export function beginneBand(s, rinne = false) {
   if (s.bau || s.bandbau || !darfBand(s)) return false;
-  s.bandbau = { von: null, band: null, rinne: rinne && darfRinne(s) };
+  s.bandbau = { von: null, band: null, rinne: rinne && darfRinne(s) && !bodenHier(s) }; // Gießrinnen gibt es nur unten
   s.arbeit = null;
   return true;
 }
 // Band oder Rinne: wechseln, ohne aufzuhören
 export function wechsleBand(s, rinne = !s.bandbau?.rinne) {
-  if (!s.bandbau || !darfRinne(s) || s.bandbau.rinne === rinne) return false;
+  if (!s.bandbau || !darfRinne(s) || bodenHier(s) || s.bandbau.rinne === rinne) return false;
   s.bandbau = { von: null, band: null, rinne };
   return true;
 }
@@ -382,10 +395,10 @@ export function legeBand(s, von, bis, anBand = false) {
 export function haengeAn(s) {
   for (const b of s.baender) {
     const n = netz(s), [a, c] = b.zellen;
-    if (b.rinne || n.vor.has(b) || n.faehrt.has(b) || armBei(s, a)) continue;
+    if (b.rinne || n.vor.has(b) || n.faehrt.has(b) || armBei(s, a) || quelleAn(s, a)) continue;
     // Am liebsten geradeaus. Fängt es mit der Auffahrt an, geht es nur so
-    const zu = n.wegAb(b, 0), neben = [...(c ? [[2 * a[0] - c[0], 2 * a[1] - c[1]]] : []), ...(teil(b, 0) ? [] : RICHTUNGEN.map(([dx, dz]) => [a[0] + dx * Z, a[1] + dz * Z]))];
-    const an = neben.map((o) => stueckAuf(s, o)).find((o) => o && o.band !== b && !teil(o.band, o.i) && n.faehrt.has(o.band) && zu.some((st) => NIMMT[st.art].includes(n.faehrt.get(o.band))) && !(o.i === o.band.zellen.length - 1 && n.enden.get(o.band).rein?.st.rampe));
+    const zu = n.wegAb(b, 0), rundum = [...(c ? [aufZelle(2 * a[0] - c[0], 2 * a[1] - c[1], a[2])] : []), ...(teil(b, 0) ? [] : RICHTUNGEN.map((r) => neben(a, ...r)))];
+    const an = rundum.map((o) => stueckAuf(s, o)).find((o) => o && o.band !== b && !teil(o.band, o.i) && n.faehrt.has(o.band) && zu.some((st) => NIMMT[st.art].includes(n.faehrt.get(o.band))) && !(o.i === o.band.zellen.length - 1 && n.enden.get(o.band).rein?.st.rampe));
     if (!an) continue;
     b.ab = [...an.band.zellen[an.i]];
     s.umbau++;
@@ -408,7 +421,7 @@ export function hebeBandAuf(s, band, abhier = 0) {
   const preis = (band.zellen.length - ab) * stueckPreis(band.rinne), weg = (w) => w.ort > ab - 1 + 1e-6;
   // Eisen fließt zurück in den Ofen, aus dem es kam
   const ofen = band.rinne && netz(s).rinnen.find((r) => r.band === band)?.ofen;
-  for (const w of band.ware) if (weg(w)) { if (ofen) inhaltVon(s, ofen).fluessig++; else rette(s, w.art); }
+  for (const w of band.ware) if (weg(w)) { if (ofen) inhaltVon(s, ofen).fluessig++; else rette(s, w.art, bodenVon(band)); }
   if (ab > 0) { band.ware = band.ware.filter((w) => !weg(w)); band.zellen.length = ab; if (band.hoch) band.hoch = band.hoch.filter((k) => k < ab); } else s.baender.splice(i, 1);
   s.geld += preis;
   s.umbau++;
@@ -418,7 +431,7 @@ export function hebeBandAuf(s, band, abhier = 0) {
 
 // Das nächste Bandstück an dieser Stelle: { band, nr (ab dem wievielten nimmt man es auf), d }. Ohne Angabe da, wo die Figur steht.
 // Führt dort eine Brücke hinüber, ist es die Brücke. nur: nur diese Teile zählen (bruecke.js), zum Beispiel ['oben']
-export function bandHier(s, stelle = [s.figur.x, s.figur.z], reichweite = 0.8, nur = null) {
+export function bandHier(s, stelle = [s.figur.x, s.figur.z, bodenHier(s)], reichweite = 0.8, nur = null) {
   let nah = null, d = reichweite;
   for (const band of s.baender) band.zellen.forEach((c, i) => {
     const w = weit(c, stelle) - Z / 2, t = teil(band, i);
@@ -437,6 +450,7 @@ export function bandText(s, zelle, weg) {
     if (lose) return rinne ? 'Hier die Gießrinne verlängern' : 'Hier das Band verlängern';
     if (stueckAuf(s, zelle, rinne)) return 'Hier abzweigen';
     if (rinne) return 'Hier die Gießrinne anfangen';
+    if (zelle[2]) { const q = quelleAn(s, zelle); return q ? `Hier ${q.st.art === 'radoben' ? 'am Wasserrad' : 'an der Sammelstation'} anfangen` : `Hier anfangen (noch ohne ${zelle[2] === 'buehne' ? 'Wasserrad' : 'Sammelstation'})`; }
     if (armBei(s, zelle)) return 'Hier am Greifarm anfangen';
     if (anOfen(s, ...zelle, 0.8)) return ohneRinne(s);
     // Knapp daneben: Wer hier klickt, wollte vielleicht abzweigen
@@ -450,7 +464,7 @@ export function bandText(s, zelle, weg) {
     const n = formenAn(s, [...(band?.zellen.slice(0, -1) ?? []), ...weg.zellen]).length;
     return `Rinne bis hier: kostet ${weg.preis}, ${n ? `füllt ${n === 1 ? 'eine Form' : `${n} Formen`}` : 'noch keine Form daneben'}`;
   }
-  const rein = eingangBei(alleStationen(s), zelle), anderes = !rein && s.baender.find((b) => b !== band && !b.rinne && b.zellen.some((c, i) => nebeneinander(c, zelle) && !teil(b, i)));
+  const rein = eingangBei(bandZiele(s), zelle), anderes = !rein && s.baender.find((b) => b !== band && !b.rinne && b.zellen.some((c, i) => nebeneinander(c, zelle) && !teil(b, i)));
   // Erz darf auf das Band mit der Kohle und umgekehrt. Das errät man nicht
   const dort = anderes && netz(s).faehrt.get(anderes), hier = artenBeimZiehen(s), gemischt = NIMMT.ofen.includes(dort) && hier?.some((art) => art !== dort && NIMMT.ofen.includes(art));
   return `Bis ${ZUM[rein?.st.art] ?? (anderes ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}${gemischt ? '. Erz und Kohle dürfen auf dasselbe Band' : ''}${weg.hoch?.length ? ', mit Brücke' : weg.darum ? `. Außen herum: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : anderes && !gemischt ? '. Zeig dahinter, dann gibt es eine Brücke' : ''}`;

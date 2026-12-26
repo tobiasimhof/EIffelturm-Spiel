@@ -281,6 +281,17 @@ const BILDER = {
   'zwei-spitze': { hin: [24, 32, -34], figur: { x: 13, y: 37.02, z: -18.8 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
   'zwei-weit': { hin: [18.6, 17, -26], figur: { x: 12, z: 9 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
   // Der Aufzug: markierter Platz, unten, Boden der Etage ohne und mit Aufzug, in der Kabine, die Bühne von oben, von der Seite und beim Steigen
+  'rad-etage': { hin: [18.6, 19.2, -27], figur: { x: 14.6, y: 18.43, z: -32 }, zahlen: true },
+  'rad-hinten': { hin: [18.6, 19.6, -27], figur: { x: 18.9, y: 18.43, z: -30.6 }, zahlen: true },
+  'rad-lager': { hin: [11.4, 18.7, -13.4], figur: { x: 14.6, y: 18.43, z: -15.2 }, zahlen: true },
+  'rad-buehne': { hin: [18.6, 23.8, -27], figur: { x: 16.6, y: 23.08, z: -31 }, zahlen: true },
+  'rad-oben': { hin: [18.6, 23.2, -19.6], figur: { x: 18.2, y: 23.08, z: -23.6 }, zahlen: true },
+  'rad-ganzoben': { stufe: 16, hin: [18.6, 37.4, -19.6], figur: { x: 18.2, y: 37.02, z: -23.6 }, zahlen: true },
+  'rad-band': { hin: [20.6, 23.08, -31], figur: { x: 18.9, y: 23.08, z: -29.6 }, baut: true, zahlen: true },
+  'rad-stellt': { hin: [21, 23.08, -26], figur: { x: 20.5, y: 23.08, z: -23.4 }, lager: [{ id: 990, art: 'sammel', traeger: 0 }], bau: true, dann: [23.4, 23.08, -26], zahlen: true },
+  'rad-monteure': { hin: [18.6, 23.4, -19.4], figur: { x: 18.6, y: 23.08, z: -22.4 }, zahlen: true },
+  'rad-techbaum': { hin: 'upgrades', figur: { x: 9.2, y: 0, z: 0.6 }, taste: 'e', seite: 'turm', ware: 'rad-3' },
+  'rad-weit': { hin: [18.6, 21, -26], figur: { x: 27, y: 18.43, z: -16 }, zahlen: true },
   'aufzug-platz': { hin: [18.6, 0, -26.6], figur: { x: 18.6, z: -21 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug'], bauten: VIELE, zahlen: true },
   'aufzug-loch': { hin: [18.6, 18.4, -26.6], figur: { x: 14.6, y: 18.43, z: -20 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
   'aufzug-boden': { hin: [18.6, 1.2, -26.6], figur: { x: 17.4, z: -20.6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], bauten: VIELE, zahlen: true },
@@ -307,6 +318,12 @@ const BILDER = {
     for (let i = 0; i < 40; i++) laufenLassen(s, 0.05);
     const { ereignisse, figur, planNr, ...rest } = s;
     Object.assign(BILDER.fabrik, rest, { geld: 86, hand: null });
+  }
+  // „rad“: das Wasserrad mit allen Bändern oben im Turm
+  if (!process.argv[2] || process.argv.some((n) => n.startsWith('rad-'))) {
+    const { ganzeAnlage } = await import('../oben.js'), fertig = Object.fromEntries([10, 16].map((n) => { const { ereignisse, figur, ...rest } = ganzeAnlage(n, 40); return [n, rest]; }));
+    for (const [name, b] of Object.entries(BILDER)) if (name.startsWith('rad-')) BILDER[name] = { ...JSON.parse(JSON.stringify(fertig[b.stufe ?? 10])), hand: null, ...b };
+    const ruht = BILDER['rad-monteure']; ruht.arbeiter.forEach((a) => { delete a.gang; }); ruht.bauten.forEach((b) => { if (b.boden) b.traeger = 0; }); ruht.baender = ruht.baender.map((b) => ({ ...b, ware: [] })); ruht.aufzug.oben.traeger = 0;
   }
   const namen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(BILDER);
   // Hält „+1“ oder einen Ausruf an, damit sie auf dem Bild zu sehen sind

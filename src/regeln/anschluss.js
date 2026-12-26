@@ -4,6 +4,7 @@
 import { STATIONEN } from '../daten/baustelle.js';
 import { darfBand, darfRinne } from './ausbau.js';
 import { GIBT, alleStationen, alleVon, alsStation, armSchonDa, quellenBei, zelleFrei } from './bauen.js';
+import { bodenHier, quellenOben, zieleOben } from './oben.js';
 import { amOfen } from './rinne.js';
 import { NIMMT, armBei, armZuviel, artenBeimZiehen, bandZelle, wegeVonArm } from './transport.js';
 
@@ -36,7 +37,18 @@ export function tafeln(s) {
   ]);
 }
 
-// Liste von { x, z, dx, dz (wohin der Pfeil zeigt), rein, text }. ort: wo die Anlage gerade landen würde, die man umstellt
+// Auf der Etage und der Hebebühne: Wo fängt ein Band an, und wohin kann es führen?
+function oben(s, boden) {
+  const { von } = s.bandbau, frei = (p) => zelleFrei(s, p.x, p.z, boden), da = (p, was) => (p ? [{ ...was(p), boden }] : []);
+  if (von) return zieleOben(s).filter((st) => st.boden === boden).flatMap((st) => da(beste(eingaengeVon(st).filter(frei), [{ x: von[0], z: von[1] }]), (p) => hinein(p, ['traeger'])));
+  return quellenOben(s).flatMap(({ st, anfaenge }) => {
+    const orte = anfaenge.filter((e) => e.zelle[2] === boden).map(({ zelle: [x, z], n: [dx, dz] }) => ({ x, z, dx, dz })).filter(frei);
+    // An jeder Seite einer reicht als Vorschlag
+    return [[1, 0], [-1, 0], [0, 1], [0, -1]].flatMap(([dx, dz]) => da(beste(orte.filter((p) => p.dx === dx && p.dz === dz), [st]), (p) => heraus(p, 'Band hier anfangen')));
+  });
+}
+
+// Liste von { x, z, dx, dz (wohin der Pfeil zeigt), rein, text }, oben im Turm mit boden. ort: wo die Anlage gerade landen würde, die man umstellt
 export function anschluesse(s, ort = null) {
   if (s.bau && STATIONEN[s.bau.baute.art]) { // eine Anlage, oder ein weiterer Ofen oder ein weiteres Walzwerk
     if (!ort) return [];
@@ -44,8 +56,10 @@ export function anschluesse(s, ort = null) {
     return [...eingaengeVon(st).map((p) => hinein(p, NIMMT[st.art])), ...(st.raus.length ? [heraus(ausgangVon(st), GIBT[st.art] ? `${waren([GIBT[st.art]])} heraus` : 'Hier arbeitest du')] : [])];
   }
   if (s.bau?.baute.art === 'kran') return [];
-  if (s.bau?.baute.art === 'sammel') return ort && !ort.y ? eingaengeVon(alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh })).map((p) => ({ ...hinein(p, ['traeger']), text: '' })) : [];
+  // An einem Steg hängend füllt sie nur der Kran, auf der Hebebühne ein Band
+  if (s.bau?.baute.art === 'sammel') return ort && (!ort.y || ort.boden) ? eingaengeVon(alsStation({ ...s.bau.baute, x: ort.x, z: ort.z, dreh: s.bau.dreh })).map((p) => ({ ...hinein(p, ['traeger']), text: '', ...(ort.boden ? { boden: ort.boden } : {}) })) : [];
   if (!darfBand(s) || (!s.bau && !s.bandbau)) return [];
+  if (s.bandbau && bodenHier(s)) return oben(s, bodenHier(s));
   const alle = alleStationen(s), aus = [], frei = (p) => zelleFrei(s, p.x, p.z);
   const eingaenge = (arten) => {
     for (const st of alle) {

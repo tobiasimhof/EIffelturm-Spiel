@@ -199,7 +199,7 @@ test('Spielstand: Kabine und Bühne machen weiter, wo sie waren, niemand fällt 
     assert.deepEqual([w.aufzug.y, w.aufzug.nach, w.aufzug.buehne], [KABINE.boden, 'boden', 0]);
   }
   const alt = (fassung, x) => entpacke(JSON.stringify({ ...JSON.parse(packe(x)), fassung })).ereignisse.map((e) => e.typ);
-  assert.deepEqual([alt(FASSUNG - 1, spiel()), alt(FASSUNG, spiel()), alt(FASSUNG - 1, spiel([0, 0, -1, 0]))], [['aufzug-neu'], [], []]);
+  assert.deepEqual([alt(21, spiel()), alt(FASSUNG, spiel()), alt(21, spiel([0, 0, -1, 0]))], [['aufzug-neu'], [], []]);
 });
 
 test('Am Boden geht man um den Aufzug herum, und Bauen bleibt dort gesperrt', () => {

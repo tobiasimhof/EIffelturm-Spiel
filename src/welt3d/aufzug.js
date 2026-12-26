@@ -2,11 +2,12 @@
 // Gebaut wird jedes Teil erst, wenn man es zum ersten Mal braucht
 
 import * as THREE from 'three';
-import { AUFZUG_PLATZ, ETAGE_Y, HALTE, KABINE, LOCH, MITTENBODEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
+import { AUFZUG_PLATZ, BAUFELD, ETAGE_Y, HALTE, KABINE, LOCH, MITTENBODEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { EBENEN } from '../daten/geruest.js';
 import { KNOPF, buehneForm, buehneRuht, haltHoehe, hatAufzug, istOffen, kabineSteht, kenntAufzug } from '../regeln/aufzug.js';
 import { aufzugPlatzFrei } from '../regeln/bauen.js';
+import { bodenHier } from '../regeln/oben.js';
 import { etageFertig } from '../regeln/turmbau.js';
 import { kasten, modell, rolle, stoff, verschmelze, zufallsquelle } from './formen.js';
 import { balken, belag, seile } from './geruest.js';
@@ -14,6 +15,7 @@ import { schild } from './haendler.js';
 import { EISEN, HOLZ, HOLZ2, MESSING } from './stationen.js';
 import { standschatten } from './stoffe.js';
 import { genauigkeit } from './traeger.js';
+import { baueWasserrad } from './wasserrad.js';
 
 const { x: X, z: Z } = TURM_MITTE, ROT = '#b5532f', TURMROT = '#6f4638', TURMROT2 = '#8a5a48', HELL = '#e8dec9';
 const FELD = ETAGE_Y / EBENEN, UEBER = 2.75; // ein Stück Schacht, und so weit ragt er über den höchsten Halt
@@ -123,12 +125,12 @@ function tafel() {
   };
 }
 
-// Die Tür an einer Haltestelle: Rahmen, Schild und Gitter. Oben an den anderen drei Seiten Seile
+// Die Tür an einer Haltestelle: Rahmen, Schild und Gitter. Oben links und rechts daneben Seile, dahinter steht der Trog des Wasserrads
 function haltestelle({ id, name }) {
   const g = new THREE.Group(), z = P + 0.03, teile = [{ g: kasten(2 * P + 0.2, 0.1, 0.1), f: ROT, p: [0, 2.12, z] }];
   for (const x of [-P, P]) teile.push({ g: kasten(0.12, 2.12, 0.1), f: ROT, p: [x, 1.06, z] });
   if (id === 'boden') teile.push({ g: kasten(2.5, 0.05, 2.5), f: '#bfb199', p: [0, 0.025, 0] }, { g: kasten(1.9, 0.07, 0.4), f: '#cbbd9f', p: [0, 0.035, P + 0.24] });
-  else seile({ seile: UM_DEN_SCHACHT.slice(1).map((f) => ({ ...herum(f), y: 0 })).map((f) => ({ ...f, von: f.von.map((v) => v * 1.12), bis: f.bis.map((v) => v * 1.12) })) }, teile, false);
+  else seile({ seile: [-1.12, 1.12].map((x) => ({ y: 0, schraeg: 0, von: [x, 0.08], bis: [x, 1.12] })) }, teile, false);
   g.add(modell(teile));
   const brett = schild(id === 'boden' ? 'Aufzug' : name), tor = gitter(2 * KABINE.halb, 2);
   brett.scale.setScalar(0.78); brett.position.set(0, 2.32, z + 0.03);
@@ -150,6 +152,15 @@ function buehne(form, stufe) {
 }
 const gelaender = (liste, stufe) => { const teile = []; seile({ seile: liste.map(herum) }, teile, stufe > 0); return modell(teile); };
 
+// Dort darf man auf der Bühne bauen: Sie wird weiter oben schmaler (BAUFELD). Erscheint nur, solange man baut
+function baufeld() {
+  const [a, b, c] = BAUFELD, flaechen = [[-a.b, a.b, SCHACHT, a.t], [-a.b, a.b, -a.t, -SCHACHT]];
+  for (const s of [-1, 1]) { const x = (v, w) => (s > 0 ? [v, w] : [-w, -v]); flaechen.push([...x(SCHACHT, a.b), -SCHACHT, SCHACHT], [...x(a.b, b.b), -b.t, b.t], [...x(a.b, c.b), b.t, c.t], [...x(a.b, c.b), -c.t, -b.t]); }
+  const o = new THREE.Group(), hell = new THREE.MeshBasicMaterial({ color: '#fff3cf', transparent: true, opacity: 0.32, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  for (const [x1, x2, z1, z2] of flaechen) { const p = new THREE.Mesh(new THREE.PlaneGeometry(x2 - x1, z2 - z1).rotateX(-Math.PI / 2), hell); p.position.set((x1 + x2) / 2, 0.012, (z1 + z2) / 2); p.renderOrder = 2; o.add(p); }
+  return o;
+}
+
 // Der Platz am Boden, solange der Aufzug noch nicht steht
 function markierung() {
   const { b, t } = AUFZUG_PLATZ, m = 160, bild = document.createElement('canvas'), c = bild.getContext('2d');
@@ -165,7 +176,7 @@ function markierung() {
   return o;
 }
 
-export function baueAufzug() {
+export function baueAufzug(traegerStoff) {
   const gruppe = new THREE.Group(), gebaut = {};
   gruppe.position.set(X, 0, Z);
   // Beim ersten Mal bauen, sonst nur zeigen
@@ -232,7 +243,10 @@ export function baueAufzug() {
         h.g.position.y = id === 'boden' ? 0 : y;
         schiebe(h.tor, istOffen(s, id) ? 1 : 0, neu ? null : dt);
       });
+      hole('wasserrad', () => { const r = baueWasserrad(traegerStoff); r.g = r.gruppe; return r; }).g.visible = true;
+      gebaut.wasserrad.zeige(s);
       if (!form) return;
+      if ((s.bandbau || s.bau?.baute.art === 'sammel') && bodenHier(s) === 'buehne') { const o = hole('baufeld', baufeld); o.visible = true; o.position.y = a.buehne; }
       genauBuehne = genauigkeit(weit(a.buehne), neu ? null : genauBuehne);
       const ruht = !!buehneRuht(s), nr = `${form.stufe}-${genauBuehne}`;
       // Eine Spur tiefer als die Stege, damit an den Kanten nichts flimmert

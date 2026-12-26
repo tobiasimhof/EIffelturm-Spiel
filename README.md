@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.35.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.35.0: Aufzug in der Mitte. Boden im Loch der ersten Etage, Kabine mit drei Haltestellen und eine Hebebühne, die mit dem Turm steigt. |
-| **Nächster Schritt** | v0.36.0 (Wasserrad für die Träger, Bänder und Stationen auf Etage und Bühne). [Zeichnung](docs/archiv/entwuerfe/v0.34.0-plan-aufzug.jpg), der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). Tobias' OK liegt vor. |
+| **Aktuelle Version** | v0.36.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.36.0: Wasserrad im Aufzug. Es hebt Träger von der ersten Etage zur Hebebühne, oben und unten zieht man Förderbänder und stellt Sammelstationen auf. |
+| **Nächster Schritt** | Tobias spielt den Aufzug. Danach das nächste Turmstück über der zweiten Etage planen (rund 7.000 Träger bis zur Spitze), Ausblick oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -22,7 +22,7 @@
 2. **Esc am Tablet:** Beendet es auch das Vollbild? (Dann hilft Enter oder „Fertig“.)
 3. **Erste Etage und weiter hinauf (v0.32.0, v0.33.0):** Findet man sich mit vier Baustellen zugleich zurecht? Sind die Wege oben in Ordnung? Bleibt es am Tablet flüssig?
 4. **Weitere Öfen (v0.26.0) und Bandbrücken (v0.31.0):** Mit zwei Öfen klappt es gut. Lassen sich auch drei und vier gut anschließen? Lohnt sich jeder neue Ofen spürbar? Bleibt es am Tablet flüssig, wenn alles steht? Kommt die Brücke jetzt gleich beim ersten Versuch?
-5. **Aufzug (v0.35.0):** Findet man ihn, und ist die Fahrt schnell genug? Ist der Weg über die Bühne angenehmer als außen herum?
+5. **Aufzug und Wasserrad (v0.35.0, v0.36.0):** Findet man alles, und ist die Fahrt schnell genug? Ist klar, welche Bänder man oben ziehen muss? Reicht der Platz auf der Bühne? Kommen genug Träger bei den Arbeitern an?
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 8. **Name** des Spiels

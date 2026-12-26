@@ -7,7 +7,7 @@ export const NEUES_WERK = { ofen: neuerOfen, walzwerk: neuesWalzwerk };
 const MASCHINE = { ofen: 'ruehrmaschine', walzwerk: 'walzmotor' };
 
 // Was in diesem Ofen oder Walzwerk liegt. st: eine Station oder ein Eintrag aus werke()
-export const inhaltVon = (s, st) => st.baute ?? s[st.art];
+export const inhaltVon = (s, st) => st.baute ?? st.inhalt ?? s[st.art];
 // Arbeitet es ohne einen Handgriff?
 export const laeuftSelbst = (s, st) => !!st.baute || s.bauten.some((b) => b.art === MASCHINE[st.art]);
 // Alle dieser Art: { art, schluessel, baute (nur bei gekauften) }. Was man gerade umstellt, steht still

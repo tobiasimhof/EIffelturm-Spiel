@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { anschluesse, tafeln } from '../regeln/anschluss.js';
 import { kranHinweise } from '../regeln/kran.js';
+import { bodenHier, bodenHoehe } from '../regeln/oben.js';
 import { bandHinweise } from '../regeln/transport.js';
 import { kasten, modell } from './formen.js';
 
@@ -75,7 +76,7 @@ export function baueWegweiser() {
     // ort: wohin man gerade etwas stellt
     zeige(s, dt, kamera, ort) {
       zeit += dt;
-      const jetzt = `${s.umbau}|${s.bandbau?.von ?? !!s.bandbau}|${s.bandbau?.rinne}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}|${s.platziert}`;
+      const jetzt = `${s.umbau}|${(s.bandbau && bodenHier(s)) ?? ''}|${s.bandbau?.von ?? !!s.bandbau}|${s.bandbau?.rinne}|${s.bau?.baute.id ?? ''}|${s.bau && ort && (s.bau.baute.anlage || s.bau.baute.art === 'sammel') ? `${ort.x},${ort.z},${s.bau.dreh}` : ''}|${s.bauten.length}|${s.gekauft.length}|${s.platziert}`;
       if (jetzt !== id || stand !== s) {
         id = jetzt; stand = s;
         zeigt = [...anschluesse(s, ort), ...[...bandHinweise(s), ...kranHinweise(s)].map((h) => ({ ...h, fehlt: true }))];
@@ -98,7 +99,9 @@ export function baueWegweiser() {
       // Die Pfeile wandern leicht in ihre Richtung. Schilder bleiben aus jeder Entfernung lesbar, ohne riesig zu werden
       const schub = (Math.sin(zeit * 4) + 1) * 0.05 - 0.05;
       zeigt.forEach((a, i) => {
-        const o = liste[i], weit = Math.hypot(a.x - kamera.position.x, a.y ? a.y - kamera.position.y : 0, a.z - kamera.position.z), h = 0.052 * Math.min(9, Math.max(1.6, weit));
+        if (a.boden) liste[i].g.position.y = bodenHoehe(s, a.boden); // fährt mit der Hebebühne mit
+        const y = a.boden ? bodenHoehe(s, a.boden) : a.y;
+        const o = liste[i], weit = Math.hypot(a.x - kamera.position.x, y || kamera.position.y > 6 ? (y ?? 0) - kamera.position.y : 0, a.z - kamera.position.z), h = 0.052 * Math.min(9, Math.max(1.6, weit));
         if (!a.fehlt) o.dreht.position.set(a.dx * schub, 0.135, a.dz * schub);
         o.schild.position.set(0, (a.fehlt ? 0.42 : 0.34) + h / 2, 0);
         o.schild.scale.set(h * o.schild.userData.seite, h, 1);

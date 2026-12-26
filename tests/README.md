@@ -3,12 +3,13 @@
 Automatische Prüfungen, die Claude vor jeder neuen Version laufen lässt.
 
 - `npm test`: Spielregeln ohne Grafik, dazu ob alle Dateien und Lizenzen da sind. Ein Bot (`bot.js`) spielt dabei den ganzen ersten Pfeiler im Schnelldurchlauf und kauft alles. Mit `LISTE=1 npm test` steht dabei, wann er was kauft.
+- `oben.js` baut für Tests und Bilder ein Spiel mit Aufzug, Hebebühne, Bändern und Stationen oben im Turm auf.
 - `npm run test:browser`: das Spiel im echten Browser mit Tastatur, Maus und Stift.
 - `node tests/browser/bilder.cjs`: Bilder aller Arbeitsschritte zum Ansehen, landen in `test-output/`.
 
 ## Tipps
 
-- Einzeln geht es schneller: `node tests/browser/band.cjs`, ebenso `durchlauf.cjs anfang`, `durchlauf.cjs ende`, `steuerung.cjs`, `stift.cjs`, `handel.cjs`, `park.cjs`, `abgeben.cjs`, `arbeiter.cjs`, `streik.cjs`, `abzweig.cjs`, `zweiter.cjs`, `vier.cjs`, `etage.cjs`, `hinauf.cjs`, `aufzug.cjs`, `akkord.cjs` und `werke.cjs`. Für Bilder die Namen dazuschreiben: `node tests/browser/bilder.cjs band werkzeuge`.
+- Einzeln geht es schneller: `node tests/browser/band.cjs`, ebenso `durchlauf.cjs anfang`, `durchlauf.cjs ende`, `steuerung.cjs`, `stift.cjs`, `handel.cjs`, `park.cjs`, `abgeben.cjs`, `arbeiter.cjs`, `streik.cjs`, `abzweig.cjs`, `zweiter.cjs`, `vier.cjs`, `etage.cjs`, `hinauf.cjs`, `aufzug.cjs`, `rad.cjs`, `akkord.cjs` und `werke.cjs`. Für Bilder die Namen dazuschreiben: `node tests/browser/bilder.cjs band werkzeuge`.
 - Höchstens drei Browser gleichzeitig, und die ganze Reihe allein laufen lassen. Ohne Grafikkarte wird es sonst zu langsam, und Tests brechen nach 15 Sekunden Warten ab.
 - Das Fangen der Maus ist in den Tests nachgebaut (`hilfe.cjs`). Mit echt gefangener Maus schafft der ferngesteuerte Browser nur 2 Bilder je Sekunde. Das echte Fangen prüft `steuerung.cjs` einmal extra.
 - Die Figur schaut aus nur 0,84 Höhe. Auf Dinge mit Höhe deshalb genau dort zielen, wo man sie sieht, beim Förderband zum Beispiel auf `[x, 0.13, z]` statt auf den Boden.

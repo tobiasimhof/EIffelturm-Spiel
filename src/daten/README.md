@@ -8,4 +8,5 @@ Hier stehen nur Zahlen und Listen, keine Abläufe. Wer die Balance ändern will,
 - `streik.js`: wie oft gestreikt wird, wie schnell es ansteckt, Schlauch und Platz des Löschwagens
 - `baustelle.js`: Grenzen des Bauplatzes in drei Stufen, Lage der vier Pfeiler, wo welche Station steht, Maße von Formen und Maschinen
 - `geruest.js`: Maße von Stegen, Treppen, Seilen, Brettern und Heuhaufen am ersten Pfeiler, für die anderen drei gespiegelt
+- `aufzug.js`: Maße von Schacht, Kabine, Hebebühne und Wasserrad, und wo man oben bauen darf
 - `turm.js`: Bauteilliste des Turms in Baureihenfolge und die Bauabschnitte (die Prämien stehen in `werte.js`)

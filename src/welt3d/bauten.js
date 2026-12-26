@@ -145,9 +145,9 @@ export function baueBauten(waren, anlagen, traegerGeo) {
         }
         const { an: fest, plaetze } = BAUARTEN[b.art];
         if (fest) { const [x, z] = plaetze[b.nr ?? 0]; m.gruppe.position.set(x, 0, z); m.gruppe.scale.x = spiegel(b.nr); }
-        else { m.gruppe.position.set(b.x, b.ebene ? GERUEST[b.ebene].y : 0, b.z); m.gruppe.rotation.y = (b.dreh ?? 0) * Math.PI / 2; }
-        if (b.ebene && !m.unten) m.gruppe.add(m.unten = buehne(BAUARTEN[b.art].b, BAUARTEN[b.art].t));
-        if (m.unten) m.unten.visible = !!b.ebene;
+        else { m.gruppe.position.set(b.x, b.boden ? b.y : b.ebene ? GERUEST[b.ebene].y : 0, b.z); m.gruppe.rotation.y = (b.dreh ?? 0) * Math.PI / 2; }
+        if (b.ebene && !b.boden && !m.unten) m.gruppe.add(m.unten = buehne(BAUARTEN[b.art].b, BAUARTEN[b.art].t));
+        if (m.unten) m.unten.visible = !!b.ebene && !b.boden;
         const an = b.art === 'kran' ? !!b.hub : !!laeuft[b.art];
         m.zeige(b, an, dt, zusatz(s, b, stand !== s));
         if (an && m.rauch && (b.art !== 'kran' || koennen(s).last > ANFANG.last)) rauch(rauchOrt.copy(m.rauch).applyMatrix4(m.gruppe.matrixWorld), b.id);

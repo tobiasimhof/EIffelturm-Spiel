@@ -7,7 +7,7 @@
 // Liegt dort schon ein Band am Boden, wird es über der Rinne angehoben.
 
 import { BAND, BRUECKE } from '../daten/werte.js';
-import { nr } from './raster.js';
+import { neben, nr } from './raster.js';
 
 // Was ist dieses Stück? 'oben', 'hinauf', 'hinunter' oder null, wenn es ganz normal am Boden liegt
 export const teil = (band, i) => (!band.hoch?.length ? null : band.hoch.includes(i) ? 'oben' : band.hoch.includes(i + 1) ? 'hinauf' : band.hoch.includes(i - 1) ? 'hinunter' : null);
@@ -63,7 +63,7 @@ export function uebergaenge(s, n, rinne) {
       const dx = bis[0] - von[0], dz = bis[1] - von[1], x = [[Math.sign(dx), 0], Math.abs(dx)], z = [[0, Math.sign(dz)], Math.abs(dz)];
       let c = von, reihe = 0, amAnfang = false; // amAnfang: Es liegt gleich neben „von“
       for (const [r, lang] of Math.abs(dx) >= Math.abs(dz) ? [x, z] : [z, x]) for (let weg = BAND.zelle; weg <= lang + 1e-6; weg += BAND.zelle) {
-        c = [c[0] + r[0] * BAND.zelle, c[1] + r[1] * BAND.zelle];
+        c = neben(c, ...r);
         const hier = alle.get(nr(c));
         if (!hier) { if (reihe) return amAnfang && !frei(von) ? 'davor fehlt ein freies Stück' : 'dahinter fehlt ein freies Stück'; continue; }
         const { band, i } = hier.oben ?? hier.unten;

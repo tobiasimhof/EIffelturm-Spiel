@@ -11,6 +11,7 @@ import { alleHindernisse, alleVon, beginneBau, brichBauAb, dreheBau, hebeAnlageA
 import { aufstellText } from './regeln/kran.js';
 import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigenes, hebeBandAuf, legeBand, neuerAnfang, nimmZurueck, setzeAnfang, wechsleBand } from './regeln/transport.js';
 import { anlage } from './regeln/anlagen.js';
+import { bodenHier, bodenHoehe, kannBand } from './regeln/oben.js';
 import { faehrtMit, fahre, haltHoehe, inKabine } from './regeln/aufzug.js';
 import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
@@ -177,10 +178,15 @@ function gemeint(haelt) {
 const RINNE_HOEHEN = [0.3, 0.25, 0.2, 0.15, 0.1, 0.05, 0], BAND_HOEHEN = [0.49, 0.42, 0.31, 0.2, 0.13, 0.07, 0];
 // So weit oben liegen nur Brücken, etwas tiefer auch ihre Auffahrten
 const brueckenTeile = (hoch) => (hoch > 0.4 ? ['oben'] : hoch > 0.15 ? ['oben', 'hinauf', 'hinunter'] : null);
+// Wohin zeigt man? [x, z], oben im Turm mit dem Boden dazu. hoch: so weit darüber zählt es schon
+function zeigtAuf(x, y, weit, hindernisse, hoch = 0) {
+  const boden = bodenHier(s);
+  return boden ? [...kamera.boden(x, y, weit, [], bodenHoehe(s, boden) + hoch), boden] : kamera.boden(x, y, weit, hindernisse, hoch);
+}
 function stueckBei(rinne, x, y, weit, hindernisse) {
   if (!s.baender.some((b) => !!b.rinne === rinne)) return null;
   for (const hoch of rinne ? RINNE_HOEHEN : BAND_HOEHEN) {
-    const ort = kamera.boden(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0, rinne ? null : brueckenTeile(hoch));
+    const ort = zeigtAuf(x, y, weit, hindernisse, hoch), hier = bandHier(s, ort, 0, rinne ? null : brueckenTeile(hoch));
     if (hier && !!hier.band.rinne === rinne) return { ...hier, ort };
   }
   return null;
@@ -192,13 +198,13 @@ function umstellbar() {
   if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
   if (inKabine(s)) return null; // hier drückt man nur Knöpfe
   const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
-  if (wartet && !wartet.weg) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben ? 'an den Steg hängen' : 'aufstellen'}` };
+  if (wartet && !wartet.weg) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben && !(wartet.art === 'sammel' && bodenHier(s) === 'buehne') ? 'an den Steg hängen' : 'aufstellen'}` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
-  const b = genau || oben ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, kamera.boden(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
+  const b = genau || (oben && !bodenHier(s)) ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, zeigtAuf(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
-  if (genau && !genau.baute) return ['loeschwagen', 'aufzug'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  if (genau && !genau.baute) return ['loeschwagen', 'aufzug', 'radunten', 'radoben'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
   // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
   if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
@@ -256,12 +262,12 @@ function ziehBand(e, haelt) {
   const b = s.bandbau, klick = e.klicks.has('tun');
   // Mit der Maus: wohin man schaut. Der Stift zeigt direkt auf den Boden. Es zählt, wo er aufsetzt, auch wenn er gleich weiterzieht
   const stift = e.ansatz ?? e.punkt, wo = [...(stift ? imBild(stift) : [0, 0]), BAND_WEIT, alleHindernisse(s)], hier = stueckBei(b.rinne, ...wo);
-  const p = hier?.ort ?? kamera.boden(...wo), darauf = (hier ?? bandHier(s, p, 0))?.band ?? null;
+  const p = hier?.ort ?? zeigtAuf(...wo), darauf = (hier ?? bandHier(s, p, 0))?.band ?? null;
   if (!b.von && klick) { const anfang = bandAnfang(s, ...p); if (anfang) setzeAnfang(s, anfang); klang.spiele(anfang ? 'klick' : 'nein'); }
   // Zeigt man beim Rinnenlegen auf eine andere Rinne oder den Ofen, geht es dort weiter. Beim Förderband auf dem eigenen Band
   let neu = haelt && !klick ? null : neuerAnfang(s, ...p);
   if (neu && klick) { setzeAnfang(s, neu); klang.spiele('klick'); neu = null; }
-  const zelle = neu ? neu.zelle : b.von ? (darauf && (darauf === b.band || eigenes(s, darauf)) ? b.von : bandZelle(s, ...p, true)) : bandAnfang(s, ...p)?.zelle ?? null;
+  const zelle = neu ? neu.zelle : b.von ? (darauf && (darauf === b.band || eigenes(s, darauf)) ? b.von : bandZelle(s, p[0], p[1], true, p[2])) : bandAnfang(s, ...p)?.zelle ?? null;
   const id = `${b.rinne}|${b.von}|${zelle}|${!!neu}|${s.umbau}|${s.geld}`;
   if (bandZug?.id !== id) bandZug = { id, neu: !!neu, ...(b.von && !neu ? bandWeg(s, b.von, zelle, b.band, b.rinne) : { zellen: zelle ? [zelle] : [], geht: !!zelle, grund: zelle ? null : 'weg' }) };
   bandZug.text = bandText(s, zelle, bandZug);
@@ -296,11 +302,13 @@ function spielzug(dt) {
   if (e.klicks.has('verkaufen') && s.bau && !verkaufe(s)) klang.spiele('nein');
   const tauscht = !!s.bau && (e.klicks.has('band') || e.klicks.has('anderes'));
   if (tauscht && tauscheImLager(s)) klang.spiele('klick');
-  if (s.figur.y > 1 || inKabine(s)) s.bandbau = null; // Bänder verlegt man nur vom Boden aus
+  // Bänder verlegt man am Boden, auf der ersten Etage und auf der Hebebühne. Geht man weg, ist Schluss
+  if (s.bandbau && (!kannBand(s) || (s.bandbau.von && s.bandbau.von[2] !== bodenHier(s)))) s.bandbau = null;
+  const mitRinne = darfRinne(s) && !bodenHier(s);
   // B öffnet das Bauen und wechselt dann zwischen Förderband und Gießrinne. Ohne Gießrinne hört man mit B wieder auf
-  if (e.klicks.has('band') && !s.bandbau && !s.bau && !inKabine(s)) { beginneBauen(); klang.spiele('klick'); }
+  if (e.klicks.has('band') && !s.bandbau && !s.bau && kannBand(s)) { beginneBauen(); klang.spiele('klick'); }
   else if (s.bandbau) {
-    if (e.klicks.has('fertig') || (e.klicks.has('band') && !darfRinne(s))) beendeBauen();
+    if (e.klicks.has('fertig') || (e.klicks.has('band') && !mitRinne)) beendeBauen();
     else if (e.klicks.has('band') || e.klicks.has('wechseln')) { waehle(); klang.spiele('klick'); }
     else if (e.klicks.has('nimmBand') || e.klicks.has('nimmRinne')) { waehle(e.klicks.has('nimmRinne')); klang.spiele('klick'); }
   }
@@ -416,10 +424,11 @@ function meldeEreignisse() {
     }
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
     if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
+    if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
     meldeAufzug(x);
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
-    if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, x.station.z - s.figur.z) / 5) });
+    if (x.typ === 'angekommen') klang.spiele(x.art === 'block' || x.art === 'traeger' ? 'blech' : 'werfen', { leiser: 0.35 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
     if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert' && !x.von) { klang.spiele('geld', { leiser: 0.8 }); speichereStand(s); }
@@ -448,6 +457,7 @@ function meldeEreignisse() {
 const eingearbeitet = new Set();
 const ETAGE_BEGINNT = ['Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.', 'Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.'];
 const WEITER_HINAUF = ['Alle vier Pfeiler wachsen jetzt gleichzeitig weiter, bis zur zweiten Etage. Die Treppen gehen von der ersten Etage aus hinauf.', 'Kräne darfst du jetzt bis zu 16 haben. Häng sie auf Höhe der Etage außen an den Steg, dort heben sie weiter.'];
+const RAD_NEU = 'In der Mitte dreht sich ein Wasserrad und hebt Träger hinauf. Zieh auf der ersten Etage Förderbänder von den Sammelstationen am Steg dorthin: Taste B.';
 const AUFZUG_NEU = 'Bei den Upgrades gibt es dafür einen neuen Bauplan.';
 // Kabine und Hebebühne
 function meldeAufzug(x) {
@@ -456,7 +466,7 @@ function meldeAufzug(x) {
   if (x.typ === 'buehne-steigt') {
     klang.spiele('blech', { hoehe: 0.5, leiser: 0.8 });
     klang.spiele('glocke', { hoehe: 0.9, leiser: 0.7 });
-    anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie liegt in der Mitte zwischen den vier Pfeilern und steigt von selbst mit, sobald alle vier wieder zwei Ebenen höher sind.', 'Im Aufzug bringt dich Taste 3 hinauf.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
+    anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie steigt von selbst mit, sobald alle vier Pfeiler wieder zwei Ebenen höher sind. Was darauf steht, fährt mit. Im Aufzug bringt dich Taste 3 hinauf.', 'Das Wasserrad dreht sich jetzt und hebt Träger hinauf. Zieh oben Bänder von dort zu Sammelstationen, die du auf die Bühne stellst: Taste B.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
     speichereStand(s);
   }
   if (x.typ === 'buehne-da') { klang.spiele('hinstellen', { hoehe: 0.7 }); speichereStand(s); }

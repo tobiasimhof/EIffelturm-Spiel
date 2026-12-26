@@ -11,6 +11,7 @@ import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
 import { LAUFBAND } from '../daten/werte.js';
+import { bodenHier, kannBand } from '../regeln/oben.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
 import { abschnittVon, alleOffen, drinIn, jePfeiler, offenBis, wirdGebaut } from '../regeln/turmbau.js';
 
@@ -140,11 +141,12 @@ export function baueAnzeige() {
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge), s));
       if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
       zeige('tun', !!aktion || !!bau || !!zug);
-      zeige('band', darfBand(s) && s.figur.y <= 1 && !bau && !zug && !inKabine(s));
-      setze('band-text', darfRinne(s) ? 'Band oder Rinne' : 'Förderband');
+      const rinne = darfRinne(s) && !bodenHier(s); // oben im Turm gibt es nur Förderbänder
+      zeige('band', darfBand(s) && kannBand(s) && !bau && !zug);
+      setze('band-text', rinne ? 'Band oder Rinne' : 'Förderband');
       zeige('bauen', !!zug);
       if (zug) {
-        zeige('wahl', darfRinne(s));
+        zeige('wahl', rinne);
         if (alt.rinne !== zug.rinne) { alt.rinne = zug.rinne; el('wahl-rinne').classList.toggle('an', zug.rinne); el('wahl-band').classList.toggle('an', !zug.rinne); }
       }
       zeige('drehen', kannDrehen(s));

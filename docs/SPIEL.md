@@ -20,8 +20,8 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **Stift oder Finger ziehen**, Pfeiltasten | umsehen ohne Maus |
 | **E**, linke Maustaste oder Antippen | benutzt, was man anschaut oder antippt. Ein Handgriff: einmal zuschlagen, nehmen, einwerfen, gießen, einen Träger einsetzen, Händler ansprechen, hinstellen. An der Hantel: im grünen Bereich drücken |
 | **E gedrückt halten** (auch Maustaste oder Stift) | zum Walzen. Lässt man los, läuft der Balken langsam zurück. Mit dem Upgrade „Im Akkord“ setzt Halten auch Träger am Turm ein. |
-| **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Fängt man auf einem Bandstück an, zweigt man dort ab. Der Stift zeichnet direkt auf den Boden. |
-| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
+| **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Fängt man auf einem Bandstück an, zweigt man dort ab. Der Stift zeichnet direkt auf den Boden. Auf der ersten Etage und auf der Hebebühne gibt es nur Förderbänder |
+| **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Auf der Hebebühne: Sammelstation hinstellen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
 | **1**, **2** und **3** | in der Kabine des Aufzugs: Boden, erste Etage, Hebebühne. Oder den Knopf an der Wand anschauen und E drücken |
 | **F** | beim Hinstellen von Formen und Greifarmen: einrasten oder frei bauen |
@@ -86,7 +86,7 @@ Am Anfang stehen alle grundlegenden Stationen schon da, und man macht jeden Schr
 - **Wegweiser:** Zieht man ein Band oder stellt etwas hin, zeigen Pfeile am Boden, wo etwas hineingeht (grün) und wo es herauskommt (orange). Beim Greifarm steht dabei, was er dort nimmt. Fehlt einem Band der Greifarm oder das Ziel, steht dort ein kleines Schild.
 - **Gießrinne:** Flüssiges Eisen fährt nie auf einem Band. Dafür gibt es eine gemauerte Rinne. Man legt sie mit B wie ein Band, nur dass man vorher „Gießrinne“ wählt. Sie beginnt vorn an der Ofenöffnung (zwei Anfänge). Von jedem Stück kann man abzweigen, so oft man will: auf die Rinne zeigen, klicken, in die neue Richtung weiterlegen. Das Eisen läuft in alle Äste. Hebt man ein Stück auf, bleiben Äste liegen und melden, dass die Verbindung zum Ofen fehlt. Jede Form, die direkt daneben steht, bekommt einen kleinen Auslauf und wird von allein gefüllt, sobald sie leer ist. Greifarm und Maschine braucht man dafür nicht. Ein Stück kostet 2 Geld, beim Aufheben kommt es ganz zurück. Formen, die nicht an einer Rinne stehen, füllt man weiter mit der Kelle.
 - **Alles zusammen:** Mit beiden Maschinen, Gießrinne, Bändern und genug Greifarmen läuft die Fabrik von allein.
-- **Förderbänder nach oben zum Turm** *(später)*
+- **Förderbänder oben im Turm** gibt es auf der ersten Etage und auf der Hebebühne, siehe „Der Aufzug und die Hebebühne“.
 - **Weitere Öfen und Walzwerke:** Steht der erste Pfeiler, gibt es einen zweiten Ofen und ein zweites Walzwerk zu kaufen, nach dem zweiten Pfeiler bis zu vier von jedem.
   - Rührmaschine und Walzmotor sind schon eingebaut, sie laufen also von allein und rauchen beim Arbeiten. Alles, was man am ersten verbessert hat, können auch die neuen.
   - Jeder hat seinen eigenen Vorrat, einen eigenen Platz für einen Arbeiter und eigene Eingänge. An jedes Walzwerk passt ein Greifarm, an jeden Ofen eine Gießrinne.
@@ -160,8 +160,8 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 | Sammelstation | Kran | Einsetzen | Aufzug |
 |---|---|---|---|
 | Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 | Im Akkord (halten statt klicken), 500, ab dem ersten fertigen Pfeiler | Bauplan Aufzug, 500, sobald die erste Etage ganz steht |
-| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | | |
-| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | |
+| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | | Größeres Zahnrad (60 Träger je Minute), 500 |
+| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | Stahlkette (120 Träger je Minute), 1.000 |
 | | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | | |
 
 **Arbeiter:** Zweiter Lehrplatz, 250. Dritter Lehrplatz, 450. Kantine, 320 (siehe „Streik“).
@@ -290,8 +290,14 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
 - **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Vom Boden zur Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
 - **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege, mit Geländer rundherum. Oben geht man auf ihr zu Fuß von Pfeiler zu Pfeiler. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht.
-- Der **Pfeil und der Hinweis oben** führen durch die Mitte, wenn das kürzer ist, und nennen in der Kabine die richtige Taste.
-- Kräne und Treppen bleiben, wie sie sind.
+- **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, 30 in der Minute, ausgebaut 60 und 120. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
+- **Bänder auf der ersten Etage:** Man zieht sie mit B von den Sammelstationen, die dort außen an den Stegen hängen, zum Wasserrad. Sie fangen direkt an der Station an, einen Greifarm braucht man oben nicht. Am Rad ist Platz für acht Bänder.
+- **Auf der Hebebühne** stellt man Sammelstationen frei hin und zieht Bänder vom Wasserrad dorthin. **Alle Bänder bekommen gleich viel**, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band zur selben Station.
+- **Wo man auf der Bühne bauen darf,** leuchtet beim Bauen hell: überall dort, wo sie auch auf Ebene 16 noch breit genug ist. So passt alles auf jeder Höhe, ohne dass man etwas umstellt.
+- **Steigt die Bühne, fährt alles mit:** Stationen, Bänder, Träger und Arbeiter. Vorher wartet sie höchstens 30 Sekunden, bis ihre Monteure zurück sind.
+- **Monteure** an einer Station auf der Bühne bauen an dem Pfeiler, der ihr am nächsten ist. Beim Hinstellen steht dabei, welcher das ist.
+- Der **Pfeil und der Hinweis oben** führen durch die Mitte, wenn das kürzer ist, und nennen in der Kabine die richtige Taste. Sie sagen auch, welches Band oder welche Station am Wasserrad noch fehlt.
+- Kräne und Treppen bleiben, wie sie sind. Die Kräne bringen die Träger bis zur ersten Etage.
 
 ### Träger einsetzen
 
@@ -332,13 +338,8 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192 und 220 bis 223). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Wasserrad für die Träger** im Aufzug ([Zeichnung](archiv/entwuerfe/v0.34.0-plan-aufzug.jpg)). Kabine und Hebebühne gibt es schon, siehe „Der Aufzug und die Hebebühne“.
-   - Es läuft rundherum. Auf der ersten Etage kommen die Träger per Förderband von allen vier Pfeilern.
-   - Oben zieht man Bänder vom Aufzug nach außen zum Geländer. Dort stehen die Zwischenstationen für die Arbeiter. Steigt die Bühne, fährt alles mit.
-   - **Aufteilen:** Alle Bänder bekommen gleich viel, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band.
-   - **Ausbaubar:** gekauft so viel, wie ein Ofen liefert. Für zwei Öfen 500, für vier 1.000.
-   - Ist der Turm fertig, fährt die Kabine wie bei Touristen bis ganz nach oben.
-2. Darüber laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger.
+1. **Das nächste Turmstück:** Über der zweiten Etage laufen die Pfeiler zusammen, bis zur Spitze sind es noch rund 7.000 Träger. Es soll bald kommen, weil Aufzug und Wasserrad an der zweiten Etage sonst nichts mehr zu tun haben.
+2. Ist der Turm fertig, fährt die **Kabine** wie bei Touristen bis ganz nach oben.
 
 ## Balance
 

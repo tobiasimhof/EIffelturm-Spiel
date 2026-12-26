@@ -13,6 +13,7 @@ import { tempoAn } from './arbeiter.js';
 import { obenFrei } from './aufhaengen.js';
 import { koennen } from './ausbau.js';
 import { alsStation, bauText, rette } from './bauen.js';
+import { ZUM } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
 import { platzIn } from './transport.js';
 import { fertig } from './turmbau.js';
@@ -34,7 +35,7 @@ const mastFuer = (ebenen) => ANGEBOT.find((w) => w.wirkt?.hebt >= ebenen)?.name 
 const zuHoch = (ebenen) => (mastFuer(ebenen) ? `Zu hoch: Dafür brauchst du „${mastFuer(ebenen)}“ (Upgrades, Baustelle)` : 'Zu hoch: Dafür brauchst du einen zweiten Kran oben am Steg');
 // Von allen Sammelstationen: welche passt unten, welche oben, und wenn keine passt, warum
 function sucheVerbindung(s, kran) {
-  const k = koennen(s), ebene = kran.ebene ?? 0, lager = s.bauten.filter((b) => b.art === 'sammel');
+  const k = koennen(s), ebene = kran.ebene ?? 0, lager = s.bauten.filter((b) => b.art === 'sammel' && !b.boden); // auf die Hebebühne hebt das Wasserrad
   const nah = lager.filter((b) => (b.ebene ?? 0) === ebene && weit(b, kran) <= KRAN.nah).sort((a, b) => weit(a, kran) - weit(b, kran));
   const oberhalb = lager.filter((b) => amPfeiler(b) === amPfeiler(kran) && stufeVon(b) > stufeVon(kran)), erreichbar = oberhalb.filter((b) => stufeVon(b) - stufeVon(kran) <= k.hebt);
   const nach = erreichbar.filter((b) => weit(b, kran) <= KRAN.weit).sort((a, b) => a.ebene - b.ebene);
@@ -77,6 +78,7 @@ function reichtBis(s, ort) {
 export function aufstellText(s, ort) {
   const { baute } = s.bau;
   if (ort.passt && baute.art === 'kran') return kranText(s, { ...baute, x: ort.x, z: ort.z, dreh: ort.dreh, ebene: ort.ebene });
+  if (ort.passt && ort.boden) return `Hier hinstellen (für den ${ZUM[pfeilerBei(ort.x, ort.z)]} Pfeiler)`;
   if (ort.passt && ort.ebene) return `An den Steg hängen (${reichtBis(s, ort) || 'der Kran kommt heran'})`;
   return bauText(s, ort);
 }
