@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.40.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.40.0: Zeitungsanzeigen locken seltene Arbeiter an, und „Neue Leute sofort“ wechselt das Angebot für 50 Geld. |
-| **Nächster Schritt** | **v0.41.0 Poliermaschine:** Erst die Fragen dazu klären, dann bauen. Danach Glück (v0.42.0) und die zweite Etage. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.41.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.41.0: Poliermaschine am Walzwerk. Polierte Träger bringen beim Einsetzen 2 Geld statt 1. |
+| **Nächster Schritt** | **Wünsche aus dem Spielen:** jeder Monteur mit eigenem Pfeiler und Hebebühne auf jeder Ebene (v0.42.0), mehr Training (v0.43.0), danach Glück (v0.44.0). Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), das OK dafür steht noch aus. |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -28,8 +28,9 @@
 8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
 9. **Leitern (v0.39.0):** Findet man sie, und klettern sie sich gut? Geht der Abschnitt jetzt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
-11. **Name** des Spiels
-12. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+11. **Poliermaschine (v0.41.0):** Lohnen sich 1.000 Geld? Erkennt man polierte Träger gut?
+12. **Name** des Spiels
+13. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

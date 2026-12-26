@@ -46,7 +46,7 @@ Oben steht immer der nächste sinnvolle Arbeitsschritt, und ein Pfeil zeigt, woh
 
 ## Die Herstellungskette
 
-Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → *später polieren* → am Turm einsetzen → Geld
+Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abkühlen → walzen → polieren (mit Poliermaschine) → am Turm einsetzen → Geld
 
 - **Menge:** 1 kg Erz + 1 kg Kohle = 1 Träger. Das Verhältnis ist immer gleich.
 - **Losschlagen:** Erz und Kohle liegen auf zwei Haufen, die nie leer werden. Ein Klick ist ein Schlag, höchstens vier je Sekunde. Halten schlägt nicht weiter. Ein Balken zeigt, wie viel vom nächsten Kilo schon los ist. Mit dem alten Hammer braucht man 10 Schläge für 1 kg, mit dem besten Werkzeug einen.
@@ -133,6 +133,7 @@ Auf der Baustelle stehen drei Händler. Den für Arbeiter gibt es erst, wenn 500
 | Walzmotor | 80 | Bauplan |
 | Weiterer Ofen | 500, 900, 1.400 | der erste fertige Pfeiler, für den dritten und vierten der zweite |
 | Weiteres Walzwerk | 400, 700, 1.000 | der erste fertige Pfeiler, für das dritte und vierte der zweite |
+| Poliermaschine | 1.000, eine je Walzwerk | nichts, ab dem Automatisieren |
 | Greifarm | 28, jeder weitere 4 mehr. Höchstens 30, siehe oben | „Förderband“ |
 | Sammelstation | 25, jede weitere 5 mehr, höchstens 30 | „Förderband“ |
 | Kran | 90, jeder weitere 20 mehr. Höchstens 3, mit dem ersten fertigen Pfeiler 4, mit dem zweiten 8, mit der ersten Etage 16 | Bauplan |
@@ -182,7 +183,7 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 
 Mit dem Ofen wächst auch die Kelle, aber nur bis 5 Blöcke. Alles darüber läuft durch die Rinne. Jede Stufe von Ofen und Walze sieht man auf der Baustelle, ebenso das Lager.
 
-Später kommt die Poliermaschine dazu. Wann, regelt allein der Preis und was man vorher freigeschaltet hat, nicht die Höhe des Turms.
+Die Poliermaschine gibt es beim Händler für Werkzeuge, siehe „Polieren, Glück und der zweite Turm“.
 
 ## Arbeiter
 
@@ -273,7 +274,11 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | **Poliert** | jeder Träger, der durch die Poliermaschine läuft | bringt 2 Geld statt 1 |
 | **Glanzstück** | zufällig beim Polieren, sobald Glück freigeschaltet ist | spiegelblank, bringt 30 Geld, einziges Material für den zweiten Turm |
 
-- Die Poliermaschine steht hinter dem Walzwerk und läuft von allein. Sie kommt erst nach einiger Spielzeit. Sind die ersten Träger durchgelaufen, kann man **Glück** freischalten. Vorher gibt es keine Glanzstücke.
+- **Poliermaschine (im Spiel):** zwei Bürsten aus Filz direkt am Ausgang des Walzwerks. Man kauft sie beim Händler für Werkzeuge, 1.000 Geld, eine je Walzwerk, ab dem Automatisieren. Hinstellen muss man nichts, sie sitzt gleich am Walzwerk und zieht mit ihm um. Zuerst bekommt sie das erste Walzwerk, dann reihum die gekauften.
+- **Was sie macht:** Alles, was auf dem Tisch liegt, ist poliert. Das kostet keine Zeit. An Bändern, Greifarmen und Stationen ändert sich nichts.
+- **Geld gibt es erst beim Einsetzen,** 2 statt 1, egal ob man selbst einsetzt oder ein Monteur. Dann steigt „+2“ auf.
+- **Blanker Stahl:** Polierte Träger sieht man auf Bändern, in Stationen, am Haken und auf der Schulter. In der Hand steht, wie viele davon poliert sind. Genommen werden immer zuerst die polierten. Am Turm bekommen alle denselben Anstrich.
+- **Glück (geplant):** Sind die ersten polierten Träger durchgelaufen, kann man Glück freischalten. Vorher gibt es keine Glanzstücke.
 - Glück startet bei etwa 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
 - Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
@@ -355,7 +360,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
+1. **Glück,** siehe „Polieren, Glück und der zweite Turm“.
 2. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
 3. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
 4. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
@@ -433,7 +438,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Poliermaschine und Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**

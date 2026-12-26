@@ -85,15 +85,16 @@ export function istGesetzt(s, nr) {
 export const offeneTeile = (s, p = null) => (p === null ? lage(s).offene : lage(s).pfeiler[p].offene);
 export const naechsteTeile = (s, p = null) => (p === null ? lage(s).dran : lage(s).pfeiler[p].dran);
 
-// Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }
-export function setzeEin(s, teil, von = null) {
+// Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }. poliert: Dann bringt es mehr Geld
+export function setzeEin(s, teil, von = null, poliert = false) {
   const p = pfeilerVon(teil);
   if (!(teil >= 0) || !wirdGebaut(s, p) || istGesetzt(s, teil)) return false;
   const a = abschnittVon(s, p), drin = [...gesetzte(s), teil];
   s.jePfeiler = jePfeiler(s).map((n, i) => (i === p ? n + 1 : n));
   s.platziert += 1;
-  s.geld += GELD.jeTraeger;
-  s.ereignisse.push({ typ: 'platziert', menge: 1, geld: GELD.jeTraeger, teil, von });
+  const geld = poliert ? GELD.poliert : GELD.jeTraeger;
+  s.geld += geld;
+  s.ereignisse.push({ typ: 'platziert', menge: 1, geld, teil, von, ...(poliert ? { poliert: true } : {}) });
   const bis = jePfeiler(s)[p], voll = bis >= a.voll;
   s.gesetzt = voll ? drin.filter((i) => pfeilerVon(i) !== p) : drin;
   if (voll) {

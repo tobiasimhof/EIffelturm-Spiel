@@ -7,7 +7,7 @@ import { GERUEST } from '../daten/geruest.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hakenVon } from '../regeln/kran.js';
 import { schwenktZu } from '../regeln/transport.js';
-import { neuerOfen, neuesWalzwerk } from '../regeln/werke.js';
+import { neuerOfen, neuesWalzwerk, poliertSelbst } from '../regeln/werke.js';
 import { bodenUnter } from './anlagen.js';
 import { greifarm } from './baender.js';
 import { kasten, modell } from './formen.js';
@@ -86,12 +86,12 @@ export function weltBalken() {
 // anlagen: die Modelle der Anlagen. Maschinen hängen an ihrer und wandern so mit
 export function baueBauten(waren, anlagen, traegerGeo) {
   // Gekaufte Öfen und Walzwerke. leer: So sieht man es beim Hinstellen
-  const werk = (modell, leer) => ({ gruppe: modell.gruppe, modell, zeige: (b, an, dt, k = ANFANG) => modell.zeige(b.art ? b : leer, k, dt) });
+  const werk = (modell, leer) => ({ gruppe: modell.gruppe, modell, zeige: (b, an, dt, k = ANFANG) => modell.zeige(b.art ? b : leer, k, dt, { poliert: b.art === 'walzwerk' && !!k.poliert }) });
   const gruppe = new THREE.Group(), steht = new Map();
   const NEU = { form, ruehrmaschine, walzmotor, greifarm: () => greifarm(waren), sammel: () => sammelstation(waren.traeger), kran: () => kran(waren.traeger),
     ofen: () => werk(baueOfen({ eingebaut: true }), neuerOfen()), walzwerk: () => werk(baueWalzwerk(traegerGeo, { eingebaut: true }), neuesWalzwerk()) };
   // Was ein Modell außer der Baute noch wissen muss
-  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? schwenktZu(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : STATIONEN[b.art] ? koennen(s) : undefined);
+  const zusatz = (s, b, sofort) => (b.art === 'greifarm' ? schwenktZu(s, b) : b.art === 'sammel' ? koennen(s).platz : b.art === 'kran' ? { w: hakenVon(s, b), stark: koennen(s).last > ANFANG.last, sofort } : b.art === 'walzwerk' ? { ...koennen(s), poliert: poliertSelbst(s, { art: b.art, baute: b }) } : STATIONEN[b.art] ? koennen(s) : undefined);
   // Am zweiten Platz (rechts vom Ofen) steht die Rührmaschine spiegelverkehrt, damit ihre Stange in die Rinne reicht
   const spiegel = (nr) => (nr ? -1 : 1);
   // Umriss: das echte Modell, durchsichtig in Grün oder Rot

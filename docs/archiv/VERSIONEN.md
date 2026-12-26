@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.40.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 309.
+**Stand: v0.8.0 bis v0.41.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 316.
 
-### Als Nächstes: Polieren und Glück, dann das nächste Turmstück
+### Als Nächstes: Monteure, Hebebühne und Training, dann Glück und das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -18,13 +18,27 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
 
-**Plan in kleinen Versionen (vor jeder wird neu gefragt, für v0.41.0 steht das OK noch aus)**
+**Plan in kleinen Versionen (vor jeder wird neu gefragt, für v0.42.0 und v0.43.0 steht das OK noch aus)**
 
 | Version | Was |
 |---|---|
-| **v0.41.0** | **Poliermaschine:** steht hinter dem Walzwerk, läuft von allein, ein polierter Träger bringt 2 Geld. |
-| **v0.42.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
+| **v0.42.0** | **Monteure und Hebebühne:** höchstens 4 Monteure, jeder mit einem eigenen Pfeiler. Die Bühne steigt auf jede Ebene von 10 bis 16. |
+| **v0.43.0** | **Mehr Training:** Stärke bis 16, Tempo und Sprungkraft bis 10. |
+| **v0.44.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
+
+**Zu v0.42.0 (Vorschlag)**
+- **Ursache gefunden:** Ein Monteur baut an dem Pfeiler, in dessen Viertel seine Station steht. Die Grenze läuft genau durch die Mitte der Bühne. Stehen alle Stationen auf derselben Seite davon, zählen sie zu denselben zwei Pfeilern, auch wenn sie weit auseinanderstehen.
+- **Eigener Pfeiler:** Das Spiel verteilt die Monteure von selbst, egal wo ihre Station steht. Auf ihrer Karte steht, an welchem sie bauen. Sind es weniger als vier, nehmen sie den Pfeiler, der am weitesten zurückliegt, denn auf ihn wartet die Bühne.
+- **Mehr als vier** in einem älteren Spielstand: Die besten vier bleiben, für die anderen gibt es den vollen Preis zurück.
+- **Jede Ebene:** Mit vier einfachen Monteuren und vollen Stationen simuliert, dauert es von Ebene 10 bis zur zweiten Etage 91 statt 111 Minuten. Ebene 9 geht nicht, dort stieße die Bühne an das untere Wasserrad (Achse 1,55 hoch, Rad 0,8, die Ebene liegt 2,3 darüber).
+- **Dabei zu lösen:** Die Treppe auf Ebene 13 kommt vorn durch die Bühne und braucht dort eine Öffnung. Sie ist 0,9 breit und ragt 0,38 in die Baufläche, mit 0,52 passt es. Leitern gibt es dann auf jeder Ebene, und sie gehören zur Bühne: Steigt sie, ist die alte weg.
+
+**Zu v0.43.0 (Vorschlag)**
+- Stärke 9 bis 16: 450 bis 800 XP je Stufe, zusammen rund 10 Minuten, wenn jeder Versuch sitzt.
+- Tempo 6 bis 10: weiter 8 % je Stufe, am Ende 72 % schneller als am Anfang (heute höchstens 32 %).
+- Sprungkraft 6 bis 10: 1,5, 1,7, 1,9, 2,1 und 2,4 hoch. Auf Stufe 10 springt man eine ganze Ebene (2,32) hinauf.
+- In der Hand und an der Schulter müssen dann 16 Träger Platz haben.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -48,6 +62,20 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.41.0 – Poliermaschine (26.12.2026)
+
+**Plan:** Nr. 296, mit den Antworten von Tobias (Nr. 310 bis 312).
+
+**Was**
+- **Poliermaschine** beim Händler für Werkzeuge: 1.000 Geld, eine je Walzwerk, ab dem Automatisieren. Sie sitzt gleich am Walzwerk, man stellt nichts hin.
+- **2 Geld statt 1** für jeden polierten Träger, erst beim Einsetzen, auch wenn ein Monteur es tut.
+- **Man sieht es:** Polierte Träger sind blanker Stahl, auf Bändern, in Stationen, am Kran, am Wasserrad, bei Monteuren und auf der eigenen Schulter.
+- **Meldung:** Wer schon automatisiert, erfährt beim ersten Laden davon.
+
+**Technik:** `src/regeln/sorten.js` nimmt heraus und legt dazu, das Beste zuerst. Neben `traeger` oder `menge` steht `poliert`, wenn es welche gibt. Einzelne Träger auf Bändern tragen `poliert: true`, die auf der Kette stehen in `aufzug.blank`. `s.polierer` zählt die Maschinen, `poliertSelbst` in `werke.js` verteilt sie. Farbe und Glanz: `BLANK` und `zeigeBlank` in `src/welt3d/formen.js`. Fassung 24.
+
+**Geprüft:** 240 Regel-Tests (7 neue in `tests/polieren.test.js`), 28 Durchläufe im Browser, neu ist `tests/browser/polieren.cjs`. Ein Test zählt eine Minute lang alle Träger auf Bändern, Kette, in Stationen, bei Monteuren und in der Hand, auch nach dem Laden, Verkaufen und Aufheben: Es geht keiner verloren, und keiner verliert seine Politur. Bilder angesehen. Ein Zufallstest brauchte eine Ausnahme mehr: Der Test-Bot kann den Hinweis „Leg eine Gießrinne“ nicht befolgen, das ging auch vorher nicht.
 
 ## v0.40.0 – Zeitungsanzeigen (26.12.2026)
 

@@ -18,6 +18,7 @@ import { radWeg } from './rad.js';
 import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
 import { bauplatz, etageFertig, gesetzte, jePfeiler, zweiterOffen } from './turmbau.js';
+import { legeZu } from './sorten.js';
 import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
@@ -60,21 +61,23 @@ function lesBand(b, id, g) {
   if (b.rinne === true) return { id, zellen, ware: [], rinne: true, fluessig: liste(b.ware).length };
   // Von welchem Stück es abzweigt. Das liegt immer direkt daneben
   const ab = boden ? (passt(b.ab) && neben(aufZelle(...b.ab), zellen[0]) ? { ab: aufZelle(...b.ab) } : {}) : Array.isArray(b.ab) && b.ab.length === 2 && Math.abs(b.ab[0] - zellen[0][0]) + Math.abs(b.ab[1] - zellen[0][1]) === BAND.zelle ? { ab: [b.ab[0], b.ab[1]] } : {};
-  return { id, zellen, ...ab, ...hoch, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0) })).sort((x, y) => y.ort - x.ort) };
+  return { id, zellen, ...ab, ...hoch, ware: liste(b.ware).filter((w) => WAREN.includes(w?.art) && Number.isFinite(w.ort)).map((w) => ({ art: w.art, ort: zahl(w.ort, 0, zellen.length - 1, 0), ...(w.poliert === true && w.art === 'traeger' ? { poliert: true } : {}) })).sort((x, y) => y.ort - x.ort) };
 }
 
+// Wie viele von n Trägern poliert sind (sorten.js)
+const lesPoliert = (o, n) => { const p = Math.min(n, ganz(o?.poliert)); return p ? { poliert: p } : {}; };
 // Was in einem Ofen oder auf einem Walzwerk liegt
 const lesOfen = (o) => ({ erz: ganz(o?.erz), kohle: ganz(o?.kohle), fluessig: ganz(o?.fluessig, 99), schmilzt: ganz(o?.schmilzt, 99), rest: zahl(o?.rest, 0, 60, 0), dauer: zahl(o?.dauer, 1, 60, 5) });
-const lesWalzwerk = (w) => ({ bloecke: ganz(w?.bloecke), traeger: ganz(w?.traeger), lauf: 0 });
+const lesWalzwerk = (w) => ({ bloecke: ganz(w?.bloecke), traeger: ganz(w?.traeger), lauf: 0, ...lesPoliert(w, ganz(w?.traeger)) });
 
 function lesBaute(b, id, g, fassung) {
   if (!Object.hasOwn(BAUARTEN, b?.art ?? '')) return null;
   const aus = { id, art: b.art, x: zahl(b.x, g.x1, g.x2, NaN), z: zahl(b.z, g.z1, g.z2, NaN), dreh: b.dreh % 4 || 0 };
   if (BAUARTEN[b.art].an) { if (BAUARTEN[b.art].plaetze[b.nr]) aus.nr = b.nr; } else if (!BAUARTEN[b.art].rein) aus.dreh %= 2;
-  if (b.art === 'sammel') aus.traeger = ganz(b.traeger, 1000);
+  if (b.art === 'sammel') Object.assign(aus, { traeger: ganz(b.traeger, 1000) }, lesPoliert(b, ganz(b.traeger, 1000)));
   if (b.art === 'ofen') Object.assign(aus, lesOfen(b));
   if (b.art === 'walzwerk') Object.assign(aus, lesWalzwerk(b));
-  if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) });
+  if (b.art === 'kran') Object.assign(aus, { hand: b.hand === 'traeger' ? 'traeger' : null, menge: ganz(b.menge, 40) }, b.hand === 'traeger' ? lesPoliert(b, ganz(b.menge, 40)) : {});
   if (b.art === 'sammel' && b.boden === 'buehne') aus.boden = 'buehne'; // ob es dort passt, prüft entpacke
   // Oben am Steg gibt es nur bestimmte Plätze. Passt es dort nicht, kommt es ins Lager
   else if (kannHaengen(b.art) && Number.isInteger(b.ebene) && b.ebene > 0 && b.ebene < GERUEST.length) {
@@ -84,7 +87,7 @@ function lesBaute(b, id, g, fassung) {
   }
   if (b.art === 'form') Object.assign(aus, FORM.includes(b.zustand) ? { zustand: b.zustand, rest: zahl(b.rest, 0, 60, 0), dauer: zahl(b.dauer, 1, 60, 12) } : { zustand: 'leer', rest: 0 });
   if (b.weg === true && !(Number.isFinite(b.x) && Number.isFinite(b.z))) aus.weg = true; // selbst ins Lager gelegt
-  if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 });
+  if (b.art === 'greifarm') Object.assign(aus, { hand: WAREN.includes(b.hand) ? b.hand : null, menge: Math.max(1, ganz(b.menge, 9)), rest: 0 }, b.hand === 'traeger' ? lesPoliert(b, Math.max(1, ganz(b.menge, 9))) : {});
   return aus;
 }
 
@@ -96,7 +99,7 @@ function lesArbeiter(roh, s, neueNr) {
     const m = mensch(a);
     if (!m) return null;
     const stufe = Math.max(1, ganz(a.stufe, HOECHSTE)), lernt = stufe < HOECHSTE && Number.isFinite(a.lernt) ? zahl(a.lernt, 0.1, LEHRE.dauer[stufe - 1], 0.1) : null, platz = lernt === null ? nr(a.platz) : null;
-    if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); if (lager) lager.traeger++; else s.walzwerk.traeger++; }
+    if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); legeZu(lager ?? s.walzwerk, 1, a.gang.poliert === true); }
     return {
       id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck),
       ...(roh.streik?.an === true && platz && ['an', 'nass'].includes(a.streik) ? { streik: a.streik } : {}), ...(a.eifer > 0 ? { eifer: zahl(a.eifer, 0, STREIK.eifer, 0) } : {}),
@@ -120,8 +123,9 @@ function lesAufzug(a, s) {
   if (hoechstens && a?.buehne > 0) neu.buehne = zahl(a.buehne, ETAGE_Y, hoechstens, 0);
   if (HALTE.some((h) => h.id === a?.nach) && (a.nach !== 'buehne' || neu.buehne)) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, neu.buehne || ETAGE_Y, KABINE.boden) });
   // Das Wasserrad und seine beiden Tröge. Vorn auf der Kette ist, wer schon am weitesten ist
-  for (const was of ['unten', 'oben']) neu[was].traeger = ganz(a?.[was]?.traeger, 1000);
-  if (neu.buehne) Object.assign(neu, { kette: liste(a?.kette).filter((l) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y - x), lauf: zahl(a?.lauf, 0, RAD.abstand, 0) });
+  for (const was of ['unten', 'oben']) Object.assign(neu[was], { traeger: ganz(a?.[was]?.traeger, 1000) }, lesPoliert(a?.[was], ganz(a?.[was]?.traeger, 1000)));
+  const kette = liste(a?.kette).map((l, i) => ({ l, blank: a.blank?.[i] === true })).filter(({ l }) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y.l - x.l);
+  if (neu.buehne) Object.assign(neu, { kette: kette.map((k) => k.l), blank: kette.map((k) => k.blank), lauf: zahl(a?.lauf, 0, RAD.abstand, 0) });
   return neu;
 }
 
@@ -169,7 +173,8 @@ export function entpacke(text) {
   for (const was of Object.keys(KOENNEN)) s[was].xp = Math.min(ganz(roh[was]?.xp), Math.max(0, brauchtXp(s, was) - 1));
   s.parkBis = Number.isFinite(roh.parkBis) ? ganz(roh.parkBis) : null;
   s.los = { erz: zahl(roh.los?.erz, 0, 0.999, 0), kohle: zahl(roh.los?.kohle, 0, 0.999, 0) };
-  if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)) };
+  if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)), ...(roh.hand.art === 'traeger' ? lesPoliert(roh.hand, Math.max(1, ganz(roh.hand.menge, 99))) : {}) };
+  s.polierer = ganz(roh.polierer, WARE.poliermaschine.hoechstens);
   s.ofen = lesOfen(roh.ofen);
   s.walzwerk = lesWalzwerk(roh.walzwerk);
   let id = 1;
@@ -214,6 +219,7 @@ export function entpacke(text) {
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
   else if (!(roh.fassung >= 23) && hatAufzug(s)) s.ereignisse.push({ typ: 'rad-neu' }); // und seit 23 das Wasserrad darin
+  else if (roh.fassung === 23 && s.automatik) s.ereignisse.push({ typ: 'polier-neu' }); // seit 24 die Poliermaschine
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 26.12.2026 – zur Poliermaschine und aus dem Spielen am PC
+
+- **Poliermaschine:** direkt am Walzwerk ja, Geld aber nur beim Einsetzen. Preis 1.000 für jede, weil man sie auch früh kaufen kann.
+- **Eigener Stand:** zwei Öfen, zwei Walzwerke. Die Lager oben sind immer voll, mehr Produktion braucht es gerade nicht.
+- **Stärke:** soll bis 16 gehen, die anderen beiden Werte auch weiter hinauf.
+- **Monteure:** Auf der Hebebühne arbeiten je zwei am selben Pfeiler, zwei Pfeiler bleiben liegen, egal wo die Stationen stehen. Wunsch: höchstens vier Monteure, jeder mit seinem eigenen Pfeiler.
+- **Hebebühne:** soll auf jede Ebene steigen, nicht nur auf jede zweite.
+
+**Daraus wurde:** v0.41.0, Nr. 310 bis 316, Plan für die nächsten Versionen.
+
 ## 26.12.2026 – zu den Vergleichsbildern und zum Plan
 
 - **Grafik:** zwischen dezent und kräftig, etwas näher an kräftig (1,6 bis 1,7 auf einer Skala mit dezent = 1 und kräftig = 2).

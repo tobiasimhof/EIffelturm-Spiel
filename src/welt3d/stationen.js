@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { ANFANG } from '../daten/werte.js';
-import { ruehrwerk, walzmotor } from './maschinen.js';
+import { polierbuersten, ruehrwerk, walzmotor } from './maschinen.js';
 import { koennen } from '../regeln/ausbau.js';
 import { hatBaute } from '../regeln/bauen.js';
-import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffEisen, zufallsquelle } from './formen.js';
+import { kasten, rolle, brocken, bogen, modell, platte, verschmelze, zahnrad, stoffBlank, stoffEisen, zufallsquelle } from './formen.js';
 import { feuerStoff, glut, hof, schein, standschatten } from './stoffe.js';
 
 const ZIEGEL = '#b8664b', ZIEGEL2 = '#a35540', STEIN = '#d8cbb3', STEIN2 = '#bfb199';
@@ -326,6 +326,8 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
     stapel.push(o);
     g.add(o);
   }
+  const buersten = polierbuersten();
+  g.add(buersten.gruppe);
   const motorTeil = eingebaut ? walzmotor() : null;
   if (motorTeil) { motorTeil.gruppe.position.set(0.66, 0, -0.4); motorTeil.gruppe.traverse((o) => { o.castShadow = false; }); g.add(motorTeil.gruppe); }
   let winkel = 0;
@@ -334,8 +336,8 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
     gruppe: g,
     get spalt() { return inWelt(g, 0, 0.65, 0); },
     raucht: (t) => (motorTeil && t.bloecke > 0 ? inWelt(g, ...motorTeil.rauch.clone().add(motorTeil.gruppe.position)) : null),
-    // t: was darauf liegt. selbst: Der Walzmotor zieht. arbeit: was man gerade selbst macht, und ob man die Taste hält
-    zeige(t, k, dt, { selbst = eingebaut, arbeit = null, haelt = false } = {}) {
+    // t: was darauf liegt. selbst: Der Walzmotor zieht. arbeit: was man gerade selbst macht, und ob man die Taste hält. poliert: Hier sitzt eine Poliermaschine
+    zeige(t, k, dt, { selbst = eingebaut, arbeit = null, haelt = false, poliert = false } = {}) {
       const motor = t.bloecke > 0 && selbst;
       const w = motor ? Math.max(0.01, t.lauf / k.walzen) : arbeit?.id === 'walzen' ? arbeit.fortschritt : 0;
       motorTeil?.zeige(t, motor, dt);
@@ -343,6 +345,7 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
       walzen[0].rotation.z = -winkel; walzen[1].rotation.z = winkel;
       raeder[0].rotation.z = -winkel; raeder[1].rotation.z = winkel + Math.PI / 12;
       kurbel.rotation.z = winkel;
+      buersten.gruppe.visible = poliert; buersten.dreh(winkel);
       kurbel.visible = !haelt; // dreht man selbst, hat man sie in den Händen (haende.js)
       ringe.visible = k.walze >= 2; gestell.visible = k.walze >= 3; rad1.visible = k.walze >= 4; rad2.visible = k.walze >= 5;
       rad1.rotation.z = rad2.rotation.z = winkel;
@@ -356,7 +359,7 @@ export function baueWalzwerk(traegerGeo, { eingebaut = false } = {}) {
       dunst.visible = boden.visible = n > 0;
       dunst.position.x = -0.5 + w * 0.9;
       dunstStoff.opacity = 0.34 - w * 0.14; bodenStoff.opacity = 0.22 - w * 0.1;
-      stapel.forEach((o, i) => { o.visible = i < t.traeger; });
+      stapel.forEach((o, i) => { o.visible = i < t.traeger; o.material = i >= t.traeger - (t.poliert ?? 0) ? stoffBlank : stoffEisen; });
       wartet.forEach((o, i) => { o.visible = i < t.bloecke - n; });
     },
   };
@@ -373,7 +376,7 @@ export function baueStationen(traegerGeo) {
       const k = koennen(s);
       teile.erz.zeige(s, dt); teile.kohle.zeige(s, dt);
       teile.ofen.zeige(s.ofen, k, dt);
-      teile.walzwerk.zeige(s.walzwerk, k, dt, { selbst: hatBaute(s, 'walzmotor'), arbeit: s.arbeit, haelt });
+      teile.walzwerk.zeige(s.walzwerk, k, dt, { selbst: hatBaute(s, 'walzmotor'), arbeit: s.arbeit, haelt, poliert: s.polierer > 0 });
     },
   };
 }

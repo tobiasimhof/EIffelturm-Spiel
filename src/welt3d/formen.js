@@ -50,6 +50,18 @@ const WERTE = { roughness: 0.85, metalness: 0 }, WERTE_EISEN = { roughness: 0.5,
 export const stoff = materialStoff(WERTE), stoffEisen = materialStoff(WERTE_EISEN);
 // Dieselben noch einmal für die Hände, die in einer eigenen Szene liegen
 export const stoffHand = materialStoff(WERTE, { amBoden: false }), stoffHandEisen = materialStoff(WERTE_EISEN, { amBoden: false });
+// Polierte Träger: Das Rotbraun wird zu hellem Stahl. BLANK färbt auch einzelne Träger in einem Stapel (zeigeBlank)
+export const BLANK = new THREE.Color(1.9, 4.7, 7.8);
+export const stoffBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }), stoffHandBlank = materialStoff({ ...WERTE_EISEN, color: BLANK }, { amBoden: false });
+const WEISS = new THREE.Color(1, 1, 1);
+// ist(i): Ist der i-te in diesem Stapel poliert?
+export function zeigeBlank(netz, ist) {
+  let einer = !!netz.instanceColor;
+  for (let i = 0; i < netz.count && !einer; i++) einer = ist(i);
+  if (!einer) return; // solange es keine gibt, kostet es nichts
+  for (let i = 0; i < netz.count; i++) netz.setColorAt(i, ist(i) ? BLANK : WEISS);
+  netz.instanceColor.needsUpdate = true;
+}
 export const stoffTurm = materialStoff(WERTE_EISEN, { inWelt: true });
 
 export function modell(teile, material = stoff) {

@@ -210,7 +210,8 @@ test('alles im Angebot ist erreichbar, erklärt und bezahlbar', () => {
   assert.equal(s.baender.length, 7, 'und alle Bänder und Rinnen des Bots auch');
   for (const b of s.baender.filter((x) => !x.rinne)) assert.ok(anschlussVon(s, b).rein || anschlussVon(s, b).nach, 'jedes kommt irgendwo an');
   // Die Lehrplätze gehören noch zum ersten Pfeiler. Die Kantine und alles, was es dann mehr gibt, bezahlt man vom Geld des zweiten
-  const summe = 1e6 - s.geld + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + ABSCHNITTE.filter((a) => a.voll <= JE_PFEILER && !a.pfeiler).reduce((n, a) => n + a.praemie, 0);
+  // Die Poliermaschine zählt nicht mit: Sie holt ihren Preis mit 1.000 Trägern selbst wieder herein
+  const summe = 1e6 - s.geld - WARE.poliermaschine.preis * s.polierer + WARE['lehre-2'].preis + WARE['lehre-3'].preis, bringt = JE_PFEILER * GELD.jeTraeger + ABSCHNITTE.filter((a) => a.voll <= JE_PFEILER && !a.pfeiler).reduce((n, a) => n + a.praemie, 0);
   s.platziert = JE_PFEILER;
   for (const id of ['noch-ein-ofen', 'noch-ein-walzwerk']) assert.equal(lageVon(s, WARE[id]), 'kaufbar', `${id}: eins davon nach dem ersten Pfeiler`);
   alles();
@@ -928,6 +929,7 @@ test('keine Sackgassen: nach beliebigem Herumprobieren geht es immer weiter', ()
     brichBauAb(s);
     if (!formen(s).length) stelleAllesAuf(s);
     if (!s.baender.length) s.bauten = s.bauten.filter((b) => b.art !== 'greifarm'); // „Zieh ein Band“ kann der Bot hier nicht befolgen
+    if (!s.baender.some((b) => b.rinne)) s.gekauft = s.gekauft.filter((id) => id !== 'rinne'); // und „Leg eine Gießrinne“ auch nicht
     const vorher = s.platziert;
     spieleBis((x) => x.platziert > vorher, { s, maxSekunden: s.spielzeit + 300 });
   }

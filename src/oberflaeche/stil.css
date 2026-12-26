@@ -135,7 +135,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #hand[data-art=kohle] i { background: #2c2b33; }
 #hand[data-art=kelle] i { background: var(--glut2); border-radius: 0 0 11px 11px; }
 #hand[data-art=block] i { background: #a4432a; }
-#hand[data-art=traeger] i { background: #8a5a48; height: 10px; width: 30px; }
+#hand[data-art=traeger] i, #hand[data-art=poliert] i { background: #8a5a48; height: 10px; width: 30px; }
+#hand[data-art=poliert] i { background: linear-gradient(#e9edf5, #aeb4c4); }
 #hand[data-art=schlauch] i { background: #8fc7dd; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg) scale(.9); }
 #hand[data-art=arbeiter] i { background: #f3c433; height: 14px; border-radius: 12px 12px 2px 2px; }
 

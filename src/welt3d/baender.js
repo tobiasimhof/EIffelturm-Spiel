@@ -277,7 +277,7 @@ export function baueBaender(waren, boden = undefined) {
           const l = lageAuf(zellen, ab + w.ort), f = w.her ? w.ort - w.ab : 1;
           if (f < 1) [l.x, l.z] = mische(w.her, [l.x, l.z], f); // kommt gerade von einem anderen Band herüber
           const [h, n] = auf(ab + w.ort);
-          fracht[w.art].setze(l.x, HOCH + h, l.z, l.w, n * 0.8);
+          fracht[w.poliert ? 'poliert' : w.art].setze(l.x, HOCH + h, l.z, l.w, n * 0.8);
         }
       }
       pfeile.fertig();
@@ -359,7 +359,7 @@ export function greifarm(waren) {
       seil.position.set(0, (0.86 + ist.h) / 2, ist.r);
       seil.scale.y = Math.max(0.01, 0.86 - ist.h);
       balken.scale.z = Math.max(1.05, ist.r + 0.23);
-      for (const [art, o] of Object.entries(last)) o.visible = b.hand === art;
+      for (const [art, o] of Object.entries(last)) o.visible = !!b.hand && (b.poliert ? 'poliert' : b.hand) === art;
     },
   };
 }

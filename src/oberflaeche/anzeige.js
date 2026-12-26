@@ -20,7 +20,7 @@ const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
 const TRAEGT = {
   erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
   kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
-  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'),
+  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann, s) => { const p = s.hand.poliert ?? 0; return `${kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'}${p ? (p < m ? `, ${p} poliert` : ', poliert') : ''}`; },
   arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? `${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
   schlauch: () => 'Wasserschlauch',
 };
@@ -91,10 +91,10 @@ export function baueAnzeige() {
       el('tun-uebung').append(o);
       setTimeout(() => o.remove(), 800);
     },
-    // „+1“ steigt dort auf, wo der Träger jetzt sitzt. x und y: Anteil des Bildes
-    turmPlus(x, y) {
+    // „+1“ steigt dort auf, wo der Träger jetzt sitzt, bei einem polierten „+2“. x und y: Anteil des Bildes
+    turmPlus(x, y, geld = 1) {
       const o = document.createElement('span');
-      o.className = 'turm-plus'; o.textContent = '+1'; o.style.left = `${x * 100}%`; o.style.top = `${y * 100}%`;
+      o.className = 'turm-plus'; o.textContent = `+${geld}`; o.style.left = `${x * 100}%`; o.style.top = `${y * 100}%`;
       el('hud').append(o);
       setTimeout(() => o.remove(), 900);
     },
@@ -143,7 +143,8 @@ export function baueAnzeige() {
       setze('ziel', schritt.text);
       zeige('hand', !!s.hand);
       if (s.hand) setze('hand-text', TRAEGT[s.hand.art](s.hand.menge, k, Math.max(tragkraft(s), s.hand.menge), s));
-      if (s.hand && alt.handArt !== s.hand.art) { alt.handArt = s.hand.art; el('hand').dataset.art = s.hand.art; }
+      const inHand = s.hand && (s.hand.poliert ? 'poliert' : s.hand.art);
+      if (inHand && alt.handArt !== inHand) { alt.handArt = inHand; el('hand').dataset.art = inHand; }
       zeige('tun', !!aktion || !!bau || !!zug);
       const rinne = darfRinne(s) && !bodenHier(s); // oben im Turm gibt es nur Förderbänder
       zeige('band', darfBand(s) && kannBand(s) && !bau && !zug);

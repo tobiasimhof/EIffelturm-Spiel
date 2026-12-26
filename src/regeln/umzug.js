@@ -111,7 +111,7 @@ export function zieheUm(s) {
       const neu = neuerWeg(s, arm ? naheZellen(s, arm) : [band.zellen[0]].filter((c) => zelleFrei(s, ...c)), ziel);
       if (!weg || (neu && weg.zellen.length > neu.zellen.length + 2 && arme(neu.zellen) >= arme(weg.zellen))) weg = neu; // kein Umweg, nur um altes Band zu behalten
     }
-    if (!weg) { geld += band.zellen.length * BAND.preis; for (const w of band.ware) rette(s, w.art); continue; }
+    if (!weg) { geld += band.zellen.length * BAND.preis; for (const w of band.ware) rette(s, w.art, null, w.poliert); continue; }
     s.baender.push({ ...band, ...liegen(weg), ware: band.ware.filter((w) => w.ort <= weg.zellen.length - 1) });
     s.umbau++;
   }

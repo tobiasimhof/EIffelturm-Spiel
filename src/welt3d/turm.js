@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { ABSCHNITTE, SCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../daten/turm.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
 import { SOCKEL } from '../daten/baustelle.js';
-import { kasten, modell, stoffEisen, stoffTurm } from './formen.js';
+import { kasten, modell, stoffBlank, stoffEisen, stoffTurm } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { genauigkeit, hinterDemBoden, teilLage, traegerEinfach, traegerFern, traegerWeit } from './traeger.js';
 
@@ -99,7 +99,8 @@ export function baueTurm(traegerGeo) {
       const o = kamera && haende.find((x) => !x.visible);
       if (!o) { sitzt(e.teil); return; }
       o.visible = true;
-      fluege.push({ teil: e.teil, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
+      o.material = e.poliert ? stoffBlank : stoffEisen;
+      fluege.push({ teil: e.teil, geld: e.geld, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
     },
     // stelle: der Platz, auf den man gerade schaut. am: dorthin führt der Pfeil (beides Nummern oder null).
     // gelandet(ort, von): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
@@ -113,7 +114,7 @@ export function baueTurm(traegerGeo) {
       }
       for (const f of fluege) {
         f.t += dt / 0.3;
-        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil), f.von); continue; }
+        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil); gelandet(mitte(f.teil), f.von, f.geld); continue; }
         const w = f.t * f.t * (3 - 2 * f.t);
         teilLage(TURMTEILE[f.teil], m).decompose(p, q, g);
         f.o.position.lerpVectors(f.p, p, w);

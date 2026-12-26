@@ -259,6 +259,9 @@ const BILDER = {
   'frueh-schule': { hin: 'schule', figur: { x: 10.4, z: -1.9 }, platziert: 620, automatik: true, geld: 320, gekauft: ALLES, bauten: VIELE, arbeiter: [leut(100, 'ofen', null, 'premium', 2, 'Gaston'), leut(101, 'kuehlen', null, 'standard', 1, 'Colette', false, { lernt: 40 })] },
   'frueh-weit': { hin: [6, 1.2, -4], figur: { x: 2, z: 5.6 }, platziert: 700, automatik: true, geld: 320, gekauft: ALLES, bauten: VIELE, zahlen: true },
   // Weitere Öfen und Walzwerke: im Betrieb, von nah, beim Hinstellen und beim Händler
+  'polier-nah': { hin: [3.7, 0.75, -1.5], figur: { x: 4.1, z: 0.4 }, polierer: 1, walzwerk: { traeger: 4, bloecke: 3 }, automatik: true, gekauft: ALLES, bauten: [{ id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }], platziert: 640 },
+  'polier-lager': { hin: [2, 0.4, -3.75], figur: { x: 2, z: -1.6 }, automatik: true, gekauft: [...ALLES, 'platz-1'], bauten: [{ ...sammel(9, 2, -3.75, 23), poliert: 14 }, sammel(10, 4.4, -3.75, 18)], hand: { art: 'traeger', menge: 3, poliert: 2 }, platziert: 640, baender: [band(20, [-1, -3], [-1, 1], [['traeger', 1], ['traeger', 3]])] },
+  'polier-kaufen': { hin: 'werkzeuge', figur: { x: 6.4, z: 0.5 }, automatik: true, geld: 4200, gekauft: ALLES, taste: 'e', ware: 'poliermaschine', platziert: 700 },
   halle: { hin: [0, 0.2, -0.6], figur: { x: 1.6, z: 7.6 }, zahlen: true, ...HALLE },
   'halle-ofen': { hin: [-3.25, 0.7, 3.25], figur: { x: -0.9, z: 5.2 }, ...HALLE },
   'halle-ofen-2': { hin: [-3.25, 0.7, 3.25], figur: { x: -5.9, z: 6.2 }, ...HALLE },

@@ -1,7 +1,7 @@
 // Was die Figur trägt. Jedes Ding zeigt auch, wie viel es ist.
 
 import * as THREE from 'three';
-import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, stoffEisen } from './formen.js';
+import { kasten, rolle, brocken, kugel, modell, verschmelze, stoff, stoffBlank, stoffEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -114,12 +114,14 @@ export function baueWaren(traegerGeo) {
   warm.userData.heiss(0.22);
   const fluessig = glut();
   fluessig.userData.heiss(1);
+  const quer = traegerGeo.clone().scale(1, 1, 0.66).translate(0, 0.09, -0.33);
   return {
     erz: { geo: klumpen(FARBE_ERZ), stoff },
     kohle: { geo: klumpen(FARBE_KOHLE), stoff },
     block: { geo: kasten(0.2, 0.13, 0.36).translate(0, 0.065, 0), stoff: warm },
     eisen: { geo: kasten(0.34, 0.05, 0.2), stoff: fluessig }, // läuft durch die Gießrinne
-    traeger: { geo: traegerGeo.clone().scale(1, 1, 0.66).translate(0, 0.09, -0.33), stoff: stoffEisen },
+    traeger: { geo: quer, stoff: stoffEisen },
+    poliert: { geo: quer, stoff: stoffBlank },
   };
 }
 

@@ -13,6 +13,7 @@ import { umgehe } from './bewegung.js';
 import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaetze, stelleAuf, wegAmPfeiler, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
 import { bleibtHier, quer } from './oben.js';
+import { legeZu, nimmVon } from './sorten.js';
 import { fertig, istGesetzt, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
@@ -125,8 +126,8 @@ function arbeite(s, a, dt) {
     if (!lager.traeger || fertig(s) || bleibt) return;
     const hin = sucheStelle(s, start, lager);
     if (!hin) return;
-    lager.traeger -= 1;
-    a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
+    const poliert = nimmVon(lager) > 0;
+    a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, ...(poliert ? { poliert } : {}), weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
   }
   const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z, frei: start.frei };
   g.t += dt * tempoAn(s, a.platz);
@@ -141,9 +142,9 @@ function arbeite(s, a, dt) {
       } else phase(g, 'setzt', MONTEUR.griff);
     } else if (g.phase === 'setzt') {
       // Hat inzwischen jemand anders hier eingesetzt, sucht er von hier aus weiter
-      if (setzeEin(s, g.teil, { x: g.ort.x, y: g.ort.y, z: g.ort.z })) { g.traegt = false; g.teil = null; gehe(s, g, 'zurueck', g.nach, zuhause); } else phase(Object.assign(g, { weg: [{ ...g.ort, l: 0 }] }), 'hin', 0);
+      if (setzeEin(s, g.teil, { x: g.ort.x, y: g.ort.y, z: g.ort.z }, g.poliert)) { g.traegt = false; g.teil = null; gehe(s, g, 'zurueck', g.nach, zuhause); } else phase(Object.assign(g, { weg: [{ ...g.ort, l: 0 }] }), 'hin', 0);
     } else {
-      if (g.traegt) lager.traeger = (lager.traeger ?? 0) + 1;
+      if (g.traegt) legeZu(lager, 1, !!g.poliert);
       delete a.gang;
       return;
     }

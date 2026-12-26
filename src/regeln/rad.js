@@ -1,17 +1,19 @@
 // Das Wasserrad im Aufzug: hebt Träger ohne Pause von der ersten Etage zur Hebebühne. Es dreht sich, sobald es die Bühne gibt. Ohne 3D.
 //
 // In s.aufzug stehen dafür: unten und oben, die beiden Tröge { traeger }, kette: wie weit jeder Träger auf der Kette schon ist (der vorderste zuerst),
+// blank: für jeden davon, ob er poliert ist,
 // lauf: wie weit die Kette seit dem letzten Haken gelaufen ist
 
 import { ETAGE_Y, RAD } from '../daten/aufzug.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { koennen } from './ausbau.js';
 import { aufZelle } from './raster.js';
+import { legeZu, nimmVon } from './sorten.js';
 import { fertig } from './turmbau.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 const hatAufzug = (s) => s.gekauft.includes('aufzug');
-export const neuesRad = () => ({ unten: { traeger: 0 }, oben: { traeger: 0 }, kette: [], lauf: 0 });
+export const neuesRad = () => ({ unten: { traeger: 0 }, oben: { traeger: 0 }, kette: [], blank: [], lauf: 0 });
 // So lang ist der Weg vom unteren in den oberen Trog
 export const radWeg = (s) => RAD.vor + s.aufzug.buehne - ETAGE_Y + RAD.nach;
 export const radTempo = (s) => (RAD.abstand * koennen(s).rad) / 60;
@@ -20,13 +22,14 @@ export function laufeRad(s, dt) {
   const a = s.aufzug;
   if (!hatAufzug(s) || !a.buehne) return;
   const ende = radWeg(s), platz = koennen(s).platz;
+  a.blank ??= [];
   // Ist der Trog oben voll, hält die Kette an, sobald der nächste Träger dort ist
   const weit = Math.max(0, Math.min(radTempo(s) * dt, a.oben.traeger >= platz && a.kette.length ? ende - a.kette[0] : Infinity));
   for (let i = 0; i < a.kette.length; i++) a.kette[i] += weit;
-  while (a.kette[0] >= ende - 1e-9 && a.oben.traeger < platz) { a.kette.shift(); a.oben.traeger++; }
+  while (a.kette[0] >= ende - 1e-9 && a.oben.traeger < platz) { a.kette.shift(); legeZu(a.oben, 1, !!a.blank.shift()); }
   for (a.lauf += weit; a.lauf >= RAD.abstand; ) {
     a.lauf -= RAD.abstand;
-    if (a.unten.traeger > 0 && !fertig(s)) { a.unten.traeger--; a.kette.push(a.lauf); }
+    if (a.unten.traeger > 0 && !fertig(s)) { a.blank[a.kette.length] = nimmVon(a.unten) > 0; a.kette.push(a.lauf); }
   }
 }
 

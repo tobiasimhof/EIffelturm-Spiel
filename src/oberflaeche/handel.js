@@ -3,7 +3,7 @@
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
 import { ARBEITER_AB } from '../daten/baustelle.js';
-import { MENGEN } from '../daten/werte.js';
+import { GELD, MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
 import { fehltFuer, grenzeVon, koennen, lageVon, ohnePlatz, preisVon, stueckzahl, zuFrueh } from '../regeln/ausbau.js';
 import { pfeilerFertig } from '../regeln/turmbau.js';
@@ -84,6 +84,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
       zeile(name, mitEinheit(zeigt(jetzt[k]), einheit), mitEinheit(zeigt(hat ? jetzt[k] : neu), einheit));
     }
     const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen', kran: 'Deine Kräne', ofen: 'Deine Öfen', walzwerk: 'Deine Walzwerke' }[w.bringt];
+    if (w.zaehlt) { const n = stueckzahl(stand, w); zeile('Deine Poliermaschinen', n, hat ? n : n + 1); zeile('Geld je poliertem Träger', GELD.jeTraeger, GELD.poliert); }
     if (deine) { const n = stueckzahl(stand, w); zeile(deine, n, hat ? n : n + 1); }
     return zeilen.join('');
   }
@@ -97,7 +98,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     const lage = lageVon(stand, w), hat = lage === 'gekauft' || lage === 'voll', preis = preisVon(stand, w);
     el('was-bild').innerHTML = symbol(w.id);
     el('was-name').textContent = w.name;
-    el('was-anzahl').textContent = w.hoechstens > 1 && w.bringt ? `Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
+    el('was-anzahl').textContent = w.hoechstens > 1 ? `Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
     el('was-text').textContent = w.text;
     el('was-aendert').innerHTML = aenderungen(w, hat);
     el('was-hilft').hidden = !w.hilft.length;
@@ -112,7 +113,7 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen-preis').textContent = geld(preis);
     el('kaufen-nicht').hidden = lage === 'kaufbar';
     el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? `Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? 'die erste Etage fertig ist' : 'der nächste Pfeiler steht'}` : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
+      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.jeWerk ? 'Jedes Walzwerk hat schon eine' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? `Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? 'die erste Etage fertig ist' : 'der nächste Pfeiler steht'}` : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
         : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : w.etage ? ', sobald die erste Etage ganz steht' : ', sobald der erste Pfeiler steht'}.</span>`
         : lage === 'gesperrt' && !fehlt.length && ohnePlatz(stand, w) ? `${SCHLOSS}<span>Sein Platz ist noch belegt. Er ist in der Mitte am Boden rot markiert. Stell weg, was dort steht oder liegt.</span>`

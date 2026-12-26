@@ -24,7 +24,7 @@ export function koennen(s) {
 export const anzahl = (s, art) => [...s.bauten, ...s.lager, ...(s.bau && !s.bau.baute.anlage ? [s.bau.baute] : [])].filter((b) => b.art === art).length;
 
 // Wie oft man eine Ware schon hat, die es mehrmals gibt. Ein Ofen und ein Walzwerk stehen von Anfang an da
-export const stueckzahl = (s, w) => anzahl(s, w.bringt) + (STATIONEN[w.bringt] ? 1 : 0);
+export const stueckzahl = (s, w) => (w.zaehlt ? s[w.zaehlt] : anzahl(s, w.bringt) + (STATIONEN[w.bringt] ? 1 : 0));
 // Förderbänder zieht man, sobald man sie freigeschaltet hat
 export const darfBand = (s) => hatGekauft(s, 'transport-1');
 export const darfRinne = (s) => hatGekauft(s, 'rinne');
@@ -37,7 +37,7 @@ export function preisVon(s, w, da = stueckzahl(s, w)) {
 }
 
 // So viele Stück darf man zurzeit haben. Bei manchen steigt es mit jedem Pfeiler, der steht, und zuletzt mit der ersten Etage (mitPfeiler)
-export const grenzeVon = (s, w) => (!s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s) + (etageFertig(s) ? 1 : 0)] || w.hoechstens;
+export const grenzeVon = (s, w) => (w.jeWerk ? Math.min(w.hoechstens, anzahl(s, w.jeWerk) + 1) : !s.automatik && w.anfangs) || w.mitPfeiler?.[pfeilerFertig(s) + (etageFertig(s) ? 1 : 0)] || w.hoechstens;
 
 // Automatisieren darf man noch nicht, es steht noch kein Pfeiler oder die Etage noch nicht, oder es gibt noch keine Arbeiter
 export const zuFrueh = (s, w) => (w.spaeter && !s.automatik) || pfeilerFertig(s) < (w.ab ?? 0) || (w.etage && !etageFertig(s)) || (w.arbeiter && s.platziert < ARBEITER_AB) || false;
@@ -60,6 +60,7 @@ export function kaufe(s, id) {
   if (!w || lageVon(s, w) !== 'kaufbar') return false;
   s.geld -= preisVon(s, w);
   if (!w.hoechstens) s.gekauft.push(id);
+  if (w.zaehlt) s[w.zaehlt] += 1;
   if (w.bringt) s.lager.push({ id: s.naechsteId++, art: w.bringt, ...(w.bringt === 'form' ? { zustand: 'leer', rest: 0 } : NEUES_WERK[w.bringt]?.()) });
   s.ereignisse.push({ typ: 'gekauft', ware: id });
   return true;
