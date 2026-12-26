@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.38.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.38.0: Glühendes strahlt, Farben sind satter. Im Menü abschaltbar. |
-| **Nächster Schritt** | **v0.39.0 Hebebühne ohne Umwege**, dann **v0.40.0 Zeitungsanzeigen**, für beide gibt es ein OK. Der Plan bis v0.42.0 steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.39.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.39.0: Zur Turmmitte hängen über der ersten Etage keine Seile mehr, Leitern führen von der Hebebühne hinauf, und Monteure gehen dort geradeaus. |
+| **Nächster Schritt** | **v0.40.0 Zeitungsanzeigen** und „Neue Leute sofort“, dafür gibt es ein OK. Der Plan bis v0.42.0 steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -26,8 +26,9 @@
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
-9. **Name** des Spiels
-10. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+9. **Leitern (v0.39.0):** Findet man sie, und klettern sie sich gut? Geht der Abschnitt jetzt schnell genug?
+10. **Name** des Spiels
+11. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

@@ -4,7 +4,7 @@
 // des Schachts, und man steigt vorn ein.
 
 import { TURM_MITTE } from './baustelle.js';
-import { BUEHNEN_STUFEN, EBENEN, ETAGENBODEN, ETAGENSTEG, ETAGE_AB, GERUEST, ebeneNr } from './geruest.js';
+import { BUEHNEN_STUFEN, EBENEN, ETAGENBODEN, ETAGENSTEG, ETAGE_AB, GERUEST, STEGE_JE, ebeneNr } from './geruest.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
@@ -79,7 +79,7 @@ function buehne(stufe) {
       aus.rand.push(seil(s * g, q * g, s * (auf ? auf.von : lang), q * g));
       if (!auf) continue;
       aus.flaechen.push(flaeche(...x(g, auf.von), ...(q > 0 ? [auf.innen, g] : [-g, -auf.innen])));
-      aus.seile.push(seil(s * auf.von, q * auf.innen, s * auf.bis, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g), seil(s * auf.von, q * g, s * (auf.bis - 0.42), q * g));
+      aus.seile.push(seil(s * auf.von, q * auf.innen, s * auf.bis, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g)); // zum Steg hin ist sie offen
       aus.rand.push(seil(s * auf.von, q * auf.innen, s * lang, q * auf.innen), seil(s * auf.von, q * auf.innen, s * auf.von, q * g));
     }
   }
@@ -91,3 +91,14 @@ export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
 // drei Rechtecke um die Mitte herum, { b, t } jeweils bis zur halben Breite und Tiefe
 const [HALB, LANG] = ['halb', 'lang'].map((was) => Math.min(...BUEHNEN.map((b) => b[was]))), OFFEN = BUEHNEN.map((b) => b.auf).filter(Boolean);
 export const BAUFELD = [{ b: HALB, t: LANG }, { b: LANG, t: Math.min(...OFFEN.map((o) => o.innen)) }, { b: Math.min(...OFFEN.map((o) => o.von)), t: HALB }];
+
+// Darum geht man auf der Bühne herum, je Ebene: die vier Pfeiler, der Schacht, die Öffnungen an den Treppen und die Leitern. { x, z, b, t }
+const kasten = ({ x1, x2, z1, z2 }) => ({ x: (x1 + x2) / 2, z: (z1 + z2) / 2, b: x2 - x1, t: z2 - z1 });
+const stiegenNach = (p, stufe) => { const e = stufe <= STEGE_JE ? GERUEST[ebeneNr(p, stufe)] : null; return e ? [e.treppe, e.leiter].filter((t) => t && Math.min(Math.abs((t.x1 + t.x2) / 2 - X), Math.abs((t.z1 + t.z2) / 2 - Z)) < 4) : []; }; // nur, was auf der Seite zur Mitte steht
+export const UM_HERUM = Object.fromEntries(BUEHNEN.map(({ stufe, auf, halb }) => [stufe, [
+  { x: X, z: Z, b: 2 * SCHACHT, t: 2 * SCHACHT },
+  ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)].innen, ...stiegenNach(p, stufe + 1)]).map(kasten),
+  ...(auf ? [-1, 1].flatMap((s) => [-1, 1].map((q) => ({ x: X + (s * (auf.von + auf.bis)) / 2, z: Z + (q * (auf.innen + halb)) / 2, b: auf.bis - auf.von, t: halb - auf.innen }))) : []),
+]]));
+// Vor den Leitern muss auf der Baufläche Platz bleiben: Rechtecke um die Mitte herum, eins für jede der vier Ecken. Von innen nach außen
+export const VOR_LEITERN = BUEHNEN.map((b) => b.stufe < STEGE_JE && GERUEST[ebeneNr(0, b.stufe + 1)].leiter).filter((t) => t && X - t.fuss[0] < HALB).map((t) => ({ x1: X - t.fuss[0] - 0.3, x2: HALB, z1: t.z1 - Z, z2: t.z2 - Z }));

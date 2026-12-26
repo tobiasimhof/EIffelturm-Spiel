@@ -7,7 +7,7 @@ import { MITTENBODEN } from '../daten/aufzug.js';
 import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
-import { aufzugTeile, buehneRuht, inKabine } from './aufzug.js';
+import { aufzugTeile, inKabine } from './aufzug.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
 import { bauplatz, istGesetzt, jePfeiler } from './turmbau.js';
@@ -22,7 +22,7 @@ const FUSS_HOCH = 0.08; // so hoch müssen die Füße sein, um auf etwas Niedrig
 // Der Steinsockel hat drei Stufen
 const STUFEN = SOCKEL.flatMap((s) => [[1.7, 0.3], [1.45, 0.48], [1.2, 0.6]].map(([b, y]) => ({ x1: s.x - b / 2, x2: s.x + b / 2, z1: s.z - b / 2, z2: s.z + b / 2, y })));
 const HOLZ = [...GERUEST.slice(1), ...ETAGENBODEN, MITTENBODEN]; // alle Stege und der Boden der Etage
-const SEILE = new Map(HOLZ.map((e) => [e, e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y, mitte: f.mitte }))]));
+const SEILE = new Map(HOLZ.map((e) => [e, e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y }))]));
 
 // Alle Träger, die flach genug liegen, nach Kacheln von 1 × 1 sortiert
 const KACHELN = new Map(), kachel = (x, z) => Math.floor(x) * 1000 + Math.floor(z);
@@ -47,9 +47,10 @@ export function holz(s) {
   return alt.da;
 }
 const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
+const KEINE = [], STIEGEN = new Map(HOLZ.map((e) => [e, [e.treppe, e.leiter].filter(Boolean)])), stiegen = (e) => STIEGEN.get(e) ?? KEINE;
 function aufTreppe(t, x, z) {
   if (!darin(t, x, z, 0)) return null;
-  const l = Math.max(t.richtung[0] ? t.x2 - t.x1 : t.z2 - t.z1, 1e-6);
+  const l = t.lauf ?? Math.max(t.richtung[0] ? t.x2 - t.x1 : t.z2 - t.z1, 1e-6);
   return t.y1 + (t.y2 - t.y1) * Math.min(1, Math.max(0, ((x - t.start[0]) * t.richtung[0] + (z - t.start[1]) * t.richtung[1]) / l));
 }
 
@@ -62,8 +63,7 @@ function jedeHoehe(s, x, z, ruf) {
   for (const e of holz(s)) {
     for (const f of e.flaechen) if (darin(f, x, z)) ruf(f.y);
     for (const f of e.bretter) if (darin(f, x, z)) ruf(f.y);
-    const t = e.treppe && aufTreppe(e.treppe, x, z);
-    if (t !== null) ruf(t);
+    for (const q of stiegen(e)) { const h = aufTreppe(q, x, z); if (h !== null) ruf(h); }
   }
   for (const nr of KACHELN.get(kachel(x, z)) ?? []) {
     const { von: a, bis: b } = TURMTEILE[nr], dx = b[0] - a[0], dz = b[2] - a[2];
@@ -80,14 +80,20 @@ export function grund(s, x, z, bis) {
 // Ein Brett, ein Steg oder eine Treppe auf Höhe von Bauch oder Kopf
 function stoesstAn(s, x, z, y) {
   const zu = (h) => h - y > FIGUR.stufe + 1e-6 && h - y < KOPF;
-  return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || (e.treppe && zu(aufTreppe(e.treppe, x, z) ?? NaN)));
+  return holz(s).some((e) => e.flaechen.some((f) => zu(f.y) && darin(f, x, z)) || e.bretter.some((f) => zu(f.y) && darin(f, x, z)) || stiegen(e).some((q) => zu(aufTreppe(q, x, z) ?? NaN)));
 }
 // Was auf dieser Höhe im Weg ist: am Boden alles, oben die Seile und was am Steg hängt. Über Formen und Sockel kann man springen
 function imWeg(s, y, hindernisse) {
   const aus = hindernisse.filter((o) => (o.y ? y + KOPF > o.y - 0.2 && y < o.y + o.h : y < 1.8 && ((o.art !== 'stein' && o.art !== 'form') || y < FUSS_HOCH)));
-  const ruht = buehneRuht(s); // hier liegt die Hebebühne am Steg an, und man geht einfach hinüber
-  for (const e of holz(s)) for (const o of e.stangen ?? SEILE.get(e)) if (y > o.y - 0.3 && y < o.y + (o.hoch ?? SEIL) && !(ruht && o.mitte === ruht)) aus.push(o);
+  for (const e of holz(s)) for (const o of e.stangen ?? SEILE.get(e)) if (y > o.y - 0.3 && y < o.y + (o.hoch ?? SEIL)) aus.push(o);
   return aus;
+}
+
+// Auf einer Leiter kommt man hinauf wie hinunter nur langsam vorwärts, dafür geht es steil nach oben
+const KLETTERN = 0.7; // so schnell, verglichen mit dem Laufen
+function aufLeiter(s, x, z, y) {
+  const t = holz(s).find((e) => e.leiter && y > e.leiter.y1 - 0.3 && y < e.leiter.y2 + 0.1 && darin(e.leiter, x, z, 0))?.leiter;
+  return t ? (KLETTERN * t.lauf) / (t.y2 - t.y1) : 1;
 }
 
 // Ein Zeitschritt in Richtung (rx, rz). Gibt zurück, ob die Figur wirklich läuft
@@ -97,7 +103,8 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
   s.liegt = Math.max(0, (s.liegt ?? 0) - dt);
   const laeuft = l > 1e-3 && !s.liegt;
   if (laeuft) {
-    const weg = lauftempo(s) * dt * Math.min(1, l) / l;
+    let weg = lauftempo(s) * dt * Math.min(1, l) / l;
+    if (!f.luft) weg *= Math.min(aufLeiter(s, f.x, f.z, f.y), aufLeiter(s, f.x + rx * weg, f.z + rz * weg, f.y));
     let x = f.x + rx * weg, z = f.z + rz * weg;
     if (stoesstAn(s, x, z, f.y) && !stoesstAn(s, f.x, f.z, f.y)) {
       if (!stoesstAn(s, x, f.z, f.y)) z = f.z; else { x = f.x; if (stoesstAn(s, x, z, f.y)) z = f.z; }
@@ -128,11 +135,11 @@ function lande(s, heu) {
   s.ereignisse.push({ typ: 'gelandet', tief, heu, liegt: s.liegt, x: f.x, y: f.y, z: f.z });
 }
 
-// Auf welcher Ebene ist man? 0 ist der Boden. ueber: die nächste darüber. treppe: Man steht gerade auf der Treppe dorthin
+// Auf welcher Ebene ist man? 0 ist der Boden. ueber: die nächste darüber. treppe: die Treppe oder Leiter dorthin, wenn man gerade darauf steht, sonst false
 export function ebeneVon(s) {
   const { x, z, y = 0 } = s.figur;
   let nr = 0, ueber = darueber(0, x, z);
   while (stehtEbene(s, ueber) && GERUEST[ueber].y <= y + 0.05) { nr = ueber; ueber = darueber(nr); }
-  const h = stehtEbene(s, ueber) ? aufTreppe(GERUEST[ueber].treppe, x, z) : null;
-  return { nr, ueber, treppe: h !== null && Math.abs(h - y) < 0.4 };
+  const treppe = stehtEbene(s, ueber) && stiegen(GERUEST[ueber]).find((t) => Math.abs((aufTreppe(t, x, z) ?? NaN) - y) < 0.4);
+  return { nr, ueber, treppe: treppe || false };
 }

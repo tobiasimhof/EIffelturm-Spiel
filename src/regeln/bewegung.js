@@ -47,3 +47,31 @@ export function stationenInReichweite(figur, stationen) {
     .sort((a, b) => a.d - b.d)
     .map((e) => e.station);
 }
+
+// Für Monteure: geradeaus von a nach b, um alles Hohe außen herum. Gibt die Punkte nach a zurück
+const SEITLICH = 0.22; // so weit geht er daran vorbei
+// Ab welchem Anteil des Wegs geht es durch o? null: gar nicht. Steht er selbst dicht daran, geht er einfach los
+function trifftAb([ax, az], [bx, bz], o) {
+  const hb = (o.r ?? o.b / 2) + SEITLICH, ht = (o.r ?? o.t / 2) + SEITLICH;
+  let t0 = 0, t1 = 1;
+  for (const [p, d, m, h] of [[ax, bx - ax, o.x, hb], [az, bz - az, o.z, ht]]) {
+    if (Math.abs(d) < 1e-9) { if (Math.abs(p - m) >= h) return null; continue; }
+    t0 = Math.max(t0, Math.min((m - h - p) / d, (m + h - p) / d)); t1 = Math.min(t1, Math.max((m - h - p) / d, (m + h - p) / d));
+  }
+  return t0 < t1 - 1e-6 && t0 > 0 && t1 < 1 ? t0 : null;
+}
+export function umgehe(a, b, hohe, tiefe = 0) {
+  let o = null, ab = Infinity;
+  for (const x of hohe) { const t = trifftAb(a, b, x); if (t !== null && t < ab) { ab = t; o = x; } }
+  if (!o || tiefe > 4) return [b];
+  // Über eine Ecke oder über zwei nebeneinander, je nachdem, was kürzer ist und nicht noch einmal hindurchführt
+  const hb = (o.r ?? o.b / 2) + SEITLICH + 0.01, ht = (o.r ?? o.t / 2) + SEITLICH + 0.01, lang = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const ecken = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [o.x + i * hb, o.z + j * ht]);
+  let gut = null;
+  for (const weg of ecken.flatMap((e, i) => [[e], [e, ecken[(i + 1) % 4]], [e, ecken[(i + 3) % 4]]])) {
+    const alle = [a, ...weg, b], l = alle.reduce((s, p, i) => (i ? s + lang(p, alle[i - 1]) : 0), 0);
+    if ((!gut || l < gut.l) && alle.every((p, i) => !i || trifftAb(alle[i - 1], p, o) === null)) gut = { l, weg };
+  }
+  if (!gut) return [b];
+  return [...gut.weg, b].flatMap((p, i) => umgehe(i ? gut.weg[i - 1] : a, p, hohe, tiefe + 1));
+}

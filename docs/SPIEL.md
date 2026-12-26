@@ -297,13 +297,14 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 - Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
 - **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Vom Boden zur Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
-- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege, mit Geländer rundherum. Oben geht man auf ihr zu Fuß von Pfeiler zu Pfeiler. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. In Trägern je Pfeiler: 1.942, 2.192, 2.442 und 2.692. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
+- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege. Geländer hat sie nur ganz außen und an den Öffnungen für die Treppen. Zu den Pfeilern hin ist alles offen, und man geht auf ihr zu Fuß von einem zum anderen. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf Ebene 12, 14 und 16. In Trägern je Pfeiler: 1.942, 2.192, 2.442 und 2.692. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
 - **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, 30 in der Minute, ausgebaut 60 und 120. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
 - **Bänder auf der ersten Etage:** Man zieht sie mit B von den Sammelstationen, die dort außen an den Stegen hängen, zum Wasserrad. Sie fangen direkt an der Station an, einen Greifarm braucht man oben nicht. Am Rad ist Platz für acht Bänder.
 - **Auf der Hebebühne** stellt man Sammelstationen frei hin und zieht Bänder vom Wasserrad dorthin. **Alle Bänder bekommen gleich viel**, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band zur selben Station.
 - **Wo man auf der Bühne bauen darf,** leuchtet beim Bauen hell: überall dort, wo sie auch auf Ebene 16 noch breit genug ist. So passt alles auf jeder Höhe, ohne dass man etwas umstellt.
 - **Steigt die Bühne, fährt alles mit:** Stationen, Bänder, Träger und Arbeiter. Vorher wartet sie höchstens 30 Sekunden, bis ihre Monteure zurück sind.
-- **Monteure** an einer Station auf der Bühne bauen an dem Pfeiler, der ihr am nächsten ist. Beim Hinstellen steht dabei, welcher das ist.
+- **Leitern:** Von der Bühne führt an jedem Pfeiler an der Ecke zur Turmmitte eine Leiter zum nächsten Steg, von Ebene 10 auf 11 und von 14 auf 15. Auf Ebene 12 steht dort schon eine Treppe. Hinunter kann man auch springen, eine Ebene tief passiert nichts. Vor den Leitern lässt sich nichts hinstellen.
+- **Monteure** an einer Station auf der Bühne bauen an dem Pfeiler, der ihr am nächsten ist. Beim Hinstellen steht dabei, welcher das ist. Sie gehen geradeaus über die Bühne und nehmen die Leitern. Vier einfache Monteure mit vollen Stationen brauchen von Ebene 10 bis zur zweiten Etage knapp zwei Stunden, mit besseren und mehr Leuten geht es entsprechend schneller.
 - Der **Pfeil und der Hinweis oben** führen durch die Mitte, wenn das kürzer ist, und nennen in der Kabine die richtige Taste. Sie sagen auch, welches Band oder welche Station am Wasserrad noch fehlt.
 - Kräne und Treppen bleiben, wie sie sind. Die Kräne bringen die Träger bis zur ersten Etage.
 
@@ -317,7 +318,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ### Treppe und Stege
 
 - Ein **Holzgerüst wächst kostenlos mit**: 8 Ebenen bis zur ersten Etage und 8 darüber, jede mit einem Steg rundherum und einer Treppe zur nächsten. Die erste steht mit **112 Trägern**. Alles bis dahin erreicht man vom Boden aus.
-- Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen.
+- Außen am Steg hält ein **Seil** beim Laufen auf. Springend kommt man darüber. Zum Turm hin ist der Steg offen, über der ersten Etage auch auf den beiden Seiten zur Turmmitte.
 - Der achte Steg liegt auf Höhe der ersten Etage und geht in ihren Boden über.
 - Ist der Pfeiler fertig, bleibt die Treppe stehen. Die Pfeiler sind Spiegelbilder voneinander, Treppe und Bretter also auch. Aufhängen kann man immer an den beiden Seiten, die nach außen zeigen: bei den vorderen vorn und an der Seite, bei den hinteren zur Seine hin und an der Seite.
 
@@ -346,12 +347,11 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 **Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Hebebühne ohne Umwege:** Seile, die zur Turmmitte zeigen, fallen weg, und die Monteure bekommen kürzere Wege.
-2. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
-3. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
-4. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
-5. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
-6. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+1. **Bessere Arbeiter für Geld:** Zeitungsanzeigen im Techbaum machen seltene Leute häufiger, „Neue Leute sofort“ wechselt das Angebot.
+2. **Poliermaschine, danach Glück,** siehe „Polieren, Glück und der zweite Turm“.
+3. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
+4. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+5. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
 

@@ -28,6 +28,7 @@ const KEY = 'eiffelturm-spielstand';
     await tablet.foto('mitnehmen-start-tablet');
     await tablet.seite.tap('#spielen');
     await a.bis(() => window.__spiel.zustand === 'spiel');
+    await a.s(() => { window.__spiel.tempo = 0; }); // sonst verdienen die Monteure während des Tests weiter
 
     // Oben links steht, welche Pfeiler für die Hebebühne noch fehlen
     await a.bis(() => document.getElementById('buehne-wann').offsetParent && document.getElementById('buehne-bereit').textContent === '2 von 4');
@@ -57,7 +58,7 @@ const KEY = 'eiffelturm-spielstand';
     const [laedt] = await Promise.all([tablet.seite.waitForEvent('download'), tablet.seite.tap('#als-datei')]);
     const ort = path.join(AUSGABE, laedt.suggestedFilename());
     await laedt.saveAs(ort);
-    assert.equal(JSON.parse(fs.readFileSync(ort, 'utf8')).geld, 12345);
+    assert.equal(JSON.parse(fs.readFileSync(ort, 'utf8')).geld, hier[0]);
     // Esc schließt nur das Fenster, dahinter ist noch das Menü. Noch einmal, und es geht weiter
     await tablet.seite.waitForTimeout(350); await tablet.seite.keyboard.press('Escape');
     await a.bis(() => document.getElementById('umzug').hidden && !document.getElementById('menue').hidden && window.__spiel.zustand === 'pause');
@@ -78,7 +79,7 @@ const KEY = 'eiffelturm-spielstand';
     await pc.foto('mitnehmen-falsche-datei');
     await waehle({ ort });
     await b.bis(() => !document.getElementById('umzug-frage').hidden);
-    assert.equal(await b.lies('frage-zeilen'), `Träger am Turm${gross.platziert.toLocaleString('de-DE')}–Geld12.345–Gespielt12 Std. 30 Min.–`);
+    assert.equal(await b.lies('frage-zeilen'), `Träger am Turm${hier[1].toLocaleString('de-DE')}–Geld${hier[0].toLocaleString('de-DE')}–Gespielt12 Std. 30 Min.–`);
     assert.ok(!(await b.sichtbar('frage-warnung')));
     await pc.foto('mitnehmen-frage-pc');
     // Doch nicht: nichts hat sich geändert
@@ -93,7 +94,7 @@ const KEY = 'eiffelturm-spielstand';
     await pc.foto('mitnehmen-pc-spielt');
 
     // Am PC weitergespielt. Wer dann den alten Stand lädt, wird gewarnt, und der neuere bleibt als Sicherung
-    await b.s(() => { Object.assign(window.__spiel.stand, { geld: 77777, spielzeit: 50000 }); });
+    await b.s(() => { window.__spiel.tempo = 0; Object.assign(window.__spiel.stand, { geld: 77777, spielzeit: 50000 }); });
     await pc.seite.keyboard.press('p'); await b.bis(() => window.__spiel.zustand === 'pause');
     await pc.seite.click('#zum-mitnehmen');
     assert.ok(!(await b.sichtbar('verschicken')), 'ohne Teilen-Menü nur als Datei'); assert.ok(!(await b.sichtbar('sicherung')));
@@ -101,7 +102,7 @@ const KEY = 'eiffelturm-spielstand';
     assert.match(await b.lies('frage-warnung'), /schon länger gespielt/);
     await pc.foto('mitnehmen-warnung');
     await geladen();
-    assert.equal((await stand(b))[0], 12345);
+    assert.equal((await stand(b))[0], hier[0]);
     await pc.seite.click('#start-umzug');
     assert.match(await b.lies('sicherung-was'), /77\.777 Geld, 13 Std\. 53 Min\. gespielt, ersetzt am \d/);
     await pc.foto('mitnehmen-sicherung');
@@ -110,7 +111,7 @@ const KEY = 'eiffelturm-spielstand';
     await geladen();
     assert.equal((await stand(b))[0], 77777);
     await pc.seite.click('#start-umzug');
-    assert.match(await b.lies('sicherung-was'), /12\.345 Geld/, 'jetzt ist der andere die Sicherung');
+    assert.ok((await b.lies('sicherung-was')).includes(`${hier[0].toLocaleString('de-DE')} Geld`), 'jetzt ist der andere die Sicherung');
     // Esc schließt das Fenster auch auf dem Startbild
     await pc.seite.keyboard.press('Escape'); await b.bis(() => document.getElementById('umzug').hidden && !document.getElementById('start').hidden);
 

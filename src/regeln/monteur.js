@@ -6,16 +6,16 @@
 import { MONTEUR } from '../daten/arbeiter.js';
 import { WARTET } from '../daten/aufzug.js';
 import { SOCKEL, pfeilerBei } from '../daten/baustelle.js';
-import { ETAGENSTEG, GERUEST, darueber } from '../daten/geruest.js';
+import { ETAGENSTEG, GERUEST, ebeneNr } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
-import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaetze, stelleAuf, wegAuf, wegBis } from './einsetzen.js';
+import { umgehe } from './bewegung.js';
+import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaetze, stelleAuf, wegAmPfeiler, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
-import { bleibtHier } from './oben.js';
+import { bleibtHier, quer } from './oben.js';
 import { fertig, istGesetzt, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
-const SEITLICH = 0.22; // so weit geht er an etwas Hohem vorbei
 const lagerVon = (s, a) => s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === a.platz) ?? null;
 
 // So hoch ist der Boden hier: Über die Steinsockel klettert er
@@ -24,34 +24,14 @@ function bodenhoehe(x, z) {
   for (const o of SOCKEL) { const rand = Math.min(o.b / 2 + 0.1 - Math.abs(x - o.x), o.t / 2 + 0.1 - Math.abs(z - o.z)); if (rand > 0) y = Math.max(y, o.h * Math.min(1, rand / 0.3)); }
   return y;
 }
-// Am Boden geradeaus, um alles Hohe außen herum
-function umgehe([ax, az], [bx, bz], hohe, tiefe = 0) {
-  const trifft = hohe.map((o) => {
-    const hb = (o.r ?? o.b / 2) + SEITLICH, ht = (o.r ?? o.t / 2) + SEITLICH;
-    let t0 = 0, t1 = 1;
-    for (const [p, d, m, h] of [[ax, bx - ax, o.x, hb], [az, bz - az, o.z, ht]]) {
-      if (Math.abs(d) < 1e-9) { if (Math.abs(p - m) >= h) return null; continue; }
-      t0 = Math.max(t0, Math.min((m - h - p) / d, (m + h - p) / d)); t1 = Math.min(t1, Math.max((m - h - p) / d, (m + h - p) / d));
-    }
-    // Steht er selbst dicht daran, geht er einfach los
-    return t0 < t1 - 1e-6 && t0 > 0 && t1 < 1 ? { o, t: t0, hb, ht } : null;
-  }).filter(Boolean).sort((p, q) => p.t - q.t)[0];
-  if (!trifft || tiefe > 4) return [[bx, bz]];
-  const { o, hb, ht } = trifft, lang = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), e = 0.01;
-  const ecke = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [o.x + i * (hb + e), o.z + j * (ht + e)]).sort((p, q) => lang([ax, az], p) + lang(p, [bx, bz]) - lang([ax, az], q) - lang(q, [bx, bz]))[0];
-  return [...umgehe([ax, az], ecke, hohe, tiefe + 1), ...umgehe(ecke, [bx, bz], hohe, tiefe + 1)];
-}
-
 // Der ganze Weg von einer Stelle zu einer anderen, über Stege, Treppen und die Etage. von, nach: { ebene, x, z }
-// ueber: Die Stelle ist auf der Hebebühne, und über diese Punkte geht es hinüber auf den Steg
+// frei: Die Stelle ist auf der Hebebühne. Von dort und dorthin geht es geradeaus, gleich an den richtigen Pfeiler
 export function laufweg(s, von, nach) {
+  const amSelben = (ort, dort) => (ort.frei && dort.ebene ? { ...ort, ebene: ebeneNr(GERUEST[dort.ebene].pfeiler, GERUEST[ort.ebene].stufe) } : ort);
+  [von, nach] = [amSelben(von, nach), amSelben(nach, von)];
   const punkte = [{ x: von.x, y: von.ebene ? GERUEST[von.ebene].y : bodenhoehe(von.x, von.z), z: von.z }];
-  const herein = nach.ueber ? [...[...nach.ueber].reverse(), [nach.x, nach.z]] : null;
-  for (const [x, z] of von.ueber ?? []) punkte.push({ x, y: GERUEST[von.ebene].y, z });
-  if (von.ueber) von = { ebene: von.ebene, x: punkte.at(-1).x, z: punkte.at(-1).z };
-  if (herein) nach = { ebene: nach.ebene, x: herein[0][0], z: herein[0][1] };
   const hohe = alleHindernisse(s).filter((o) => o.art !== 'stein' && o.art !== 'form');
-  let nr = von.ebene;
+  let nr = von.ebene, frei = !!von.frei;
   const zu = (x, y, z) => { const p = punkte.at(-1); if (Math.hypot(p.x - x, p.y - y, p.z - z) > 0.02) punkte.push({ x, y, z }); };
   const boden = (x, z) => {
     const { x: ax, z: az } = punkte.at(-1);
@@ -63,8 +43,9 @@ export function laufweg(s, von, nach) {
     }
   };
   // Auf dem Steg rundherum, an den Ecken entlang der Mitte
-  const steg = (x, z) => {
-    const { bahn: b, y } = GERUEST[nr], p = punkte.at(-1);
+  const steg = (x, z, querhin = false) => {
+    const { bahn: b, y, stufe } = GERUEST[nr], p = punkte.at(-1);
+    if (frei || querhin) { frei = false; for (const [qx, qz] of quer(stufe, [p.x, p.z], [x, z])) zu(qx, y, qz); return; }
     if (amSelbenArm(nr, p, { x, z })) { zu(x, y, z); return; }
     const u = stelleAuf(b, p.x, p.z), d = wegAuf(b, u, stelleAuf(b, x, z)), w = b.x2 - b.x1, t = b.z2 - b.z1, U = 2 * (w + t);
     const auf = (v) => { const q = punktAuf(b, v); zu(q.x, y, q.z); };
@@ -72,28 +53,37 @@ export function laufweg(s, von, nach) {
     const ecken = [0, w, w + t, 2 * w + t].flatMap((e) => [e - U, e, e + U]).filter((e) => (d > 0 ? e > u && e < u + d : e < u && e > u + d)).sort((p1, p2) => (d > 0 ? p1 - p2 : p2 - p1));
     for (const e of [...ecken, u + d]) auf(e);
   };
-  const gehe = (x, z) => (nr ? steg(x, z) : boden(x, z)), start = { nr: von.ebene, treppe: false };
+  const gehe = (x, z) => (nr ? steg(x, z) : boden(x, z)), start = { nr: von.ebene, treppe: false, frei };
+  // Eine Treppe ist eine Schräge vom Fuß bis zum Kopf. Vor und hinter einer Leiter geht es eben weiter
+  const hoch = (t) => (t.leiter ? [[t.fuss[0], t.y1, t.fuss[1]], [t.start[0], t.y1, t.start[1]], [t.start[0] + t.richtung[0] * t.lauf, t.y2, t.start[1] + t.richtung[1] * t.lauf], [t.kopf[0], t.y2, t.kopf[1]]] : [[t.fuss[0], t.y1, t.fuss[1]], [t.kopf[0], t.y2, t.kopf[1]]]);
   // Zu einem anderen Pfeiler: oben über die Etage, wenn das kürzer ist
   const herum = von.ebene && nach.ebene && GERUEST[von.ebene].pfeiler !== GERUEST[nach.ebene].pfeiler ? obenHerum(s, von, start, nach) : null;
   if (herum && herum.d <= wegBis(von, start, nach)) for (const { gerade, nach: n } of herum.etappen) {
     if (gerade) { nr = ETAGENSTEG(pfeilerBei(n.x, n.z)); zu(n.x, GERUEST[nr].y, n.z); } else anDiesem(n);
   } else anDiesem(nach);
   function anDiesem(nach) {
-    const ziel = GERUEST[nach.ebene];
-    while (nr && (!nach.ebene || GERUEST[nr].pfeiler !== ziel.pfeiler || GERUEST[nr].stufe > ziel.stufe)) {
-      const { treppe: t, unter } = GERUEST[nr];
-      steg(...t.kopf); zu(t.kopf[0], t.y2, t.kopf[1]); zu(t.fuss[0], t.y1, t.fuss[1]);
-      nr = unter;
-    }
-    while (nr !== nach.ebene) {
-      const naechste = darueber(nr, ziel.innen.x1, ziel.innen.z1), { treppe: t } = GERUEST[naechste];
-      gehe(...t.fuss); zu(t.fuss[0], t.y1, t.fuss[1]); zu(t.kopf[0], t.y2, t.kopf[1]);
-      nr = naechste;
-    }
-    gehe(nach.x, nach.z);
-    if (nr) zu(nach.x, ziel.y, nach.z);
+    const { pfeiler } = GERUEST[nach.ebene];
+    if (nr && (!nach.ebene || GERUEST[nr].pfeiler !== pfeiler)) steige({ ebene: 0, x: nach.x, z: nach.z });
+    if (nach.ebene !== nr) steige(nach);
+    if (nach.frei) steg(nach.x, nach.z, true); else gehe(nach.x, nach.z);
+    if (nr) zu(nach.x, GERUEST[nr].y, nach.z);
   }
-  for (const [x, z] of herein ?? []) zu(x, GERUEST[nach.ebene].y, z);
+  // Alle Treppen und Leitern bis auf diese Ebene
+  function steige(ziel) {
+    const alle = wegAmPfeiler(punkte.at(-1), { nr, treppe: false, frei }, ziel).stiegen;
+    alle.forEach(({ t, nr: neu }, i) => {
+      if (GERUEST[neu].stufe > GERUEST[nr].stufe) {
+        // Vor eine Leiter kommt man vom Steg aus nur an ihr vorbei, von der Bühne aus gleich
+        if (t.neben && !frei) { steg(...t.neben[0]); zu(t.neben[1][0], t.y1, t.neben[1][1]); } else gehe(...t.fuss);
+        for (const p of hoch(t)) zu(...p);
+      } else {
+        steg(...t.kopf);
+        for (const p of hoch(t).reverse()) zu(...p);
+        if (t.neben && !(ziel.frei && i === alle.length - 1)) for (const [x, z] of t.neben.toReversed()) zu(x, t.y1, z);
+      }
+      nr = neu;
+    });
+  }
   let l = 0;
   return punkte.map((p, i) => { if (i) l += Math.hypot(p.x - punkte[i - 1].x, p.y - punkte[i - 1].y, p.z - punkte[i - 1].z); return { ...p, l }; });
 }
@@ -108,7 +98,7 @@ function stelleBei(weg, l) {
 // Die nächste Stelle, zu der noch keiner unterwegs ist. In jedem Strang der Reihe nach. von: { ebene, x, z }
 // Er bleibt an dem Pfeiler, an dem seine Station steht. Ist der fertig, hilft er am nächstgelegenen
 function sucheStelle(s, von, lager) {
-  const vergeben = new Set(s.arbeiter.map((a) => a.gang?.teil)), straenge = new Set(), hier = { nr: von.ebene, treppe: false };
+  const vergeben = new Set(s.arbeiter.map((a) => a.gang?.teil)), straenge = new Set(), hier = { nr: von.ebene, treppe: false, frei: von.frei };
   let gut = null;
   for (const teil of offeneTeile(s, pfeilerFuer(s, lager))) {
     if (vergeben.has(teil) || straenge.has(TURMTEILE[teil].strang)) continue;
@@ -138,7 +128,7 @@ function arbeite(s, a, dt) {
     lager.traeger -= 1;
     a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
   }
-  const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z, ueber: start.ueber };
+  const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z, frei: start.frei };
   g.t += dt * tempoAn(s, a.platz);
   if (g.t >= g.dauer) {
     const mehr = g.t - g.dauer;

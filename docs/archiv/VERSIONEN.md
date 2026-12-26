@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.38.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 304.
+**Stand: v0.8.0 bis v0.39.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 307.
 
-### Als Nächstes: Hebebühne, Arbeiter, dann Polieren und das nächste Turmstück
+### Als Nächstes: Arbeiter, dann Polieren und das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -18,17 +18,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
 
-**Plan in kleinen Versionen (OK für v0.39.0 und v0.40.0, danach wird jedes Mal neu gefragt)**
+**Plan in kleinen Versionen (OK für v0.40.0, danach wird jedes Mal neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.39.0** | **Hebebühne ohne Umwege:** Seile zur Turmmitte weg, Monteure gehen geradeaus hinüber, dazu an jedem Pfeiler eine Leiter von der Bühne zum Steg darüber. |
 | **v0.40.0** | **Zeitungsanzeigen** im Techbaum (etwa 1.500 und 4.000 Geld) und der Knopf „Neue Leute sofort“ (50 Geld). |
 | **v0.41.0** | **Poliermaschine:** steht hinter dem Walzwerk, läuft von allein, ein polierter Träger bringt 2 Geld. |
 | **v0.42.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
-
-**Nachgerechnet für v0.39.0:** Seile halten Monteure heute nicht auf, sie gehen einfach hindurch. Zeit kostet der Umweg: Für gut ein Drittel der Stellen müssen sie vom Steg aus um den ganzen Pfeiler herum zur Treppe und auf die Ebene darüber. Im Mittel über die Ebenen 10, 12 und 14 braucht ein Monteur ohne Zuschläge 13,4 Sekunden je Träger. Geradeaus hinüber wären es 12,2, mit einer Leiter an der Ecke zur Mitte 9,9. Das sind rund 35 % mehr Träger. Die Seile wegzunehmen, hilft vor allem Tobias selbst.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -44,6 +41,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 **Technik für Claude**
 - `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.750). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
 - `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler.
+- Wege: `wegAmPfeiler()` in `src/regeln/einsetzen.js` kennt mehrere Treppen und Leitern je Ebene und nimmt die kürzeste Folge. `UM_HERUM` in `src/daten/aufzug.js` sagt, worum man auf der Bühne herumgeht.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 ### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
@@ -51,6 +49,26 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.39.0 – Hebebühne ohne Umwege (26.12.2026)
+
+**Plan:** Nr. 297 und 304. Seile zur Turmmitte weg, und der Abschnitt über der ersten Etage soll schneller gehen, für Tobias und für die Monteure.
+
+**Was**
+- **Keine Seile mehr zur Turmmitte,** ab Ebene 9 an allen vier Pfeilern, auch an den Treppen dort. Außen bleiben sie.
+- **Leitern:** an jedem Pfeiler an der Ecke zur Mitte von Ebene 10 auf 11 und von 14 auf 15. Man läuft einfach dagegen und steigt hinauf. Alle Treppen bleiben.
+- **Monteure auf der Bühne** gehen geradeaus und nehmen die Leitern. Jeder, auch der Pfeil, wählt jetzt zwischen Treppe und Leiter den kürzeren Weg.
+- **Vor den Leitern** lässt sich keine Sammelstation hinstellen. Was schon dort steht, bleibt.
+
+**Unterwegs gefunden:** Die Seile zwischen Steg und Hebebühne hielten schon seit v0.35.0 niemanden mehr auf, waren aber weiter zu sehen. Deshalb wirkte es dort wie eingezäunt.
+
+**Warum Leitern statt gedrehter Treppen:** Beides war im Versuch fast gleich schnell (rund 10 Sekunden je Träger statt 13,4). Gedrehte Treppen ragen aber auf die Baufläche der Bühne, wo schon Stationen stehen können. Als die Leitern die Treppen ganz ersetzten, wurden die Wege für Monteure an Stationen außen am Steg länger. Deshalb gibt es beides.
+
+**Gemessen:** Vier einfache Monteure mit vollen Stationen auf der Bühne brauchen von Ebene 10 bis zur zweiten Etage 111 statt 152 Minuten. Wege von den Stegen aus sind genau so lang wie vorher.
+
+**Technik:** `leiter` neben `treppe` in `src/daten/geruest.js`. `wegAmPfeiler` in `src/regeln/einsetzen.js` sucht den kürzesten Weg über mehrere Möglichkeiten je Ebene, `laufweg` geht genau diesen. `umgehe` zog nach `src/regeln/bewegung.js` um und findet jetzt auch um große Hindernisse über zwei Ecken herum.
+
+**Geprüft:** 231 Regel-Tests (5 neue in `tests/leiter.test.js`), 27 Durchläufe im Browser. Geprüft ist: jede Leiter hinauf und hinunter, von der Bühne und vom Steg aus, bei jedem Tempo und auch bei nur 15 Bildern je Sekunde. Unter jedem Schritt der Monteure ist Holz. Kein Platz zum Aufhängen am Steg ist verloren gegangen. Der Aufzug-Test im Browser klettert eine Leiter hinauf und springt wieder hinunter. Der Test zum Mitnehmen musste angepasst werden: Die Monteure waren plötzlich so schnell, dass sie währenddessen Geld verdienten.
 
 ## v0.38.0 – Leuchten und satte Farben (26.12.2026)
 

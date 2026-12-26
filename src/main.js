@@ -21,7 +21,7 @@ import { WARE } from './daten/angebot.js';
 import { HALTE } from './daten/aufzug.js';
 import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
-import { haengeSeiten } from './daten/geruest.js';
+import { GERUEST, ebeneNr, haengeSeiten } from './daten/geruest.js';
 import { JE_PFEILER, PFEILERNAME } from './daten/turm.js';
 import { FIGUR } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
@@ -453,7 +453,7 @@ function meldeEreignisse() {
       klang.spiele('hinstellen');
       if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', [`Sammelstationen und Kräne hängst du an diesem Pfeiler ${haengeSeiten(x.pfeiler)} an den Steg.`]);
       else if (x.stufe === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
-      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`]);
+      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(s.aufzug.buehne && GERUEST[ebeneNr(x.pfeiler, x.stufe)].leiter ? ['Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.'] : [])]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
     if (x.typ === 'mannschaft') sprich('arbeiter', { wer: x.wer, eigene: true });

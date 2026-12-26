@@ -4,12 +4,13 @@
 // Greifarme gibt es dort nicht: Ein Band fängt direkt an einer Sammelstation an, die außen am Steg der Etage hängt, oder auf der Bühne am Wasserrad.
 // Was auf der Bühne steht (boden: 'buehne'), fährt mit ihr hinauf: y ist ihre Höhe, ebene der Steg des Pfeilers daneben.
 
-import { BANDBODEN, BAUFELD, BUEHNEN, ETAGENTREPPEN, ETAGE_Y, SCHACHT } from '../daten/aufzug.js';
+import { BANDBODEN, BAUFELD, BUEHNEN, ETAGENTREPPEN, ETAGE_Y, SCHACHT, UM_HERUM, VOR_LEITERN } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, ebeneNr } from '../daten/geruest.js';
 import { BAND, FIGUR } from '../daten/werte.js';
 import { rasterPlaetze } from './anlagen.js';
 import { buehneRuht, buehneWill, hatAufzug, inKabine } from './aufzug.js';
+import { umgehe } from './bewegung.js';
 import { alsStation, passt, stationenOben } from './bauen.js';
 import { radStationen } from './rad.js';
 import { OBEN, aufZelle, bodenVon, gleich, nr } from './raster.js';
@@ -32,6 +33,7 @@ export const kannBand = (s) => !inKabine(s) && (!(s.figur.y > 1) || !!bodenHier(
 
 const trifft = (a, f, mehr = -1e-6) => a.x + a.b / 2 > f.x1 - mehr && a.x - a.b / 2 < f.x2 + mehr && a.z + a.t / 2 > f.z1 - mehr && a.z - a.t / 2 < f.z2 + mehr;
 const TIEF = SCHACHT, IM_SCHACHT = { x1: X - TIEF, x2: X + TIEF, z1: Z - TIEF, z2: Z + TIEF };
+const VOR_LEITER = VOR_LEITERN.flatMap(({ x1, x2, z1, z2 }) => [-1, 1].flatMap((i) => [-1, 1].map((j) => ({ x1: X + Math.min(i * x1, i * x2), x2: X + Math.max(i * x1, i * x2), z1: Z + Math.min(j * z1, j * z2), z2: Z + Math.max(j * z1, j * z2) }))));
 const VOR_DER_TUER = { x1: X - 0.9, x2: X + 0.9, z1: Z + TIEF, z2: Z + TIEF + 1.1 };
 // Liegt alles davon dort, wo die Bühne auf jeder Ebene breit genug ist? Sie ist ein Kreuz, deshalb reichen die vier Ecken
 const imFeld = (x, z, mehr) => BAUFELD.some((f) => Math.abs(x - X) <= f.b + mehr && Math.abs(z - Z) <= f.t + mehr);
@@ -65,6 +67,7 @@ export function warumNichtAufBuehne(s, a) {
   if (!buehneRuht(s)) return 'Warte, bis die Hebebühne steht';
   if (!aufBauflaeche(a)) return 'Hier wird die Hebebühne weiter oben zu schmal';
   if (trifft(a, VOR_DER_TUER)) return 'Vor dem Aufzug muss es frei bleiben';
+  if (VOR_LEITER.some((f) => trifft(a, f))) return 'Hier muss Platz für die Leiter bleiben';
   if (lagerAufBuehne(s).some((b) => ueberlappt(a, alsStation(b), 0.1))) return 'Hier passt es nicht';
   if (s.baender.some((b) => bodenVon(b) === 'buehne' && b.zellen.some(([x, z]) => ueberlappt(a, { x, z, b: BAND.zelle, t: BAND.zelle }, 0)))) return 'Hier liegt ein Förderband';
   const f = s.figur;
@@ -88,17 +91,22 @@ export function fahreMit(s) { for (const b of lagerAufBuehne(s)) if (b.y !== s.a
 // Bevor die Bühne steigt, wartet sie, bis alle zurück sind, die von hier aus unterwegs sind (aufzug.js). Neu geht dann keiner mehr los
 export const bleibtHier = (s, lager) => !!lager.boden && (buehneWill(s) || !buehneRuht(s));
 
-// Hier steht ein Monteur neben seiner Station auf der Bühne: auf der Seite zu seinem Pfeiler. ueber: So kommt er von dort auf den Steg
-const NEBEN = 0.2, STEG = 0.3;
+// Hier steht ein Monteur neben seiner Station auf der Bühne: auf der Seite zu seinem Pfeiler. frei: Von dort geht er geradeaus, wohin er muss
+const NEBEN = 0.2;
 export function platzNeben({ x, z, dreh, ebene }) {
-  const { pfeiler: p, stufe } = GERUEST[ebene], { halb, lang } = BUEHNEN.find((b) => b.stufe === stufe), sx = istRechts(p) ? 1 : -1, sz = istHinten(p) ? -1 : 1;
-  const u = (x - X) * sx, v = (z - Z) * sz, { b, t } = BAUARTEN.sammel, [hb, ht] = dreh % 2 ? [t / 2, b / 2] : [b / 2, t / 2], ort = (a, c) => [X + a * sx, Z + c * sz];
-  const fertig = (steh, ueber) => { const [px, pz] = ort(...steh); return { ebene, x: px, z: pz, ueber: ueber.map((o) => ort(...o)) }; };
-  if (v >= u) return fertig([u + hb + NEBEN, v], [[halb + STEG, Math.min(lang - STEG, Math.max(halb + STEG, v))]]);
-  // Links und rechts ist auf manchen Ebenen der Platz für die Treppe offen: Dort steht er auf der anderen Seite und geht weiter innen hinüber
-  const auf = BUEHNEN.map((e) => e.auf).filter(Boolean), neben = v + ht + NEBEN, hier = BUEHNEN.find((e) => e.stufe === stufe).auf;
-  const q = Math.min(hier ? hier.von - 0.4 : lang - STEG, Math.max(halb + STEG, u)), innen = auf.some((e) => u + hb > e.von - 0.4 && neben > e.innen - 0.1);
-  return fertig([u, innen ? v - ht - NEBEN : neben], [[q, innen ? v - ht - NEBEN : neben], [q, halb + STEG]]);
+  const { pfeiler: p } = GERUEST[ebene], sx = istRechts(p) ? 1 : -1, sz = istHinten(p) ? -1 : 1;
+  const u = (x - X) * sx, v = (z - Z) * sz, { b, t } = BAUARTEN.sammel, [hb, ht] = dreh % 2 ? [t / 2, b / 2] : [b / 2, t / 2], fertig = (c, d) => ({ ebene, x: X + c * sx, z: Z + d * sz, frei: true });
+  if (v >= u) return fertig(u + hb + NEBEN, v);
+  // Links und rechts ist auf manchen Ebenen der Platz für die Treppe offen: Dort steht er auf der anderen Seite
+  const neben = v + ht + NEBEN, innen = BUEHNEN.some(({ auf: e }) => e && u + hb > e.von - 0.4 && neben > e.innen - 0.1);
+  return fertig(u, innen ? v - ht - NEBEN : neben);
+}
+// Geradeaus über die Bühne von a nach b, nur um das herum, was dort im Weg ist. Gibt die Punkte nach a zurück
+export const quer = (stufe, a, b) => umgehe(a, b, UM_HERUM[stufe]);
+export function querLang(stufe, a, b) {
+  let l = 0, von = a;
+  for (const p of quer(stufe, a, b)) { l += Math.hypot(p[0] - von[0], p[1] - von[1]); von = p; }
+  return l;
 }
 
 // ---------- Wo Bänder anfangen und enden ----------
