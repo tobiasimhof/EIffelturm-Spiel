@@ -4,9 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.42.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 321.
+**Stand: v0.8.0 bis v0.43.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 324.
 
-### Als Nächstes: mehr Training, dann Glück und das nächste Turmstück
+### Als Nächstes: Glück, dann das nächste Turmstück
 
 **Ausgangslage**
 - 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -18,20 +18,12 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
 
-**Plan in kleinen Versionen (für v0.43.0 liegt das OK vor, danach wird vor jeder neu gefragt)**
+**Plan in kleinen Versionen (vor jeder wird neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.43.0** | **Mehr Training:** Stärke bis 16, Tempo und Sprungkraft bis 10. |
 | **v0.44.0** | **Glück und Glanzstücke:** Glück mit Geld von 1 auf 100 %, ein Glanzstück bringt 30 Geld. |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
-
-**Zu v0.43.0 (OK liegt vor)**
-- Stärke 9 bis 16: zusammen rund 10 Minuten, wenn jeder Versuch sitzt.
-- Hantel: In einer langen Serie bringt ein Treffer mehr als 5 XP, und der Zeiger wird mit jedem Treffer schneller.
-- Tempo 6 bis 10: weiter 8 % je Stufe, am Ende 72 % schneller als am Anfang (heute höchstens 32 %).
-- Sprungkraft 6 bis 10: 1,5, 1,7, 1,9, 2,1 und 2,4 hoch. Auf Stufe 10 springt man eine ganze Ebene (2,32) hinauf.
-- In der Hand und an der Schulter müssen dann 16 Träger Platz haben.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -55,6 +47,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.43.0 – Mehr Training (26.12.2026)
+
+**Plan:** Nr. 316, mit den Antworten von Tobias (Nr. 322 und 323).
+
+**Was**
+- **Stärke bis 16:** 16 Blöcke oder Träger auf einmal. In den Händen werden viele Blöcke kleiner und das Bündel auf der Schulter dichter, damit man noch etwas sieht.
+- **Tempo bis 10** (72 % schneller als am Anfang) und **Sprungkraft bis 10** (2,4 hoch). Damit springt man von der Hebebühne auf den nächsten Steg. Das Gerüst der Sprungglocke ist höher geworden.
+- **Hantel:** bis zu 12 XP je Treffer in einer langen Serie, dafür läuft der Zeiger immer schneller.
+- **Kopf anstoßen:** Durch einen Steg über sich springt man nicht hindurch, über Maschinen am Boden auch nicht.
+- **Meldung** für alle, die schon ausgelernt hatten.
+
+**Gemessen** (Hantel, Stufe 8 bis 16): 5 Minuten, wenn jeder Versuch sitzt. Mit einer Streuung von 20, 25, 30 und 40 Millisekunden beim Drücken 10, 12, 16 und 20 Minuten. Bis Stufe 8 dauert es etwa so lange wie vorher.
+
+**Technik:** Werte in `TRAINING`, `HANTEL` und `SPRUNG` (`src/daten/werte.js`), `zeigerTempo()` in `src/regeln/training.js`, `bisDecke()` in `src/regeln/klettern.js`. `VIEL` in `src/welt3d/haende.js` richtet sich nach der höchsten Stärke. Fassung 25.
+
+**Geprüft:** 250 Regel-Tests (3 neue: Sprung von der Bühne auf den nächsten Steg, Springen zwischen den Maschinen, Meldung bei alten Ständen), 28 Durchläufe im Browser, Bilder angesehen. Der Schacht-Test springt jetzt mit der höchsten Sprungkraft, auch von Stegen ein und zwei Ebenen darüber: Hinein fällt niemand. Der Polieren-Test scheiterte zuerst, weil er die alte Fassungsnummer fest eingetragen hatte. Der Test-Spieler hört beim Laufband bei Tempo 5 auf, sonst liefe seine Zeit beim Training ab.
 
 ## v0.42.0 – Monteure und Hebebühne (26.12.2026)
 

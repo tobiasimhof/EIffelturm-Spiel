@@ -60,6 +60,20 @@ test('Die Leiter gehört zur Bühne: Steigt sie auf diese Ebene, ist die alte we
   assert.equal(grund(s, ...mitte, e.y - 0.5).y < t.y1 + 0.01, true, 'unter der Bühne steht keine Leiter mehr');
 });
 
+test('Sprungkraft 10: Von der Bühne springt man auf den nächsten Steg. Mit weniger geht es nicht, und durch einen Boden kommt man nie', () => {
+  // Hinstellen, hochspringen und oben nach vorn: So macht es ein Spieler
+  const versuche = (s, x, z, nach) => { stelle(s, x - M.x, z - M.z, s.aufzug.buehne); for (let i = 0; i < 100; i++) { const vor = s.figur.y > s.aufzug.buehne + 2.06 || !s.figur.luft && i > 5; laufe(s, vor ? nach[0] - s.figur.x : 0, vor ? nach[1] - s.figur.z : 0, DT, hindernisseUeberall(s), i === 2); } return s.figur.y; };
+  for (const n of [11, 12, 14, 15, 16]) for (const p of ALLE_PFEILER) { // zum 13. Steg führt genau dort die Treppe hinauf
+    const e = GERUEST[ebeneNr(p, n)], s = oben(n - 1); setze(s, ALLE_PFEILER.map((q) => AB + stufe(q === p ? n : n - 1))); lass(s, 0.1);
+    const kante = istRechts(p) ? e.aussen.x1 : e.aussen.x2, zurMitte = istRechts(p) ? -1 : 1, z = istHinten(p) ? e.aussen.z2 - 1.3 : e.aussen.z1 + 1.3, wo = `Ebene ${n} an ${p + 1}`;
+    for (const [sprung, soll] of [[5, false], [9, false], [10, true]]) { s.sprung.stufe = sprung; assert.equal(versuche(s, kante + zurMitte * 0.35, z, [kante - zurMitte * 0.4, z]) === e.y, soll, `${wo}, Sprungkraft ${sprung}: ${JSON.stringify(s.figur)}`); }
+    // Direkt darunter stößt man mit dem Kopf an, die Füße kommen nie höher als eine Körpergröße unter den Boden
+    stelle(s, kante - zurMitte * 0.3 - M.x, z - M.z, s.aufzug.buehne); let hoch = 0;
+    for (let i = 0; i < 80; i++) { laufe(s, 0, 0, DT, hindernisseUeberall(s), i === 2); hoch = Math.max(hoch, s.figur.y); }
+    assert.ok(hoch > e.y - 1.02 && hoch <= e.y - 1 + 1e-9 && s.figur.y === s.aufzug.buehne, `${wo}: ${hoch}`);
+  }
+});
+
 test('Zur Turmmitte hängt über der ersten Etage kein Seil mehr, außen halten sie weiter', () => {
   for (const e of GERUEST.filter((q) => q.stufe > EBENEN)) {
     const { aussen: a, pfeiler: p } = e, s = spiel(stufe(16), { gekauft: ['transport-1'] }), mx = (a.x1 + a.x2) / 2 - M.x, mz = (a.z1 + a.z2) / 2 - M.z, ix = istRechts(p) ? -1 : 1, iz = istHinten(p) ? 1 : -1;

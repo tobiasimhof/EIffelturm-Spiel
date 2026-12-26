@@ -13,7 +13,7 @@ import { bandAnfang, bandHier, bandText, bandWeg, bandZelle, beginneBand, eigene
 import { anlage } from './regeln/anlagen.js';
 import { bodenHier, bodenHoehe, kannBand } from './regeln/oben.js';
 import { buehneRuht, buehneWill, faehrtMit, fahre, haltHoehe, inKabine, leiterAuf } from './regeln/aufzug.js';
-import { ausgelernt, schneller, sprunghoehe } from './regeln/training.js';
+import { ausgelernt, hoechstens, schneller, sprunghoehe } from './regeln/training.js';
 import { hatSchlauch, lasseSchlauch } from './regeln/streik.js';
 import { arbeiterNr, bildeAus, entlasse, holeNeueLeute, lageVon, nimmMit, prozent, schubVon, setzeAufBank, stelleEin } from './regeln/arbeiter.js';
 import { inhaltVon, werke } from './regeln/werke.js';
@@ -166,7 +166,7 @@ const komma = (w) => w.toLocaleString('de-DE');
 const GELERNT = {
   staerke: (stufe) => [`Stärke ${stufe}!`, `Du trägst jetzt ${stufe} Blöcke oder Träger auf einmal.`],
   tempo: (stufe) => [`Tempo ${stufe}!`, `Du läufst jetzt ${Math.round((schneller(s) - 1) * 100)} % schneller als am Anfang.`],
-  sprung: (stufe) => [`Sprungkraft ${stufe}!`, `Du springst jetzt ${komma(sprunghoehe(s))} m hoch.${stufe === 3 ? ' Damit kommst du am Turm auf die Bretter mit rotem Rand.' : ''}`],
+  sprung: (stufe) => [`Sprungkraft ${stufe}!`, `Du springst jetzt ${komma(sprunghoehe(s))} m hoch.${stufe === 3 ? ' Damit kommst du am Turm auf die Bretter mit rotem Rand.' : stufe === hoechstens('sprung') ? ' Damit springst du von der Hebebühne gleich auf den nächsten Steg.' : ''}`],
 };
 const RUFE = ['Sacrebleu!', 'Zut alors!', 'Oh là là!', 'Mon Dieu!'];
 let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0, ruf = 0;
@@ -433,6 +433,7 @@ function meldeEreignisse() {
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', x.nr === 1 ? ETAGE_BEGINNT : WEITER_HINAUF, 'gold'); }
     if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
     if (x.typ === 'monteure-weg') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Vier Monteure reichen jetzt', [[`+${x.geld}`, `für ${x.zahl === 1 ? 'einen Monteur, der' : `${x.zahl} Monteure, die`} jetzt woanders arbeitet${x.zahl === 1 ? '' : 'en'}. Deine besten vier sind geblieben.`], 'Jeder baut an seinem eigenen Pfeiler.'], 'gold'); speichereStand(s); }
+    if (x.typ === 'training-neu') { klang.spiele('glocke'); anzeige.melde('Im Trainingspark geht es weiter', [`Stärke bis ${hoechstens('staerke')}, Tempo und Sprungkraft bis ${hoechstens('tempo')}.`, 'An der Hantel bringt eine lange Serie jetzt bis zu 12 XP je Treffer. Dafür wird der Zeiger immer schneller.'], 'gold'); }
     if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde('Neu: die Poliermaschine', ['Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.', 'Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.'], 'gold'); }
     if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
     meldeAufzug(x);

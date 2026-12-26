@@ -151,13 +151,13 @@ function willKaufen(s) {
 
 // kaeufe: Liste, in die jeder Kauf mit Zeitpunkt eingetragen wird. kauft = false: nur arbeiten.
 // waehle: was er als Nächstes kauft (sonst das Günstigste). trainiert: Er stemmt Hanteln, sobald die Walze mehr schafft, als er trägt,
-// und geht aufs Laufband, sobald er automatisieren darf.
+// und geht aufs Laufband, sobald er automatisieren darf, bis Tempo 5.
 // trifft: So oft trifft er dabei den grünen Bereich (1 = immer)
 export function spieleBis(ziel, { maxSekunden = 3600, dt = 1 / 30, s = neuesSpiel(), kauft = false, kaeufe = [], waehle = willKaufen, trainiert = true, trifft = 1 } = {}) {
   const willTrainieren = () => {
     if (!trainiert || s.hand || will) return null;
     if (!ausgelernt(s) && koennen(s).walze > tragkraft(s)) return 'hantel';
-    return s.automatik && !ausgelernt(s, 'tempo') ? 'laufband' : null;
+    return s.automatik && s.tempo.stufe < 5 ? 'laufband' : null;
   };
   let versuche = 0, treffer = 0;
   // Fehlte ihm beim Ziehen Geld, versucht er es erst mit mehr Geld wieder

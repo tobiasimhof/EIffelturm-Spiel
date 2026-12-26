@@ -48,6 +48,9 @@ const hinUndHer = (phase) => { const p = ((phase % 2) + 2) % 2; return p < 1 ? p
 export const zeigerOrt = (u) => (u.uebt === 'sprung' ? u.kraft ?? 0 : hinUndHer(u.phase));
 export const imGruenen = (u, ort = zeigerOrt(u)) => Math.abs(ort - u.mitte) <= u.breit / 2;
 
+// So viel der Skala schafft der Zeiger gerade je Sekunde. Mit jedem Treffer in Folge wird er schneller, nach einem Fehler ist er wieder langsam
+export const zeigerTempo = ({ serie }) => Math.min(HANTEL.schnellster, HANTEL.tempo + HANTEL.schneller * serie);
+
 // So weit läuft der Zeiger noch, bis er im grünen Bereich ankommt
 function bisDahin(u) {
   let weg = 0;
@@ -59,8 +62,8 @@ function bisDahin(u) {
 function neuerBereich(u) {
   u.nr++;
   u.breit = Math.max(HANTEL.schmal, HANTEL.breit * HANTEL.kleiner ** u.serie);
-  const [von, bis] = HANTEL.voraus, frueh = Math.max(0.33 - u.breit / 2, u.sperre * HANTEL.tempo), rand = 0.01 + HANTEL.breit / 2;
-  let voraus = Math.max(von, frueh + u.breit / 2) + (bis - von) * ((u.nr * 0.618) % 1);
+  const [von, bis] = HANTEL.voraus, schnell = zeigerTempo(u) / HANTEL.tempo, frueh = Math.max(0.33 * schnell - u.breit / 2, u.sperre * HANTEL.tempo), rand = 0.01 + HANTEL.breit / 2;
+  let voraus = Math.max(von * schnell, frueh + u.breit / 2) + (bis - von) * ((u.nr * 0.618) % 1);
   // Nicht jede Stellung des Zeigers lässt so viel Abstand zu, dann gilt die Stelle, die am weitesten weg ist
   let beste = null;
   for (let i = 0; i < 40 && !(beste?.weg >= frueh); i++, voraus += 0.05) {
@@ -73,10 +76,10 @@ function neuerBereich(u) {
 }
 function stemme(s, u, dt, { klick, vor }) {
   if (klick && u.sperre <= 0) {
-    werte(s, u, imGruenen(u, hinUndHer(u.phase - HANTEL.tempo * Math.min(vor, u.seit))));
+    werte(s, u, imGruenen(u, hinUndHer(u.phase - zeigerTempo(u) * Math.min(vor, u.seit))));
     neuerBereich(u);
   }
-  u.phase += HANTEL.tempo * dt;
+  u.phase += zeigerTempo(u) * dt;
   u.seit += dt;
 }
 

@@ -1010,13 +1010,15 @@ test('kaputte Plätze im Spielstand: Dann steht die Anlage wieder am Anfangsplat
 });
 
 test('Tragen: das Spiel sagt, dass mehr als ein Block geht und wann der Tisch voll ist', () => {
-  const s = stark(neuesSpiel(), 8), f = formen(s)[0];
+  const s = stark(neuesSpiel(), 16), f = formen(s)[0];
   Object.assign(f, { zustand: 'fertig' });
   assert.equal(aktionAn(s, form(s, 0)).text, 'Block herausnehmen');
   s.hand = { art: 'block', menge: 1 };
   assert.equal(aktionAn(s, form(s, 0)).text, 'Noch einen Block dazunehmen');
-  s.hand.menge = 8;
-  assert.deepEqual([aktionAn(s, form(s, 0)), hinweisAn(s, form(s, 0))], [null, 'Mehr als 8 Blöcke kannst du nicht tragen']);
+  s.hand.menge = 16;
+  assert.deepEqual([aktionAn(s, form(s, 0)), hinweisAn(s, form(s, 0))], [null, 'Mehr als 16 Blöcke kannst du nicht tragen']);
+  s.staerke.stufe = 8; s.hand.menge = 8;
+  assert.equal(hinweisAn(s, form(s, 0)), 'Mehr als 8 Blöcke kannst du nicht tragen. Training macht dich stärker');
   s.hand = null;
   Object.assign(s.walzwerk, { bloecke: 0, traeger: 1 });
   assert.equal(aktionAn(s, S.walzwerk).text, 'Träger nehmen');

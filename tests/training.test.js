@@ -9,7 +9,7 @@ import { alleHindernisse, alleStationen, alsStation } from '../src/regeln/bauen.
 import { laufe } from '../src/regeln/klettern.js';
 import { GERUEST } from '../src/daten/geruest.js';
 import { TURMTEILE } from '../src/daten/turm.js';
-import { brauchtXp, ausgelernt, fussspuren, hoechstens, imGruenen, lauftempo, sprunghoehe, tragkraft, uebe, wertVon, zeigerOrt } from '../src/regeln/training.js';
+import { brauchtXp, ausgelernt, fussspuren, hoechstens, imGruenen, lauftempo, sprunghoehe, tragkraft, uebe, wertVon, zeigerOrt, zeigerTempo } from '../src/regeln/training.js';
 import { GRENZE, STATIONEN as S } from '../src/daten/baustelle.js';
 import { FIGUR, HANTEL, LAUFBAND, SPRUNG, TRAINING } from '../src/daten/werte.js';
 import { spieleBis } from './bot.js';
@@ -41,8 +41,8 @@ test('jeder Treffer macht den grünen Bereich schmaler und bringt mehr, ein Fehl
   const s = neuesSpiel(), breiten = [], xps = [];
   s.staerke.stufe = 4;
   warte(s, 0.1);
-  for (let i = 0; i < 12; i++) { breiten.push(s.uebung.breit); xps.push(wertVon(s.uebung)); stemme(s, true); assert.equal(s.ereignisse.at(-1).xp, xps.at(-1), 'was im grünen Bereich steht, bekommt man auch'); }
-  assert.deepEqual(xps, [2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5]);
+  for (let i = 0; i < 18; i++) { breiten.push(s.uebung.breit); xps.push(wertVon(s.uebung)); stemme(s, true); assert.equal(s.ereignisse.at(-1).xp, xps.at(-1), 'was im grünen Bereich steht, bekommt man auch'); }
+  assert.deepEqual(xps, [2, 2, 2, 3, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12, 12]);
   assert.equal(breiten[0], HANTEL.breit);
   assert.ok(breiten.every((b, i) => !i || b < breiten[i - 1] || b === HANTEL.schmal), breiten.join());
   assert.equal(breiten.at(-1), HANTEL.schmal, 'schmaler wird er nicht');
@@ -69,7 +69,7 @@ test('der grüne Bereich liegt immer ganz auf der Skala, und man hat Zeit, ihn z
     assert.ok(u.mitte - u.breit / 2 >= 0 && u.mitte + u.breit / 2 <= 1, JSON.stringify(u));
     assert.ok(!imGruenen(u), 'nie gleich unter dem Zeiger');
     let n = 0;
-    while (Math.abs(zeigerOrt(u) - u.mitte) > 0.01) { u.phase += HANTEL.tempo / 240; n++; }
+    while (Math.abs(zeigerOrt(u) - u.mitte) > 0.01) { u.phase += zeigerTempo(u) / 240; n++; }
     if (!treffer) assert.ok(n / 240 > TRAINING.sperre, `nach einem Fehler ist er schon nach ${n / 240} s in der Mitte, da zählt noch kein Klick`);
     bisMitte = Math.min(bisMitte, n / 240); lang = Math.max(lang, n / 240);
   }
@@ -77,11 +77,16 @@ test('der grüne Bereich liegt immer ganz auf der Skala, und man hat Zeit, ihn z
   assert.ok(lang < 2.2, `${lang} s sind zu lang`);
 });
 
-test('der Zeiger bleibt nie stehen, weder nach einem Treffer noch nach einem Fehler', () => {
-  const s = neuesSpiel();
+test('der Zeiger bleibt nie stehen. Mit jedem Treffer läuft er schneller, nach einem Fehler wieder langsam', () => {
+  const s = neuesSpiel(), tempi = [];
+  for (let i = 0; i < 18; i++) { warte(s, 0.02); tempi.push(zeigerTempo(s.uebung)); stemme(s, true); }
+  assert.equal(tempi[0], HANTEL.tempo); assert.ok(tempi.every((v, i) => !i || v > tempi[i - 1] || v === HANTEL.schnellster), tempi.join()); assert.equal(tempi.at(-1), HANTEL.schnellster);
+  // Bei zwölf XP ist er am schnellsten, und dann bleiben für einen Treffer immer noch 0,1 Sekunden
+  assert.ok(HANTEL.schmal / HANTEL.schnellster >= 0.1 - 1e-9);
   for (const treffen of [true, true, false, true, false, false, true]) {
     stemme(s, treffen);
-    for (let i = 0; i < 40; i++) { const { phase } = s.uebung; schritt(s, DT, H); assert.ok(Math.abs(s.uebung.phase - phase - HANTEL.tempo * DT) < 1e-9); }
+    if (!treffen) assert.equal(zeigerTempo(s.uebung), HANTEL.tempo);
+    for (let i = 0; i < 40; i++) { const { phase } = s.uebung; schritt(s, DT, H); assert.ok(Math.abs(s.uebung.phase - phase - zeigerTempo(s.uebung) * DT) < 1e-9); }
   }
 });
 
@@ -119,9 +124,9 @@ test('der Stift meldet den Klick erst beim Abheben: Es zählt der Moment des Auf
   assert.equal(u.ereignisse.at(-1).treffer, false, 'gezählt wird höchstens, seit es den grünen Bereich gibt: nicht mit dem Zeiger von vorhin');
 });
 
-test('Stärke 1 bis 8: jede Stufe trägt eins mehr, dann ist Schluss', () => {
+test('Stärke 1 bis 16: jede Stufe trägt eins mehr, dann ist Schluss', () => {
   const s = neuesSpiel(), dauer = [];
-  assert.deepEqual([tragkraft(s), hoechstens('staerke'), hoechstens('tempo'), hoechstens('sprung')], [1, 8, 5, 5]);
+  assert.deepEqual([tragkraft(s), hoechstens('staerke'), hoechstens('tempo'), hoechstens('sprung')], [1, 16, 10, 10]);
   while (!ausgelernt(s)) {
     const { stufe } = s.staerke, seit = s.spielzeit, vorher = s.staerke.xp, noetig = brauchtXp(s);
     let xp = vorher;
@@ -132,10 +137,12 @@ test('Stärke 1 bis 8: jede Stufe trägt eins mehr, dann ist Schluss', () => {
     dauer.push(s.spielzeit - seit);
   }
   console.log(`   Sekunden je Stufe, wenn jeder Schlag sitzt: ${dauer.map((d) => d.toFixed(0)).join(', ')}`);
-  assert.ok(dauer.every((d, i) => d > 8 && d < 60));
-  assert.ok(TRAINING.xp.staerke.every((x, i, a) => !i || (x / a[i - 1] > 1.2 && x / a[i - 1] < 1.4)), 'jede Stufe braucht etwa 1,3-mal so viel');
+  assert.ok(dauer.every((d, i) => d > 5 && d < 60));
+  for (const [was, xp] of Object.entries(TRAINING.xp)) assert.ok(xp.every((x, i) => !i || (x > xp[i - 1] && x / xp[i - 1] < 1.4)), `${was}: jede Stufe braucht etwas mehr`);
+  // Die zweite Hälfte: fünf Minuten ohne einen Fehler, mit ein paar Fehlern etwa zehn
+  const zweite = dauer.slice(7).reduce((a, b) => a + b); assert.ok(zweite > 240 && zweite < 360, `${zweite} s`);
   assert.equal(aktionAn(s, H), null);
-  assert.equal(hinweisAn(s, H), 'Stärker geht es nicht: Du trägst 8 auf einmal');
+  assert.equal(hinweisAn(s, H), 'Stärker geht es nicht: Du trägst 16 auf einmal');
   assert.equal(s.staerke.xp, 0);
 });
 
@@ -243,17 +250,17 @@ test('Laufband: Der Stift meldet den Klick erst beim Abheben, auch wenn die Spur
   assert.deepEqual([letzte(s).treffer, s.uebung.serie], [true, 2]);
 });
 
-test('Tempo 1 bis 5: jede Stufe läuft man 8 % schneller, dauernd klicken lohnt sich nicht', () => {
+test('Tempo 1 bis 10: jede Stufe läuft man 8 % schneller, dauernd klicken lohnt sich nicht', () => {
   const s = neuesSpiel(), dauer = [];
   while (!ausgelernt(s, 'tempo')) { const { stufe } = s.tempo, seit = s.spielzeit; while (s.tempo.stufe === stufe) renne(s); dauer.push(s.spielzeit - seit); }
   console.log(`   Laufband, Sekunden je Stufe, wenn jeder Schritt sitzt: ${dauer.map((d) => d.toFixed(0)).join(', ')}`);
-  assert.ok(dauer.every((d) => d > 12 && d < 60));
-  assert.ok(Math.abs(lauftempo(s) / FIGUR.tempo - 1.32) < 1e-9);
+  assert.ok(dauer.every((d) => d > 12 && d < 70));
+  assert.ok(Math.abs(lauftempo(s) / FIGUR.tempo - 1.72) < 1e-9);
   assert.equal(aktionAn(s, L), null);
   assert.equal(hinweisAn(s, L), 'Schneller geht es nicht');
   // Wirklich gelaufen
   const weit = (x) => { x.figur.x = -2; x.figur.z = 5; for (let i = 0; i < 60; i++) laufe(x, 1, 0, DT, []); return x.figur.x + 2; };
-  assert.ok(Math.abs(weit(s) / weit(neuesSpiel()) - 1.32) < 0.01);
+  assert.ok(Math.abs(weit(s) / weit(neuesSpiel()) - 1.72) < 0.01);
   const drueckt = neuesSpiel(), zielt = neuesSpiel();
   for (let i = 0; i < 40 / DT; i++) schritt(drueckt, DT, L, { klick: i % 9 === 0 });
   while (zielt.spielzeit < 40) renne(zielt);
@@ -296,16 +303,16 @@ test('Sprungglocke: halten und im Grünen loslassen. Man springt wirklich so hoc
   assert.ok(Math.abs(s.uebung.kraft - 0.23 / SPRUNG.dauer) < 0.02);
 });
 
-test('Sprungkraft 1 bis 5: Bretter mit rotem Rand erreicht man ab Stufe 3', () => {
+test('Sprungkraft 1 bis 10: Bretter mit rotem Rand erreicht man ab Stufe 3', () => {
   const s = dort(neuesSpiel()), dauer = [];
-  for (let stufe = 1; stufe <= 5; stufe++) {
+  for (let stufe = 1; stufe <= 10; stufe++) {
     assert.equal(sprunghoehe(s), SPRUNG.hoch[stufe - 1]);
     const seit = s.spielzeit;
     while (s.sprung.stufe === stufe && !ausgelernt(s, 'sprung')) springe(s);
-    if (stufe < 5) dauer.push(s.spielzeit - seit);
+    if (stufe < 10) dauer.push(s.spielzeit - seit);
   }
   console.log(`   Sprungglocke, Sekunden je Stufe, wenn jeder Sprung sitzt: ${dauer.map((d) => d.toFixed(0)).join(', ')}`);
-  assert.ok(dauer.every((d) => d > 12 && d < 70));
+  assert.ok(dauer.every((d) => d > 12 && d < 110));
   assert.equal(hinweisAn(s, G), 'Höher geht es nicht');
   // Anlauf nehmen und auf das rote Brett springen, auf jeder Ebene
   const schafft = (stufe, e, b) => {
@@ -322,7 +329,7 @@ test('Sprungkraft 1 bis 5: Bretter mit rotem Rand erreicht man ab Stufe 3', () =
   let bretter = 0;
   for (const e of GERUEST) for (const b of e.bretter.filter((x) => x.schwer)) {
     bretter++;
-    assert.deepEqual([1, 2, 3, 4, 5].map((stufe) => schafft(stufe, e, b)), [false, false, true, true, true], `Ebene ${e.nr}`);
+    assert.deepEqual([1, 2, 3, 4, 5, 7, 10].map((stufe) => schafft(stufe, e, b)), [false, false, true, true, true, true, true], `Ebene ${e.nr}`);
   }
   assert.ok(bretter > 0);
 });
@@ -343,8 +350,8 @@ test('ältere Spielstände: neue Geräte bekommen einen freien Platz, nichts and
     for (const o of st) if (o !== g) assert.ok(Math.abs(o.x - g.x) >= (o.r ?? o.b / 2) + g.b / 2 || Math.abs(o.z - g.z) >= (o.r ?? o.t / 2) + g.t / 2, `${id} und ${o.schluessel}`);
   }
   assert.deepEqual(entpacke(packe(s)).anlagen, s.anlagen);
-  const t = entpacke(packe(Object.assign(neuesSpiel(), { tempo: { stufe: 3, xp: 7 }, sprung: { stufe: 9, xp: 0 } })));
-  assert.deepEqual([t.tempo, t.sprung], [{ stufe: 3, xp: 7 }, { stufe: 5, xp: 0 }]);
+  const t = entpacke(packe(Object.assign(neuesSpiel(), { tempo: { stufe: 3, xp: 7 }, sprung: { stufe: 19, xp: 0 } })));
+  assert.deepEqual([t.tempo, t.sprung], [{ stufe: 3, xp: 7 }, { stufe: 10, xp: 0 }]);
 });
 
 test('ohne ein einziges Training geht alles weiter, bis zum Automatisieren und danach', () => {
@@ -362,11 +369,28 @@ test('alte Spielstände: Wer schon automatisieren darf, behält 5. Im Weg Stehen
   assert.deepEqual(alt({ automatik: true }).staerke, { stufe: 5, xp: 0 });
   assert.deepEqual(alt({}).staerke, { stufe: 1, xp: 0 });
   assert.deepEqual(alt({ hand: { art: 'traeger', menge: 4 } }).hand, { art: 'traeger', menge: 4 }, 'was man trägt, behält man');
-  assert.deepEqual(alt({ staerke: { stufe: 99, xp: -4 } }).staerke, { stufe: 8, xp: 0 }, 'Unsinn wird begrenzt');
+  assert.deepEqual(alt({ staerke: { stufe: 99, xp: -4 } }).staerke, { stufe: 16, xp: 0 }, 'Unsinn wird begrenzt');
   assert.deepEqual(alt({ staerke: { stufe: 2, xp: 9999 } }).staerke, { stufe: 2, xp: brauchtXp({ staerke: { stufe: 2 } }) - 1 });
   // Wo jetzt der Park ist, standen eine Form und ein Band
   const s = alt({ automatik: true, gekauft: ['walze-2', 'transport-1'], bauten: [{ art: 'form', x: -0.9, z: -1.2 }, { art: 'form', x: H.x, z: H.z }], baender: [{ zellen: [[8, 4], [8, 4.5], [8, 5]], ware: [] }, { zellen: [[2, -3], [2, -3.5], [2, -4]], ware: [] }] });
   assert.deepEqual([s.bauten.length, s.lager.length, s.baender.length, s.geld], [2, 1, 1, 15]);
   assert.deepEqual(s.ereignisse, []);
   assert.equal(entpacke(packe(s)).geld, 15, 'nur einmal');
+});
+
+test('Wer vor v0.43.0 schon ausgelernt hatte, erfährt, dass es weitergeht. Seine Stufen bleiben', () => {
+  const alt = (mehr) => entpacke(JSON.stringify({ ...JSON.parse(packe(neuesSpiel())), fassung: 24, ...mehr })), neu = (s) => s.ereignisse.some((e) => e.typ === 'training-neu');
+  const s = alt({ staerke: { stufe: 8, xp: 0 } });
+  assert.deepEqual([s.staerke, ausgelernt(s), brauchtXp(s), neu(s)], [{ stufe: 8, xp: 0 }, false, TRAINING.xp.staerke[7], true]);
+  assert.deepEqual([neu(alt({ tempo: { stufe: 5, xp: 0 } })), neu(alt({ staerke: { stufe: 7, xp: 3 } })), neu(entpacke(packe(s)))], [true, false, false]);
+});
+
+test('Mit Tempo 10 und Sprungkraft 10 springt man über keine Maschine und landet nie mittendrin', () => {
+  const s = neuesSpiel(), alle = alleHindernisse(s); s.tempo.stufe = 10; s.sprung.stufe = 10;
+  for (let i = 0; i < 20000; i++) {
+    const w = Math.floor(i / 70) * 2.4;
+    laufe(s, Math.sin(w), Math.cos(w), 1 / 30, alle, i % 9 === 0);
+    if (s.figur.y > 0.7) continue; // auf dem Sockel oder in der Luft
+    for (const o of alle) if (o.art !== 'stein' && o.art !== 'form') assert.ok(o.r ? Math.hypot(s.figur.x - o.x, s.figur.z - o.z) >= o.r : Math.abs(s.figur.x - o.x) >= o.b / 2 || Math.abs(s.figur.z - o.z) >= o.t / 2, `steckt in ${o.name ?? o.schluessel}`);
+  }
 });

@@ -89,10 +89,12 @@ export function aufzugTeile(s) {
   if (da) {
     const offen = kabineSteht(s);
     teile.push(teil(a.y, [{ x1: X - W, x2: X + W, z1: Z, z2: Z + S + 0.02, y: a.y }], [wand(-W, -W, 0, S, a.y), wand(W, W, 0, S, a.y), wand(-W, W, 0, 0, a.y), ...(offen ? [] : [wand(-W, W, S, S, a.y)])]));
-    for (const { id: halt } of HALTE) {
-      const y = haltHoehe(s, halt);
+    const hoehen = HALTE.map((h) => haltHoehe(s, h.id));
+    for (const [i, { id: halt }] of HALTE.entries()) {
+      const y = hoehen[i];
       if (y === null) continue;
-      const zu = [wand(-S, -S, -S, S, y), wand(S, S, -S, S, y), wand(-S, S, -S, -S, y), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y)])];
+      // Die Wände reichen bis unter den nächsten Halt, ganz oben hoch hinauf: Auch wer von einem Steg herunterspringt, kommt nicht hinein
+      const hoch = Math.max(2.4, (hoehen[i + 1] ?? y + 9) - y - 0.31), zu = [wand(-S, -S, -S, S, y, hoch), wand(S, S, -S, S, y, hoch), wand(-S, S, -S, -S, y, hoch), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y, hoch)])];
       const flaechen = halt === 'buehne' ? bis.flaechen.map((f) => ({ ...f, y })) : [];
       teile.push(teil(y, flaechen, [...zu, ...(halt === 'buehne' ? [...(ruht ? bis.seile : bis.rand).map((f) => kasten(f, y, NIEDRIG)), ...s.bauten.filter((b) => b.boden).map((b) => steht(b, y))] : [])]));
     }

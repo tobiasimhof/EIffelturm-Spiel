@@ -57,7 +57,7 @@ Erz und Kohle losschlagen → im Ofen schmelzen → in eine Form gießen → abk
 - **Abkühlen:** läuft in der Form von allein, am Anfang 5 Sekunden. Mehr Formen heißt mehr Träger gleichzeitig.
 - **Walzen:** Ein Klick legt alle Blöcke auf den Walztisch. Dann hält man E, und so viele Blöcke gehen durch, wie die Walze auf einmal schafft (1 bis 5). Auf dem Tisch haben auch nur so viele fertige Träger Platz.
 - **Das Spiel sagt, was geht:** Unten links steht „1 von 3 Blöcken“, an der nächsten Form „Noch einen Block dazunehmen“ und am Walzwerk „2 von 3 Trägern nehmen“ oder „Tisch voll: 1 von 1“, wenn fertige Träger im Weg liegen.
-- **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 8 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
+- **Tragen:** Wie viele Blöcke oder Träger man auf einmal trägt, bestimmt die **Stärke**: am Anfang einen, mit Training bis zu 16 (siehe „Trainingspark“). Für Erz und Kohle zählt das Werkzeug, für flüssiges Eisen die Kelle. Träger gibt es nur in einer Sorte.
 - **Einsetzen:** Jeden Träger setzt man selbst am Turm ein, mit einem Klick je Träger (siehe „Der Turm“). Mit dem Upgrade „Im Akkord“ (500) hält man die Taste, und es geht ohne Pause weiter: 5 Träger je Sekunde, bis die Hände leer sind oder man nicht mehr heranreicht. In dem Moment gibt es das Geld.
 - **Geld** gibt es für eingesetzte Träger, dazu eine Prämie für jeden fertigen Bauabschnitt. Eisen kann man nicht extra verkaufen.
 - **Keine Sackgassen:** Eine volle Kelle gibt es nur, wenn eine Form frei ist. Zur Not gießt man das Eisen zurück in den Ofen.
@@ -224,7 +224,7 @@ Sitzen 500 Träger am Turm, öffnet rechts neben den beiden Ständen der dritte 
 
 ## Trainingspark
 
-Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten: **Hantel** für die Stärke, **Laufband** für das Tempo und **Sprungglocke** für die Sprungkraft. Hier zählt XP statt Geld, jeder Wert hat sein eigenes Level. Stärke geht von 1 bis 8, Tempo und Sprungkraft von 1 bis 5. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
+Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten: **Hantel** für die Stärke, **Laufband** für das Tempo und **Sprungglocke** für die Sprungkraft. Hier zählt XP statt Geld, jeder Wert hat sein eigenes Level. Stärke geht von 1 bis 16, Tempo und Sprungkraft von 1 bis 10. **Training ist freiwillig.** Wer nicht trainiert, trägt weiter einen Block oder Träger und läuft für jeden einzeln zum Turm. Man kommt trotzdem bis zum Automatisieren und zum fertigen Pfeiler, es dauert nur deutlich länger.
 
 **Für alle drei gilt**
 - Man geht mit freien Händen an das Gerät, dann beginnt es von selbst. Nichts bleibt stehen.
@@ -236,22 +236,32 @@ Vorn rechts bei den Händlern steht ein kleiner Trainingspark mit drei Geräten:
 
 | Gerät | So geht es | Was schwerer wird | Was es bringt |
 |---|---|---|---|
-| **Hantel** | Ein Zeiger läuft auf einem Balken hin und her. Drücken, wenn er im grünen Bereich ist. | Der Bereich wird schmaler und springt an eine andere Stelle. | Jede Stufe trägt einen Block oder Träger mehr: 1 bis 8. |
-| **Laufband** | Fußspuren kommen im Takt angelaufen. Bei jedem Schritt drücken, wenn eine Spur im grünen Bereich ist. | Das Band wird schneller, bis gut zwei Schritte je Sekunde. Wer einen Schritt verpasst, läuft wieder langsam. | Jede Stufe läuft man 8 % schneller, auf Stufe 5 also 32 %. |
-| **Sprungglocke** | E halten, die Kraft steigt. Im grünen Bereich loslassen, dann springt man wirklich und schlägt die Glocke an. | Der Bereich wird schmaler. | Man springt 0,65, 0,8, 0,95, 1,1 und 1,3 Einheiten hoch. Ab Stufe 3 kommt man auf die Bretter mit rotem Rand. |
+| **Hantel** | Ein Zeiger läuft auf einem Balken hin und her. Drücken, wenn er im grünen Bereich ist. | Der Bereich wird schmaler und springt an eine andere Stelle, und der Zeiger läuft mit jedem Treffer schneller, bis fast zum Doppelten. Dafür bringt ein Treffer am Anfang 2 XP, beim achten in Folge 5 und ab dem fünfzehnten 12. | Jede Stufe trägt einen Block oder Träger mehr: 1 bis 16. |
+| **Laufband** | Fußspuren kommen im Takt angelaufen. Bei jedem Schritt drücken, wenn eine Spur im grünen Bereich ist. | Das Band wird schneller, bis gut zwei Schritte je Sekunde. Wer einen Schritt verpasst, läuft wieder langsam. | Jede Stufe läuft man 8 % schneller, auf Stufe 5 also 32 % und auf Stufe 10 72 %. |
+| **Sprungglocke** | E halten, die Kraft steigt. Im grünen Bereich loslassen, dann springt man wirklich und schlägt die Glocke an. | Der Bereich wird schmaler. | Man springt 0,65, 0,8, 0,95, 1,1, 1,3, 1,5, 1,7, 1,85, 2 und 2,4 Einheiten hoch. Ab Stufe 3 kommt man auf die Bretter mit rotem Rand, auf Stufe 10 von der Hebebühne gleich auf den nächsten Steg. |
 
-| Stufe | XP dafür | Hantel | Laufband | Sprungglocke |
-|---|---|---|---|---|
-| 2 | 80 | 11 s | 16 s | 19 s |
-| 3 | 105 | 12 s | 16 s | 19 s |
-| 4 | 140 | 16 s | 21 s | 24 s |
-| 5 | 180 | 21 s | 27 s | 35 s |
-| 6 | 235 | 28 s | – | – |
-| 7 | 305 | 36 s | – | – |
-| 8 | 400 | 47 s | – | – |
+| Stufe | Hantel: XP | Dauer | Laufband und Glocke: XP | Laufband | Sprungglocke |
+|---|---|---|---|---|---|
+| 2 | 80 | 9 s | 80 | 16 s | 19 s |
+| 3 | 105 | 6 s | 105 | 16 s | 19 s |
+| 4 | 140 | 7 s | 140 | 21 s | 24 s |
+| 5 | 180 | 10 s | 180 | 27 s | 35 s |
+| 6 | 235 | 13 s | 210 | 31 s | 43 s |
+| 7 | 305 | 17 s | 240 | 36 s | 48 s |
+| 8 | 400 | 23 s | 270 | 41 s | 58 s |
+| 9 | 460 | 25 s | 300 | 45 s | 67 s |
+| 10 | 520 | 29 s | 330 | 49 s | 73 s |
+| 11 | 580 | 33 s | – | – | – |
+| 12 | 640 | 35 s | – | – | – |
+| 13 | 700 | 39 s | – | – | – |
+| 14 | 760 | 43 s | – | – | – |
+| 15 | 820 | 45 s | – | – | – |
+| 16 | 880 | 49 s | – | – | – |
 
-So lange dauert eine Stufe, wenn jeder Versuch sitzt. Wer an der Hantel etwa neun von zehn Mal trifft, braucht für die Stufen 2 bis 5 rund 25, 32, 41 und 52 Sekunden.
+So lange dauert eine Stufe, wenn jeder Versuch sitzt. An der Hantel sind das von Stufe 8 bis 16 fünf Minuten. Wer gut trifft, aber nicht immer, braucht dafür gerechnet 10 bis 15 Minuten.
 
+- **Beim Springen stößt man sich den Kopf:** Durch einen Steg über sich kommt man nicht hindurch. Man springt davor hoch und geht oben nach vorn. Über Maschinen am Boden springt man auch mit Stufe 10 nicht.
+- **Ältere Spielstände** behalten ihre Stufen und machen dort weiter. Wer schon ausgelernt hatte, bekommt eine Meldung.
 - **Hinweis:** Bleibt zum ersten Mal etwas liegen, weil man nicht mehr tragen kann, zeigt das Spiel einmal den Weg zur Hantel. Steht die erste Treppe, sagt es, wo man schneller und höher wird. Danach drängt es nicht weiter.
 - **Kein Vorteil für Maschinen:** Greifarme, Bänder und Motoren hängen nicht vom Training ab.
 
@@ -339,7 +349,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ### Springen, Abkürzen, Stürzen
 
-- Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch, mit voller Sprungkraft 1,3. Von Ebene zu Ebene sind es gut 2,2. Über Formen kommt man damit immer hinüber, und man kann darauf stehen.
+- Mit der Leertaste springt man von Anfang an, etwa 0,65 Einheiten hoch, mit voller Sprungkraft 2,4. Von Ebene zu Ebene sind es gut 2,2, über der ersten Etage 2,3. Über Formen kommt man damit immer hinüber, und man kann darauf stehen.
 - **Landen** kann man auf Treppe, Stegen, Brettern, Steinsockeln, Heuhaufen und auf den Trägern selbst. Ofen, Walzwerk, Formen und Händlerstände bleiben Hindernisse.
 - **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst ab Sprungkraft 3.
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.

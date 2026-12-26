@@ -101,13 +101,20 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__spiel.stand.hand?.menge === 2);
     assert.equal(await seite.textContent('#hand-text'), '2 von 2 Trägern');
 
-    // Mit Stärke 5 geht es seit v0.20.0 weiter, bis 8. Ganz ausgelernt: kein Balken mehr
-    await s(() => { const x = window.__spiel.stand; x.hand = null; x.staerke = { stufe: 5, xp: 0 }; Object.assign(x.figur, { x: 8.2, z: 4.3 }); });
+    // Mit Stärke 8 geht es seit v0.43.0 weiter, bis 16. Ganz ausgelernt: kein Balken mehr
+    await s(() => { const x = window.__spiel.stand; x.hand = null; x.staerke = { stufe: 8, xp: 0 }; Object.assign(x.figur, { x: 8.2, z: 4.3 }); });
     await t.blicke('hantel');
-    await bis(() => document.getElementById('uebung-xp').textContent === '0 von 235 XP bis Stärke 6' && !document.getElementById('tun-uebung').closest('[hidden]'));
-    await s(() => { window.__spiel.stand.staerke.stufe = 8; });
-    await bis(() => document.getElementById('info').textContent === 'Stärker geht es nicht: Du trägst 8 auf einmal');
+    await bis(() => document.getElementById('uebung-xp').textContent === '0 von 460 XP bis Stärke 9' && !document.getElementById('tun-uebung').closest('[hidden]'));
+    await s(() => { window.__spiel.stand.staerke.stufe = 16; });
+    await bis(() => document.getElementById('info').textContent === 'Stärker geht es nicht: Du trägst 16 auf einmal');
     assert.ok(!(await seite.isVisible('#tun-uebung')));
+    // Ein Stand von vor v0.43.0, der schon ausgelernt hatte: Das Spiel sagt Bescheid, und es geht weiter
+    await seite.keyboard.press('Escape'); await bis(() => window.__spiel.zustand === 'pause'); await seite.waitForTimeout(200);
+    await seite.addInitScript(() => { const k = 'eiffelturm-spielstand', x = JSON.parse(localStorage.getItem(k)); Object.assign(x, { fassung: 24, staerke: { stufe: 8, xp: 0 } }); localStorage.setItem(k, JSON.stringify(x)); });
+    await t.oeffne(); await seite.click('#spielen');
+    await bis(() => document.querySelector('#meldung b')?.textContent === 'Im Trainingspark geht es weiter');
+    await t.foto('park-weiter');
+    assert.deepEqual(await staerke(), { stufe: 8, xp: 0 });
     assert.deepEqual(t.fehler, []);
     console.log('ok: Trainingspark mit Tastatur und Stift');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Trainingspark', e); await t.foto('park-fehler'); }

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { koennen } from '../regeln/ausbau.js';
 import { ANFANG, FIGUR } from '../daten/werte.js';
 import { ANGEBOT } from '../daten/angebot.js';
-import { tragkraft } from '../regeln/training.js';
+import { hoechstens, tragkraft } from '../regeln/training.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
 import { baueTruppe } from './arbeiter.js';
 import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
@@ -17,6 +17,7 @@ import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
 const LEDER = '#b07a42', LEDER2 = '#94622f', STULPE = '#7d4f27', HEMD = '#4a6d92', HEMD2 = '#3d5b7c';
 const STUFEN = [ANFANG.schlaege, ...ANGEBOT.filter((w) => w.wirkt?.schlaege).map((w) => w.wirkt.schlaege)];
+const VIEL = hoechstens('staerke'); // so viele Blöcke oder Träger trägt man höchstens
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Unterarm mit Hemdsärmel und Lederhandschuh. Der Arm zeigt nach oben (y), der Griff geht quer durch die Faust (x)
@@ -157,16 +158,17 @@ export function baueHaende(traegerGeo) {
   setze(kl, V(-0.115, -0.22, 0.47), V(0.3, -0.62, 0.05), V(-0.55, 0.3, -0.8)); setze(kr, V(-0.2, -0.175, 0.36), RECHTS, V(-0.55, 0.3, -0.8));
   kelle.add(topf, kl, kr);
 
-  // Eisenblöcke trägt man vor dem Bauch, immer drei nebeneinander und darauf die nächsten. So kann man sie zählen
+  // Eisenblöcke trägt man vor dem Bauch, immer drei nebeneinander und darauf die nächsten, ab zehn sind es vier. So kann man sie zählen
   const block = neu('block'), bl = arm(1), br = arm(-1);
-  const heiss = glut(), bloecke = Array.from({ length: 8 }, () => { const o = new THREE.Mesh(kasten(0.112, 0.07, 0.25), heiss); block.add(o); return o; });
+  const heiss = glut(), bloecke = Array.from({ length: VIEL }, () => { const o = new THREE.Mesh(kasten(0.112, 0.07, 0.25), heiss); block.add(o); return o; });
   heiss.userData.heiss(0.3);
   block.add(bl, br);
 
   // Träger liegen auf der rechten Schulter. Schaut man nach oben, verdecken sie den Turm nicht
   const traeger = neu('traeger', 0.3), tr = arm(-1);
-  const PLATZ = [[0, 0], [-0.085, 0], [-0.042, 0.097], [-0.17, 0], [-0.127, 0.097], [-0.085, 0.194], [-0.255, 0], [-0.212, 0.097]];
-  const lang = PLATZ.map(([a, b]) => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.scale.set(0.58, 0.58, 1.5); o.position.set(a, b, -0.5); return o; });
+  // Der wievielte liegt wo? [Platz, Lage]: unten bis zu sechs, darüber immer auf Lücke
+  const PLATZ = [[0, 0], [1, 0], [0.5, 1], [2, 0], [1.5, 1], [1, 2], [3, 0], [2.5, 1], [2, 2], [1.5, 3], [4, 0], [3.5, 1], [3, 2], [2.5, 3], [5, 0], [4.5, 1]];
+  const lang = PLATZ.slice(0, VIEL).map(([a, b]) => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.scale.set(0.58, 0.58, 1.5); o.position.set(a * -0.085, b * 0.097, -0.5); return o; });
   const buendel = new THREE.Group();
   buendel.add(...lang);
   buendel.position.set(-0.24, -0.17, 0); buendel.rotation.set(-0.03, -0.17, 0);
@@ -174,7 +176,7 @@ export function baueHaende(traegerGeo) {
   traeger.add(buendel, tr);
 
   // Arbeiter trägt man vor sich her. Sie schauen einen an und strampeln
-  const leute = neu('arbeiter'), al = arm(1), ar = arm(-1), truppe = baueTruppe(8);
+  const leute = neu('arbeiter'), al = arm(1), ar = arm(-1), truppe = baueTruppe(VIEL);
   leute.add(truppe.gruppe, al, ar);
 
   // Beim Walzen drehen beide Hände an der Kurbel. Sie sieht von jeder Seite der Walze gleich aus
@@ -262,11 +264,12 @@ export function baueHaende(traegerGeo) {
         kipp.rotation.z = Math.sin(gang.takt) * 0.02 * g;
       } else if (zeigt === 'kelle') { if (menge) dinge.kelle.userData.menge(menge); }
       else if (zeigt === 'block') {
-        const unten = Math.min(3, menge), breit = unten * 0.06 + 0.035;
+        const reihe = menge > 9 ? 4 : 3, klein = menge > 9 ? 0.74 : 1, unten = Math.min(reihe, menge), breit = unten * 0.06 * klein + 0.035; // viele sind kleiner, damit man darüber hinwegsieht
         if (menge) bloecke.forEach((o, i) => {
-          const lage = Math.floor(i / 3), dort = Math.min(3, menge - lage * 3);
+          const lage = Math.floor(i / reihe), dort = Math.min(reihe, menge - lage * reihe);
           o.visible = i < menge;
-          o.position.set((i % 3 - (dort - 1) / 2) * 0.12, -0.265 + lage * 0.073, 0.54);
+          o.scale.setScalar(klein);
+          o.position.set((i % reihe - (dort - 1) / 2) * 0.12 * klein, (klein < 1 ? -0.29 : -0.265) + lage * 0.073 * klein, 0.54);
         });
         if (menge) { setze(bl, y.set(breit, -0.285, 0.5).clone(), LINKS, VOR); setze(br, y.set(-breit, -0.285, 0.5).clone(), RECHTS, VOR); }
       } else if (zeigt === 'arbeiter') {
@@ -302,7 +305,7 @@ export function baueHaende(traegerGeo) {
       } else if (zeigt === 'traeger') {
         if (menge) lang.forEach((o, i) => { o.visible = i < menge; o.material = i >= menge - (s.hand?.poliert ?? 0) ? stoffHandBlank : stoffHandEisen; });
         // Mehr als fünf sind ein dickes Bündel: etwas kleiner und tiefer, damit man daran vorbeisieht
-        if (menge) { const viele = Math.max(0, menge - 5) / 3; buendel.scale.setScalar(1 - viele * 0.2); buendel.position.y = -0.17 - viele * 0.05; }
+        if (menge) { const viele = Math.min(3, Math.max(0, menge - 5)) / 3, mehr = Math.max(0, menge - 8) / 8; buendel.scale.setScalar(1 - viele * 0.2 - mehr * 0.18); buendel.position.y = -0.17 - viele * 0.05 - mehr * 0.03; }
       }
       else {
         dreh += dt * 4;
