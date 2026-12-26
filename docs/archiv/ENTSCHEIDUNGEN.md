@@ -331,3 +331,6 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 325 | 26.12.2026 | Glück hat sechs Stufen im Techbaum: 1, 5, 15, 35, 65 und 100 % für 1.000, 2.000, 3.000, 5.000, 8.000 und 11.000 Geld, zusammen 30.000. Setzt Nr. 296 um. | Von Tobias bestätigt. Die letzten vier Stufen haben sich nach jeweils rund 1.000 Trägern bezahlt gemacht. |
 | 326 | 26.12.2026 | Entsteht ein Glanzstück, funkelt und klingelt es nur bei 1 und 5 % Glück, ab 15 % nicht mehr. | Vorgeschlagen war bis 15 %. Tobias möchte es gern eine Stufe früher beenden, damit es nicht so oft glitzert. |
 | 327 | 26.12.2026 | Am Turm sieht man, welche Träger poliert und welche Glanzstücke sind. Ändert Nr. 313. | Von Tobias: Ist alles einheitlich braun, fehlt die Motivation, die besonderen Teile einzusetzen. |
+| 328 | 26.12.2026 | Polierte Träger sind blanker Stahl, Glanzstücke golden, überall und auch am Turm. Damit wird auch der zweite Turm golden statt spiegelblank, ändert dazu Nr. 39. | Von Tobias nach Vergleichsbildern gewählt. Braun, Stahl und Gold erkennt man auch von weitem. |
+| 329 | 26.12.2026 | OK für v0.44.0 und v0.45.0, beide gehen nach der Prüfung gleich live. | Von Tobias entschieden. |
+| 330 | 26.12.2026 | Was vor v0.44.0 eingesetzt wurde, bleibt braun. | In älteren Spielständen steht nicht, welche Teile poliert waren. |

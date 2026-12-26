@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.43.0 vom 26.12.2026 |
-| **Letzter Schritt** | v0.43.0: Stärke bis 16, Tempo und Sprungkraft bis 10. An der Hantel bringt eine lange Serie mehr, und der Zeiger wird schneller. |
-| **Nächster Schritt** | **Polierte Träger am Turm sehen** (v0.44.0), dann **Glück und Glanzstücke** (v0.45.0). Es fehlen noch Tobias' OK und die Wahl der Farben. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.44.0 vom 26.12.2026 |
+| **Letzter Schritt** | v0.44.0: Polierte Träger bleiben am Turm blanker Stahl. |
+| **Nächster Schritt** | **Glück und Glanzstücke** (v0.45.0), das OK dafür liegt vor. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -28,7 +28,7 @@
 8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
 9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen. Findet man die Leitern, und klettern sie sich gut? Geht der Abschnitt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
-11. **Poliermaschine (v0.41.0):** Lohnen sich 1.000 Geld? Erkennt man polierte Träger gut?
+11. **Poliermaschine (v0.41.0, v0.44.0):** Lohnen sich 1.000 Geld? Gefällt der Turm mit blankem Stahl?
 12. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
 13. **Name** des Spiels
 14. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?

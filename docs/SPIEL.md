@@ -287,7 +287,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Poliermaschine (im Spiel):** zwei Bürsten aus Filz direkt am Ausgang des Walzwerks. Man kauft sie beim Händler für Werkzeuge, 1.000 Geld, eine je Walzwerk, ab dem Automatisieren. Hinstellen muss man nichts, sie sitzt gleich am Walzwerk und zieht mit ihm um. Zuerst bekommt sie das erste Walzwerk, dann reihum die gekauften.
 - **Was sie macht:** Alles, was auf dem Tisch liegt, ist poliert. Das kostet keine Zeit. An Bändern, Greifarmen und Stationen ändert sich nichts.
 - **Geld gibt es erst beim Einsetzen,** 2 statt 1, egal ob man selbst einsetzt oder ein Monteur. Dann steigt „+2“ auf.
-- **Blanker Stahl:** Polierte Träger sieht man auf Bändern, in Stationen, am Haken und auf der Schulter. In der Hand steht, wie viele davon poliert sind. Genommen werden immer zuerst die polierten. Am Turm bekommen bisher alle denselben Anstrich.
+- **Blanker Stahl:** Polierte Träger sieht man auf Bändern, in Stationen, am Haken und auf der Schulter. In der Hand steht, wie viele davon poliert sind. Genommen werden immer zuerst die polierten. Auch am Turm bleibt er blank, die anderen sind braun. Was bis v0.43.0 eingesetzt wurde, ist braun geblieben.
 - **Glück (geplant):** Sind die ersten polierten Träger durchgelaufen, kann man Glück freischalten. Vorher gibt es keine Glanzstücke.
 - Glück startet bei 1 % und lässt sich mit Geld bis auf 100 % steigern. Es gilt für alle Träger, egal ob von Hand oder von Maschinen gemacht.
 
@@ -296,7 +296,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Preis | 1.000 | 2.000 | 3.000 | 5.000 | 8.000 | 11.000 |
 
 - **Funkeln (geplant):** Entsteht ein Glanzstück, funkelt und klingelt es kurz, aber nur bei 1 und 5 %. Danach wäre es zu oft.
-- **Am Turm (geplant):** Polierte Träger und Glanzstücke erkennt man auch, wenn sie eingesetzt sind.
+- **Farbe (geplant):** Glanzstücke sind golden, auch am Turm. So erkennt man alle drei Sorten von weitem: braun, Stahl, Gold.
 - Nach dem ersten Turm behält man seine Produktion und baut einen **deutlich größeren Turm aus spiegelblankem Eisen**, ähnlich gesteigert wie im Pyramidenspiel (dort etwa 4,5-mal so viele Teile, bei uns wären das rund 80.000). Was kein Glanzstück ist, wird dort wieder eingeschmolzen.
 
 ## Der Turm

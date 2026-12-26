@@ -9,7 +9,9 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Funkeln:** nur solange Glanzstücke selten sind, gern noch eine Stufe früher Schluss als vorgeschlagen, damit es nicht so oft glitzert.
 - **Am Turm:** Polierte Träger und Glanzstücke soll man dort sehen. Ist alles einheitlich braun, fehlt die Motivation, sie einzusetzen.
 
-**Daraus wurde:** Nr. 325 bis 327, neuer Plan für v0.44.0 und v0.45.0 mit Vergleichsbild. Das OK dazu steht noch aus.
+- **Farben:** Stahl und Gold, nach dem [Vergleichsbild](entwuerfe/v0.44.0-plan-glanz.jpg). OK für beide Versionen.
+
+**Daraus wurde:** v0.44.0 und v0.45.0, Nr. 325 bis 330.
 
 ## 26.12.2026 – OK für v0.42.0 und v0.43.0
 

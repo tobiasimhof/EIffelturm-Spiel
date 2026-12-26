@@ -46,8 +46,16 @@ const { starte } = require('./hilfe.cjs');
     await bis(() => window.__plus === '+2');
     assert.deepEqual(await s(() => [window.__spiel.stand.geld, window.__spiel.stand.platziert, window.__spiel.stand.hand.poliert]), [502, 1501, 2]);
     await t.foto('polieren-hand');
+    // Zwei weitere: Danach sind drei blank und alle anderen braun, und nach dem Laden ist es noch genauso
+    for (const n of [1502, 1503]) { await s((x) => { window.__spiel.stand.hand = { art: 'traeger', menge: 1, poliert: 1 }; return x; }, n); await bis(() => /^Träger einsetzen/.test(document.getElementById('tun-text').textContent)); await taste('e'); await bis((x) => window.__spiel.stand.platziert === x, n); }
+    const farben = () => s(() => { let blank = 0, braun = 0; window.__spiel.welt.szene.traverse((o) => { if (o.isInstancedMesh && o.material.defines?.IN_WELT !== undefined) for (let i = 0; i < o.count; i++) if (o.instanceColor.getY(i) > 2) blank++; else braun++; }); return [blank, braun]; });
+    await bis(() => { let n = 0; window.__spiel.welt.szene.traverse((o) => { if (o.isInstancedMesh && o.material.defines?.IN_WELT !== undefined) n += o.count; }); return n === 1503; });
+    assert.deepEqual(await farben(), [3, 1500]);
+    await taste('Escape'); await bis(() => window.__spiel.zustand === 'pause');
+    await t.oeffne(); await seite.click('#spielen'); await bis(() => window.__spiel.zustand === 'spiel' && window.__spiel.stand.platziert === 1503);
+    await seite.waitForTimeout(300); assert.deepEqual(await farben(), [3, 1500]);
     assert.deepEqual(t.fehler, []);
-    console.log('ok: Poliermaschine, Meldung, Kauf, blank vom Tisch und +2 am Turm');
+    console.log('ok: Poliermaschine, Meldung, Kauf, blank vom Tisch, +2 und blank am Turm, auch nach dem Laden');
   } catch (e) { process.exitCode = 1; console.error('FEHLGESCHLAGEN: Polieren', e, await s(() => JSON.stringify([document.getElementById('tun-text').textContent, window.__spiel.zustand, window.__spiel.stand.geld, window.__spiel.stand.hand, window.__spiel.stand.figur, window.__spiel.stand.walzwerk])).catch(() => ''), t.fehler); await t.foto('polieren-fehler'); }
   await t.zu();
 })();

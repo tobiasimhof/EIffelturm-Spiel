@@ -9,7 +9,7 @@ import { verkaufe } from '../src/regeln/abgeben.js';
 import { hebeBandAuf } from '../src/regeln/transport.js';
 import { entpacke, liesDatei, packe } from '../src/regeln/speichern.js';
 import { stehBleiben } from '../src/regeln/arbeiter.js';
-import { legeZu, nimmVon } from '../src/regeln/sorten.js';
+import { gueteVon, legeZu, lesGuete, merkeGuete, nimmVon } from '../src/regeln/sorten.js';
 import { offeneTeile } from '../src/regeln/turmbau.js';
 import { poliertSelbst, werke } from '../src/regeln/werke.js';
 import { WARE } from '../src/daten/angebot.js';
@@ -69,6 +69,30 @@ test('Geld: 2 für einen polierten, 1 für jeden anderen, von Hand wie vom Monte
   const e = t.ereignisse.filter((x) => x.typ === 'platziert' && x.von); assert.ok(e.length > 6 && e.at(-1).geld === 2);
 });
 
+test('Am Turm merkt sich das Spiel zu jedem Teil, ob es poliert ist, auch nach dem Laden', () => {
+  const o = { guete: '' };
+  merkeGuete(o, 5, 0); assert.equal(o.guete, ''); // lauter normale brauchen keinen Platz
+  merkeGuete(o, 3, 1); merkeGuete(o, 1, 1); merkeGuete(o, 3, 0); assert.deepEqual([o.guete, gueteVon(o, 1), gueteVon(o, 3), gueteVon(o, 17000)], ['0100', 1, 0, 0]);
+  assert.deepEqual([undefined, 7, '01x9\n1101', '0000'].map((roh) => lesGuete(roh, 7, (teil) => teil !== 5)), ['', '', '0100001', '']);
+  assert.equal(lesGuete('11111', 3, () => true), '111');
+
+  // Von Hand und vom Monteur, bunt gemischt
+  const s = ganzeAnlage(10, 5); stelle(s, -6, 5.2, s.aufzug.buehne); s.ereignisse.length = 0;
+  for (const b of [...s.bauten, s.aufzug.unten, s.aufzug.oben]) if (b.traeger > 3) b.poliert = Math.floor(b.traeger / 2);
+  const war = new Map(), merke = () => { for (const e of s.ereignisse.splice(0)) if (e.typ === 'platziert') war.set(e.teil, e.poliert ? 1 : 0); };
+  s.hand = { art: 'traeger', menge: 4, poliert: 2 };
+  for (let i = 0; i < 4; i++) { const st = { art: 'turm', schluessel: 'turm', teil: offeneTeile(s, 0)[0] }; aktionAn(s, st).tu(s, st, koennen(s)); }
+  merke(); assert.deepEqual([...war.values()], [1, 1, 0, 0]);
+  for (let i = 0; i < 90; i++) { lass(s, 1); merke(); }
+  const alle = [...war.values()], blank = alle.filter(Boolean).length; assert.ok(blank > 8 && alle.length - blank > 8, `${blank} von ${alle.length}`);
+  for (const x of [s, entpacke(packe(s)), liesDatei(packe(s)).stand]) {
+    for (const [teil, g] of war) assert.equal(gueteVon(x, teil), g, `Teil ${teil}`);
+    assert.equal([...x.guete].filter((z) => z === '1').length, blank);
+  }
+  // Was noch gar nicht sitzt, kann nicht poliert sein
+  assert.equal(entpacke(JSON.stringify({ ...JSON.parse(packe(s)), guete: '1'.repeat(20000) })).guete.replaceAll('0', '').length, s.platziert);
+});
+
 test('Unterwegs geht nichts verloren: Bänder, Wasserrad, Stationen, Monteure, Hand, Verkaufen, Aufheben und Laden', () => {
   let s = ganzeAnlage(10, 20);
   for (const b of s.bauten) if (b.art === 'sammel' && !b.boden) legeZu(b, 10, 9);
@@ -102,6 +126,8 @@ test('Die Fabrik poliert von allein, und mit Greifarm und Kran kommt es oben an'
 test('Spielstände: Wer schon automatisiert, erfährt von der Maschine. Unsinn wird gerade gerückt', () => {
   const s = ganzeAnlage(10, 2), roh = JSON.parse(packe(s)), alt = (mehr) => entpacke(JSON.stringify({ ...roh, ...mehr }));
   assert.deepEqual([alt({ fassung: 23 }).ereignisse.map((e) => e.typ), alt({}).ereignisse, alt({ fassung: 23, polierer: undefined }).polierer], [['polier-neu'], [], 0]);
+  // Wer schon poliert, erfährt, dass man es jetzt am Turm sieht. Was bis dahin saß, bleibt braun
+  const mit = alt({ fassung: 25, polierer: 1, guete: undefined }); assert.deepEqual([mit.ereignisse.map((e) => e.typ), mit.guete, alt({ fassung: 25 }).ereignisse, alt({ polierer: 1 }).ereignisse], [['blank-neu'], '', [], []]);
   const w = alt({ polierer: 99, hand: { art: 'traeger', menge: 2, poliert: 9 }, walzwerk: { traeger: 1, poliert: -4 } });
   assert.deepEqual([w.polierer, w.hand, w.walzwerk.poliert], [4, { art: 'traeger', menge: 2, poliert: 2 }, undefined]);
   assert.equal(liesDatei(JSON.stringify({ ...roh, fassung: 99 })).fehler, 'neu');

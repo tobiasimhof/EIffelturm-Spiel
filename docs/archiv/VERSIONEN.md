@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.43.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 327.
+**Stand: v0.8.0 bis v0.44.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 330.
 
 ### Als Nächstes: Glück, dann das nächste Turmstück
 
@@ -22,13 +22,10 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.44.0** | **Polierte Träger am Turm sehen** (Nr. 327). Das Spiel merkt sich ab dann zu jedem Teil, ob es poliert ist. Was vorher eingesetzt wurde, bleibt braun, denn das steht in keinem Spielstand. |
 | **v0.45.0** | **Glück und Glanzstücke:** sechs Stufen im Techbaum (Nr. 325), ein Glanzstück bringt 30 Geld und ist überall zu erkennen, auch am Turm. Funkeln und Klingeln nur bei 1 und 5 % (Nr. 326). |
 | danach | zweite Etage, Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
 
-**Offen für v0.44.0 und v0.45.0:** Welche Farben? Vergleich am Turm: [Bild](entwuerfe/v0.44.0-plan-glanz.jpg). A: polierte aus Stahl, Glanzstücke spiegeln. B: polierte aus Stahl, Glanzstücke golden (Empfehlung, aus der Ferne am besten zu unterscheiden). C: polierte aus Bronze, Glanzstücke spiegeln. Bei B wäre auch der zweite Turm golden statt spiegelblank.
-
-**Technik dafür** (in einer Kopie ausprobiert): Die Farbe je Teil geht über `setColorAt` an den Scheiben in `src/welt3d/turm.js`, das kostet keine zusätzlichen Dreiecke. Glanzstücke spiegeln Himmel und Sonne ohne Bilddatei, gerechnet in `materialStoff` (`src/welt3d/stoffe.js`), nur mit `inWelt`. Die Güte je Teil muss in den Spielstand.
+**Technik für v0.45.0** (in einer Kopie ausprobiert): Glanzstücke spiegeln Himmel und Sonne ohne Bilddatei, gerechnet in `materialStoff` (`src/welt3d/stoffe.js`).
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -52,6 +49,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.44.0 – Blanker Stahl am Turm (26.12.2026)
+
+**Plan:** Nr. 327. Der einheitlich braune Turm (Nr. 313) nahm den Anreiz, polierte Träger einzusetzen. Dazu drei Farbvarianten als [Vergleichsbild](entwuerfe/v0.44.0-plan-glanz.jpg), Tobias nahm Stahl und Gold (Nr. 328).
+
+**Was**
+- **Am Turm:** Ein polierter Träger bleibt blanker Stahl, egal ob man ihn selbst einsetzt oder ein Monteur.
+- **Was schon saß, bleibt braun** (Nr. 330). Wer schon eine Poliermaschine hat, bekommt dazu beim ersten Laden eine Meldung.
+
+**Technik:** `s.guete` ist ein Text mit einer Ziffer je Teil (0 normal, 1 poliert), `merkeGuete`, `gueteVon` und `lesGuete` in `src/regeln/sorten.js`. Der Spielstand wächst dadurch um höchstens 11.000 Zeichen. In `src/welt3d/turm.js` hat jede Scheibe von Anfang an eine Farbe je Teil, sonst müsste die Grafikkarte zwischen Scheiben mit und ohne Farbe umschalten. Zusätzliche Dreiecke kostet es keine. Fassung 26.
+
+**Geprüft:** 251 Regel-Tests (1 neuer: jedes Teil, von Hand und vom Monteur, auch nach dem Laden und mit Unsinn im Spielstand), 28 Durchläufe im Browser. Der Polieren-Lauf zählt jetzt die blanken Teile am Turm, vor und nach dem Neuladen. Drei neue Bilder (`glanz-buehne`, `glanz-etage`, `glanz-fuss`) angesehen. Der Arbeiter-Lauf scheiterte manchmal: Ein zufälliger Neuer hieß genauso wie der aus dem Test. Der hat jetzt einen Namen, den es im Spiel nicht gibt.
 
 ## v0.43.0 – Mehr Training (26.12.2026)
 
