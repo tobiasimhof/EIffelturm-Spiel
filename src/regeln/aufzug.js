@@ -5,11 +5,12 @@
 //
 // Im Schaft hängt unter der Bühne ein Rundgang um den Turm und steigt mit ihr. Leitern führen von dort hinauf.
 
-import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, RUNDGANG, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
+import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, DRITTE, ETAGE_Y, HALTE, KABINE, RUNDGANG, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, UEBER, ebeneNr } from '../daten/geruest.js';
 import { ALLE_PFEILER, HUB, SCHRITTE } from '../daten/turm.js';
 import { neuesRad } from './rad.js';
+import { baueBuehneAb, galerien, stockBis } from './spitze.js';
 import { etageFertig, jePfeiler } from './turmbau.js';
 
 const { x: X, z: Z } = TURM_MITTE;
@@ -44,7 +45,8 @@ const verstellt = (s, { kopf: [x, z] }) => s.bauten.some((b) => { if (!b.boden) 
 const KEINE = [], freie = new WeakMap(); // Spiel → { id, je Ebene die freien Leitern }
 export function leiternAuf(s, e, ruht = buehneRuht(s)) {
   if (!e.leitern) return leiterAuf(e, ruht) ? [e.leiter] : KEINE;
-  if (!ruht || e.stufe !== ruht) return KEINE;
+  if (e.fest) return e.leitern;
+  if (!ruht || s.aufzug.abgebaut || e.stufe !== ruht) return KEINE;
   let alt = freie.get(s);
   const id = `${s.umbau}|${s.bauten.length}|${ruht}`;
   if (alt?.id !== id) freie.set(s, alt = { id, je: new Map() });
@@ -54,7 +56,7 @@ export function leiternAuf(s, e, ruht = buehneRuht(s)) {
 
 // Der Rundgang unter der Bühne, sobald es ihn gibt: { form: einer aus RUNDGANG, y: So hoch ist er gerade }. Unterwegs ist er schon so eng wie auf der nächsten Ebene
 export function rundgang(s) {
-  const form = buehneForm(s), k = form ? form.stufe - UEBER : 0;
+  const form = buehneForm(s), k = form && !s.aufzug.abgebaut ? form.stufe - UEBER : 0;
   return k > 0 ? { form: RUNDGANG[k], y: buehneRuht(s) ? RUNDGANG[k].y : s.aufzug.buehne - HUB } : null;
 }
 
@@ -63,13 +65,14 @@ export const buehneWill = (s) => { const bis = s.aufzug.buehne ? buehneBis(s) : 
 const unterwegs = (s) => s.arbeiter.some((a) => a.gang && s.bauten.some((b) => b.boden && `baute-${b.id}` === a.platz));
 
 // Die Form der Bühne auf dieser Höhe. Unterwegs ist sie schon so schmal wie auf der nächsten Ebene, sonst käme sie nicht an den Stegen vorbei
-export const buehneForm = (s) => (hatAufzug(s) && s.aufzug.buehne ? BUEHNEN.find((b) => b.y >= s.aufzug.buehne - 1e-6) : null);
+// Ganz am Ende ist sie die dritte Etage
+export const buehneForm = (s) => (!hatAufzug(s) || !s.aufzug.buehne ? null : s.aufzug.abgebaut ? DRITTE : BUEHNEN.find((b) => b.y >= s.aufzug.buehne - 1e-6));
 
 // So hoch liegt eine Haltestelle. null: Dorthin geht es noch nicht
-export const haltHoehe = (s, id) => (id === 'boden' ? KABINE.boden : id === 'etage' ? ETAGE_Y : id === 'zwei' ? (etageFertig(s, 1) ? ZWEI_Y : null) : s.aufzug.buehne || null);
+export const haltHoehe = (s, id) => (id === 'boden' ? KABINE.boden : id === 'etage' ? ETAGE_Y : id === 'zwei' ? (etageFertig(s, 1) ? ZWEI_Y : null) : (id === 'drei') === !!s.aufzug.abgebaut ? s.aufzug.buehne || null : null);
 // Die Knöpfe in der Kabine, von unten nach oben. Der für die zweite Etage kommt erst mit ihr dazu
-const OHNE_ZWEI = HALTE.filter((h) => h.id !== 'zwei');
-export const haltestellen = (s) => (etageFertig(s, 1) ? HALTE : OHNE_ZWEI);
+const [OHNE_ZWEI, OHNE_DREI, OHNE_BUEHNE] = [['zwei', 'drei'], ['drei'], ['buehne']].map((weg) => HALTE.filter((h) => !weg.includes(h.id)));
+export const haltestellen = (s) => (s.aufzug.abgebaut ? OHNE_BUEHNE : etageFertig(s, 1) ? OHNE_DREI : OHNE_ZWEI);
 export const kabineSteht = (s) => Math.abs(s.aufzug.y - (haltHoehe(s, s.aufzug.nach) ?? NaN)) < 1e-6;
 // Steht die Kabine hier und ist offen?
 export const istOffen = (s, id) => s.aufzug.nach === id && kabineSteht(s);
@@ -107,7 +110,7 @@ const steht = (b, y) => { const { b: breit, t: tief, h } = BAUARTEN[b.art], quer
 const gemerkt = new WeakMap();
 export function aufzugTeile(s) {
   const da = hatAufzug(s), a = s.aufzug, bis = buehneForm(s), ruht = buehneRuht(s);
-  const loecher = [ETAGE_Y, ZWEI_Y].filter((_, i) => etageFertig(s, i)), id = da ? `${a.y}|${a.nach}|${a.buehne}|${loecher.length}|${s.umbau}` : loecher.join('|');
+  const loecher = [ETAGE_Y, ZWEI_Y].filter((_, i) => etageFertig(s, i)), id = da ? `${a.y}|${a.nach}|${a.buehne}|${loecher.length}|${s.umbau}|${stockBis(s)}` : loecher.join('|');
   let alt = gemerkt.get(s);
   if (alt?.id === id) return alt.teile;
   const teile = [];
@@ -118,12 +121,13 @@ export function aufzugTeile(s) {
     const halte = haltestellen(s).map(({ id: halt }) => ({ halt, y: haltHoehe(s, halt) })).filter((h) => h.y !== null);
     for (const [i, { halt, y }] of halte.entries()) {
       // Die Wände reichen bis unter den nächsten Halt, ganz oben hoch hinauf: Auch wer von einem Steg herunterspringt, kommt nicht hinein
-      const hoch = Math.max(2.4, (halte[i + 1]?.y ?? y + 9) - y - 0.31), zu = [wand(-S, -S, -S, S, y, hoch), wand(S, S, -S, S, y, hoch), wand(-S, S, -S, -S, y, hoch), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y, hoch)])];
-      const flaechen = halt === 'buehne' ? bis.flaechen.map((f) => ({ ...f, y })) : [];
-      teile.push(teil(y, flaechen, [...zu, ...(halt === 'buehne' ? [...(ruht ? bis.seile : bis.rand).map((f) => kasten(f, y, NIEDRIG)), ...s.bauten.filter((b) => b.boden).map((b) => steht(b, y))] : [])]));
+      const hoch = halt === 'drei' ? 3.2 : Math.max(2.4, (halte[i + 1]?.y ?? y + 9) - y - 0.31), zu = [wand(-S, -S, -S, S, y, hoch), wand(S, S, -S, S, y, hoch), wand(-S, S, -S, -S, y, hoch), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y, hoch)])];
+      const ganzOben = halt === 'buehne' || halt === 'drei', flaechen = ganzOben ? bis.flaechen.map((f) => ({ ...f, y })) : [];
+      teile.push(teil(y, flaechen, [...zu, ...(ganzOben ? [...(ruht ? bis.seile : bis.rand).map((f) => kasten(f, y, NIEDRIG)), ...s.bauten.filter((b) => b.boden).map((b) => steht(b, y))] : [])]));
     }
   }
   const rund = da && rundgang(s);
+  if (da && a.abgebaut) teile.push(...galerien(s));
   if (rund) teile.push(teil(rund.y, rund.form.flaechen.map((f) => ({ ...f, y: rund.y })), rund.form.seile.map((f) => kasten(f, rund.y, NIEDRIG))));
   gemerkt.set(s, { id, teile });
   return teile;
@@ -148,6 +152,7 @@ function rueckeHerein(f, form) {
 }
 export function laufeAufzug(s, dt) {
   if (!hatAufzug(s)) return;
+  baueBuehneAb(s);
   const a = s.aufzug, stand = kabineSteht(s), bis = buehneBis(s), f = s.figur;
   a.wartet = buehneWill(s) && unterwegs(s) ? a.wartet + dt : 0;
   if (bis && Math.abs(a.buehne - bis.y) > 1e-6 && !a.wartet) {

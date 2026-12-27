@@ -146,7 +146,7 @@ test('Spielstände: v0.32.0 mit fertiger Etage baut gleich weiter, und oben Aufg
   setzeEin(t, offeneTeile(t, 1).at(-1));
   const neu = entpacke(packe(t)), da = neu.bauten.find((b) => b.ebene);
   assert.deepEqual([jePfeiler(neu), neu.gesetzt.toSorted(), da.ebene, da.traeger, da.x, da.z, neu.figur.y], [jePfeiler(t), t.gesetzt.toSorted(), hoch.ebene, 9, hoch.x, hoch.z, e.y]);
-  assert.equal(TURMTEILE.length, 4 * GANZ);
+  assert.equal(TURMTEILE.length, GANZ.reduce((a, b) => a + b));
 });
 
 test('Der Bot holt Träger auf der Etage, steigt damit hinauf und setzt sie ein', () => {

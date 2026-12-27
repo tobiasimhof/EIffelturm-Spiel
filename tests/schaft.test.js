@@ -13,13 +13,13 @@ import { amSchaft, brauchtAufzug, brauchtTraeger, etageFertig, fertig, imBau, je
 import { BUEHNEN, ETAGE_Y, KABINE, RUNDGANG, SCHACHT, ZWEI_Y as Y } from '../src/daten/aufzug.js';
 import { TURM_MITTE as M, pfeilerBei } from '../src/daten/baustelle.js';
 import { GERUEST, OBERSTE, STEGE_JE, UEBER, ebeneNr } from '../src/daten/geruest.js';
-import { ABSCHNITTE, ALLE_PFEILER, GANZ, HUB, SCHAFT, SCHAFT_AB, SCHAFT_TEILE, SCHRITTE, STUECK, TURMTEILE, imStueck } from '../src/daten/turm.js';
+import { ABSCHNITTE, ALLE_PFEILER, SCHAFT, SCHAFT_AB, SCHAFT_TEILE, SCHRITTE, SPITZE_AB, STUECK, imStueck, TURMTEILE } from '../src/daten/turm.js';
 import { TURM_TEILE_ZIEL } from '../src/daten/werte.js';
 import { DT, ganzeAnlage, haenge, lass, oben, rad, setze, spiel, stelle, stelleAuf } from './oben.js';
 
 const VOLL = SCHRITTE[4].ebenen, bisEbene = (k) => SCHAFT_AB + (k ? VOLL[k - 1] : 0); // so viele Teile sitzen, wenn k Ebenen des Schafts fertig sind
 const hoch = (k) => SCHAFT.y(k + 1); // dort hält die Bühne, während an der k-ten Ebene (ab 0) gebaut wird
-const alle = (n) => ALLE_PFEILER.map(() => n);
+const alle = (n) => ALLE_PFEILER.map(() => n), steht = (s) => jePfeiler(s).every((n) => n >= SPITZE_AB); // der Schaft ist fertig, danach kommt die Spitze
 // Alle Ecken haben k Ebenen fertig, die Bühne steht schon darüber. dazu: so viele Teile sitzen an jeder Ecke von der nächsten
 function amBau(k, dazu = [0, 0, 0, 0], mehr) {
   const s = oben(UEBER, mehr);
@@ -36,11 +36,12 @@ function geh(s, [x, z], sek = 6, nah = 0.08) {
 }
 
 test('Bauplan: 300 Stücke zu fünf Trägern je Ecke in 22 Ebenen, und für die Spitze bleiben 126', () => {
-  assert.deepEqual([SCHRITTE[4].je, GANZ, TURMTEILE.length, TURM_TEILE_ZIEL - TURMTEILE.length, VOLL.length], [1500, SCHAFT_AB + 1500, 17408, 126 * STUECK, 22]);
+  const ende = SCHRITTE[5].ab;
+  assert.deepEqual([SCHRITTE[4].je, SPITZE_AB, ende, TURM_TEILE_ZIEL - ende, VOLL.length], [1500, SCHAFT_AB + 1500, 17408, 126 * STUECK, 22]);
   assert.ok(VOLL.every((v, k) => (v - (VOLL[k - 1] ?? 0)) % STUECK === 0));
   assert.equal(ABSCHNITTE.filter((a) => a.name.startsWith('Schaft')).length, 88);
   assert.ok(ABSCHNITTE.every((a) => a.praemie > 0));
-  for (let nr = SCHAFT_TEILE; nr < TURMTEILE.length; nr++) {
+  for (let nr = SCHAFT_TEILE; nr < ende; nr++) {
     const t = TURMTEILE[nr], k = VOLL.findIndex((v) => (nr - SCHAFT_TEILE) % 1500 < v), stueck = imStueck(nr), innen = Math.max(...[t.von, t.bis].map(([x, , z]) => Math.max(Math.abs(x - M.x), Math.abs(z - M.z))));
     assert.ok(stueck.includes(nr) && stueck.every((n) => TURMTEILE[n].strang === t.strang && TURMTEILE[n].achse[0].every((w, i) => w === t.achse[0][i])));
     for (const [x, y, z] of [t.von, t.bis]) {
@@ -107,7 +108,7 @@ test('Rundgang: rundherum Bohlen, innen und außen hält das Seil, und Leitern f
           stelle(s, t.fuss[0] - M.x + rz * neben, t.fuss[1] - M.z + rx * neben, y);
           lauf(s, [rx, rz], 2.2 / (1 + 0.1 * tempo));
           assert.ok(Math.abs(s.figur.y - hoch(k)) < 1e-6, `${wo}, hinauf: ${JSON.stringify(s.figur)}`);
-          stelle(s, t.kopf[0] - M.x + rz * neben * 0.6, t.kopf[1] - M.z + rx * neben * 0.6, hoch(k));
+          stelle(s, t.kopf[0] - M.x + rz * neben * 0.8, t.kopf[1] - M.z + rx * neben * 0.8, hoch(k));
           for (let i = 0; i < 150 && s.figur.y > y; i++) { laufe(s, -rx, -rz, DT, hindernisseUeberall(s)); if (s.figur.y > y) assert.ok(!s.figur.luft, `${wo}: fällt`); }
           assert.equal(s.figur.y, y, `${wo}, hinunter: ${JSON.stringify(s.figur)}`);
         }
@@ -186,7 +187,7 @@ test('Hinweis und Pfeil: vom Boden bis zum Stück und weiter, bis die Ebene steh
     const n = VOLL[k] - (VOLL[k - 1] ?? 0), lager = stelleAuf(s, 1.2, 6.4, 0, 0);
     setze(s, [n - 10, n - 5, n, n - 5].map((x) => bisEbene(k) + x)); s.gesetzt = []; stelle(s, 0, 4, hoch(k));
     let gesetzt = 0, i = 0;
-    for (; i < 60 * 120 && !machtPlatz(s) && !fertig(s); i++) {
+    for (; i < 60 * 120 && !machtPlatz(s) && !steht(s); i++) {
       lager.traeger = 25;
       const f = s.figur;
       if (!s.hand) { const st = stationHier(s); if (st?.baute === lager) { s.hand = { art: 'traeger', menge: 5 }; continue; } }
@@ -196,7 +197,7 @@ test('Hinweis und Pfeil: vom Boden bis zum Stück und weiter, bis die Ebene steh
       if (t) { assert.ok(geh(s, z.hinauf > 0 ? t.kopf : t.fuss, 3)); continue; }
       laufe(s, da.x - f.x, da.z - f.z, DT, hindernisseUeberall(s));
     }
-    assert.deepEqual([gesetzt, k === 21 ? fertig(s) : machtPlatz(s)], [4, true], `Ebene ${k}: ${gesetzt} nach ${i / 60} s, ${JSON.stringify(s.figur)}`);
+    assert.deepEqual([gesetzt, k === 21 ? steht(s) : machtPlatz(s)], [4, true], `Ebene ${k}: ${gesetzt} nach ${i / 60} s, ${JSON.stringify(s.figur)}`);
   }
 });
 
@@ -204,7 +205,7 @@ test('Vier Monteure bauen den Schaft von der Bühne aus fertig, jeder trägt gan
   const s = ganzeAnlage(16, 2); setze(s, alle(bisEbene(0))); const auf = s.bauten.filter((b) => b.boden), vorher = auf.map((b) => [b.x, b.z]), zeiten = [];
   lass(s, 36); assert.equal(buehneRuht(s), UEBER);
   let t = 0, letzte = 0, ebenen = 1;
-  for (; t < 3600 && !fertig(s); t += 0.05) {
+  for (; t < 3600 && !steht(s); t += 0.05) {
     for (const b of auf) b.traeger = 25;
     laufenLassen(s, 0.05);
     const ruht = buehneRuht(s);
@@ -214,9 +215,8 @@ test('Vier Monteure bauen den Schaft von der Bühne aus fertig, jeder trägt gan
     for (const a of s.arbeiter) { const o = a.gang?.ort; if (o && ruht) assert.ok(Math.abs(grund(s, o.x, o.z, o.y + 0.45).y - o.y) < 0.45, `${a.name}: ${o.x - M.x} ${o.y} ${o.z - M.z}`); if (a.gang?.traegt) assert.equal(a.gang.stueck.length, 5); }
   }
   console.log(`   vier einfache Monteure mit vollen Stationen brauchen für den Schaft ${(t / 60).toFixed(1)} Minuten, die erste Ebene ${zeiten[0].toFixed(0)} s, die vorletzte ${zeiten.at(-1).toFixed(0)} s`);
-  assert.ok(fertig(s), JSON.stringify([t, jePfeiler(s), s.aufzug.buehne]));
-  assert.deepEqual([auf.map((b) => [b.x, b.z]), auf.every((b) => b.y === hoch(21)), s.aufzug.buehne, s.platziert], [vorher, true, hoch(21), TURMTEILE.length]);
-  assert.deepEqual([naechsterSchritt(s).ziel, /Spitze/.test(naechsterSchritt(s).text), zielAmTurm(s), imBau(s)], [null, true, null, []]);
+  assert.ok(steht(s), JSON.stringify([t, jePfeiler(s), s.aufzug.buehne]));
+  assert.deepEqual([auf.map((b) => [b.x, b.z]), auf.every((b) => b.y === hoch(21)), s.aufzug.buehne, s.platziert, imBau(s), fertig(s)], [vorher, true, hoch(21), SCHRITTE[5].ab, [0, 1, 2, 3], false]);
 });
 
 test('Steht eine Station vor einer Leiter, bleibt die weg, und niemand läuft durch sie hindurch', () => {

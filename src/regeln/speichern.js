@@ -17,7 +17,7 @@ import { aufBauflaeche, bodenZelle, lagerAufBuehne, rueckeMit } from './oben.js'
 import { radWeg } from './rad.js';
 import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
-import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, kannStehen, zweiterOffen } from './turmbau.js';
+import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, kannStehen, spitzeBis, zweiterOffen } from './turmbau.js';
 import { legeLast, lesGuete, mitGuete } from './sorten.js';
 import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD, ZWEI_Y } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
@@ -127,7 +127,7 @@ function pruefeArbeiter(s) {
 
 // Kabine und Hebebühne machen dort weiter, wo sie waren
 function lesAufzug(a, s) {
-  const neu = neuerAufzug(), je = jePfeiler(s), hoechstens = BUEHNEN.findLast((b) => je.every((n) => n >= b.ab))?.y ?? 0;
+  const neu = { ...neuerAufzug(), ...(spitzeBis(s) && s.gekauft.includes('aufzug') ? { abgebaut: true } : {}) }, je = jePfeiler(s), hoechstens = BUEHNEN.findLast((b) => je.every((n) => n >= b.ab))?.y ?? 0;
   if (hoechstens && a?.buehne > 0) neu.buehne = zahl(a.buehne, ETAGE_Y, hoechstens, 0);
   if (HALTE.some((h) => h.id === a?.nach) && haltHoehe({ ...s, aufzug: neu }, a.nach) !== null) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, Math.max(neu.buehne, etageFertig(s, 1) ? ZWEI_Y : ETAGE_Y), KABINE.boden) });
   // Das Wasserrad und seine beiden Tröge. Vorn auf der Kette ist, wer schon am weitesten ist
@@ -164,7 +164,7 @@ export function entpacke(text) {
   // Die hinteren Pfeiler gibt es erst, wenn die vorderen stehen. Sonst (und bis v0.24.1) sitzt alles der Reihe nach
   // Und einen neuen Schritt erst, wenn alle vier mit dem alten fertig sind. Im Schaft sitzen immer ganze Stücke
   s.platziert -= Math.max(0, s.platziert - SCHAFT_TEILE) % STUECK;
-  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], GANZ));
+  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], GANZ[p]));
   if (kannStehen(je)) s.jePfeiler = je;
   jePfeiler(s);
   const wahl = new Set(liste(roh.gesetzt).filter(Number.isInteger));
@@ -198,8 +198,8 @@ export function entpacke(text) {
     for (const b of s.lager) for (const was of ['ebene', 'boden']) delete b[was];
     s.naechsteId = id;
   }
-  for (const b of lagerAufBuehne(s)) if (hatAufzug(s) && s.aufzug.buehne && aufBauflaeche(alsStation(b))) rueckeMit(s, b); else insLager(s, b);
-  s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter((b) => b && (!b.zellen[0][2] || hatAufzug(s)));
+  for (const b of lagerAufBuehne(s)) if (hatAufzug(s) && s.aufzug.buehne && !s.aufzug.abgebaut && aufBauflaeche(alsStation(b))) rueckeMit(s, b); else insLager(s, b);
+  s.baender = liste(roh.baender).slice(0, 800).map((b) => lesBand(b, id++, platz)).filter((b) => b && (!b.zellen[0][2] || (hatAufzug(s) && !(b.zellen[0][2] === 'buehne' && s.aufzug.abgebaut))));
   // Bis v0.8.0 kaufte man Bandstücke auf Vorrat. Was davon übrig ist, gibt es als Geld zurück.
   s.geld += ganz(roh.bandstuecke, 1000) * BAND.preis;
   s.naechsteId = Math.max(s.naechsteId, id);
@@ -228,7 +228,7 @@ export function entpacke(text) {
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   if (gegangen.zahl) s.ereignisse.push({ typ: 'monteure-weg', ...gegangen });
   // Bis v0.31.0 war hier Schluss
-  const SEIT = [0, 20, 21, 28, 29]; // die Etage, dann ging es darüber weiter, dann die zweite Etage, dann der Schaft
+  const SEIT = [0, 20, 21, 28, 29, 30]; // die Etage, dann ging es darüber weiter, dann die zweite Etage, dann der Schaft, dann die Spitze
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= SEIT[i]) && jePfeiler(s).every((n) => n === x.davor));
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug

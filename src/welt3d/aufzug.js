@@ -132,7 +132,8 @@ function tafel() {
 // Die Tür an einer Haltestelle: Rahmen, Schild und Gitter. Oben links und rechts daneben Seile, dahinter steht der Trog des Wasserrads
 function haltestelle({ id, name }) {
   // Über der zweiten Etage hängt gleich die Hebebühne: Dort ist die Tür niedriger, und das Schild sitzt auf dem Rahmen
-  const flach = id === 'zwei', hoch = flach ? 1.86 : 2.12, g = new THREE.Group(), z = P + 0.03, teile = [{ g: kasten(2 * P + 0.2, 0.1, 0.1), f: ROT, p: [0, hoch, z] }];
+  // Über der dritten liegt die erste Galerie
+  const flach = id === 'zwei' || id === 'drei', hoch = flach ? 1.86 : 2.12, g = new THREE.Group(), z = P + 0.03, teile = [{ g: kasten(2 * P + 0.2, 0.1, 0.1), f: ROT, p: [0, hoch, z] }];
   for (const x of [-P, P]) teile.push({ g: kasten(0.12, hoch, 0.1), f: ROT, p: [x, hoch / 2, z] });
   if (id === 'boden') teile.push({ g: kasten(2.5, 0.05, 2.5), f: '#bfb199', p: [0, 0.025, 0] }, { g: kasten(1.9, 0.07, 0.4), f: '#cbbd9f', p: [0, 0.035, P + 0.24] });
   else seile({ seile: [-1.12, 1.12].map((x) => ({ y: 0, schraeg: 0, von: [x, 0.08], bis: [x, 1.12] })) }, teile, false);
@@ -285,7 +286,7 @@ export function baueAufzug(traegerStoff) {
       });
       hole('wasserrad', () => { const r = baueWasserrad(traegerStoff); r.g = r.gruppe; return r; }).g.visible = true;
       gebaut.wasserrad.zeige(s);
-      if (!form) return;
+      if (!form || a.abgebaut) return; // die dritte Etage steht in spitze.js
       if ((s.bandbau || s.bau?.baute.art === 'sammel') && bodenHier(s) === 'buehne') { const o = hole('baufeld', baufeld); o.visible = true; o.position.y = a.buehne; }
       genauBuehne = genauigkeit(weit(a.buehne), neu ? null : genauBuehne);
       const ruht = !!buehneRuht(s), oben = form.stufe > UEBER, nr = `${Math.min(form.stufe, UEBER)}-${genauBuehne}`, grob = genauBuehne > 0;

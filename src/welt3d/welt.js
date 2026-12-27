@@ -24,6 +24,7 @@ import { baueWaren, trageDinge } from './dinge.js';
 import { baueTurm } from './turm.js';
 import { baueGeruest } from './geruest.js';
 import { baueAufzug } from './aufzug.js';
+import { baueSpitze } from './spitze.js';
 import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
@@ -101,7 +102,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
   const loeschwagen = baueLoeschwagen(geladen.polizist);
   const park = baueTrainingspark();
-  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff);
+  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze();
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
   const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
@@ -111,7 +112,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte();
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -231,6 +232,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       }
       geruest.zeige(s, dt);
       aufzug.zeige(s, dt, station);
+      spitze.zeige(s, dt);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
         gelandet: (p, von, geld) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von, geld); },

@@ -24,7 +24,7 @@ export const bodenHoehe = (s, boden) => (boden === 'etage' ? ETAGE_Y : boden ===
 export function bodenHier(s) {
   if (!hatAufzug(s) || !(s.figur.y > 1) || inKabine(s)) return undefined;
   const auf = (y) => y > 0 && s.figur.y > y - 0.1 && s.figur.y < y + 1;
-  return auf(ETAGE_Y) ? 'etage' : auf(s.aufzug.buehne) ? 'buehne' : undefined;
+  return auf(ETAGE_Y) ? 'etage' : !s.aufzug.abgebaut && auf(s.aufzug.buehne) ? 'buehne' : undefined; // auf der dritten Etage baut man nichts hin
 }
 // Kann man hier Bänder legen? Unten überall, oben nur auf diesen beiden Böden
 export const kannBand = (s) => !inKabine(s) && (!(s.figur.y > 1) || !!bodenHier(s));
