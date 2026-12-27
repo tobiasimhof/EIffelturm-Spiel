@@ -4,23 +4,22 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.48.0 sind fertig, der ganze Turm steht.** Einzelheiten: Entscheidungen Nr. 167 bis 368.
+**Stand: v0.8.0 bis v0.49.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 375.
 
-### Als Nächstes: das Ende und Paris
+### Als Nächstes: das Ende
 
-**Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun.
+**Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
 
 **In kleinen Versionen (vor jeder wird neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.49.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
-| danach | Der Blick über Paris (Nr. 348 bis 350, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg) gefällt), Fernrohre und Easter Eggs (Nr. 336, 342, 349), der größere Turm. |
+| **v0.50.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
+| danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
 
-**Skizze zu Paris**
-- [`skizze-paris.mjs`](entwuerfe/skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
-- Gemessen kostet sie 23.000 bis 48.000 Dreiecke mehr: `vier` 505.000 statt 457.000, `zwei-treppe` 551.000 statt 524.000, `rad-hinten` 677.000 statt 654.000.
-- Noch zu tun: Statue größer oder näher heran, Wege und Übergänge am Rand der Wiese.
+**Technik zu Paris**
+- `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
+- Bauen dauert 0,2 Sekunden beim Laden. Alles zusammen hat rund 150.000 Dreiecke, davon ist höchstens ein gutes Drittel im Bild.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -31,7 +30,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): 457.000, 261.000, 524.000, 648.000 und 654.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000 Dreiecke. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Träger zusammen (`imStueck`), `achse` sagt, wie das ganze Stück liegt.
@@ -47,6 +46,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.49.0 – Blick über Paris (27.12.2026)
+
+**Plan:** Nr. 338, 341, 348, 350 und 351, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg). Paris entsteht, während Tobias Schaft und Spitze baut. Bisher sah man von oben hinter drei Häuserreihen nur eine grüne Scheibe, und die Wolken hingen tiefer als die Spitze.
+
+**Was** ([Bilder](entwuerfe/v0.49.0-blick-ueber-paris.jpg))
+- **Häusermeer** bis zum Horizont, mit Vierteln, Höfen, Boulevards und Bäumen, in der Ferne im Dunst.
+- **Drei Wahrzeichen:** hinten der Trocadéro-Palast mit Garten, rechts Sacré-Cœur als Baustelle, links die Freiheitsstatue auf ihrer Insel.
+- **Marsfeld** vorn, dazu eine Brücke genau hinter dem Turm und Straßen rund um die Wiese.
+- **Weiter als im Entwurf:** Der entstand für die zweite Etage. Weil man jetzt mehr als doppelt so hoch kommt, reicht die Stadt fast doppelt so weit, und je höher man steht, desto weiter sieht man.
+- **Wolken** hängen höher und weiter weg.
+- Am Spielstand ändert sich nichts.
+
+**Gemessen:** hinter dem Wasserrad 688.000 Dreiecke, die alte Messlatte war 654.000. Rechenzeit je Bild ohne Grafikkarte, abwechselnd mit v0.48.0 gemessen: dort und am Boden etwa gleich, beim freien Blick von der zweiten Etage 145 statt 113 Millisekunden. Das ist immer noch weniger als an den schweren Stellen. Am Tablet ist es nicht geprüft.
+
+**Technik:** neu sind `src/welt3d/paris.js` und `src/welt3d/wahrzeichen.js`, die Skizze [`skizze-paris.mjs`](entwuerfe/skizze-paris.mjs) war die Vorlage. Himmel 800 weit, Kamera bis 1.000. `UFER` steht jetzt in `src/daten/baustelle.js`. Keine neue Fassung des Spielstands.
+
+**Geprüft:** 287 Regel-Tests, 33 Durchläufe im Browser, neu ist `tests/browser/paris.cjs`: Kein Haus und kein Baum steht auf der Baustelle, in der Seine oder in den Gärten, und beim Hinaufsteigen in halben Metern springt der Dunst nirgends. Acht neue Bilder (`paris-…`) und weitere mit freier Kamera angesehen. Dabei fiel auf: Eine Brückenrampe ragte durch den Bauzaun, in der Seine lagen Sandstreifen, und die Wasserbecken am Trocadéro versanken im Rasen. Alles ist behoben.
 
 ## v0.48.0 – Die Spitze (27.12.2026)
 

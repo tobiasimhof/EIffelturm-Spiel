@@ -4,7 +4,9 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 
 - `welt.js`: baut alles auf, Licht, Pfeil zum Ziel
 - `leuchten.js`: der letzte Schritt vor dem Bildschirm: Glühendes strahlt, Helles läuft weich aus, Farben etwas satter. Im Menü abschaltbar
-- `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun. Auch, was beim Öffnen des zweiten Bauplatzes verschwindet und dazukommt
+- `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun direkt um die Baustelle. Auch, was beim Öffnen des zweiten Bauplatzes verschwindet und dazukommt
+- `paris.js`: die Stadt bis zum Horizont, nur zum Anschauen: Häuserblöcke in drei Ringen, Marsfeld, Hügel, Bäume und wie weit man sieht
+- `wahrzeichen.js`: Trocadéro-Palast, Sacré-Cœur als Baustelle, Freiheitsstatue und Brücken
 - `baufeld.js`: malt den Sandboden beider Bauplätze mit Wegen und Spuren
 - `stationen.js`: Haufen, Ofen, Walzwerk
 - `anlagen.js`: stellt alle großen Anlagen an ihren Platz, auch beim Umstellen, dazu Bodenflecken und Bohlenwege

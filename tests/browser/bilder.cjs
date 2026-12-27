@@ -370,6 +370,12 @@ const BILDER = {
   'gold-weit': { hin: [18.6, 14, -26], figur: { x: 30, z: 14 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true, guete: gemischt(0, 1) },
   'gold-lager': { hin: [2, 0.4, -3.75], figur: { x: 2, z: -1.6 }, automatik: true, gekauft: [...ALLES, 'platz-1'], bauten: [{ ...sammel(9, 2, -3.75, 23), poliert: 14, glanz: 5 }, { ...sammel(10, 4.4, -3.75, 18), glanz: 18 }], hand: { art: 'traeger', menge: 4, poliert: 1, glanz: 2 }, staerke: { stufe: 5, xp: 0 }, platziert: 640, baender: [band(20, [-1, -3], [-1, 1], [['traeger', 6, 2], ['traeger', 4, 1], ['traeger', 2]])] },
   'glueck-seite': { hin: 'upgrades', figur: { x: 9.2, z: 0.4 }, automatik: true, geld: 6200, polierer: 1, gekauft: [...ALLES, 'glueck-1', 'glueck-2'], taste: 'e', seite: 'glueck', ware: 'glueck-3', platziert: 700 },
+  // Paris: ringsum von der zweiten Etage, dann von der Hebebühne im Schaft und ganz oben
+  ...Object.fromEntries(Object.entries({ hinten: [18.6, -34.2, 18.6, -136], rechts: [26.2, -30, 152, -128], links: [11, -30, -40, -62], vorn: [18.6, -19, 18.6, 90] }).map(([name, [x, z, hx, hz]]) => [`paris-${name}`, { hin: [hx, name === 'links' ? 8 : 16, hz], figur: { x, y: 37.02, z }, platziert: 11408, jePfeiler: [2852, 2852, 2852, 2852], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true }])),
+  'paris-schaft': { ...schaft(14, [20, 0, 30, 0]), hin: [60, 40, 60], figur: { x: 21.9, y: 69.56, z: -23.2 }, hand: null },
+  'paris-spitze': { ...spitze(4, [30, 0, 0, 0]), hin: [18.6, 40, -136], figur: { x: 19.7, y: 88.152, z: -29.6 }, hand: null },
+  'paris-spitze-rechts': { ...spitze(4, [30, 0, 0, 0]), hin: [152, 50, -128], figur: { x: 21.4, y: 88.152, z: -28 }, hand: null },
+  'paris-spitze-vorn': { ...spitze(4, [30, 0, 0, 0]), hin: [18.6, 40, 90], figur: { x: 19.7, y: 88.152, z: -23.6 }, hand: null },
   vier: { hin: [18.6, 7, -20], figur: { x: 18.6, z: -51 }, platziert: 6000, bauten: VIELE, zahlen: true },
 };
 

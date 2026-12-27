@@ -10,7 +10,7 @@ const RUHIG = 0.14; // so schaut man am Anfang: ganz leicht nach unten
 const klemme = THREE.MathUtils.clamp;
 
 export function baueKamera() {
-  const kamera = new THREE.PerspectiveCamera(65, 16 / 9, 0.05, 320);
+  const kamera = new THREE.PerspectiveCamera(65, 16 / 9, 0.05, 1000);
   kamera.rotation.order = 'YXZ';
   let drehung = 0, neigung = RUHIG, letzte = null, versatz = 0, nick = 0, liegen = 0, takt = 0, schwung = 0, stoss = 0, zeit = 0;
   const auge = new THREE.Vector3(START.x, FIGUR.auge, START.z), v = new THREE.Vector3();

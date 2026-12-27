@@ -10,6 +10,7 @@ import { arbeiterNr, ortVon } from '../regeln/arbeiter.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baueLeuchten } from './leuchten.js';
 import { baueUmgebung, DUNST } from './umgebung.js';
+import { dunstBis } from './paris.js';
 import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 import { baueBauten, weltBalken } from './bauten.js';
@@ -65,7 +66,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   zeichner.shadowMap.autoUpdate = false; // siehe zeichne
   zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
-  szene.fog = new THREE.Fog(DUNST, 50, 190);
+  szene.fog = new THREE.Fog(DUNST, 70, dunstBis(0));
   szene.add(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35));
   const sonne = new THREE.DirectionalLight('#ffe3b4', 3.4);
   const sonneVon = new THREE.Vector3(-19.6, 38, 20), sonneAuf = new THREE.Vector3(0.6, 0, -5); // Richtung, und die Mitte der Schatten
@@ -210,7 +211,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false }) {
       zeit += dt; stand = s;
       mitHaenden = ich && !s.bau && !s.bandbau;
-      umgebung.zeige(dt, s);
+      umgebung.zeige(dt, s, kamera.position.y);
+      szene.fog.far = dunstBis(kamera.position.y);
       schattenBei(s);
       anlagen.zeige(s, ort);
       stationen.zeige(s, dt, arbeitet);
