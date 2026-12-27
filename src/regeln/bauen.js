@@ -1,7 +1,7 @@
 // Formen, Maschinen und ganze Anlagen hinstellen, umstellen und wieder ins Lager legen. Oben am Turm: aufhaengen.js
 
 import { BAUARTEN, GRENZE, SOCKEL, STATIONEN, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
-import { FREIHALTEN, GERUEST, haengeSeiten } from '../daten/geruest.js';
+import { FREIHALTEN, GERUEST, STEGE_JE, haengeSeiten } from '../daten/geruest.js';
 import { AUFZUG_PLATZ } from '../daten/aufzug.js';
 import { LOESCHWAGEN } from '../daten/streik.js';
 import { BAND, FIGUR, GREIFARM } from '../daten/werte.js';
@@ -205,7 +205,7 @@ export function zielOrtOben(s, x, z) {
   const auf = baute.art === 'sammel' && bodenHier(s) === 'buehne' ? stelleAufBuehne(s, baute, x, z, s.bau.dreh) : null;
   if (auf && auf.d < Math.min(2.5, frei?.d ?? Infinity)) return { ...auf, linien: [], warum: auf.passt ? null : warumNicht(s, baute, auf.x, auf.z, auf.dreh, 0, 'buehne') };
   if (frei?.d < 2.5) return { ...frei, y: GERUEST[ebene].y, linien: [], passt: true, warum: null };
-  return nein(baute.art === 'kran' && !GERUEST[ebene].ueber ? 'Höher geht es nicht mehr' : `Aufhängen kannst du ${haengeSeiten(GERUEST[ebene].pfeiler)}, außen am Steg`);
+  return nein(baute.art === 'kran' && GERUEST[ebene].stufe >= STEGE_JE ? 'Höher geht es nicht mehr' : `Aufhängen kannst du ${haengeSeiten(GERUEST[ebene].pfeiler)}, außen am Steg`);
 }
 
 // Formen kann man quer stellen, Anlagen und Sammelstationen in alle vier Richtungen drehen. Der Rest hat feste Plätze

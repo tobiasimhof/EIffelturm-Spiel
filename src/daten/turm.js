@@ -1,7 +1,7 @@
 // Bauplan des Turms: eine Liste von Teilen in der Reihenfolge, in der gebaut wird.
 //
 // Der ganze Turm hat am Ende 18.038 Teile. Jetzt gibt es alle vier Pfeiler vom Boden bis zur ersten Etage (57,6 m), die Etage selbst und die Pfeiler
-// weiter bis auf Höhe der zweiten Etage (115,7 m). Gebaut wird in Schritten: erst die Pfeiler, dann die Etage, dann weiter hinauf. Einen neuen Schritt fängt man an, sobald alle vier Pfeiler mit dem alten fertig sind.
+// weiter bis auf Höhe der zweiten Etage (115,7 m), dazu die zweite Etage. Gebaut wird in Schritten: erst die Pfeiler, dann die Etage, dann weiter hinauf, dann die zweite Etage. Einen neuen Schritt fängt man an, sobald alle vier Pfeiler mit dem alten fertig sind.
 // Die Pfeiler sind Spiegelbilder des ersten. In der Liste stehen je Schritt erst alle Teile von Pfeiler 1, dann von 2, 3 und 4.
 // Neue Schritte kommen immer hinten dazu: So behält jedes Teil seine Nummer, auch in alten Spielständen.
 
@@ -115,23 +115,28 @@ function pfeiler() {
   return { teile, abschnitte, stuecke: hoehen };
 }
 
-// Die erste Etage verbindet die Pfeiler. Jeder baut zwei Arme bis zur Mitte zum Nachbarn: einen nach rechts, einen nach hinten.
+// Eine Etage verbindet die Pfeiler. Jeder baut zwei Arme bis zur Mitte zum Nachbarn: einen nach rechts, einen nach hinten.
 // Außen und innen ein hoher Gitterträger, dazwischen alle paar Schritte ein Rahmen. Es geht Feld für Feld voran: Auf jedem fertigen
 // liegt gleich der Boden, von dort reicht man an das nächste heran (geruest.js)
-export const ETAGE = { y: hoehe(1), felder: 5, halb: mitteHalb(1), lang: TURM_MITTE.x - PFEILER.x - neigung(1) - mitteHalb(1) };
+const etageBei = (t, name, felder) => { const halb = mitteHalb(t), lang = TURM_MITTE.x - PFEILER.x - neigung(t) - halb; return { name, y: hoehe(t), felder, halb, lang, bis: Array.from({ length: felder + 1 }, (_, k) => k * (lang / felder)) }; };
+// bis: Dort endet jedes Feld, vom Pfeiler aus
+export const ETAGE = etageBei(1, 'Erste Etage', 5);
+// Die zweite ist klein: nur zwei Felder. Das erste reicht weiter, denn das meiste davon liegt unter dem Steg
+export const ETAGE_ZWEI = etageBei(2, 'Zweite Etage', 2);
+ETAGE_ZWEI.bis[1] = 1.95;
 // Eine Stelle auf einem Arm. l: so weit vom Pfeiler weg, q: quer dazu, zur Turmmitte hin positiv
-export function amArm(arm, l, q) {
-  const { x, z } = schnitt(ETAGE.y);
-  return arm ? [x + q, z - ETAGE.halb - l] : [x + ETAGE.halb + l, z - q];
+export function amArm(arm, l, q, { y, halb } = ETAGE) {
+  const { x, z } = schnitt(y);
+  return arm ? [x + q, z - halb - l] : [x + halb + l, z - q];
 }
-function etage() {
-  const teile = [], abschnitte = [], { felder, halb, lang, y } = ETAGE, L = lang / felder;
+function etage(E) {
+  const teile = [], abschnitte = [], { name, felder, halb, y } = E;
   const O = y - 0.15, U = O - 0.95, D = halb / 3; // Ober- und Unterkante der Gitterträger, dazwischen drei Balken nebeneinander
   for (let k = 0; k < felder; k++) {
     // e: Der letzte Rahmen steht knapp vor der Mitte, gleich dahinter kommt der vom Nachbarn
-    const von = teile.length, a = k * L, b = (k + 1) * L, e = k === felder - 1 ? b - 0.1 : b;
+    const von = teile.length, a = E.bis[k], b = E.bis[k + 1], letztes = k === felder - 1, e = letztes ? b - 0.1 : b;
     for (const arm of [0, 1]) {
-      const p = (l, q, h) => { const [x, z] = amArm(arm, l, q); return [x, h, z]; };
+      const p = (l, q, h) => { const [x, z] = amArm(arm, l, q, E); return [x, h, z]; };
       // tief: So weit darf es unter den Füßen liegen, man lässt die Träger hinunter
       const neu = (strang, art, ...orte) => { for (let i = 1; i < orte.length; i++) teile.push({ art, von: orte[i - 1], bis: orte[i], strang: arm * 3 + strang, tief: 1.3 }); };
       for (const [strang, q] of [[0, -halb], [1, halb]]) {
@@ -147,8 +152,10 @@ function etage() {
       for (const q of [-1, 1]) { neu(2, 'steg', p(e, q * D, U), p(e, q * D, O)); neu(2, 'steg', p(e, q * halb, U), p(e, q * D, O)); }
       neu(2, 'riegel', ...quer(O));
       for (const q of [-1, 1]) neu(2, 'riegel', p(a, q * D, O), p(b, q * D, O));
+      // An der zweiten noch einer unten in der Mitte: So bleiben für den Schaft genau 1.326 Stücke zu 5 Trägern
+      if (letztes && E === ETAGE_ZWEI) neu(2, 'riegel', p(a, 0, U), p(e, 0, U));
     }
-    abschnitte.push({ name: `Erste Etage, Feld ${k + 1}`, von, bis: teile.length });
+    abschnitte.push({ name: `${name}, Feld ${k + 1}`, von, bis: teile.length });
   }
   return { teile, abschnitte };
 }
@@ -193,7 +200,7 @@ export const JE_PFEILER = PLAN.teile.length; // so viele Teile hat ein Pfeiler b
 export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler', 'Dritter Pfeiler', 'Vierter Pfeiler'];
 export const ALLE_PFEILER = PFEILERNAME.map((_, p) => p);
 // Die Schritte. je: Teile an jedem Pfeiler, davor: so viele sitzen dort, wenn es losgeht, ab: ab dieser Nummer stehen sie in TURMTEILE
-export const SCHRITTE = [PLAN, etage(), hinauf()].reduce((aus, plan) => { const v = aus.at(-1); return [...aus, { ...plan, je: plan.teile.length, davor: v ? v.davor + v.je : 0, ab: v ? v.ab + v.je * PFEILERNAME.length : 0 }]; }, []);
+export const SCHRITTE = [PLAN, etage(ETAGE), hinauf(), etage(ETAGE_ZWEI)].reduce((aus, plan) => { const v = aus.at(-1); return [...aus, { ...plan, je: plan.teile.length, davor: v ? v.davor + v.je : 0, ab: v ? v.ab + v.je * PFEILERNAME.length : 0 }]; }, []);
 export const GANZ = SCHRITTE.at(-1).davor + SCHRITTE.at(-1).je; // so viele hat jeder Pfeiler, wenn alles steht, was es bisher gibt
 const schrittVon = (teil) => SCHRITTE.findLast((x) => teil >= x.ab) ?? SCHRITTE[0];
 export const pfeilerVon = (teil) => { const x = schrittVon(teil); return Math.floor((teil - x.ab) / x.je); }; // an welchem Pfeiler sitzt das Teil mit dieser Nummer?

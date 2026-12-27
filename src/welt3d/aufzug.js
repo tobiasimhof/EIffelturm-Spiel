@@ -1,13 +1,13 @@
-// Der Aufzug in 3D: der Boden in der Mitte der ersten Etage, der Schacht mit der Kabine und die Hebebühne. Maße: daten/aufzug.js.
+// Der Aufzug in 3D: der Boden in der Mitte der beiden Etagen, der Schacht mit der Kabine und die Hebebühne. Maße: daten/aufzug.js.
 // Gebaut wird jedes Teil erst, wenn man es zum ersten Mal braucht
 
 import * as THREE from 'three';
-import { AUFZUG_PLATZ, BAUFELD, ETAGE_Y, HALTE, KABINE, LOCH, MITTENBODEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
-import { GERUEST } from '../daten/geruest.js';
+import { AUFZUG_PLATZ, BAUFELD, ETAGE_Y, HALTE, KABINE, MITTEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
+import { GERUEST, UEBER } from '../daten/geruest.js';
 import { stehtEbene } from '../regeln/klettern.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { EBENEN } from '../daten/geruest.js';
-import { KNOPF, buehneForm, buehneRuht, haltHoehe, hatAufzug, istOffen, kabineSteht, kenntAufzug, leiterAuf } from '../regeln/aufzug.js';
+import { KNOPF, buehneForm, buehneRuht, haltHoehe, haltestellen, hatAufzug, istOffen, kabineSteht, kenntAufzug, leiterAuf } from '../regeln/aufzug.js';
 import { aufzugPlatzFrei } from '../regeln/bauen.js';
 import { bodenHier } from '../regeln/oben.js';
 import { etageFertig } from '../regeln/turmbau.js';
@@ -20,14 +20,14 @@ import { genauigkeit } from './traeger.js';
 import { baueWasserrad } from './wasserrad.js';
 
 const { x: X, z: Z } = TURM_MITTE, ROT = '#b5532f', TURMROT = '#6f4638', TURMROT2 = '#8a5a48', HELL = '#e8dec9';
-const FELD = ETAGE_Y / EBENEN, UEBER = 2.75; // ein Stück Schacht, und so weit ragt er über den höchsten Halt
+const FELD = ETAGE_Y / EBENEN, HINAUS = 2.75; // ein Stück Schacht, und so weit ragt er über den höchsten Halt
 const P = SCHACHT + 0.045; // Mitte der Eckpfosten
 // Alles hier ist um die Mitte des Turms herum gebaut, die Maße in daten/ liegen in der Welt
 const herum = (f) => ({ ...f, x1: f.x1 - X, x2: f.x2 - X, z1: f.z1 - Z, z2: f.z2 - Z, ...(f.von ? { von: [f.von[0] - X, f.von[1] - Z], bis: [f.bis[0] - X, f.bis[1] - Z] } : {}) });
 
-function mittenboden(stufe) {
-  const teile = [], z = zufallsquelle(91), y = ETAGE_Y, r = LOCH + 0.1;
-  for (const f of MITTENBODEN.flaechen) belag(herum(f), z, teile, stufe > 0);
+function mittenboden({ y, loch: LOCH, flaechen }, stufe) {
+  const teile = [], z = zufallsquelle(91), r = LOCH + 0.1;
+  for (const f of flaechen) belag(herum(f), z, teile, stufe > 0);
   // Unter der Fuge zum übrigen Boden liegt ein Balken, sonst sieht man dort hindurch
   for (const s of [-LOCH, LOCH]) teile.push(balken([s, y - 0.14, -r], [s, y - 0.14, r], 0.14, HOLZ), balken([-r, y - 0.14, s], [r, y - 0.14, s], 0.14, HOLZ));
   // Unterzüge von Gitterträger zu Gitterträger, dazwischen Querhölzer um den Schacht
@@ -96,25 +96,25 @@ function kabine() {
   return modell(teile);
 }
 
-// Die drei Knöpfe, neu gemalt, sobald sich etwas ändert
+// Die Knöpfe, neu gemalt, sobald sich etwas ändert
 function tafel() {
-  const b = document.createElement('canvas'), c = b.getContext('2d'), m = 1180, hoch = 0.48;
+  const b = document.createElement('canvas'), c = b.getContext('2d'), m = 1180, hoch = 0.62;
   b.width = KNOPF.b * m; b.height = hoch * m;
   const t = new THREE.CanvasTexture(b);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const o = new THREE.Mesh(new THREE.PlaneGeometry(KNOPF.b, hoch), new THREE.MeshBasicMaterial({ map: t }));
-  const unten = KNOPF.y(0) - 0.013;
+  const unten = KNOPF.y(0, 4) - 0.015;
   o.position.set(0, unten + hoch / 2, 0.047);
   let alt = '';
   return {
     o,
     zeige(s, station) {
-      const lage = HALTE.map(({ id }) => (haltHoehe(s, id) === null ? 'zu' : s.aufzug.nach !== id ? '' : kabineSteht(s) ? 'hier' : 'ziel') + (station?.halt === id && station.art === 'knopf' ? '!' : '')), id = lage.join('|');
+      const halte = haltestellen(s), lage = halte.map(({ id }) => (haltHoehe(s, id) === null ? 'zu' : s.aufzug.nach !== id ? '' : kabineSteht(s) ? 'hier' : 'ziel') + (station?.halt === id && station.art === 'knopf' ? '!' : '')), id = lage.join('|');
       if (id === alt) return;
       alt = id;
       c.fillStyle = '#5a4030'; c.fillRect(0, 0, b.width, b.height);
-      HALTE.forEach(({ name }, i) => {
-        const l = lage[i], y = b.height - (KNOPF.y(i) - unten + KNOPF.h / 2) * m, h = KNOPF.h * m, zu = l.startsWith('zu');
+      halte.forEach(({ name }, i) => {
+        const l = lage[i], y = b.height - (KNOPF.y(i, halte.length) - unten + KNOPF.h / 2) * m, h = KNOPF.h * m, zu = l.startsWith('zu');
         c.fillStyle = zu ? '#b7aa94' : '#f4ead5'; c.fillRect(8, y - h / 2, b.width - 16, h);
         c.strokeStyle = l.endsWith('!') ? '#ff8a1f' : '#43352e'; c.lineWidth = l.endsWith('!') ? 12 : 6; c.strokeRect(11, y - h / 2 + 3, b.width - 22, h - 6);
         c.fillStyle = zu ? '#8d816f' : l.startsWith('ziel') ? '#ff8a1f' : l.startsWith('hier') ? '#5d8a4a' : '#b5532f';
@@ -129,13 +129,14 @@ function tafel() {
 
 // Die Tür an einer Haltestelle: Rahmen, Schild und Gitter. Oben links und rechts daneben Seile, dahinter steht der Trog des Wasserrads
 function haltestelle({ id, name }) {
-  const g = new THREE.Group(), z = P + 0.03, teile = [{ g: kasten(2 * P + 0.2, 0.1, 0.1), f: ROT, p: [0, 2.12, z] }];
-  for (const x of [-P, P]) teile.push({ g: kasten(0.12, 2.12, 0.1), f: ROT, p: [x, 1.06, z] });
+  // Über der zweiten Etage hängt gleich die Hebebühne: Dort ist die Tür niedriger, und das Schild sitzt auf dem Rahmen
+  const flach = id === 'zwei', hoch = flach ? 1.86 : 2.12, g = new THREE.Group(), z = P + 0.03, teile = [{ g: kasten(2 * P + 0.2, 0.1, 0.1), f: ROT, p: [0, hoch, z] }];
+  for (const x of [-P, P]) teile.push({ g: kasten(0.12, hoch, 0.1), f: ROT, p: [x, hoch / 2, z] });
   if (id === 'boden') teile.push({ g: kasten(2.5, 0.05, 2.5), f: '#bfb199', p: [0, 0.025, 0] }, { g: kasten(1.9, 0.07, 0.4), f: '#cbbd9f', p: [0, 0.035, P + 0.24] });
   else seile({ seile: [-1.12, 1.12].map((x) => ({ y: 0, schraeg: 0, von: [x, 0.08], bis: [x, 1.12] })) }, teile, false);
   g.add(modell(teile));
-  const brett = schild(id === 'boden' ? 'Aufzug' : name), tor = gitter(2 * KABINE.halb, 2);
-  brett.scale.setScalar(0.78); brett.position.set(0, 2.32, z + 0.03);
+  const brett = schild(id === 'boden' ? 'Aufzug' : name), tor = gitter(2 * KABINE.halb, hoch - 0.12);
+  brett.scale.setScalar(0.78); brett.position.set(0, flach ? 1.78 : 2.32, z + (flach ? 0.08 : 0.03));
   tor.position.z = P;
   g.add(brett, tor);
   return { g, tor };
@@ -147,14 +148,16 @@ function buehne(form, stufe) {
   // Ein roter Rahmen rundherum, darunter Träger von einem Ende zum anderen
   for (const f of form.rand.map(herum)) { const quer = f.von[0] === f.bis[0]; teile.push({ g: quer ? kasten(0.07, 0.26, f.z2 - f.z1 + 0.07) : kasten(f.x2 - f.x1 + 0.07, 0.26, 0.07), f: ROT, p: [(f.x1 + f.x2) / 2, -0.17, (f.z1 + f.z2) / 2] }); }
   // Wo eine Treppe durch die Bühne kommt, liegen sie neben der Öffnung
+  // Über der zweiten Etage sind sie flacher und die Streben kürzer: Darunter geht man hindurch
+  const flach = form.stufe === UEBER, dick = flach ? 0.12 : 0.18, [y1, y2, tief, weit] = flach ? [-0.15, -0.27, -1, 2.2] : [-0.24, -0.42, -1.7, 3.6];
   const rand = (arm) => (form.auf?.arm === arm ? form.auf.innen - 0.13 : g - 0.3);
   for (const s of [-1, 1]) {
-    for (const v of [SCHACHT + 0.14, rand('z')]) teile.push(balken([s * v, -0.24, -l], [s * v, -0.24, l], 0.18, TURMROT));
-    for (const v of [SCHACHT + 0.14, rand('x')]) teile.push(balken([-l, -0.42, s * v], [l, -0.42, s * v], 0.18, TURMROT2));
+    for (const v of [SCHACHT + 0.14, rand('z')]) teile.push(balken([s * v, y1, -l], [s * v, y1, l], dick, TURMROT));
+    for (const v of [SCHACHT + 0.14, rand('x')]) teile.push(balken([-l, y2, s * v], [l, y2, s * v], dick, TURMROT2));
   }
   // Schräge Streben stützen sie am Schacht ab
   if (stufe < 2) for (const s of [-1, 1]) for (const q of [-1, 1]) teile.push(
-    balken([s * (P + 0.08), -1.7, q * P], [s * Math.min(l - 0.5, 3.6), -0.45, q * P], 0.1, TURMROT), balken([q * P, -1.7, s * (P + 0.08)], [q * P, -0.45, s * Math.min(l - 0.5, 3.6)], 0.1, TURMROT));
+    balken([s * (P + 0.08), tief, q * P], [s * Math.min(l - 0.5, weit), y2 - 0.03, q * P], 0.1, TURMROT), balken([q * P, tief, s * (P + 0.08)], [q * P, y2 - 0.03, s * Math.min(l - 0.5, weit)], 0.1, TURMROT));
   return modell(teile);
 }
 const gelaender = (liste, stufe) => { const teile = []; seile({ seile: liste.map(herum) }, teile, stufe > 0); return modell(teile); };
@@ -188,7 +191,8 @@ export function baueAufzug(traegerStoff) {
   gruppe.position.set(X, 0, Z);
   // Beim ersten Mal bauen, sonst nur zeigen
   const hole = (id, baue, wohin = gruppe) => { if (!gebaut[id]) { gebaut[id] = baue(); wohin.add(gebaut[id].g ?? gebaut[id]); } return gebaut[id]; };
-  let stand = null, genauOben = 0, genauBuehne = 0;
+  let stand = null, genauBuehne = 0;
+  const genauOben = MITTEN.map(() => 0);
   function baueWerk() {
     const g = new THREE.Group(), felder = new THREE.InstancedMesh(schachtfeld(), stoff, 24), kopf = schachtkopf(), rad = scheibe(), k = new THREE.Group(), t = tafel(), tor = gitter(2 * KABINE.halb, 1.96), gewicht = modell([{ g: kasten(1.1, 0.7, 0.12), f: EISEN, p: [0, 0, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, 0.3, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, -0.3, 0] }]);
     felder.castShadow = felder.receiveShadow = true; felder.frustumCulled = false;
@@ -226,13 +230,14 @@ export function baueAufzug(traegerStoff) {
         o.visible = true;
         o.material.color.set(aufzugPlatzFrei(s) ? '#fff3cf' : '#ff5a36');
       }
-      if (etageFertig(s)) {
-        genauOben = genauigkeit(weit(ETAGE_Y), neu ? null : genauOben);
-        hole(`boden-${genauOben ? 1 : 0}`, () => mittenboden(genauOben)).visible = true;
-        if (!da) { const o = hole('loch', () => gelaender(UM_DEN_SCHACHT, 0)); o.position.y = ETAGE_Y; o.visible = true; }
-      }
+      MITTEN.forEach((mitte, i) => {
+        if (!etageFertig(s, i)) return;
+        genauOben[i] = genauigkeit(weit(mitte.y), neu ? null : genauOben[i]);
+        hole(`boden${i}-${genauOben[i] ? 1 : 0}`, () => mittenboden(mitte, genauOben[i])).visible = true;
+        if (!da) { const o = hole(`loch${i}`, () => gelaender(UM_DEN_SCHACHT, 0)); o.position.y = mitte.y; o.visible = true; }
+      });
       if (!da) return;
-      const w = hole('werk', baueWerk), a = s.aufzug, hoch = (a.buehne || ETAGE_Y) + UEBER, form = buehneForm(s);
+      const w = hole('werk', baueWerk), a = s.aufzug, hoch = (a.buehne || ETAGE_Y) + HINAUS, form = buehneForm(s);
       w.g.visible = true;
       schacht(w, hoch);
       w.kopf.position.y = hoch;

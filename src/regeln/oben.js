@@ -92,12 +92,14 @@ export function fahreMit(s) { for (const b of lagerAufBuehne(s)) if (b.y !== s.a
 export const bleibtHier = (s, lager) => !!lager.boden && (buehneWill(s) || !buehneRuht(s));
 
 // Hier steht ein Monteur neben seiner Station auf der Bühne: auf der Seite zu seinem Pfeiler. frei: Von dort geht er geradeaus, wohin er muss
-const NEBEN = 0.2;
+const NEBEN = 0.2, RAND = BUEHNEN.at(-1).halb;
 export function platzNeben({ x, z, dreh, ebene }) {
   const { pfeiler: p } = GERUEST[ebene], sx = istRechts(p) ? 1 : -1, sz = istHinten(p) ? -1 : 1;
   const u = (x - X) * sx, v = (z - Z) * sz, { b, t } = BAUARTEN.sammel, [hb, ht] = dreh % 2 ? [t / 2, b / 2] : [b / 2, t / 2], fertig = (c, d) => ({ ebene, x: X + c * sx, z: Z + d * sz, frei: true });
   // Wo auf irgendeiner Ebene der Platz für eine Treppe offen ist, steht er auf der anderen Seite. laengs, quer: von der Mitte aus auf diesem Arm
-  const offen = (arm, laengs, breit, quer) => BUEHNEN.some(({ auf: e }) => e?.arm === arm && laengs + breit > e.von - 0.4 && laengs - breit < e.bis + 0.4 && quer > e.innen - 0.1);
+  // Über der zweiten Etage liegt neben der Bühne kein Steg mehr: Ganz am Rand steht er auch dort innen
+  const draussen = (quer) => !!GERUEST[ebene].schwebt && quer > RAND - 0.12;
+  const offen = (arm, laengs, breit, quer) => draussen(quer) || BUEHNEN.some(({ auf: e }) => e?.arm === arm && laengs + breit > e.von - 0.4 && laengs - breit < e.bis + 0.4 && quer > e.innen - 0.1);
   if (v >= u) return fertig(offen('z', v, 0, u + hb + NEBEN) ? u - hb - NEBEN : u + hb + NEBEN, v);
   return fertig(u, offen('x', u, hb, v + ht + NEBEN) ? v - ht - NEBEN : v + ht + NEBEN);
 }

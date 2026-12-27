@@ -20,7 +20,9 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Paris** nur zum Anschauen. Idee: die Bauten mit kleinen Seitenhieben auf die Franzosen beleben, wie man sie aus dem Internet kennt.
 - **Easter Eggs:** halb Quatsch, halb echte Geschichte, und auch die echte darf auf den Arm genommen werden.
 
-**Daraus wurde:** Nr. 334 bis 342, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Der Plan für v0.46.0 steht im Ausblick in [`VERSIONEN.md`](VERSIONEN.md), das OK zum Bauen steht aus.
+**OK** für v0.46.0.
+
+**Daraus wurde:** v0.46.0, Nr. 334 bis 347, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Paris kommt mit v0.47.0.
 
 ## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
 

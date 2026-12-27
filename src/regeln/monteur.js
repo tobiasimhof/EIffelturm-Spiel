@@ -6,7 +6,7 @@
 import { MONTEUR } from '../daten/arbeiter.js';
 import { WARTET } from '../daten/aufzug.js';
 import { PFEILER, SOCKEL, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
-import { ETAGENSTEG, GERUEST, ebeneNr } from '../daten/geruest.js';
+import { GERUEST, ebeneNr } from '../daten/geruest.js';
 import { TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
 import { umgehe } from './bewegung.js';
@@ -60,7 +60,7 @@ export function laufweg(s, von, nach) {
   // Zu einem anderen Pfeiler: oben über die Etage, wenn das kürzer ist
   const herum = von.ebene && nach.ebene && GERUEST[von.ebene].pfeiler !== GERUEST[nach.ebene].pfeiler ? obenHerum(s, von, start, nach) : null;
   if (herum && herum.d <= wegBis(von, start, nach, s)) for (const { gerade, nach: n } of herum.etappen) {
-    if (gerade) { nr = ETAGENSTEG(pfeilerBei(n.x, n.z)); zu(n.x, GERUEST[nr].y, n.z); } else anDiesem(n);
+    if (gerade) { nr = ebeneNr(pfeilerBei(n.x, n.z), herum.stufe); zu(n.x, GERUEST[nr].y, n.z); } else anDiesem(n);
   } else anDiesem(nach);
   function anDiesem(nach) {
     const { pfeiler } = GERUEST[nach.ebene];

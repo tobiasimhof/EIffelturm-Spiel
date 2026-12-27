@@ -12,14 +12,14 @@ import { haengeAn, hebeBandAuf } from './transport.js';
 import { verbinde } from './rinne.js';
 import { inhaltVon } from './werke.js';
 import { schiebeHeraus } from './bewegung.js';
-import { hatAufzug, neuerAufzug } from './aufzug.js';
+import { haltHoehe, hatAufzug, neuerAufzug } from './aufzug.js';
 import { aufBauflaeche, bodenZelle, lagerAufBuehne, rueckeMit } from './oben.js';
 import { radWeg } from './rad.js';
 import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
 import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, zweiterOffen } from './turmbau.js';
 import { legeEinen, lesGuete, mitGuete } from './sorten.js';
-import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD } from '../daten/aufzug.js';
+import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD, ZWEI_Y } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
@@ -129,7 +129,7 @@ function pruefeArbeiter(s) {
 function lesAufzug(a, s) {
   const neu = neuerAufzug(), je = jePfeiler(s), hoechstens = BUEHNEN.findLast((b) => je.every((n) => n >= b.ab))?.y ?? 0;
   if (hoechstens && a?.buehne > 0) neu.buehne = zahl(a.buehne, ETAGE_Y, hoechstens, 0);
-  if (HALTE.some((h) => h.id === a?.nach) && (a.nach !== 'buehne' || neu.buehne)) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, neu.buehne || ETAGE_Y, KABINE.boden) });
+  if (HALTE.some((h) => h.id === a?.nach) && haltHoehe({ ...s, aufzug: neu }, a.nach) !== null) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, Math.max(neu.buehne, etageFertig(s, 1) ? ZWEI_Y : ETAGE_Y), KABINE.boden) });
   // Das Wasserrad und seine beiden Tröge. Vorn auf der Kette ist, wer schon am weitesten ist
   for (const was of ['unten', 'oben']) Object.assign(neu[was], { traeger: ganz(a?.[was]?.traeger, 1000) }, lesDarunter(a?.[was], ganz(a?.[was]?.traeger, 1000)));
   const kette = liste(a?.kette).map((l, i) => ({ l, blank: Number([true, 1, 2].includes(a.blank?.[i]) && a.blank[i]) })).filter(({ l }) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y.l - x.l);
@@ -226,7 +226,8 @@ export function entpacke(text) {
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   if (gegangen.zahl) s.ereignisse.push({ typ: 'monteure-weg', ...gegangen });
   // Bis v0.31.0 war hier Schluss
-  const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= 19 + i) && jePfeiler(s).every((n) => n === x.davor)); // seit Fassung 20 gibt es die Etage, seit 21 geht es darüber weiter
+  const SEIT = [0, 20, 21, 28]; // die Etage, dann ging es darüber weiter, dann die zweite Etage
+  const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= SEIT[i]) && jePfeiler(s).every((n) => n === x.davor));
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
   else if (!(roh.fassung >= 23) && hatAufzug(s)) s.ereignisse.push({ typ: 'rad-neu' }); // und seit 23 das Wasserrad darin

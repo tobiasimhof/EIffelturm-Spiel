@@ -4,39 +4,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.45.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 342.
+**Stand: v0.8.0 bis v0.46.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 347.
 
-### Als Nächstes: das nächste Turmstück
+### Als Nächstes: Paris und dann der Schaft
 
 **Ausgangslage**
-- 11.000 von 18.038 Trägern sind im Spiel, es bleiben **7.038 bis zur Spitze**. Die Hebebühne endet auf Ebene 16. Sind alle 11.000 Träger gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
-- Die Pfeiler enden auf Höhe der zweiten Etage (37 Einheiten), mit gut 6 Einheiten Abstand zueinander. Den Boden der zweiten Etage gibt es noch nicht (Nr. 245).
-- **Echte Maße, nachgeschlagen** ([Quelle](https://www.wonders-of-the-world.net/Eiffel-Tower/Description-of-the-Eiffel-tower.php)): Über der zweiten Etage (115,73 m) verschwinden die Innenseiten der Pfeiler, und es bleibt ein einziger hohler Kasten. Außen ist er dort 31,70 m breit, unter der dritten Plattform (276,13 m) noch 10,00 m. Im Spiel sind das 10,1 und 3,2 Einheiten, von Höhe 37 bis 88. Auf halber Strecke gab es früher eine Zwischenplattform zum Umsteigen.
-- Ziel für das Spiel: Der letzte Teil soll kurz sein (Nr. 198). Gerechnet dauern 7.038 Träger mit einem guten Monteur je Pfeiler (zusammen rund 65 je Minute) knapp 110 Minuten, mit dem vollen Wasserrad (120 je Minute) knapp 60. Beides, ohne dass Tobias selbst mitbaut.
+- 11.408 von 18.038 Trägern sind im Spiel, es bleiben **6.630 bis zur Spitze**, das sind 1.326 Stücke zu 5 Trägern (Nr. 291). Beide Etagen stehen, die Hebebühne hält auf Ebene 17, gut 2,3 Einheiten über der zweiten Etage. Ist alles gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
+- **Echte Maße, nachgeschlagen** ([Quelle](https://www.wonders-of-the-world.net/Eiffel-Tower/Description-of-the-Eiffel-tower.php)): Über der zweiten Etage (115,73 m) verschwinden die Innenseiten der Pfeiler, und es bleibt ein einziger hohler Kasten. Außen ist er dort 31,70 m breit, unter der dritten Plattform (276,13 m) noch 10,00 m. Im Spiel sind das 10,1 und 3,2 Einheiten, von Höhe 37 bis 88. Außen reichen die Pfeiler im Spiel oben bis 6,7 Einheiten von der Mitte, der Schaft fängt also etwas weiter innen an. Auf halber Strecke gab es früher eine Zwischenplattform zum Umsteigen.
+- Ziel für das Spiel: Der letzte Teil soll sehr schnell gehen (Nr. 198, 335). Gerechnet dauern 6.630 Träger mit einem guten Monteur je Pfeiler (zusammen rund 65 je Minute) gut 100 Minuten, mit dem vollen Wasserrad (120 je Minute) 55. Beides, ohne dass Tobias selbst mitbaut.
 
-**In Runde 1 entschieden (Nr. 288 bis 293):** erst ein kleiner Grafikschritt (Bloom und Tonwertkurve). Zweite Etage mit Boden als eigene Version, innen ohne Zäune. Darüber ein gemeinsamer Schaft. Größere Stücke aus 5 Trägern. Am Ende ein witziger Abspann und der größere Turm. Vorher Poliermaschine und Glück.
-
-**In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
+**Schon entschieden (Nr. 288 bis 301):** Über der zweiten Etage ein gemeinsamer Schaft. Größere Stücke aus 5 Trägern. Das Wasserrad bleibt unten auf der ersten Etage. Am Ende ein witziger Abspann und der größere Turm. Wie die Hebebühne im Schaft fährt, ist noch offen.
 
 **In kleinen Versionen (vor jeder wird neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.46.0** | **Zweite Etage**, Plan unten, OK steht aus |
-| **v0.47.0** | **Blick über Paris:** größere Umgebung nur zum Anschauen, Fernrohre auf der zweiten Etage, etwa zehn Easter Eggs mit Zähler (Nr. 336, 341, 342). Vorher eine kurze Fragerunde. Heute sieht man von oben hinter drei Häuserreihen nur Wiese, der Dunst reicht von 50 bis 190 Einheiten, der Himmel bis 210 (`src/welt3d/umgebung.js`, `welt.js`). |
+| **v0.47.0** | **Blick über Paris:** größere Umgebung nur zum Anschauen, Fernrohre auf der zweiten Etage, etwa zehn Easter Eggs mit Zähler, dazu kleine Seitenhiebe auf französische Klischees (Nr. 336, 341, 342). Vorher eine kurze Fragerunde. Heute sieht man von oben hinter drei Häuserreihen nur Wiese, der Dunst reicht von 50 bis 190 Einheiten, der Himmel bis 210 (`src/welt3d/umgebung.js`, `welt.js`). |
 | danach | Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
-
-**Plan für v0.46.0: Zweite Etage** (Nr. 334, 335, 339, 340, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg))
-- **Los geht es,** sobald alle vier Pfeiler ganz stehen (je 2.750 Träger). Dann fährt die Hebebühne auf eine neue Ebene 17, gut 2,3 Einheiten über der zweiten Etage, mit allem, was darauf steht. Vorher wartet sie wie immer höchstens 30 Sekunden auf ihre Monteure.
-- **Gebaut wird darunter:** Jeder Pfeiler streckt sich zu seinen beiden Nachbarn. 102 Träger je Pfeiler in zwei Abschnitten, zusammen 408. Es bleiben 6.630 für den Schaft, das sind genau 1.326 Stücke zu 5 Trägern.
-- **Boden** wächst nach jedem Abschnitt mit. Ist alles fertig, liegt er überall, auch in den Pfeilern und in der Mitte rund um den Aufzug. Geländer nur ganz außen.
-- **Leitern:** vier, an den Ecken zur Turmmitte, vom Steg 16 hinauf zur Bühne. Monteure nehmen sie auch, jeder behält seinen Pfeiler.
-- **Aufzug:** Ist die Etage fertig, hält er dort. Die Tasten zählen dann von unten nach oben, eine Meldung sagt es einmal.
-- **Prämien** wie bisher, der letzte Abschnitt bringt mehr. Feier wie bei der ersten Etage.
-- **Ältere Spielstände:** Stehen alle vier Pfeiler schon, fährt die Bühne nach dem Laden von selbst hinauf.
-- **Nicht dabei:** Fernrohre und Paris (v0.47.0), Schaft und Stücke zu 5 Trägern.
-- **Danach** gibt es bis zum Schaft wieder nichts einzusetzen, das sagt das Spiel auch.
-- **Gerechnet:** Mit vier guten Monteuren 7 bis 15 Minuten, denn die Stationen stehen eine Ebene höher (je 7 bis 14 Träger je Minute).
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
@@ -50,8 +34,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): 457.000, 261.000, 524.000, 648.000 und 654.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
-- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.750). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
-- `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler.
+- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.852). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
+- `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler. Dahinter kommen 65 bis 68: die Ebene `UEBER` (17) über der zweiten Etage. Dort hält nur die Hebebühne, es gibt keinen Steg (`schwebt`).
+- Beide Etagen stehen in `ETAGEN` (`src/daten/geruest.js`), die Böden in der Mitte in `MITTEN` (`src/daten/aufzug.js`), die Haltestellen, die es gerade gibt, liefert `haltestellen(s)`.
 - Wege: `wegAmPfeiler()` in `src/regeln/einsetzen.js` kennt mehrere Treppen und Leitern je Ebene und nimmt die kürzeste Folge. Leitern zählen nur, solange sie stehen (`leiterAuf()` in `src/regeln/aufzug.js`). `UM_HERUM` in `src/daten/aufzug.js` sagt, worum man auf der Bühne herumgeht.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
@@ -60,6 +45,23 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.46.0 – Zweite Etage (27.12.2026)
+
+**Plan:** Nr. 334, 335, 339, 340, mit zwei Entwürfen, [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Auf Ebene 16 lag die Hebebühne genau über der Baustelle, man hätte die Träger unter ihren Bohlen nicht gesehen.
+
+**Was** ([Bilder](entwuerfe/v0.46.0-zweite-etage.jpg))
+- **Die Hebebühne macht Platz:** Stehen alle vier Pfeiler, fährt sie eine Ebene höher, mit allem, was darauf steht.
+- **102 Träger je Pfeiler** in zwei Feldern, gebaut wie die erste Etage. Der Boden wächst mit, am Ende liegt er überall.
+- **Vier Leitern** von der Bühne hinunter, auch für die Monteure.
+- **Aufzug:** hält auch an der fertigen Etage. 1 Boden, 2 erste Etage, 3 zweite Etage, 4 Hebebühne.
+- **Ältere Spielstände** machen gleich weiter, eine Meldung sagt es.
+
+**Gemessen** (volle Stationen auf der Bühne, je zwei vorn und hinten): vier ausgelernte Monteure brauchen 9,7 Minuten (Standard), 8,5 (Premium) oder 6,5 (Mythisch), vier Anfänger 16. Höchste Zahl an Dreiecken 653.000, auf der Bühne mit Blick nach hinten, nicht mehr als vorher auf der ersten Etage.
+
+**Technik:** `etage(E)` in `src/daten/turm.js` baut beide Etagen, Maße in `ETAGE` und `ETAGE_ZWEI`. `etagenboden(p, etage)` in `src/daten/geruest.js` legt beide Böden. `machtPlatz(s)` in `src/regeln/turmbau.js` sperrt den Schritt, solange die Bühne im Weg liegt. Seile mit `ohneBuehne` hängen erst, wenn sie weg ist (`src/regeln/klettern.js`). `obenHerum()` in `src/regeln/einsetzen.js` kennt beide Etagen. Fassung 28.
+
+**Geprüft:** 265 Regel-Tests (11 neue in `tests/zweite.test.js`), 30 Durchläufe im Browser, neu ist `tests/browser/zweite.cjs`. Sechs neue Bilder (`zweite-…`) angesehen. Ein Test geht jeden Weg der Monteure über die Leitern ab und prüft, dass überall Holz darunter ist, ein anderer folgt nur dem Pfeil und baut die Etage damit fertig. Dabei fiel auf: Von der Bühne aus zu einem anderen Pfeiler stürzte die Wegsuche ab, weil sie die Leitern nicht kannte, das ist behoben. Auf den Bildern war am Boden in den Pfeilern eine Fuge offen, dort sitzt jetzt auf beiden Etagen eine Leiste.
 
 ## v0.45.0 – Glück und Glanzstücke (26.12.2026)
 

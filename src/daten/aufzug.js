@@ -1,14 +1,14 @@
-// Der Aufzug in der Mitte zwischen den vier Pfeilern: der Boden der ersten Etage dort, der Schacht, die Kabine und die Hebebühne. Nur Maße, kein 3D.
+// Der Aufzug in der Mitte zwischen den vier Pfeilern: der Boden der beiden Etagen dort, der Schacht, die Kabine und die Hebebühne. Nur Maße, kein 3D.
 //
 // Alles liegt um die Mitte des Turms herum und ist nach allen vier Seiten gleich. Nur die Kabine nicht: Sie füllt die vordere Hälfte
 // des Schachts, und man steigt vorn ein.
 
 import { TURM_MITTE } from './baustelle.js';
-import { BUEHNEN_STUFEN, EBENEN, ETAGENBODEN, ETAGENSTEG, ETAGE_AB, GERUEST, STEGE_JE, ebeneNr } from './geruest.js';
+import { BUEHNEN_STUFEN, EBENEN, ETAGEN, ETAGENBODEN, ETAGENSTEG, GERUEST, STEGE_JE, UEBER, ebeneNr } from './geruest.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
-export const ETAGE_Y = GERUEST[EBENEN].y;
+export const ETAGE_Y = ETAGEN[0].y, ZWEI_Y = ETAGEN[1].y;
 
 export const KABINE = {
   halb: 0.9, vorn: 1, hinten: 0, // innen: nach links und rechts, bis zur Tür und bis zur Rückwand, von der Mitte aus
@@ -18,10 +18,11 @@ export const KABINE = {
   ruf: 1.9, // so nah an der Tür kommt sie von selbst
 };
 export const BUEHNE_TEMPO = 0.9; // so schnell steigt die Hebebühne
-// Die drei Haltestellen, in der Reihenfolge der Tasten 1, 2 und 3
+// Die Haltestellen von unten nach oben, so zählen auch die Tasten. An der zweiten Etage hält er erst, wenn sie fertig ist (haltestellen in regeln/aufzug.js)
 export const HALTE = [
   { id: 'boden', name: 'Boden', nach: 'zum Boden' },
   { id: 'etage', name: 'Erste Etage', nach: 'zur ersten Etage' },
+  { id: 'zwei', name: 'Zweite Etage', nach: 'zur zweiten Etage' },
   { id: 'buehne', name: 'Hebebühne', nach: 'zur Hebebühne' },
 ];
 // Das Wasserrad in der hinteren Hälfte des Schachts: eine endlose Kette über zwei Räder. Unten schöpft es Träger aus dem Trog auf der ersten Etage,
@@ -47,12 +48,12 @@ const seil = (x1, z1, x2, z2, y = 0) => ({ ...flaeche(Math.min(x1, x2), Math.max
 // Ein Quadrat mit dem Schacht in der Mitte, r: halbe Kantenlänge
 const rundherum = (r, y) => [flaeche(-r, r, SCHACHT, r, y), flaeche(-r, r, -r, -SCHACHT, y), flaeche(-r, -SCHACHT, -SCHACHT, SCHACHT, y), flaeche(SCHACHT, r, -SCHACHT, SCHACHT, y)];
 
-// Der Boden in der Mitte der ersten Etage. Er liegt da, sobald alle vier Pfeiler mit ihrem Teil fertig sind
-export const LOCH = X - GERUEST[EBENEN].aussen.x2; // so weit reicht er von der Mitte aus
-export const MITTENBODEN = { pfeiler: 0, ab: ETAGE_AB, alle: true, y: ETAGE_Y, flaechen: rundherum(LOCH, ETAGE_Y), seile: [], bretter: [], treppe: null };
+// Der Boden in der Mitte der beiden Etagen. Er liegt da, sobald alle vier Pfeiler mit ihrem Teil fertig sind. loch: so weit reicht er von der Mitte aus
+export const MITTEN = ETAGEN.map(({ stufe, y, ab }) => { const loch = X - GERUEST[ebeneNr(0, stufe)].aussen.x2; return { pfeiler: 0, ab, alle: true, y, loch, flaechen: rundherum(loch, y), seile: [], bretter: [], treppe: null }; });
+export const MITTENBODEN = MITTEN[0], LOCH = MITTENBODEN.loch;
 // Auf diesem Holz liegen auf der ersten Etage Förderbänder. Der Boden in den Pfeilern ist ein Brett höher und gehört nicht dazu
 const PFEILER = [0, 1, 2, 3];
-export const BANDBODEN = [...PFEILER.flatMap((p) => GERUEST[ETAGENSTEG(p)].flaechen).filter((f) => Math.abs(f.y - ETAGE_Y) < 1e-6), ...ETAGENBODEN.filter((e) => e.feld).flatMap((e) => e.flaechen), ...MITTENBODEN.flaechen];
+export const BANDBODEN = [...PFEILER.flatMap((p) => GERUEST[ETAGENSTEG(p)].flaechen).filter((f) => Math.abs(f.y - ETAGE_Y) < 1e-6), ...ETAGENBODEN.filter((e) => !e.etage && e.feld !== undefined).flatMap((e) => e.flaechen), ...MITTENBODEN.flaechen];
 export const ETAGENTREPPEN = PFEILER.flatMap((p) => [EBENEN, EBENEN + 1].map((stufe) => GERUEST[ebeneNr(p, stufe)].treppe));
 // Seile um den leeren Schacht, bis der Aufzug da ist
 const S = SCHACHT;
@@ -66,6 +67,7 @@ export const AUFZUG_PLATZ = { schluessel: 'aufzug', art: 'aufzug', x: X, z: Z + 
 // auf: Kommt zwischen zwei Pfeilern eine Treppe herauf, bleibt dort offen, sonst null. arm: auf welchen Armen, 'x' links und rechts, 'z' vorn und hinten.
 // Die Öffnung liegt quer dazu zwischen „innen“ und halb und längs zwischen „von“ und „bis“. holz: Daneben liegt am Rand wieder Holz, der Rest ist das Podest am Steg
 function oeffnung({ aussen: a, treppe: t }, lang) {
+  if (!t) return null;
   const g = X - a.x2, KOPF = 0.8; // so weit unten auf der Treppe reicht der Platz für den Kopf auch unter der Bühne
   if (t.seite === 2) { const von = X - t.x2 + KOPF; return { arm: 'x', innen: t.z1 - Z, von, bis: X - t.x1, holz: [g, von] }; }
   if (t.seite === 1) { const bis = t.z2 - Z - KOPF; return { arm: 'z', innen: X - t.x2, von: t.z1 - Z, bis, holz: [bis, lang] }; }
@@ -92,6 +94,8 @@ function buehne(stufe) {
       if (h1 > g + 1e-6) innen(...ort(g, q * quer), ...ort(g, q * g));
     }
   }
+  // Über der zweiten Etage liegt kein Steg daneben: Das Seil bleibt hängen, nur an den Leitern ist es offen
+  if (e.schwebt) { const { z2 } = e.leiter; aus.seile = aus.rand.flatMap((r) => { const s = Math.sign(r.z2 - Z); return r.x1 !== r.x2 || Math.abs(r.x1 - X) > g + 1e-6 ? [r] : [seil(r.x1 - X, s * (z2 - Z + 0.05), r.x1 - X, s * lang)]; }); }
   return aus;
 }
 export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
@@ -106,7 +110,8 @@ const kasten = ({ x1, x2, z1, z2 }) => ({ x: (x1 + x2) / 2, z: (z1 + z2) / 2, b:
 const stiegenNach = (p, stufe) => { const e = stufe <= STEGE_JE ? GERUEST[ebeneNr(p, stufe)] : null; return e ? [e.treppe, e.leiter].filter((t) => t && Math.min(Math.abs((t.x1 + t.x2) / 2 - X), Math.abs((t.z1 + t.z2) / 2 - Z)) < 4) : []; }; // nur, was auf der Seite zur Mitte steht
 export const UM_HERUM = Object.fromEntries(BUEHNEN.map(({ stufe, auf, halb }) => [stufe, [
   { x: X, z: Z, b: 2 * SCHACHT, t: 2 * SCHACHT },
-  ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)].innen, ...stiegenNach(p, stufe + 1)]).map(kasten),
+  // Über der zweiten Etage ist neben der Bühne nichts, sonst liegen dort die Stege
+  ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)][stufe === UEBER ? 'aussen' : 'innen'], ...stiegenNach(p, stufe + 1)]).map(kasten),
   ...(auf ? [-1, 1].flatMap((s) => [-1, 1].map((q) => { const laengs = (s * (auf.von + auf.bis)) / 2, quer = (q * (auf.innen + halb)) / 2, l = auf.bis - auf.von, w = halb - auf.innen; return auf.arm === 'x' ? { x: X + laengs, z: Z + quer, b: l, t: w } : { x: X + quer, z: Z + laengs, b: w, t: l }; })) : []),
 ]]));
 // Vor den Leitern muss auf der Baufläche Platz bleiben: Rechtecke um die Mitte herum, eins für jede der vier Ecken. Von innen nach außen

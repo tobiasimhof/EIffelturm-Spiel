@@ -6,7 +6,7 @@
 
 import { BAND, RINNE, ZEITEN, MENGEN } from '../daten/werte.js';
 import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js';
-import { haengeSeiten, stufeVon } from '../daten/geruest.js';
+import { GERUEST, haengeSeiten, stufeVon } from '../daten/geruest.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { HALTE } from '../daten/aufzug.js';
 import { offeneAnlagen } from './anlagen.js';
@@ -28,7 +28,7 @@ import { laufeRad } from './rad.js';
 import { bodenVon } from './raster.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
 import { besteGuete, legeZu, nimmVon } from './sorten.js';
-import { fertig, setzeEin } from './turmbau.js';
+import { fertig, machtPlatz, setzeEin } from './turmbau.js';
 import { stelleStaende } from './umzug.js';
 import { inhaltVon, laeuftSelbst, neuerOfen, neuesWalzwerk, poliere, werke } from './werke.js';
 
@@ -36,7 +36,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 27; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück
+export const FASSUNG = 28; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück, seit 28 die zweite Etage
 
 export function neuesSpiel() {
   return {
@@ -479,7 +479,7 @@ export function naechsterSchritt(s) {
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? `Klick Stück für Stück oder zieh bis zum Ziel${s.baender.some((b) => b !== s.bandbau.band) ? '. Über andere Bänder führt eine Brücke' : ''}` : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
-  if (fertig(s)) return { ziel: null, text: 'Alle vier Pfeiler reichen bis zur zweiten Etage! Bald geht es weiter.' };
+  if (fertig(s)) return { ziel: null, text: 'Die zweite Etage steht! Bald geht es weiter hinauf.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);
@@ -499,11 +499,11 @@ export function naechsterSchritt(s) {
       return { ziel: schluesselVon(walzen), text: `Leg ${menge > 1 ? 'die Blöcke' : 'den Block'} auf den Walztisch` };
     case 'traeger': {
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
-      if (!z) return { ziel: null, text: `Bring ${die} Träger zum Turm` };
+      if (!z) return { ziel: null, text: machtPlatz(s) ? 'Gleich geht es weiter: Die Hebebühne macht Platz für die zweite Etage' : `Bring ${die} Träger zum Turm` };
       if (z.text) return { ziel: 'turm', am: z, text: z.text }; // durch die Mitte: mit dem Aufzug oder über die Hebebühne
       if (z.drueben) return { ziel: 'turm', am: z, text: `Hier ist alles dran: Geh ${!z.etage ? 'hinunter und' : z.hinauf > 0 ? 'hinauf und oben' : z.hinauf < 0 ? 'hinunter zur Etage und' : 'oben'} hinüber zum ${ZUM[z.pfeiler]} Pfeiler` };
       if (pfeilerBei(s.figur.x, s.figur.z) !== z.pfeiler) return { ziel: 'turm', am: z, text: `Bring ${die} Träger zum ${ZUM[z.pfeiler]} Pfeiler` };
-      return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die ${z.leiter ? 'Leiter' : 'Treppe'} hinauf` : z.hinauf < 0 ? 'Hier oben ist alles dran: Weiter unten fehlt noch etwas' : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
+      return { ziel: 'turm', am: z, text: z.hinauf > 0 ? `Bring ${die} Träger die ${z.leiter ? 'Leiter' : 'Treppe'} hinauf` : z.hinauf < 0 ? (GERUEST[ebeneVon(s).nr].schwebt ? `Steig die Leiter hinunter zum ${ZUM[z.pfeiler]} Pfeiler` : 'Hier oben ist alles dran: Weiter unten fehlt noch etwas') : `Setz ${die} Träger am Turm ein: Schau auf die weiße Stelle` };
     }
   }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };

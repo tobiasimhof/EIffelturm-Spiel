@@ -4,14 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FASSUNG, aktionAn, hinweisAn, laufenLassen, naechsterSchritt, neuesSpiel } from '../src/regeln/spiel.js';
 import { alleHindernisse, aufzugPlatzFrei, beginneBau, hebeAuf, hindernisseUeberall, stationenUeberall, stelleHin, warumNicht, zelleFrei } from '../src/regeln/bauen.js';
-import { buehneRuht, fahre, haltHoehe, inKabine, istOffen, kabineSteht, kannFahren, vorDerTuer } from '../src/regeln/aufzug.js';
+import { buehneRuht, fahre, haltHoehe, haltestellen, inKabine, istOffen, kabineSteht, kannFahren, vorDerTuer } from '../src/regeln/aufzug.js';
 import { kaufe, lageVon } from '../src/regeln/ausbau.js';
 import { ebeneVon, grund, holz, laufe } from '../src/regeln/klettern.js';
 import { zielAmTurm } from '../src/regeln/einsetzen.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { jePfeiler, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { WARE } from '../src/daten/angebot.js';
-import { AUFZUG_PLATZ, BAUFELD, BUEHNEN, ETAGE_Y, HALTE, KABINE, LOCH, SCHACHT, TUER } from '../src/daten/aufzug.js';
+import { AUFZUG_PLATZ, BAUFELD, BUEHNEN, ETAGE_Y, KABINE, LOCH, SCHACHT, TUER } from '../src/daten/aufzug.js';
 import { TURM_MITTE as M } from '../src/daten/baustelle.js';
 import { GERUEST, ebeneNr } from '../src/daten/geruest.js';
 import { ALLE_PFEILER, SCHRITTE } from '../src/daten/turm.js';
@@ -182,7 +182,7 @@ test('Wegweiser: Der Pfeil führt über Aufzug, Etage und Bühne, wenn das kürz
     const n = naechsterSchritt(s), am = n.am;
     if (inKabine(s)) {
       const nr = /Taste (\d)/.exec(n.text)?.[1];
-      if (nr) { faehrt++; assert.ok(fahre(s, HALTE[nr - 1].id)); }
+      if (nr) { faehrt++; assert.ok(fahre(s, haltestellen(s)[nr - 1].id)); }
       lass(s, DT, /Steig aus/.test(n.text) ? [0, 1] : [0, 0]); mitte++;
       continue;
     }
