@@ -507,13 +507,14 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
 - **Wasser:** Die Seine und die Becken fließen in kleinen Wellen, Lastkähne schaukeln darauf. Flach von der Seite spiegelt sich der Himmel, von oben schaut man in die dunkle Tiefe, und die Sonne glitzert. Im Schatten glitzert nichts. Die feinsten Wellen gehören zu „Feine Oberflächen“.
 - **Schatten:** Dicht am Gegenstand sind sie scharf, und je weiter weg er ist, desto weicher wird ihr Rand. Der ganze Turm wirft seinen Schatten über Bauplatz, Seine und Häuser, auch Bäume und Häuser ringsum werfen welche. Im Menü abschaltbar („Weiche Schatten“), dann gibt es wie früher nur Schatten rund um die Figur. Am Tablet sind die weichen anfangs aus.
+- **Bäume und Gras:** Platanen, Linden und Kastanien aus einzelnen Blättern, dazu Büsche und eine Wiese voller Halme. Alles schwankt leicht im Wind, und steht die Sonne dahinter, scheint sie durch die Blätter. Die Blätter malt das Spiel beim Start selbst. In der Nähe sind die Bäume fein, weiter weg einfacher, und Gras gibt es nur in der Nähe. Im Menü abschaltbar („Dichtes Laub und Gras“), dann stehen dort wie früher die eckigen Kenney-Bäume. Am Tablet ist das anfangs so.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**
 
-1. **Ohne etwas zu besorgen:** Häuser, Bäume und Figuren an den neuen Stil anpassen, bessere Arbeitsbewegungen, überarbeitete Symbole.
+1. **Ohne etwas zu besorgen:** Häuser und Figuren an den neuen Stil anpassen, bessere Arbeitsbewegungen, überarbeitete Symbole.
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
 3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
@@ -526,7 +527,7 @@ Der Turm steht, deshalb kommt jetzt der Grafik-Block, ausgerichtet auf den PC (E
 | 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | seit v0.38.0 im Spiel | erledigt |
 | 2 | **Bewegtes Wasser** (animated normals) | seit v0.52.0 im Spiel | erledigt |
 | 3 | **Weiche Schatten** | seit v0.53.0 im Spiel | erledigt |
-| 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | schlichte, eckige Körper | dichter und lebendiger, passend zum übrigen Stil |
+| 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | seit v0.54.0 im Spiel | erledigt |
 | 5 | **Spiegelung im Wasser** (planar reflection) | keine | Turm und Häuser spiegeln sich in der Seine. Teuer, weil fast alles doppelt gezeichnet wird |
 | 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | lassen wir weg, man sähe es kaum (Nr. 382) |
 | 7 | **Lichtstrahlen im Dunst** (volumetric fog) | einfacher Dunst in der Ferne | ausprobieren, zum Beispiel im Rauch am Ofen. Es bleibt ein klarer, sonniger Tag |

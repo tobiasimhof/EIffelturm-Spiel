@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TURM_MITTE as M, UFER } from '../daten/baustelle.js';
 import { baueWahrzeichen, HUEGEL, STATUE, TROCADERO } from './wahrzeichen.js';
 import { brocken, rolle, zufallsquelle } from './formen.js';
+import { gruenzeug } from './pflanzen.js';
 import { wasserStoff } from './wasser.js';
 
 export const WEIT = 800; // Radius des Himmels
@@ -233,15 +234,23 @@ export function baueParis(fassade) {
   // Beide Ufer hinunter, so weit man sieht. In der Nähe stehen dort die Bäume aus umgebung.js
   for (const s of [-1, 1]) for (let i = 0; i < 96; i++) for (const zz of [UFER - 9.3, UFER + 9]) alleen.push([M.x + s * (68 + i * 4) + z(), 0, zz + z() * 0.5, 1.05 + z() * 0.35]);
   for (let i = 0; i < 12; i++) alleen.push([STATUE.x - 36 + i * 2.6, 0.9, UFER, 1 + z() * 0.3]);
-  const nah = wald([...alleen, ...baeume.filter(([x, , zz]) => vomTurm(x, zz) < RINGE[0])]), weiter = wald(baeume.filter(([x, , zz]) => vomTurm(x, zz) >= RINGE[0]));
-  ringe[1].add(...weiter);
-  const bauten = [...ringe, huegel(), baueWahrzeichen(), ...nah], unten = [...boden(), teiche()];
+  const gruen = gruenzeug(), nah = new THREE.Group(), z2 = zufallsquelle(9);
+  // An den Alleen stehen Platanen, sonst ist es gemischt. mal: Die Arten sind verschieden hoch gebaut
+  const pflanze = (g, orte, kachel) => {
+    gruen.einfach(g, () => wald(orte));
+    const je = { platane: [], linde: [], kastanie: [] }, MAL = { platane: 1.75, linde: 2.25, kastanie: 2.35 };
+    orte.forEach(([x, y, zz, gross], i) => { const art = g === nah && i < alleen.length ? 'platane' : ['platane', 'linde', 'kastanie'][Math.floor(z2() * 3)]; je[art].push({ x, y, z: zz, w: z2() * 6, s: gross * MAL[art] }); });
+    for (const [art, hier] of Object.entries(je)) gruen.blaettrig(g, art, hier, { fein: false, kachel });
+  };
+  pflanze(nah, [...alleen, ...baeume.filter(([x, , zz]) => vomTurm(x, zz) < RINGE[0])], 60);
+  pflanze(ringe[1], baeume.filter(([x, , zz]) => vomTurm(x, zz) >= RINGE[0]), 160);
+  const bauten = [...ringe, huegel(), baueWahrzeichen(), nah], unten = [...boden(), teiche()];
   g.add(...unten, ...bauten);
   // Die Sonne wirft Schatten in die Straßen. Gerechnet wird das nur, wenn sich etwas ändert (schatten.js)
   for (const o of [...unten, ...bauten]) o.traverse((x) => { x.receiveShadow = true; });
   for (const o of bauten) o.traverse((x) => { x.userData.wirftWeit = true; });
   return {
-    gruppe: g,
+    gruppe: g, laub: gruen.zeige,
     // hoch: so weit oben ist das Auge
     zeige(hoch) { ringe.forEach((r, i) => { r.visible = hoch > AB[i]; }); },
   };

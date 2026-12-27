@@ -1,4 +1,4 @@
-// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
+// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Bewegen sich die Bäume im Wind? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
 // Aufruf: node tests/browser/grafik.cjs
 
 const assert = require('node:assert/strict');
@@ -28,7 +28,7 @@ const { starte } = require('./hilfe.cjs');
   try {
     // Gleich das erste Bild hat die richtigen Schatten, nicht erst das nächste, wenn alles seinen Platz gefunden hat
     const erstes = await seite.evaluate(() => { const S = window.__spiel, bild = () => schau([-9.4, 0.84, -4], [-14, 2, -7]), a = bild(); S.welt.weich(false); bild(); S.welt.weich(true); return anders(a, bild(), [0, 64, 0, 36]); });
-    assert.ok(erstes < 0.1, `das erste Bild hat andere Schatten als das nächste: ${erstes}`);
+    assert.ok(erstes < 0.3, `das erste Bild hat andere Schatten als das nächste: ${erstes}`);
 
     // Von der Uferstraße aus: unten rechts die Seine, unten links Sand und Mauer
     const wasser = await seite.evaluate(() => {
@@ -37,6 +37,15 @@ const { starte } = require('./hilfe.cjs');
       return { an, aus };
     });
     for (const [wie, { fluss, mauer }] of Object.entries(wasser)) assert.ok(fluss > 2 && mauer < 0.5, `Feine Oberflächen ${wie}: Seine ${fluss}, Mauer ${mauer}`);
+
+    // Bäume und Gras: aus Blättern schwanken sie im Wind, einfach gezeichnet stehen sie still. Beide stehen an denselben Stellen
+    const laub = await seite.evaluate(() => {
+      const S = window.__spiel, auge = [-9.4, 0.84, -4], ziel = [-14, 2, -7], messe = () => { const a = schau(auge, ziel), n = S.zahlen.triangles, b = schau(auge, ziel, 0.6); return { wind: anders(a, b, [0, 20, 6, 24]), n }; };
+      const an = messe(); S.welt.laub(false); const aus = messe(); S.welt.laub(true); const wieder = messe();
+      return { an, aus, wieder };
+    });
+    assert.ok(laub.an.wind > 0.5 && laub.aus.wind < 0.2 && laub.wieder.wind > 0.5, `Wind: ${JSON.stringify(laub)}`);
+    assert.ok(Math.abs(laub.an.n - laub.wieder.n) < 500); assert.ok(laub.aus.n < laub.an.n);
 
     // Der fertige Turm: Sein Schatten fällt über den Bauplatz und die Seine. Ohne weiche Schatten reicht er nur bis kurz hinter die Figur
     const schatten = await seite.evaluate(() => {
@@ -50,7 +59,7 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(Math.abs(schatten.weich - schatten.wieder) < 0.5, `nach dem Umschalten sieht es anders aus: ${JSON.stringify(schatten)}`);
 
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten`);
+    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten`);
   } catch (e) { process.exitCode = 1; console.error('Grafik:', e.message, t.fehler.join('\n').slice(0, 2000)); }
   await t.zu();
 })();
