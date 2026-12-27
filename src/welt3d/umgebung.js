@@ -173,7 +173,7 @@ function haeuser(bild) {
 }
 
 function seine() {
-  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(WASSER, 13, 80, 1).rotateX(-Math.PI / 2), wasserStoff({ fluss: [0.34, 0.02], welle: 1.15, ufer: [UFER, 6.4] }));
+  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(WASSER, 13, 80, 1).rotateX(-Math.PI / 2), wasserStoff({ fluss: [0.34, 0.02], welle: 1.15, ufer: [UFER, 6.4], spiegelt: true }));
   Object.assign(wasser.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); // sonst scheint flach von der Seite der Boden darunter durch
   wasser.position.set(0, 0.02, UFER);
   wasser.receiveShadow = true;
@@ -189,7 +189,7 @@ function seine() {
   const mauern = new THREE.Mesh(verschmelze(mauer), stoff);
   for (const o of [mauern, ...kaehne]) { o.receiveShadow = true; o.userData.nurWeich = o.userData.wirftWeit = true; }
   return {
-    teile: [wasser, mauern, ...kaehne],
+    wasser, teile: [wasser, mauern, ...kaehne],
     zeige(dt) {
       zeit += dt; wasserLaeuft(dt);
       kaehne.forEach((o, i) => { const w = zeit * 0.9 + i * 2.1; o.position.y = Math.sin(w) * 0.035; o.rotation.set(Math.sin(w * 0.83 + 1) * 0.018, 0, Math.sin(w * 0.61) * 0.008); });
@@ -348,7 +348,7 @@ export function baueUmgebung(szene, modelle) {
   const gruppen = [[vorher, immer, rechtsAuf], [nachher, rechtsAuf, nie], [hinterm, immer, hintenAuf], [dazwischen, rechtsAuf, hintenAuf], [ganz, hintenAuf, nie]]; // womit es kommt und womit es wieder geht
   let stand = null;
   return {
-    gruppe,
+    gruppe, wasser: fluss.wasser,
     laub(an) { gruen.zeige(an); paris.laub(an); },
     get zaun() { return schritte.map((x) => x.da === 1).join(); }, // welcher Zaun ist ganz weg?
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet

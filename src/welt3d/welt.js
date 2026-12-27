@@ -33,6 +33,7 @@ import { traegerForm } from './traeger.js';
 import { baueSchatten, NAH } from './schatten.js';
 import { stelleFein, stelleGlut } from './stoffe.js';
 import { baueStrahlen } from './strahlen.js';
+import { baueSpiegel } from './spiegel.js';
 import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
@@ -141,6 +142,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   // Auf der weiten Karte ist nur, was stehen bleibt
   const schatten = baueSchatten(zeichner, sonne, sonneVon, () => [umgebung.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, stationen.gruppe, anlagen.gruppe, haendler.gruppe, park.gruppe, schule.gruppe]);
   let bilder = 0, schattenSeit = -1e9, leuchtet = false, strahlt = false;
+  const spiegel = baueSpiegel(zeichner, szene, umgebung.wasser, () => [umgebung.gruppe], () => [turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe]);
   const leuchten = baueLeuchten(zeichner), strahlen = baueStrahlen(sonneVon);
   // Erst die Welt, dann die Hände darüber
   const maleWelt = (kamera) => zeichner.render(szene, kamera);
@@ -158,6 +160,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     zeichne(kamera) {
       if (stand) schatten.vorher(`${stand.platziert}|${stand.umbau}|${stand.bauten.length}|${stand.aufzug.buehne}|${umgebung.zaun}`);
       zeichner.info.reset();
+      spiegel.zeichne(kamera); // noch bevor die Schatten neu gezeichnet werden: Hier fehlt vieles, was welche wirft
       const jetzt = performance.now();
       if (++bilder >= 2 && jetzt - schattenSeit > 24) { bilder = 0; schattenSeit = jetzt; zeichner.shadowMap.needsUpdate = true; }
       if (!leuchtet) { maleWelt(kamera); maleHaende(); return; }
@@ -173,6 +176,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     weich: schatten.weich,
     laub(an) { umgebung.laub(!!an); schatten.neues(); },
     fein: stelleFein,
+    spiegel(an) { spiegel.an(!!an); },
     strahlen(an) { strahlt = !!an; if (!an) strahlen.raeumeAuf(); },
     leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)

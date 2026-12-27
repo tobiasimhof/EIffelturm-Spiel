@@ -4,17 +4,13 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.55.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
+**Stand: v0.8.0 bis v0.56.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und der Grafik-Block ist drin.** Einzelheiten: Entscheidungen Nr. 167 bis 387.
 
-### Als Nächstes: die Grafik
+### Vorschläge zur Grafik (noch nicht besprochen)
 
-Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Version wird einzeln geprüft und geht einzeln live.
+Neben den neuen Bäumen fallen jetzt drei Dinge als schlicht auf: die eckigen **Wolken**, die glatten **Hausfassaden** und die **Figuren**. Ob und was davon drankommt, entscheidet Tobias.
 
-| Version | Was |
-|---|---|
-| **v0.56.0** | Spiegelung in der Seine, nur Himmel, Turm und nahe Bauten |
-
-### Danach: das Ende
+### Als Nächstes: das Ende
 
 **Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
 
@@ -38,7 +34,7 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit v0.54.0 458.000, 104.000, 602.000, 686.000 und 681.000 Dreiecke, davor seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit v0.56.0 458.000, 279.000, 643.000, 686.000 und 678.000 Dreiecke, davor seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Teile zusammen (`imStueck`), ein Träger reicht für alle, `achse` sagt, wie das ganze Stück liegt.
@@ -50,6 +46,22 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.56.0 – Spiegelung in der Seine (27.12.2026)
+
+**Plan:** Nr. 385, der letzte Teil des Grafik-Blocks. Vorher spiegelte sich im Wasser nur ein gerechneter Himmel.
+
+**Was** ([vorher und nachher](entwuerfe/v0.56.0-spiegelung.jpg))
+- **Das andere Ufer** spiegelt sich: Bäume, Trocadéro-Palast, Brücken, Freiheitsstatue, Lastkähne und Wolken. Die Wellen verzerren das Bild.
+- **Der Turm selbst** ist nur dann im Wasser zu sehen, wenn man vom anderen Ufer aus schaut (Nr. 387). Dort kommt man im Spiel bisher nicht hin. Für das Ende mit seinen Kamerafahrten ist es schon da.
+- **Glitzern** auf der sonnenfernen Seite etwas schwächer, dort sah es stellenweise nach Schaum aus.
+- **Menü:** neuer Haken „Spiegelung in der Seine“, am Tablet anfangs aus.
+
+**Technik:** neu ist `src/welt3d/spiegel.js`. Die Welt wird noch einmal von unter dem Wasser aus gezeichnet, halb so groß. Weggelassen wird, was sich nicht spiegeln kann: alles auf unserer Seite des Flusses und die Häuser weiter hinten. Ist die Seine nicht im Blick, wird nichts gezeichnet, auch nicht vom Boden aus, denn dort verdeckt sie die Ufermauer.
+
+**Gemessen:** rund 40.000 Dreiecke mehr, wenn man auf die Seine schaut. Die fünf Szenen der Messlatte haben 458.000, 279.000, 643.000, 686.000 und 678.000.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `grafik.cjs` prüft neu, dass sich im Wasser etwas ändert und am Himmel darüber nicht, und dass es am Boden nichts kostet. Acht Blickwinkel angesehen. Dabei fiel auf: Erst fehlte die Spiegelung ganz, weil Fluss und Becken sich dasselbe Programm teilten. Das ist behoben.
 
 ## v0.55.0 – Sonne und Lichtstrahlen (27.12.2026)
 

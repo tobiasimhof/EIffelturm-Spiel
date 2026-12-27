@@ -14,10 +14,10 @@ export const dauer = (sek) => {
 export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = `Version ${VERSION}`;
-  const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), weich: el('weich'), laub: el('laub'), strahlen: el('strahlen'), leuchten: el('leuchten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
+  const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), weich: el('weich'), laub: el('laub'), strahlen: el('strahlen'), spiegel: el('spiegel'), leuchten: el('leuchten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
   regler.laut.value = einst.laut * 100;
   regler.umsehen.value = einst.umsehen * 100;
-  const GRAFIK = ['schatten', 'weich', 'laub', 'leuchten', 'strahlen', 'fein'];
+  const GRAFIK = ['schatten', 'weich', 'laub', 'leuchten', 'strahlen', 'spiegel', 'fein'];
   const haken = () => { for (const name of GRAFIK) regler[name].checked = einst[name]; regler.weich.disabled = !einst.schatten; regler.strahlen.disabled = !(einst.schatten && einst.weich && einst.leuchten); };
   haken();
   regler.sichtfeld.value = einst.sichtfeld;

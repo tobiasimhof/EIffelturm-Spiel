@@ -8,6 +8,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `strahlen.js`: Lichtstrahlen im Dunst, dafür fragt es die Schattenkarten
 - `paris.js`: die Stadt bis zum Horizont, nur zum Anschauen: Häuserblöcke in drei Ringen, Marsfeld, Hügel, Bäume und wie weit man sieht
 - `wasser.js`: fließendes Wasser für Seine, Becken und Teiche
+- `spiegel.js`: was sich in der Seine spiegelt
 - `schatten.js`: weiche Schatten, dazu die weite Karte für den ganzen Turm und die Stadt
 - `pflanzen.js`: Bäume, Büsche und Gras aus Blättern, der Wind, und was davon fein oder einfach gezeichnet wird
 - `wahrzeichen.js`: Trocadéro-Palast, Sacré-Cœur als Baustelle, Freiheitsstatue und Brücken

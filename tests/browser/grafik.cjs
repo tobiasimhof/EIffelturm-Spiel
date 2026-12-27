@@ -1,4 +1,4 @@
-// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Bewegen sich die Bäume im Wind? Gibt es Lichtstrahlen beim Blick zur Sonne? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
+// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Bewegen sich die Bäume im Wind? Gibt es Lichtstrahlen beim Blick zur Sonne? Spiegelt sich das andere Ufer in der Seine? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
 // Aufruf: node tests/browser/grafik.cjs
 
 const assert = require('node:assert/strict');
@@ -67,8 +67,16 @@ const { starte } = require('./hilfe.cjs');
     });
     assert.ok(strahlen.hin > 4 && strahlen.weg < strahlen.hin / 3 && strahlen.hart === 0 && strahlen.matt === 0, `Lichtstrahlen: ${JSON.stringify(strahlen)}`);
 
+    // Spiegelung: nur im Wasser, nicht am Ufer daneben. Vom Boden aus sieht man die Seine nicht, dort wird nichts dafür gezeichnet
+    const spiegel = await seite.evaluate(() => {
+      const S = window.__spiel, W = S.welt, blick = (auge, ziel) => { W.spiegel(true); const an = schau(auge, ziel), n = S.zahlen.triangles; W.spiegel(false); const aus = schau(auge, ziel), m = S.zahlen.triangles; W.spiegel(true); return { wasser: anders(an, aus, [8, 30, 21, 25]), himmel: anders(an, aus, [0, 64, 0, 6]), mehr: n - m }; };
+      W.strahlen(false); const oben = blick([10, 5, -48], [14, 1, -70]), unten = blick([10, 0.84, -48], [14, 0.84, -70]); W.strahlen(true);
+      return { oben, unten };
+    });
+    assert.ok(spiegel.oben.wasser > 2 && spiegel.oben.himmel < 0.1 && spiegel.oben.mehr > 5000 && spiegel.oben.mehr < 120000 && spiegel.unten.mehr === 0, `Spiegelung: ${JSON.stringify(spiegel)}`);
+
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten, Lichtstrahlen zur Sonne hin (${strahlen.hin.toFixed(1)}) und kaum von ihr weg (${strahlen.weg.toFixed(1)})`);
+    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten, Lichtstrahlen zur Sonne hin (${strahlen.hin.toFixed(1)}) und kaum von ihr weg (${strahlen.weg.toFixed(1)}), das andere Ufer spiegelt sich (${spiegel.oben.wasser.toFixed(1)}, ${spiegel.oben.mehr} Dreiecke mehr)`);
   } catch (e) { process.exitCode = 1; console.error('Grafik:', e.message, t.fehler.join('\n').slice(0, 2000)); }
   await t.zu();
 })();
