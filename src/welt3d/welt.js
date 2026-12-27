@@ -169,6 +169,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     },
     schatten: schatten.schatten,
     weich: schatten.weich,
+    laub(an) { umgebung.laub(!!an); schatten.neues(); },
     fein: stelleFein,
     leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
@@ -212,7 +213,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false }) {
       zeit += dt; stand = s;
       mitHaenden = ich && !s.bau && !s.bandbau;
-      umgebung.zeige(dt, s, kamera.position.y);
+      umgebung.zeige(dt, s, kamera.position);
       szene.fog.far = dunstBis(kamera.position.y);
       schattenBei(s);
       anlagen.zeige(s, ort);

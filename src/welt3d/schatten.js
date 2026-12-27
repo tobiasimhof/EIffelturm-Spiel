@@ -108,13 +108,15 @@ export function baueSchatten(zeichner, sonne, von, wirft) {
     for (const o of versteckt) o.visible = true;
     buehne.children = [];
   }
+  // Auch, was erst später gebaut wurde
+  function neues() { wirft()[0].traverse((o) => { if (o.userData.nurWeich) o.castShadow = an && da; }); zuletzt = ''; }
   function stelle() {
     const c = sonne.shadow.camera, weich = an && da;
     zeichner.shadowMap.type = weich ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     sonne.shadow.mapSize.setScalar(weich ? fein : 2048);
     Object.assign(c, { left: NAH.links, right: NAH.rechts, top: NAH.oben, bottom: NAH.unten, near: weich ? NAH.von : 1, far: NAH.bis });
     c.updateProjectionMatrix();
-    wirft()[0].traverse((o) => { if (o.userData.nurWeich) o.castShadow = weich; });
+    neues();
     zeichner.shadowMap.needsUpdate = true;
     zuletzt = '';
     if (!weich && karte) { GETEILT.weiteKarte.value = leer; karte.depthTexture.dispose(); karte.dispose(); karte = null; }
@@ -122,6 +124,7 @@ export function baueSchatten(zeichner, sonne, von, wirft) {
   }
   stelle();
   return {
+    neues,
     // Vor dem Bild. stand: Ändert sich dieser Text, steht etwas Neues da
     vorher(stand) {
       if (!an || !da || stand === zuletzt) return;

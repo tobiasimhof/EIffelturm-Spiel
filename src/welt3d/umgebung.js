@@ -9,6 +9,7 @@ import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baufeld, baufeldNeu, FELD, FELD_HINTEN, FELD_ZWEI } from './baufeld.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { baueParis, WASSER, WEIT, WIESE } from './paris.js';
+import { gruenzeug, windWeht } from './pflanzen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
 import { wasserLaeuft, wasserStoff } from './wasser.js';
 
@@ -260,11 +261,16 @@ export function baueUmgebung(szene, modelle) {
     if (!imTurm(x, y)) setze(x, y, s);
   }
   // Jede Sorte in drei Rutschen: was stehen bleibt und was in einem der neuen Bauplätze steht
-  const verteile = (vorlage, orte) => {
+  // Alles, was wächst, gibt es zweimal: aus Blättern und einfach. Was davon zu sehen ist, sagt der Schalter im Menü (pflanzen.js)
+  const gruen = gruenzeug(), einfach = (g, vorlage, orte) => gruen.einfach(g, () => vieleVon(vorlage, orte, false)), blaettrig = (g, art, orte) => gruen.blaettrig(g, art, orte);
+  const verteile = (orte, tu) => {
     const wohin = (p) => (imNeuen(p) ? vorher : imHinteren(p) ? hinterm : gruppe);
-    for (const g of [vorher, hinterm, gruppe]) { const hier = orte.filter((p) => wohin(p) === g); if (hier.length) g.add(...vieleVon(vorlage, hier, false)); }
+    for (const g of [vorher, hinterm, gruppe]) { const hier = orte.filter((p) => wohin(p) === g); if (hier.length) tu(g, hier); }
   };
-  for (const [n, orte] of Object.entries(sorten)) verteile(modelle[n], orte);
+  const NEU = { tree_default: 'platane', tree_oak: 'linde', tree_fat: 'kastanie' };
+  for (const [n, orte] of Object.entries(sorten)) verteile(orte, (g, hier) => { einfach(g, modelle[n], hier); blaettrig(g, NEU[n], hier); });
+  // Wo ein altes Grasbüschel stand, wächst jetzt ein ganzer Fleck
+  const zg = zufallsquelle(88), fleck = (orte, n = 7) => orte.flatMap((p) => Array.from({ length: n }, () => ({ x: p.x + (zg() - 0.5) * 0.9, z: p.z + (zg() - 0.5) * 0.9, w: zg() * 6, s: 0.7 + zg() * 0.8 })));
 
   const gras = [], busch = [];
   for (let i = 0; i < 130; i++) {
@@ -274,17 +280,29 @@ export function baueUmgebung(szene, modelle) {
     if (Math.abs(p.x) < 3 && p.z > 4) continue;
     (i % 4 ? gras : busch).push({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   }
-  verteile(modelle.grass_large, gras);
-  verteile(modelle.plant_bushLarge, busch);
+  verteile(gras, (g, hier) => { einfach(g, modelle.grass_large, hier); blaettrig(g, 'gras', fleck(hier)); });
+  verteile(busch, (g, hier) => { einfach(g, modelle.plant_bushLarge, hier); blaettrig(g, 'busch', hier.map((p) => ({ ...p, s: p.s * 1.5 }))); });
+  // Und ringsum steht die Wiese voll davon, dicht am Zaun am meisten. Auf Sand, Straßen und Baufeld wächst nichts
+  const wiese = [];
+  for (let i = 0; i < 5200; i++) {
+    const am = zg() < 0.6, x = am ? (zg() < 0.5 ? x1 - 0.5 - zg() ** 2 * 14 : x1 + zg() * (x2 - x1)) : WIESE.x1 + 1 + zg() * (WIESE.x2 - WIESE.x1 - 2), y = am ? (x < x1 ? z1 - 8 + zg() * (z2 - z1 + 18) : z2 + 1.4 + zg() ** 2 * 12) : WIESE.z1 + 1 + zg() * (WIESE.z2 - WIESE.z1 - 2);
+    const aufSand = x > x1 - 0.4 && x < x2 + 0.6 && y > z1 - 0.6 && y < z2 + 1.3, weg = Math.abs(x) < 3 && y > 4, feld = Math.hypot(x - TURM_MITTE.x, y - TURM_MITTE.z) < 26;
+    if (aufSand || weg || feld || y < UFER + 11 || x < WIESE.x1 || y > WIESE.z2) continue;
+    wiese.push({ x, z: y, w: zg() * 6, s: 0.55 + zg() * 0.8 });
+  }
+  verteile(wiese, (g, hier) => blaettrig(g, 'gras', hier));
   gruppe.add(...vieleVon(modelle.log_stack, [{ x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
   vorher.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }], true));
   // Am neuen Zaun wächst auch wieder etwas
   const wuchs = (p) => ({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   const mehrGras = Array.from({ length: 60 }, () => (z() < 0.4 ? { x: x3 + 0.8 + z() * 4, z: z1 + z() * (z2 - z1) } : { x: x2 + z() * (x3 - x2), z: z() < 0.5 ? z2 + 0.9 + z() * 4 : z1 - 0.7 - z() * 3 })).map(wuchs);
-  nachher.add(...vieleVon(modelle.grass_large, mehrGras.filter((p) => !imHinteren(p)), false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
-  dazwischen.add(...vieleVon(modelle.grass_large, mehrGras.filter((p) => imHinteren(p)), false));
+  const amZaun = (g, orte) => { einfach(g, modelle.grass_large, orte); blaettrig(g, 'gras', fleck(orte)); };
+  amZaun(nachher, mehrGras.filter((p) => !imHinteren(p)));
+  nachher.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
+  amZaun(dazwischen, mehrGras.filter((p) => imHinteren(p)));
   const grasHinten = Array.from({ length: 70 }, () => wuchs(z() < 0.5 ? { x: z() < 0.5 ? x1 - 0.8 - z() * 4 : x3 + 0.8 + z() * 4, z: z3 + z() * (z1 - z3) } : { x: x1 + z() * (x3 - x1), z: z3 - 0.3 - z() * 1.6 }));
-  ganz.add(...vieleVon(modelle.grass_large, grasHinten, false), ...vieleVon(modelle.log_stack, [{ x: x3 + 2.6, z: -33, w: 1.4, s: 2 }, { x: x1 - 2.4, z: -40, w: 1.7, s: 2 }], true), schutt({ ...GRENZE_ALLE, z2: GRENZE.z1 }, 220, 55));
+  amZaun(ganz, grasHinten);
+  ganz.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.6, z: -33, w: 1.4, s: 2 }, { x: x1 - 2.4, z: -40, w: 1.7, s: 2 }], true), schutt({ ...GRENZE_ALLE, z2: GRENZE.z1 }, 220, 55));
 
   // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
   const kram = (kisten, faesser = []) => {
@@ -320,13 +338,14 @@ export function baueUmgebung(szene, modelle) {
   let stand = null;
   return {
     gruppe,
+    laub(an) { gruen.zeige(an); paris.laub(an); },
     get zaun() { return schritte.map((x) => x.da === 1).join(); }, // welcher Zaun ist ganz weg?
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
     zeige(dt, s, auge) {
       wolkenGruppe.rotation.y += dt * 0.002;
-      paris.zeige(auge);
-      fluss.zeige(dt);
+      paris.zeige(auge.y);
+      fluss.zeige(dt); windWeht(dt); gruen.naehe(auge);
       const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;
       let anders = neu;

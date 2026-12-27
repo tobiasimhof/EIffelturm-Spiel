@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.53.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
+**Stand: v0.8.0 bis v0.54.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
 
 ### Als Nächstes: die Grafik
 
@@ -12,7 +12,6 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 
 | Version | Was |
 |---|---|
-| **v0.54.0** | Bäume und Gras aus Blättern, durch die die Sonne scheint |
 | **v0.55.0** | Lichtstrahlen, nur beim Blick zur Sonne |
 | **v0.56.0** | Spiegelung in der Seine, nur Himmel, Turm und nahe Bauten |
 
@@ -40,7 +39,7 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000 Dreiecke. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit v0.54.0 458.000, 104.000, 602.000, 686.000 und 681.000 Dreiecke, davor seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Teile zusammen (`imStueck`), ein Träger reicht für alle, `achse` sagt, wie das ganze Stück liegt.
@@ -52,6 +51,23 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.54.0 – Bäume und Gras aus Blättern (27.12.2026)
+
+**Plan:** Nr. 381, 383 und 384, der dritte Teil des Grafik-Blocks. Bisher waren alle Bäume eckige Klötze.
+
+**Was** ([vorher und nachher](entwuerfe/v0.54.0-baeume.jpg))
+- **Bäume:** Platanen, Linden und Kastanien mit Stamm, Ästen, Rinde und einer Krone aus vielen Blätterbüscheln. Jeder hat ein etwas anderes Grün. Auch in der Stadt und am Marsfeld.
+- **Sonne in den Blättern:** Steht sie hinter einem Baum, leuchten die Blätter hellgrün.
+- **Gras und Büsche:** Um die Baustelle wächst eine Wiese mit rund 5.600 Büscheln.
+- **Wind:** Alles schwankt leicht, in Böen.
+- **Menü:** neuer Haken „Dichtes Laub und Gras“. Ohne ihn stehen die alten Bäume da, an denselben Stellen. Am Tablet ist er anfangs aus.
+
+**Technik:** neu ist `src/welt3d/pflanzen.js`. Die Krone besteht aus einem dunklen Kern und 150 Karten mit gemalten Blättern, beleuchtet wird sie als Ganzes. Das Bild dafür malt das Spiel beim Start. `gruenzeug()` merkt sich, was wo wächst, einmal einfach und einmal aus Blättern, und baut beides erst bei Bedarf. In Kacheln von 16 Einheiten: Bis 24 Einheiten weit sind Bäume fein, dahinter grob mit 26 Karten. Gras ist ab 35 Einheiten weg.
+
+**Gemessen:** Die fünf Szenen der Messlatte haben 458.000, 104.000, 602.000, 686.000 und 681.000 Dreiecke. Die höchste liegt damit wie bisher unter 690.000.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `grafik.cjs` prüft neu, dass die Bäume im Wind schwanken, die alten nicht, und dass sich beides umschalten lässt. Zwölf Blickwinkel angesehen, vier davon stark vergrößert. Dabei fiel auf: Die Blätter waren zu grell und hatten aus der Ferne dunkle Haare am Rand. Beides ist behoben.
 
 ## v0.53.0 – Weiche Schatten (27.12.2026)
 
