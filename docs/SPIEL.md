@@ -409,12 +409,22 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Der Zaun hinten verschwindet**, und die ganze Fläche zwischen und hinter den vier Pfeilern ist frei, bis kurz vor die Bäume an der Seine. Festgefahrene Wege führen zu beiden hinteren Pfeilern.
 - Auch dort darf alles stehen, nur Öfen, Erz und Kohle nicht. Ein Band vom Walzwerk bis zum dritten Pfeiler kostet etwa 110 Geld.
 
+## Der Blick über Paris
+
+- **Paris um 1889, nur zum Anschauen.** Hinlaufen kann man nicht, der Bauzaun bleibt die Grenze.
+- **Häusermeer:** Rund um die Baustelle stehen Häuserblöcke mit Höfen, Bleidächern und Schornsteinen bis zum Horizont, in Vierteln mit eigener Richtung und Bäumen an den Boulevards. In der Ferne verschwimmt alles sanft im Dunst. Je höher man steht, desto weiter sieht man.
+- **Hinten,** jenseits der Seine und ihrer Brücke: der alte **Trocadéro-Palast** mit Garten und Wasserspielen.
+- **Rechts** auf ihrem Hügel: **Sacré-Cœur**, noch ohne Kuppel, mit Gerüst und Kran.
+- **Links** auf einer Insel in der Seine: die kleine **Freiheitsstatue**. Sie schaut zum Turm, wie damals, und ist etwas größer als in echt, damit man sie findet.
+- **Vorn:** das **Marsfeld** mit Rasen, Kieswegen, Teichen und vier Baumreihen.
+- Die Wahrzeichen sieht man auch vom Boden aus über den Dächern.
+
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301, 336 bis 342 und 348 bis 356). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301, 336, 342, 349 und 352). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
 1. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
-2. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen: Häusermeer im Dunst, Trocadéro-Palast, Sacré-Cœur als Baustelle und die kleine Freiheitsstatue. Später Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
+2. **Fernrohre** auf der zweiten Etage und etwa zehn Easter Eggs in Paris zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
 
 ## Balance
 
@@ -488,9 +498,10 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Modelle von Kenney (CC0). Sie dürfen zerlegt und neu zusammengesetzt werden.
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
-- Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser und Seine sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
+- Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser, Seine und ganz Paris mit seinen Wahrzeichen sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
+- **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.

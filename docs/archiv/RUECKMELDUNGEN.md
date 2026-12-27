@@ -2,6 +2,12 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – nach v0.48.0
+
+- **Schaft und Spitze** testet Tobias gleich. In der Zwischenzeit soll die nächste Version entstehen.
+
+**Daraus wurde:** v0.49.0, der Blick über Paris, Nr. 369 bis 375.
+
 ## 27.12.2026 – zu v0.46.0, Fragerunde zum Blick über Paris
 
 - **Ende erreicht:** Beide Etagen stehen, auch unter der Hebebühne ist alles ausgebaut, und Tobias kann nicht mehr weiterbauen. Das ist kein Fehler, hier endet im Moment der Bauplan. Das Spiel sagt es aber nicht deutlich genug.

@@ -1,19 +1,18 @@
-// Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun.
+// Alles rund um die Baustelle: Himmel, Boden, Seine, Häuser, Bäume, Zaun. Die Stadt dahinter baut paris.js.
 // Steht der erste Pfeiler, verschwindet rechts der Zaun samt Bäumen, und der Bauplatz reicht bis hinter den zweiten.
 // Steht auch der, fällt der Zaun hinten, und der Platz reicht unter dem ganzen Turm hindurch bis kurz vor die Seine.
 
 import * as THREE from 'three';
-import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, STATIONEN, TURM_MITTE, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
+import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, STATIONEN, TURM_MITTE, UFER, VOR_DEM_TURM, PFEILER } from '../daten/baustelle.js';
 import { JE_PFEILER } from '../daten/turm.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baufeld, baufeldNeu, FELD, FELD_HINTEN, FELD_ZWEI } from './baufeld.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
+import { baueParis, WASSER, WEIT, WIESE } from './paris.js';
 import { bodenStoff, standschatten } from './stoffe.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
-const WEIT = 210; // Radius des Himmels
-const UFER = -62; // Mitte der Seine
 // Hier steht später der ganze Turm: keine Bäume
 const imTurm = (x, z) => x > PFEILER.x - 7 && x < 2 * TURM_MITTE.x - PFEILER.x + 7 && z < -3 && z > 2 * TURM_MITTE.z - PFEILER.z - 7;
 
@@ -22,7 +21,9 @@ function himmel() {
   const p = g.attributes.position, f = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const h = Math.max(0, p.getY(i) / WEIT);
-    c.copy(HIMMEL_UNTEN).lerp(HIMMEL_OBEN, Math.min(1, Math.pow(h, 0.65) * 1.25)).toArray(f, i * 3);
+    // Ganz unten hat er die Farbe des Dunstes, damit die Stadt ohne Kante in ihm verschwindet
+    if (h < 0.01) c.set(DUNST); else c.copy(HIMMEL_UNTEN).lerp(HIMMEL_OBEN, Math.min(1, Math.pow(h, 0.65) * 1.25));
+    c.toArray(f, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(f, 3));
   return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -36,10 +37,10 @@ function wolken() {
     const teile = [];
     for (let k = 0; k < 5; k++) teile.push({ g: brocken(2 + z() * 2), p: [(k - 2) * 2.6, z() * 1.2, z() * 2], s: [1.2, 0.55, 1] });
     const o = new THREE.Mesh(verschmelze(teile), mat);
-    const w = (i / 11) * Math.PI * 2 + z() * 0.4, a = 110 + z() * 45;
-    o.position.set(Math.cos(w) * a, 40 + z() * 26, Math.sin(w) * a);
+    const w = (i / 11) * Math.PI * 2 + z() * 0.4, a = 380 + z() * 150;
+    o.position.set(Math.cos(w) * a, 150 + z() * 90, Math.sin(w) * a); // auch von der Spitze aus noch weit oben
     o.rotation.y = -w + Math.PI / 2;
-    o.scale.setScalar(1.5);
+    o.scale.setScalar(5);
     gruppe.add(o);
   }
   return gruppe;
@@ -82,8 +83,12 @@ function boden() {
   c.fillStyle = 'rgba(214,190,140,.55)'; c.beginPath();
   for (let i = 0; i <= 60; i++) { const w = (i / 60) * Math.PI * 2, r = 25 + Math.sin(w * 7) * 0.7 + Math.sin(w * 17) * 0.4; c.lineTo(X(TURM_MITTE.x + Math.cos(w) * r), Z(TURM_MITTE.z + Math.sin(w) * r)); }
   c.fill();
+  // Straßen rund um die Wiese. An ihnen hört dieses Bild auf, dahinter geht es in paris.js weiter
+  c.fillStyle = '#cdbf9e';
+  for (const [a, e, u, o] of [[-60, WIESE.x1, -70, 40], [WIESE.x2, 60, -70, 40], [-60, 60, -70, WIESE.z1], [-60, 60, WIESE.z2, 40]]) c.fillRect(X(a), Z(u), (e - a) * k, (o - u) * k);
+  c.fillStyle = '#5f98ab'; c.fillRect(0, 0, px, Z(UFER + 6.5)); // unter der Seine
   // Zufahrt nach vorn
-  c.fillStyle = '#d3b98a'; c.fillRect(X(-2.6), Z(5), 5.2 * k, 40 * k);
+  c.fillStyle = '#d3b98a'; c.fillRect(X(-2.6), Z(5), 5.2 * k, (WIESE.z2 - 4.9) * k);
   sand('#c8b67c', 1.1); sand('#dcc194', 0.5);
   for (let i = 0; i < 700; i++) {
     const x = GRENZE.x1 + z() * (GRENZE.x2 - GRENZE.x1), y = GRENZE.z1 + z() * (GRENZE.z2 - GRENZE.z1);
@@ -101,9 +106,7 @@ function boden() {
   const o = new THREE.Mesh(new THREE.PlaneGeometry(BODEN, BODEN).rotateX(-Math.PI / 2), bodenStoff(alsBild(b), alsBild(baufeld(b, X, Z, k)), FELD));
   o.position.set(BODEN_X, 0, BODEN_Z);
   o.receiveShadow = true;
-  const fern = new THREE.Mesh(new THREE.CircleGeometry(WEIT, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#93b45f', roughness: 1 }));
-  fern.position.y = -0.06;
-  return [o, fern];
+  return o;
 }
 
 // Pariser Häuser: helle Fassade mit Fensterreihen, graues Mansarddach, rote Schornsteine
@@ -130,14 +133,14 @@ function fassade() {
   return t;
 }
 
-function haeuser() {
+function haeuser(bild) {
   const z = zufallsquelle(8), plaetze = [];
-  const reihe = (n, f) => { for (let i = 0; i < n; i++) plaetze.push(f(i)); };
+  const reihe = (n, f) => { for (let i = 0; i < n; i++) { const p = f(i); if (p.w || Math.abs(p.x - TURM_MITTE.x) > 42) plaetze.push(p); } }; // hinten bleibt der Blick auf den Trocadéro frei
   reihe(27, (i) => ({ x: -62 + i * 6, z: -78 - z() * 1.2, w: 0 }));
   reihe(26, (i) => ({ x: -59 + i * 6, z: -86, w: 0, mehr: 2.5 }));
   reihe(14, (i) => ({ x: -35 - z(), z: -50 + i * 6, w: Math.PI / 2 }));
   reihe(14, (i) => ({ x: 62 + z(), z: -50 + i * 6, w: -Math.PI / 2 }));
-  const wand = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: fassade(), roughness: 1 }), plaetze.length);
+  const wand = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: bild, roughness: 1 }), plaetze.length);
   const daecher = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), oben = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
   const putz = ['#f0e2c4', '#ead7b8', '#f4ead2', '#e6cdb0', '#efdcc6'];
   plaetze.forEach((p, i) => {
@@ -155,14 +158,10 @@ function haeuser() {
 }
 
 function seine() {
-  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(360, 13).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5f98ab', roughness: 0.25, metalness: 0.1 }));
+  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(WASSER, 13).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5f98ab', roughness: 0.25, metalness: 0.1 }));
   wasser.position.set(0, 0.02, UFER);
   const mauer = [];
-  for (const [zz, f] of [[UFER + 6.7, '#d9cdb4'], [UFER - 6.7, '#cfc2a8']]) mauer.push({ g: kasten(360, 0.7, 0.6), f, p: [0, 0.3, zz] }, { g: kasten(360, 0.12, 0.8), f: '#e6dcc6', p: [0, 0.7, zz] });
-  // Steinbrücke
-  for (const zz of [4, 0, -4]) mauer.push({ g: kasten(3.6, 1.4, 0.9), f: '#cdbfa3', p: [-14, 0.6, UFER + zz] });
-  mauer.push({ g: kasten(3.4, 0.4, 15), f: '#dccfb4', p: [-14, 1.35, UFER] });
-  for (const x of [-15.6, -12.4]) mauer.push({ g: kasten(0.2, 0.45, 15), f: '#e6dcc6', p: [x, 1.75, UFER] });
+  for (const [zz, f] of [[UFER + 6.7, '#d9cdb4'], [UFER - 6.7, '#cfc2a8']]) mauer.push({ g: kasten(WASSER, 0.7, 0.6), f, p: [0, 0.3, zz] }, { g: kasten(WASSER, 0.12, 0.8), f: '#e6dcc6', p: [0, 0.7, zz] });
   // Zwei Lastkähne
   for (const [x, zz] of [[4, UFER + 2.5], [27, UFER - 2.5]]) mauer.push({ g: kasten(6, 0.7, 1.6), f: '#7a4f3a', p: [x, 0.3, zz] }, { g: kasten(1.4, 0.7, 1.2), f: '#d9c08f', p: [x + 1.8, 0.95, zz] }, { g: kasten(3, 0.35, 1.2), f: '#3a3944', p: [x - 1, 0.75, zz] });
   return [wasser, new THREE.Mesh(verschmelze(mauer), stoff)];
@@ -191,8 +190,8 @@ function vieleVon(vorlage, orte, schatten) {
 
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
-  const wolkenGruppe = wolken();
-  gruppe.add(himmel(), wolkenGruppe, ...boden(), schutt(GRENZE, 150, 53), ...haeuser(), ...seine());
+  const wolkenGruppe = wolken(), bild = fassade(), paris = baueParis(bild);
+  gruppe.add(himmel(), wolkenGruppe, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...seine(), paris.gruppe);
   // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
   // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
   const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
@@ -228,7 +227,13 @@ export function baueUmgebung(szene, modelle) {
 
   // Bäume: Allee am Ufer, lockere Gruppen an den Seiten
   const sorten = { tree_default: [], tree_oak: [], tree_fat: [] };
-  const setze = (x, zz, s) => { const n = ['tree_default', 'tree_oak', 'tree_fat'][Math.floor(z() * 3)]; sorten[n].push({ x, z: zz, w: z() * 6, s }); };
+  const setze = (x, zz, s) => {
+    const n = ['tree_default', 'tree_oak', 'tree_fat'][Math.floor(z() * 3)], w = z() * 6;
+    // Keine Bäume auf der Brücke hinter dem Turm und auf den Straßen
+    if (Math.abs(x - TURM_MITTE.x) < 4.5 && zz < UFER + 12) return;
+    if (zz > WIESE.z1 && (x < WIESE.x1 + 1 || x > WIESE.x2 - 1)) return;
+    sorten[n].push({ x, z: zz, w, s });
+  };
   for (let i = 0; i < 44; i++) setze(-55 + i * 3.2 + z() * 0.6, UFER + 9 + z() * 0.5, 2.3 + z() * 0.7);
   for (let i = 0; i < 44; i++) setze(-55 + i * 3.2 + z() * 0.6, UFER - 9.3 + z() * 0.5, 2.3 + z() * 0.6);
   for (let i = 0; i < 110; i++) {
@@ -297,8 +302,9 @@ export function baueUmgebung(szene, modelle) {
   return {
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
-    zeige(dt, s) {
-      wolkenGruppe.rotation.y += dt * 0.003;
+    zeige(dt, s, auge) {
+      wolkenGruppe.rotation.y += dt * 0.002;
+      paris.zeige(auge);
       const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;
       let anders = neu;

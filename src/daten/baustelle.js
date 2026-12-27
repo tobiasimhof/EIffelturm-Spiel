@@ -88,3 +88,4 @@ export const GRENZE = { x1: -10, x2: 15, z1: -23, z2: 6.5 };
 export const GRENZE_ZWEI = { ...GRENZE, x2: spiegle(GRENZE.x1) };
 // Und das ist alles, sobald auch der zweite steht. Hinten ist kurz vor den Bäumen am Ufer Schluss, dahinter fließt die Seine
 export const GRENZE_ALLE = { ...GRENZE_ZWEI, z1: -51.5 };
+export const UFER = -62; // Mitte der Seine
