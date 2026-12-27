@@ -132,7 +132,7 @@ function lesAufzug(a, s) {
   if (HALTE.some((h) => h.id === a?.nach) && haltHoehe({ ...s, aufzug: neu }, a.nach) !== null) Object.assign(neu, { nach: a.nach, y: zahl(a.y, KABINE.boden, Math.max(neu.buehne, etageFertig(s, 1) ? ZWEI_Y : ETAGE_Y), KABINE.boden) });
   // Das Wasserrad und seine beiden Tröge. Vorn auf der Kette ist, wer schon am weitesten ist
   for (const was of ['unten', 'oben']) Object.assign(neu[was], { traeger: ganz(a?.[was]?.traeger, 1000) }, lesDarunter(a?.[was], ganz(a?.[was]?.traeger, 1000)));
-  const kette = liste(a?.kette).map((l, i) => ({ l, blank: Number([true, 1, 2].includes(a.blank?.[i]) && a.blank[i]) })).filter(({ l }) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 100).sort((x, y) => y.l - x.l);
+  const kette = liste(a?.kette).map((l, i) => ({ l, blank: Number([true, 1, 2].includes(a.blank?.[i]) && a.blank[i]) })).filter(({ l }) => l >= 0 && l <= radWeg({ aufzug: neu })).slice(0, 600).sort((x, y) => y.l - x.l);
   if (neu.buehne) Object.assign(neu, { kette: kette.map((k) => k.l), blank: kette.map((k) => k.blank), lauf: zahl(a?.lauf, 0, RAD.abstand, 0) });
   return neu;
 }

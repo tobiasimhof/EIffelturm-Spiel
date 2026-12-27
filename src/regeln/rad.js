@@ -1,6 +1,7 @@
 // Das Wasserrad im Aufzug: hebt Träger ohne Pause von der ersten Etage zur Hebebühne. Es dreht sich, sobald es die Bühne gibt. Ohne 3D.
 //
-// In s.aufzug stehen dafür: unten und oben, die beiden Tröge { traeger }, kette: wie weit jeder Träger auf der Kette schon ist (der vorderste zuerst),
+// In s.aufzug stehen dafür: unten und oben, die beiden Tröge { traeger }, kette: wie weit jeder Träger auf der Kette schon ist (der vorderste zuerst).
+// An einem Haken hängen bis zu fünf (RAD.buendel), die sind dann gleich weit.
 // blank: für jeden davon, welche Güte er hat (sorten.js),
 // lauf: wie weit die Kette seit dem letzten Haken gelaufen ist
 
@@ -16,7 +17,7 @@ const hatAufzug = (s) => s.gekauft.includes('aufzug');
 export const neuesRad = () => ({ unten: { traeger: 0 }, oben: { traeger: 0 }, kette: [], blank: [], lauf: 0 });
 // So lang ist der Weg vom unteren in den oberen Trog
 export const radWeg = (s) => RAD.vor + s.aufzug.buehne - ETAGE_Y + RAD.nach;
-export const radTempo = (s) => (RAD.abstand * koennen(s).rad) / 60;
+export const radTempo = (s) => (RAD.abstand * koennen(s).rad) / RAD.buendel / 60;
 
 export function laufeRad(s, dt) {
   const a = s.aufzug;
@@ -29,7 +30,8 @@ export function laufeRad(s, dt) {
   while (a.kette[0] >= ende - 1e-9 && a.oben.traeger < platz) { a.kette.shift(); legeEinen(a.oben, a.blank.shift()); }
   for (a.lauf += weit; a.lauf >= RAD.abstand; ) {
     a.lauf -= RAD.abstand;
-    if (a.unten.traeger > 0 && !fertig(s)) { a.blank[a.kette.length] = nimmEinen(a.unten); a.kette.push(a.lauf); }
+    // Der Haken nimmt mit, was da ist, und wartet nicht, bis fünf beisammen sind
+    for (let i = 0; i < RAD.buendel && a.unten.traeger > 0 && !fertig(s); i++) { a.blank[a.kette.length] = nimmEinen(a.unten); a.kette.push(a.lauf); }
   }
 }
 

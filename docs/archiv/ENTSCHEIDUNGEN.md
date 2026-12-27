@@ -379,3 +379,8 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 373 | 27.12.2026 | Rund um die Wiese führen Straßen, hinter dem Turm eine Brücke zum Trocadéro. Die alte kleine Brücke weiter links ist weg. | So gehen Baustelle und Stadt ohne Kante ineinander über. Auch in echt steht dort eine Brücke. |
 | 374 | 27.12.2026 | Die Häuserreihe am anderen Ufer ist in der Mitte offen. | Sonst stünde sie genau vor dem Trocadéro-Palast. |
 | 375 | 27.12.2026 | Paris wirft keine Schatten und hat keinen eigenen Schalter im Menü. | Schatten kosten viel und fallen in der Ferne kaum auf. Einen Schalter gibt es erst, wenn es am Tablet ruckelt. |
+| 376 | 27.12.2026 | Das Wasserrad hebt fünfmal so viel: bis zu 5 Träger an jedem Haken, 150, 300 und 600 in der Minute. Ändert die Zahlen beim Kauf und bei den Ausbauten. | Von Tobias entschieden: Am Schaft kam zu wenig an. |
+| 377 | 27.12.2026 | An Schaft und Spitze reicht ein Träger für ein ganzes Stück aus 5 Teilen. Ändert Nr. 355. | Wunsch von Tobias: nicht 5 brauchen, sondern nur einen. Der Turm wächst je Handgriff so schnell wie vorher und behält seine 18.038 Teile. |
+| 378 | 27.12.2026 | Der eine Träger bringt so viel Geld wie überall, das ganze Stück bekommt seine Farbe. | Ein Träger bringt immer gleich viel, egal wo er sitzt. Und Geld ist am Schaft nicht mehr das Ziel. |
+| 379 | 27.12.2026 | Ein Haken wartet nicht, bis er voll ist. | Sonst käme bei wenig Nachschub oben lange gar nichts an. |
+| 380 | 27.12.2026 | Paris bleibt, wie es ist. | Von Tobias bestätigt. |

@@ -20,9 +20,9 @@ const { starte } = require('./hilfe.cjs');
     const { TURM_MITTE: M } = await import('../../src/daten/baustelle.js'), { STOCK } = await import('../../src/daten/spitze.js'), { SCHAFT, SCHRITTE, SPITZE, SPITZE_AB } = await import('../../src/daten/turm.js'), { RUNDGANG, TUER } = await import('../../src/daten/aufzug.js');
     const Y = SPITZE.y, voll = (k) => SPITZE_AB + SCHRITTE[5].ebenen[k - 1];
     const setzeEin = async (wie) => {
-      await s(() => { window.__spiel.stand.hand = { art: 'traeger', menge: 5 }; });
+      await s(() => { window.__spiel.stand.hand = { art: 'traeger', menge: 1 }; });
       for (let i = 0; i < 4; i++) { await seite.waitForTimeout(80); const { x, z, stock } = await s(() => window.__spiel.naechster().am); await geheZu(x, z, stock === undefined ? SCHAFT.y(21) : Y + STOCK[stock].h); await seite.waitForTimeout(80); const p = await s(() => window.__spiel.naechster().am.punkt); await t.blicke([p.x, p.y - 0.35, p.z]); }
-      await steht('tun-text', 'Stück aus 5 Trägern einsetzen');
+      await steht('tun-text', 'Träger einsetzen');
       await wie();
       await bis(() => !window.__spiel.stand.hand);
     };

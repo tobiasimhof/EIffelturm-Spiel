@@ -46,7 +46,7 @@ test('Bauplan: Mit der Spitze hat der Turm alle 18.038 Träger, 126 Stücke, und
 test('Die dritte Etage baut man noch vom Rundgang aus. Steht sie, wird die Hebebühne abgebaut, und nichts geht verloren', () => {
   const s = ganzeAnlage(16, 3); setze(s, ALLE_PFEILER.map((p) => SPITZE_AB + VOLL[0] - (p === 2 ? STUECK : 0))); s.aufzug.buehne = Y; laufenLassen(s, DT);
   assert.deepEqual([imBau(s), abschnittVon(s, 2).name, rundgang(s).form.k, stockBis(s)], [[2], 'Dritte Etage', 21, 0]);
-  const zahl = () => s.aufzug.oben.traeger + lagerAufBuehne(s).reduce((n, b) => n + b.traeger, 0) + s.baender.filter((b) => b.zellen[0][2] === 'buehne').reduce((n, b) => n + b.ware.length, 0) + s.arbeiter.filter((a) => a.gang?.traegt).reduce((n, a) => n + (a.gang.stueck?.length ?? 1), 0);
+  const zahl = () => s.aufzug.oben.traeger + lagerAufBuehne(s).reduce((n, b) => n + b.traeger, 0) + s.baender.filter((b) => b.zellen[0][2] === 'buehne').reduce((n, b) => n + b.ware.length, 0) + s.arbeiter.filter((a) => a.gang?.traegt).length;
   s.arbeiter.forEach((a) => { a.gang = undefined; }); s.aufzug.kette = []; s.aufzug.blank = []; s.aufzug.unten.traeger = 0;
   const davor = zahl(), geld = s.geld, stationen = lagerAufBuehne(s).length, etage = s.baender.filter((b) => b.zellen[0][2] === 'etage').length;
   assert.ok(davor > 20 && stationen === 4);
@@ -131,12 +131,13 @@ test('Nur dem Hinweis nach: vom Boden mit dem Aufzug hinauf, Träger aus dem Tro
 });
 
 test('Leerer Trog: Der Hinweis sagt, dass man warten muss, und unten läuft die Fabrik weiter', () => {
-  const s = amBau(2); s.aufzug.oben.traeger = 3; stelle(s, -1.6, 1.6, Y);
-  assert.match(naechsterSchritt(s).text, /Warte, bis das Wasserrad mehr Träger bringt: 3 von 5/);
+  const s = amBau(2); s.aufzug.oben.traeger = 0; stelle(s, -1.6, 1.6, Y);
+  assert.equal(naechsterSchritt(s).text, 'Warte, bis das Wasserrad Träger bringt');
   stelle(s, 0, 12, 0); assert.ok(!/Warte, bis das Wasserrad/.test(naechsterSchritt(s).text));
   s.aufzug.oben.traeger = 30; assert.ok(naechsterSchritt(s).am && naechsterSchritt(s).ziel === 'rad-oben');
-  // Mit zu wenig in der Hand geht es zurück zum Trog, auch von oben
-  stelle(s, 2.7, 0, Y + STOCK[1].h); s.hand = { art: 'traeger', menge: 2 }; const n = naechsterSchritt(s); assert.deepEqual([n.ziel, n.am.hinauf], ['rad-oben', -1]);
+  // Ein einziger reicht. Mit leeren Händen geht es zurück zum Trog, auch von oben
+  s.aufzug.oben.traeger = 1; stelle(s, 2.7, 0, Y + STOCK[1].h); s.hand = { art: 'traeger', menge: 1 }; assert.equal(naechsterSchritt(s).ziel, 'turm');
+  s.hand = null; const n = naechsterSchritt(s); assert.deepEqual([n.ziel, n.am.hinauf], ['rad-oben', -1]);
   assert.equal(ebeneVon(s).nr, ebeneNr(1, OBERSTE));
 });
 

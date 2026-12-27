@@ -93,17 +93,24 @@ test('Zwei Bänder an einer Sammelstation bekommen gleich viel', () => {
   assert.ok(Math.abs(da(a) - da(c)) <= 20 && da(a) + da(c) + s.aufzug.unten.traeger === 20);
 });
 
-test('Das Wasserrad hebt 30, 60 und 120 Träger in der Minute, und es dreht sich erst mit der Bühne', () => {
-  for (const [gekauft, je] of [[[], 30], [['rad-2'], 60], [['rad-2', 'rad-3'], 120]]) {
+test('Das Wasserrad hebt 150, 300 und 600 Träger in der Minute, fünf an jedem Haken, und es dreht sich erst mit der Bühne', () => {
+  for (const [gekauft, je] of [[[], 150], [['rad-2'], 300], [['rad-2', 'rad-3'], 600]]) {
     const s = oben(); s.gekauft = [...s.gekauft, ...gekauft];
     assert.equal(koennen(s).rad, je);
-    s.aufzug.unten.traeger = 1000; lass(s, 40); s.aufzug.oben.traeger = 0;
+    s.aufzug.unten.traeger = 5000; lass(s, 40); s.aufzug.oben.traeger = 0;
     let n = 0;
     for (let i = 0; i < 60 * 60; i++) { laufenLassen(s, DT); n += s.aufzug.oben.traeger; s.aufzug.oben.traeger = 0; }
-    assert.ok(Math.abs(n - je) <= 1, `${je}: ${n}`);
-    // Auf der Kette hängt an jedem Haken einer
-    assert.ok(Math.abs(s.aufzug.kette.length - radWeg(s) / RAD.abstand) <= 1);
+    assert.ok(Math.abs(n - je) <= RAD.buendel, `${je}: ${n}`);
+    // An jedem Haken hängen fünf
+    assert.ok(Math.abs(s.aufzug.kette.length - (RAD.buendel * radWeg(s)) / RAD.abstand) <= RAD.buendel);
+    const haken = Map.groupBy(s.aufzug.kette, (l) => l); assert.ok([...haken.values()].every((h) => h.length === RAD.buendel));
   }
+  // Sind es weniger, wartet kein Haken: Was da ist, fährt sofort mit. Und das Beste zuerst
+  const s = oben(); s.aufzug.unten = { traeger: 7, glanz: 1, poliert: 2 }; lass(s, 4.2);
+  assert.deepEqual([[...Map.groupBy(s.aufzug.kette, (l) => l).values()].map((h) => h.length), s.aufzug.blank, s.aufzug.unten.traeger], [[5, 2], [2, 1, 1, 0, 0, 0, 0], 0]);
+  // Passt oben nicht mehr alles hinein, bleibt der Rest am Haken hängen, bis Platz ist
+  s.aufzug.oben.traeger = koennen(s).platz - 3; lass(s, 60); assert.deepEqual([s.aufzug.oben.traeger, s.aufzug.kette.length], [koennen(s).platz, 4]);
+  s.aufzug.oben = { traeger: 0 }; lass(s, 10); assert.deepEqual([s.aufzug.oben.traeger, s.aufzug.kette], [4, []]);
   const ohne = spiel(); ohne.aufzug.unten.traeger = 5; lass(ohne, 10);
   assert.deepEqual([ohne.aufzug.unten.traeger, ohne.aufzug.kette, rad(ohne, 'oben')], [5, [], undefined]);
 });
@@ -195,7 +202,7 @@ test('Von Hand: unten in den Trog legen, oben herausnehmen, und was der Hinweis 
   const s = oben(); stelle(s, 1.5, -0.5, ETAGE_Y); s.hand = { art: 'traeger', menge: 3 };
   const tu = (st) => { const a = aktionAn(s, st); a.tu(s, st, koennen(s)); return a; };
   s.staerke.stufe = 5; assert.equal(tu(rad(s, 'unten')).id, 'ablegen'); assert.deepEqual([s.aufzug.unten.traeger, s.hand], [3, null]);
-  assert.match(hinweisAn(s, rad(s, 'unten')), /hebt 30 Träger in der Minute/);
+  assert.match(hinweisAn(s, rad(s, 'unten')), /hebt bis zu 150 Träger in der Minute/);
   s.aufzug.oben.traeger = 4; assert.equal(tu(rad(s, 'oben')).id, 'lager-nehmen'); assert.deepEqual([s.aufzug.oben.traeger, s.hand], [0, { art: 'traeger', menge: 4 }]);
   s.hand = { art: 'erz', menge: 1 }; assert.match(hinweisAn(s, rad(s, 'oben')), /nur Träger/);
   assert.match(hinweisAn(spiel(), rad(spiel(), 'unten')), /sobald es die Hebebühne gibt/);

@@ -33,6 +33,7 @@ const R = 0.8;
 export const RAD = {
   r: R, y: 1.55, // so groß sind die Räder, und so hoch über dem Boden liegt ihre Achse
   abstand: 0.9, // von Haken zu Haken
+  buendel: 5, // so viele Träger hängen höchstens an einem Haken
   vor: 0.5 * Math.PI * R, // Weg auf der Kette vom Trog bis links ans untere Rad. Von dort geht es senkrecht hinauf
   nach: Math.PI * R + 0.75, // und vom oberen Rad links bis in den Trog dort
   // Der Trog, unten und oben gleich: von der Mitte aus

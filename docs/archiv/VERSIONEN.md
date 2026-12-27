@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.49.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 375.
+**Stand: v0.8.0 bis v0.50.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 380.
 
 ### Als Nächstes: das Ende
 
@@ -14,7 +14,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.50.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
+| **v0.51.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
 | danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
 
 **Technik zu Paris**
@@ -33,7 +33,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000 Dreiecke. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
-- `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Träger zusammen (`imStueck`), `achse` sagt, wie das ganze Stück liegt.
+- `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Teile zusammen (`imStueck`), ein Träger reicht für alle, `achse` sagt, wie das ganze Stück liegt.
 - `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler. Dahinter kommen ab 65 die Ebenen 17 (`UEBER`) bis 38 (`OBERSTE`), je Ebene vier. Dort hält nur die Hebebühne (`schwebt`), eine tiefer hängt der Rundgang (`RUNDGANG` in `src/daten/aufzug.js`).
 - Die Spitze steht in `src/daten/spitze.js` (Stockwerke, Treppen, Wege), `src/regeln/spitze.js` (`baueBuehneAb`, `spitzeWeg`) und `src/welt3d/spitze.js`. `s.aufzug.abgebaut` sagt, dass statt der Hebebühne die dritte Etage da ist. `s.aufzug.buehne` behält ihre Höhe.
 - Wege im Schaft rechnet `schaftWeg()` in `src/regeln/einsetzen.js` aus, für Pfeil, Hinweis und Monteure zugleich.
@@ -46,6 +46,22 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.50.0 – Mehr Nachschub oben (27.12.2026)
+
+**Plan:** zwei Wünsche von Tobias, gleich umgesetzt (Nr. 376 bis 380). Am Schaft kamen zu wenige Träger an: Das Wasserrad hob anfangs 30 in der Minute, und jeder Handgriff kostete 5.
+
+**Was**
+- **Wasserrad:** An jedem Haken hängen bis zu 5 Träger statt einem. Das sind bis zu 150 in der Minute, ausgebaut 300 und 600, statt 30, 60 und 120. Es gilt sofort, auch für gekaufte Ausbauten.
+- **Schaft und Spitze:** Ein Träger reicht für ein ganzes Stück aus 5 Teilen, für einen selbst wie für die Monteure. Statt 6.630 Trägern braucht man oben noch 1.326. Stärke 5 ist nicht mehr nötig.
+- **Geld:** Ein Träger bringt so viel wie überall, also 1, 2 oder 30 je Stück. Die Prämien bleiben.
+- **Ältere Spielstände** machen gleich weiter. Trug ein Monteur gerade 5 Träger, liegen sie wieder in seiner Station.
+
+**Gemessen:** Vier einfache Monteure mit vollen Stationen brauchen für den Schaft weiter 39 Minuten, denn der Weg ist derselbe. Sie verbrauchen dabei gut 30 Träger je Minute statt gut 150.
+
+**Technik:** `RAD.buendel` in `src/daten/aufzug.js`. In `aufzug.kette` steht weiter jeder Träger einzeln, die am selben Haken sind gleich weit. `setzeStueck()` in `src/regeln/turmbau.js` nimmt eine Güte statt fünf, `brauchtTraeger()` und `holMehr()` sind weg. Keine neue Fassung des Spielstands.
+
+**Geprüft:** 287 Regel-Tests, 33 Durchläufe im Browser. Neu geprüft: fünf an jedem Haken, halb volle Haken, ein voller Trog oben, ein Träger je Stück mit allen drei Farben, und ein alter Stand mit einem Monteur, der fünf trägt. Bilder vom Rad mit braunen, blanken, goldenen und gemischten Bündeln angesehen.
 
 ## v0.49.0 – Blick über Paris (27.12.2026)
 
