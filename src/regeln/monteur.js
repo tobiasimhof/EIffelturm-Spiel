@@ -8,8 +8,9 @@
 import { MONTEUR } from '../daten/arbeiter.js';
 import { WARTET } from '../daten/aufzug.js';
 import { PFEILER, SOCKEL, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
-import { GERUEST, ebeneNr } from '../daten/geruest.js';
+import { GERUEST, UEBER, ebeneNr } from '../daten/geruest.js';
 import { STUECK, TURMTEILE } from '../daten/turm.js';
+import { buehneRuht } from './aufzug.js';
 import { alleHindernisse } from './bauen.js';
 import { umgehe } from './bewegung.js';
 import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, schaftWeg, standplaetze, stelleAuf, wegAmPfeiler, wegAuf, wegBis } from './einsetzen.js';
@@ -109,8 +110,11 @@ function stelleBei(weg, l) {
 // a.pfeiler: Jeder Monteur hat seinen eigenen Pfeiler und behält ihn, bis der fertig ist oder seine Station woanders steht.
 // Auf der Hebebühne nimmt er den nächsten zu seiner Station, an dem noch keiner baut. Sind alle vergeben, hilft er dort, wo die wenigsten sind.
 // Hängt die Station an einem Steg oder steht sie am Boden, bleibt er an diesem Pfeiler: Zu einem anderen wäre der Weg zu weit
+// Im Schaft kommt nur noch zur Baustelle, wer seine Station auf der Hebebühne hat. Am ersten Stück geht es noch über die zweite Etage
+export const kommtHin = (s, lager) => !schaftDran(s) || !!lager.boden || buehneRuht(s) === UEBER;
+export const kommtNichtHin = (s, a) => { const lager = lagerVon(s, a); return !!lager && !kommtHin(s, lager); };
 export function verteile(s) {
-  const offen = imBau(s), je = jePfeiler(s), alle = s.arbeiter.filter((a) => a.beruf === 'monteur' && a.platz).map((a) => ({ a, lager: lagerVon(s, a) })).filter((m) => m.lager);
+  const offen = imBau(s), je = jePfeiler(s), alle = s.arbeiter.filter((a) => a.beruf === 'monteur' && a.platz).map((a) => ({ a, lager: lagerVon(s, a) })).filter((m) => { const geht = m.lager && kommtHin(s, m.lager); if (!geht) delete m.a.pfeiler; return geht; });
   if (!offen.length) { for (const { a } of alle) delete a.pfeiler; return; }
   for (const { a, lager } of alle) if (!lager.boden) a.pfeiler = pfeilerFuer(s, lager); else if (!offen.includes(a.pfeiler)) delete a.pfeiler;
   const zahl = (p) => alle.filter((m) => m.a.pfeiler === p).length, weit = (lager, p) => { const [x, z] = amPfeiler(p, PFEILER.x, PFEILER.z); return Math.hypot(x - lager.x, z - lager.z); };
@@ -139,7 +143,7 @@ function sucheStelle(s, von, pfeiler) {
       if (!gut || d < gut.d) gut = { teil, p: { ebene: p.ebene, x: p.x, z: p.z }, d };
     }
   }
-  return gut;
+  return gut?.d < Infinity ? gut : null; // sonst führt gerade kein Weg dorthin
 }
 
 const phase = (g, name, dauer) => Object.assign(g, { phase: name, t: 0, dauer });
@@ -152,7 +156,7 @@ function arbeite(s, a, dt) {
   const bleibt = bleibtHier(s, lager);
   if (bleibt && a.gang && s.aufzug.wartet > WARTET) { stehBleiben(s, a); return; } // Er braucht zu lange: Die Bühne nimmt ihn so mit
   if (!a.gang) {
-    if (!lager.traeger || fertig(s) || bleibt) return;
+    if (!lager.traeger || fertig(s) || bleibt || !kommtHin(s, lager)) return;
     const hin = sucheStelle(s, start, a.pfeiler);
     if (!hin) return;
     const viele = brauchtTraeger(hin.teil);

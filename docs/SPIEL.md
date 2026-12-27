@@ -343,7 +343,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Rundgang:** Unter der Bühne hängt ein Steg rund um den Turm, innen und außen mit Seil. Von dort setzt man die Stücke ein. Er steigt mit und wird oben enger. Wer darauf steht, fährt mit. Am ersten Stück baut man noch von der zweiten Etage aus.
 - **Leitern** führen an jeder Ecke hinunter, unten zwei, ganz oben eine. Steht oben schon eine Sammelstation davor, bleibt diese Leiter weg. Sie „fangen“ einen: Wer ungefähr auf sie zuläuft, kommt in ihre Mitte und rutscht nicht daran vorbei. Das gilt für alle Leitern im Spiel.
 - **Neben den Leitern ist die Bühne offen:** Dort springt man hinunter, ohne dass etwas passiert, und mit voller Sprungkraft auch wieder hinauf.
-- **Monteure** haben jeder seine Ecke und tragen immer ein ganzes Stück. Wer fertig ist, hilft an einer anderen.
+- **Monteure** haben jeder seine Ecke und tragen immer ein ganzes Stück. Wer fertig ist, hilft an einer anderen. Ab der zweiten Ebene kommen nur noch die mit, deren Sammelstation auf der Hebebühne steht. Die anderen warten, und ihre Karte sagt warum.
 - **Wie lange es dauert:** Vier einfache Monteure mit immer vollen Stationen brauchen 39 Minuten, die erste Ebene zweieinhalb, die letzten je anderthalb. Meistens bremst aber der Nachschub: Mit 60 Trägern je Minute dauert es 100 Minuten, mit 120 noch 50.
 - Danach gibt es bis zur Spitze nichts einzusetzen. Das Spiel sagt es.
 
