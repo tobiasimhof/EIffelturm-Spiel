@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – zu v0.50.0, und OK für die Grafik
+
+- **Nachschub oben:** Jetzt kommt genug an, die beiden Änderungen waren genau richtig.
+- **An der Spitze** wusste Tobias nicht weiter: Die Hebebühne war weg, und nichts passierte. Das Weiterbauen dort gab es schon, das Spiel hat es aber nicht deutlich genug gesagt.
+- **Grafik:** Tobias hat die Liste der zehn Techniken durchgesehen und will sie jetzt angehen. Weil das Spiel für den PC ist, darf es ruhig kräftig werden: so gut und so realistisch wie möglich, ohne dass es zu viel wird.
+- **OK** für v0.51.0 bis v0.56.0 über Nacht, jede geht nach der Prüfung gleich live. Bei den drei offenen Fragen gilt der Vorschlag: dicht belaubte, rundliche Bäume, eine sparsame Spiegelung zum Schluss, und die Monteure behalten an der Spitze Pause. Vergleichsbilder gibt es diesmal hinterher.
+
+**Daraus wurde:** v0.51.0 bis v0.56.0, Nr. 381 bis 386.
+
 ## 27.12.2026 – zu v0.49.0 und zum Bauen am Schaft
 
 - **Paris:** sieht auf den ersten Blick gut aus und kann so bleiben.

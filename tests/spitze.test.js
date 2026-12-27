@@ -127,7 +127,7 @@ test('Nur dem Hinweis nach: vom Boden mit dem Aufzug hinauf, Träger aus dem Tro
     laufe(s, p.x - f.x, p.z - f.z, DT, hindernisseUeberall(s)); laufenLassen(s, DT); assert.ok(!f.luft, `fällt: ${JSON.stringify([f.x - M.x, f.y - Y, f.z - M.z])}`);
   }
   assert.ok(fertig(s), JSON.stringify([jePfeiler(s), s.figur, naechsterSchritt(s)])); assert.ok(stuecke >= 14);
-  for (const t of ['Geh die Treppe hinauf. Vorsicht, sie hat kein Geländer', 'Kletter die letzte Leiter hinauf', 'Nimm Träger am Wasserrad', 'Setz den Fahnenmast ein: Schau auf die weiße Stelle', 'Der Eiffelturm steht! Genieß die Aussicht.']) assert.ok(texte.has(t) || naechsterSchritt(s).text === t, `${t} fehlt: ${[...texte]}`);
+  for (const t of ['Geh die Treppe hinauf. Vorsicht, sie hat kein Geländer', 'Kletter die letzte Leiter hinauf', 'Du baust selbst: Nimm Träger am Wasserrad', 'Setz den Fahnenmast ein: Schau auf die weiße Stelle', 'Der Eiffelturm steht! Genieß die Aussicht.']) assert.ok(texte.has(t) || naechsterSchritt(s).text === t, `${t} fehlt: ${[...texte]}`);
 });
 
 test('Leerer Trog: Der Hinweis sagt, dass man warten muss, und unten läuft die Fabrik weiter', () => {

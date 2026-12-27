@@ -38,6 +38,23 @@ function trog() {
   return modell(teile);
 }
 
+// An der Spitze holt man die Träger selbst aus dem oberen Trog: Dann hängen Schilder darüber, links, rechts und hinten
+function trogSchilder() {
+  const b = document.createElement('canvas'), c = b.getContext('2d'), g = new THREE.Group();
+  b.width = 512; b.height = 208;
+  c.fillStyle = '#f4ead5'; c.fillRect(0, 0, 512, 208);
+  c.strokeStyle = '#43352e'; c.lineWidth = 10; c.strokeRect(5, 5, 502, 198);
+  c.fillStyle = '#38291f'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '700 84px "Zilla Slab", Georgia, serif'; c.fillText('Träger', 256, 66);
+  c.font = '600 44px "Zilla Slab", Georgia, serif'; c.fillText('für die Spitze', 256, 132);
+  c.fillStyle = '#f08a24'; c.beginPath(); c.moveTo(216, 160); c.lineTo(296, 160); c.lineTo(256, 194); c.fill();
+  const t = new THREE.CanvasTexture(b);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const bild = new THREE.MeshBasicMaterial({ map: t }), form = new THREE.PlaneGeometry(1.06, 0.43), brett = modell([{ g: kasten(1.12, 0.49, 0.03), f: HOLZ2, p: [0, 0, -0.02] }, ...[-0.4, 0.4].map((x) => ({ g: kasten(0.035, 0.3, 0.02), f: EISEN, p: [x, 0.38, -0.02] }))]);
+  for (const [x, z, w] of [[-1.15, TROG.z, -Math.PI / 2], [1.15, TROG.z, Math.PI / 2], [0, -1.15, Math.PI]]) { const o = new THREE.Group(); o.add(brett.clone(), new THREE.Mesh(form, bild)); o.position.set(x, 1.12, z); o.rotation.y = w; g.add(o); }
+  return g;
+}
+
 // Wo auf der Kette ist man nach diesem Weg? Unten in der Mitte geht es los, links hinauf, oben herum und rechts wieder hinunter
 export function aufDerKette(l, hoch) {
   const bogen = (w, y) => [Math.cos(w) * R, y + ACHSE + Math.sin(w) * R];
@@ -68,7 +85,7 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
   const ketten = viele(new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: '#4a4652' }), 4);
   gruppe.add(unten, oben, haken, traeger, ketten);
   unten.position.y = ETAGE_Y;
-  let stand = null, lief = 0, weg = 0;
+  let stand = null, lief = 0, weg = 0, schilder = null;
   return {
     gruppe,
     zeige(s) {
@@ -81,6 +98,8 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
       liegt.forEach((o, i) => { const trog = a[i ? 'oben' : 'unten']; o.count = Math.min(STAPEL, trog.traeger); o.visible = o.count > 0; zeigeGuete(o, (k) => gueteBei(trog, k, o.count)); });
       if (steht) return;
       oben.position.y = a.buehne;
+      if (a.abgebaut && !schilder) oben.add(schilder = trogSchilder());
+      if (schilder) schilder.visible = !!a.abgebaut;
       const rund = 2 * hoch + 2 * Math.PI * R, setze = (netz, i, l, dy, dz, tiefe, dx = 0) => { const [x, y] = aufDerKette(l, hoch); netz.setMatrixAt(i, m.makeScale(1, 1, tiefe).setPosition(x + dx, ETAGE_Y + y + dy, dz)); };
       let n = 0;
       for (let l = a.lauf; l < rund && n < HAKEN; l += ABSTAND) setze(haken, n++, l, 0, MITTE, 1);

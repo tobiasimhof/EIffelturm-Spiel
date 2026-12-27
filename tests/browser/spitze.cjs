@@ -41,10 +41,11 @@ const { starte } = require('./hilfe.cjs');
     await meldung('Die dritte Etage steht!');
     assert.deepEqual(await s(() => { const g = window.__spiel.stand; return [g.figur.y, g.aufzug.abgebaut, g.lager.filter((b) => b.art === 'sammel').length, g.aufzug.oben.traeger, g.arbeiter[0].platz]; }), [Y, true, 1, 23, null]);
     await steht('abschnitt', 'Kuppel, unterer Teil');
+    await steht('spitze-zahl', 'noch 70 Stücke');
     await t.foto('spitze-etage');
 
     // Träger aus dem Trog, mit der Taste, dann einsetzen mit der Maus
-    await steht('ziel', 'Nimm Träger am Wasserrad');
+    await steht('ziel', 'Du baust selbst: Nimm Träger am Wasserrad');
     await geheZu(M.x - 1.45, M.z - 0.5, Y); await t.blicke([M.x, Y + 0.3, M.z - 0.5]);
     await steht('tun-text', '5 von 23 Trägern nehmen'); await taste('e'); await bis(() => window.__spiel.stand.hand?.menge === 5);
     await setzeEin(() => seite.mouse.click(593, 370));
@@ -64,14 +65,15 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { window.__spiel.stand.hand = { art: 'traeger', menge: 5 }; });
     await steht('abschnitt', 'Fahnenmast'); await steht('ziel', 'Setz den Fahnenmast ein: Schau auf die weiße Stelle');
     // Wer oben ist und nichts mehr hat, wird wieder hinuntergeschickt
-    await s(() => { window.__spiel.stand.hand = null; }); await steht('ziel', 'Nimm Träger am Wasserrad');
+    await s(() => { window.__spiel.stand.hand = null; }); await steht('ziel', 'Du baust selbst: Nimm Träger am Wasserrad');
     assert.equal(await s(() => window.__spiel.naechster().am.hinauf), -1);
 
     // Der allerletzte Träger. Die Fahne steigt
     await setze([voll(4) + 25, voll(4), voll(4), voll(4)]);
+    await steht('spitze-zahl', 'das letzte Stück');
     await setzeEin(() => taste('e'));
     await meldung('Der Eiffelturm steht!');
-    await steht('traeger', '18.038 / 18.038'); await steht('pfeiler', 'Der ganze Turm:'); await steht('ziel', 'Der Eiffelturm steht! Genieß die Aussicht.');
+    await steht('traeger', '18.038 / 18.038'); await steht('pfeiler', 'Der ganze Turm:'); assert.ok(await seite.isHidden('#spitze-rest')); await steht('ziel', 'Der Eiffelturm steht! Genieß die Aussicht.');
     await t.foto('spitze-fahne');
     await taste('Escape'); await bis(() => window.__spiel.zustand === 'pause'); await seite.waitForTimeout(200);
     const oben = await s(() => window.__spiel.stand.figur.y);

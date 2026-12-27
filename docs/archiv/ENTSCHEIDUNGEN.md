@@ -384,3 +384,9 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 378 | 27.12.2026 | Der eine Träger bringt so viel Geld wie überall, das ganze Stück bekommt seine Farbe. | Ein Träger bringt immer gleich viel, egal wo er sitzt. Und Geld ist am Schaft nicht mehr das Ziel. |
 | 379 | 27.12.2026 | Ein Haken wartet nicht, bis er voll ist. | Sonst käme bei wenig Nachschub oben lange gar nichts an. |
 | 380 | 27.12.2026 | Paris bleibt, wie es ist. | Von Tobias bestätigt. |
+| 381 | 27.12.2026 | Der Grafik-Block kommt jetzt, vor dem Ende mit Abspann, in einzelnen Versionen: Wasser, weiche Schatten, Bäume und Gras, Lichtstrahlen, Spiegelung. Ändert die Reihenfolge in Nr. 200 und 369. | Wunsch von Tobias. Der Turm steht, die Grafik passt damit schon zum fertigen Inhalt. |
+| 382 | 27.12.2026 | Echte Tiefe im Boden (displacement) lassen wir weg. | Bei unserem Stil sieht man sie kaum, und sie kostet viel. Von Tobias bestätigt. |
+| 383 | 27.12.2026 | Die Grafik darf kräftig und so realistisch wie möglich werden, ausgerichtet auf den PC. Alles Teure bleibt abschaltbar. | Wunsch von Tobias. |
+| 384 | 27.12.2026 | Bäume werden dicht belaubt und rundlich. | Von Tobias mit dem Vorschlag bestätigt. Es passt zum gemalten Stil besser als echte Fotoblätter. |
+| 385 | 27.12.2026 | In der Seine spiegeln sich nur Himmel, Turm und nahe Bauten. Das kommt zuletzt. | Sonst müsste fast alles doppelt gezeichnet werden. |
+| 386 | 27.12.2026 | An der Spitze bleiben die Monteure auf der Bank, dafür sagt das Spiel deutlicher, dass man selbst weiterbaut. Bestätigt Nr. 365. | Tobias wartete dort auf die Hebebühne. Es sind nur noch 70 Stücke, und den letzten Träger setzt man selbst ein. |

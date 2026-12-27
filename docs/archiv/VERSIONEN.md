@@ -4,9 +4,21 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.50.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 380.
+**Stand: v0.8.0 bis v0.51.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
 
-### Als Nächstes: das Ende
+### Als Nächstes: die Grafik
+
+Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Version wird einzeln geprüft und geht einzeln live.
+
+| Version | Was |
+|---|---|
+| **v0.52.0** | Bewegtes Wasser |
+| **v0.53.0** | Weiche Schatten |
+| **v0.54.0** | Bäume und Gras aus Blättern, durch die die Sonne scheint |
+| **v0.55.0** | Lichtstrahlen, nur beim Blick zur Sonne |
+| **v0.56.0** | Spiegelung in der Seine, nur Himmel, Turm und nahe Bauten |
+
+### Danach: das Ende
 
 **Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
 
@@ -14,7 +26,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.51.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
+| **v0.57.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
 | danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
 
 **Technik zu Paris**
@@ -46,6 +58,21 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.51.0 – An der Spitze weiß man, wie es weitergeht (27.12.2026)
+
+**Plan:** Nr. 386. Tobias stand auf der dritten Etage und wartete auf die Hebebühne. Die wird dort mit Absicht abgebaut, und man baut selbst weiter. Gesagt hat das nur eine Meldung, die nach ein paar Sekunden weg war.
+
+**Was**
+- **Schilder am Trog:** „Träger für die Spitze“, links, rechts und hinten am Wasserrad.
+- **Links oben** steht bis zum Schluss „Du baust selbst“ und wie viele Stücke noch fehlen. Von der dritten Etage aus sind es 70.
+- **Weiße Stellen** pulsieren jetzt auch, wenn man nichts trägt. Bisher waren sie dann kaum zu sehen.
+- **Der Hinweis** oben heißt „Du baust selbst: Nimm Träger am Wasserrad“.
+- An den Regeln und am Spielstand ändert sich nichts.
+
+**Nachgestellt:** Monteure bauen die dritte Etage fertig, während die Figur auf der Hebebühne, auf dem Rundgang, am Boden oder auf der ersten Etage steht, mit leeren und mit vollen Händen. Nach 196 Sekunden wird die Bühne überall richtig abgebaut, und der Weg geht weiter.
+
+**Geprüft:** 287 Regel-Tests, 33 Durchläufe im Browser. `spitze.cjs` prüft jetzt auch die neue Zeile links oben. Vier Bilder an der Spitze angesehen.
 
 ## v0.50.0 – Mehr Nachschub oben (27.12.2026)
 
