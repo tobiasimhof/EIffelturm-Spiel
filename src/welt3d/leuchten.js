@@ -55,12 +55,12 @@ void main() {
     zeichner.getDrawingBufferSize(g);
     if (ziel?.width === g.x && ziel.height === g.y) return;
     raeumeAuf();
-    ziel = new THREE.WebGLRenderTarget(g.x, g.y, { type: THREE.HalfFloatType, samples: 4 });
+    ziel = new THREE.WebGLRenderTarget(g.x, g.y, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(g.x, g.y, THREE.UnsignedIntType) });
     // Je höher das Bild, desto mehr Stufen: Der Schein ist dann überall gleich breit
     const zahl = Math.max(3, Math.floor(Math.log2(g.y)) - 2);
     stufen = Array.from({ length: zahl }, (_, i) => new THREE.WebGLRenderTarget(Math.max(1, g.x >> (i + 1)), Math.max(1, g.y >> (i + 1)), { type: THREE.HalfFloatType, depthBuffer: false }));
   }
-  function raeumeAuf() { ziel?.dispose(); for (const t of stufen) t.dispose(); ziel = null; stufen = []; }
+  function raeumeAuf() { ziel?.depthTexture.dispose(); ziel?.dispose(); for (const t of stufen) t.dispose(); ziel = null; stufen = []; }
   function male(mat, von, nach) {
     mat.uniforms.bild.value = von.texture;
     mat.uniforms.px.value.set(1 / von.width, 1 / von.height);
@@ -70,12 +70,18 @@ void main() {
   }
   return {
     raeumeAuf,
-    // male: zeichnet Welt und Hände
-    zeichne(maleWelt) {
+    // maleWelt und maleHaende zeichnen, was sie sagen. dazwischen(ziel, fuelle): was noch auf die Welt kommt, bevor die Hände davor sind (strahlen.js)
+    zeichne(maleWelt, maleHaende, dazwischen = null) {
       groesse();
       zeichner.setRenderTarget(ziel);
       maleWelt();
       const auto = zeichner.autoClear;
+      zeichner.autoClear = false;
+      if (dazwischen) {
+        dazwischen(ziel, (material, wohin) => { flaeche.material = material; zeichner.setRenderTarget(wohin); flaeche.render(zeichner); });
+        zeichner.setRenderTarget(ziel);
+      }
+      maleHaende();
       zeichner.autoClear = false;
       stufen.forEach((t, i) => { kleiner.uniforms.ab.value = i ? 0 : AB; male(kleiner, i ? stufen[i - 1] : ziel, t); });
       for (let i = stufen.length - 1; i > 0; i--) male(groesser, stufen[i], stufen[i - 1]);

@@ -15,6 +15,7 @@ import { wasserLaeuft, wasserStoff } from './wasser.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
+export const SONNE_VON = new THREE.Vector3(-19.6, 38, 20); // von hier scheint die Sonne
 // Hier steht später der ganze Turm: keine Bäume
 const imTurm = (x, z) => x > PFEILER.x - 7 && x < 2 * TURM_MITTE.x - PFEILER.x + 7 && z < -3 && z > 2 * TURM_MITTE.z - PFEILER.z - 7;
 
@@ -28,7 +29,17 @@ function himmel() {
     c.toArray(f, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(f, 3));
-  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
+  // Die Sonne selbst, etwas größer als in echt, mit einem Hof. Sie ist viel heller als Weiß und strahlt deshalb (leuchten.js)
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.sonne = { value: SONNE_VON.clone().normalize() };
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWelt;').replace('#include <project_vertex>', '#include <project_vertex>\nvWelt = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWelt; uniform vec3 sonne;').replace('#include <opaque_fragment>', `
+  float c = max(dot(normalize(vWelt - cameraPosition), sonne), 0.);
+  outgoingLight += vec3(1., .93, .78) * (smoothstep(.99955, .9998, c) * 6. + pow(c, 1400.) * .45 + pow(c, 160.) * .10 + pow(c, 14.) * .03);
+  #include <opaque_fragment>`);
+  };
+  return new THREE.Mesh(g, mat);
 }
 
 function wolken() {

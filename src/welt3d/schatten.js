@@ -125,6 +125,8 @@ export function baueSchatten(zeichner, sonne, von, wirft) {
   stelle();
   return {
     neues,
+    // Beide Karten und wie man von der Welt hineinkommt. null: Es gibt sie gerade nicht
+    get karten() { return an && da && karte && sonne.shadow.map ? { nah: sonne.shadow.map.depthTexture, inNah: sonne.shadow.matrix, weit: karte.depthTexture, inWeit: inKarte } : null; },
     // Vor dem Bild. stand: Ändert sich dieser Text, steht etwas Neues da
     vorher(stand) {
       if (!an || !da || stand === zuletzt) return;
