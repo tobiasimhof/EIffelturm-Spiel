@@ -19,8 +19,13 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.47.0** | **Blick über Paris:** größere Umgebung nur zum Anschauen, Fernrohre auf der zweiten Etage, etwa zehn Easter Eggs mit Zähler, dazu kleine Seitenhiebe auf französische Klischees (Nr. 336, 341, 342). Vorher eine kurze Fragerunde. Heute sieht man von oben hinter drei Häuserreihen nur Wiese, der Dunst reicht von 50 bis 190 Einheiten, der Himmel bis 210 (`src/welt3d/umgebung.js`, `welt.js`). |
-| danach | Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
+| **v0.47.0** | **Blick über Paris, erster Eindruck** (Nr. 348 bis 350, [Entwurf](entwuerfe/v0.47.0-plan-blick-ueber-paris.jpg), OK steht noch aus): Häuserblöcke bis zum Horizont, der Trocadéro-Palast hinten über der Seine, Sacré-Cœur als Baustelle rechts, die kleine Freiheitsstatue links auf einer Insel, das Marsfeld vorn. Dazu sagt das Spiel am Ende des Bauplans deutlich, dass es erst mit einer neuen Version weitergeht. |
+| danach | Schaft, Spitze mit Abspann, größerer Turm. Dazu Fernrohre und Easter Eggs mit Zähler und kleinen Seitenhieben auf französische Klischees (Nr. 336, 342, 349). Vorschlag: zuerst der Schaft, weil es sonst nichts mehr zu bauen gibt. Jede Version bekommt vorher eine eigene kurze Fragerunde. |
+
+**Skizze zu Paris**
+- [`v0.47.0-skizze-paris.mjs`](entwuerfe/v0.47.0-skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
+- Gemessen kostet sie 23.000 bis 48.000 Dreiecke mehr: `vier` 505.000 statt 457.000, `zwei-treppe` 551.000 statt 524.000, `rad-hinten` 677.000 statt 654.000.
+- Noch zu tun: Statue größer oder näher heran, Wege und Übergänge am Rand der Wiese.
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
