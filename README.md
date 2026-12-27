@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.51.0 vom 27.12.2026 |
-| **Letzter Schritt** | v0.51.0: An der Spitze steht jetzt deutlich, dass man selbst weiterbaut und wo es Träger gibt. Davor v0.50.0: Mehr Nachschub oben. |
-| **Nächster Schritt** | **Die Grafik** in fünf Versionen, alle schon mit OK: Wasser (v0.52.0), weiche Schatten (v0.53.0), Bäume und Gras (v0.54.0), Lichtstrahlen (v0.55.0), Spiegelung (v0.56.0). Danach **das Ende** mit Kabinenfahrt und Abspann, vorher eine Fragerunde. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.52.0 vom 27.12.2026 |
+| **Letzter Schritt** | v0.52.0: Die Seine und die Becken fließen und glitzern. Davor v0.51.0: An der Spitze steht jetzt deutlich, dass man selbst weiterbaut und wo es Träger gibt. |
+| **Nächster Schritt** | **Die Grafik** in noch vier Versionen, alle schon mit OK: weiche Schatten (v0.53.0), Bäume und Gras (v0.54.0), Lichtstrahlen (v0.55.0), Spiegelung (v0.56.0). Danach **das Ende** mit Kabinenfahrt und Abspann, vorher eine Fragerunde. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.

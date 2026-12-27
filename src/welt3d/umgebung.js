@@ -10,6 +10,7 @@ import { baufeld, baufeldNeu, FELD, FELD_HINTEN, FELD_ZWEI } from './baufeld.js'
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
 import { baueParis, WASSER, WEIT, WIESE } from './paris.js';
 import { bodenStoff, standschatten } from './stoffe.js';
+import { wasserLaeuft, wasserStoff } from './wasser.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
@@ -158,13 +159,26 @@ function haeuser(bild) {
 }
 
 function seine() {
-  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(WASSER, 13).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#5f98ab', roughness: 0.25, metalness: 0.1 }));
+  const wasser = new THREE.Mesh(new THREE.PlaneGeometry(WASSER, 13, 80, 1).rotateX(-Math.PI / 2), wasserStoff({ fluss: [0.34, 0.02], welle: 1.15, ufer: [UFER, 6.4] }));
+  Object.assign(wasser.material, { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8 }); // sonst scheint flach von der Seite der Boden darunter durch
   wasser.position.set(0, 0.02, UFER);
+  wasser.receiveShadow = true;
   const mauer = [];
   for (const [zz, f] of [[UFER + 6.7, '#d9cdb4'], [UFER - 6.7, '#cfc2a8']]) mauer.push({ g: kasten(WASSER, 0.7, 0.6), f, p: [0, 0.3, zz] }, { g: kasten(WASSER, 0.12, 0.8), f: '#e6dcc6', p: [0, 0.7, zz] });
-  // Zwei Lastkähne
-  for (const [x, zz] of [[4, UFER + 2.5], [27, UFER - 2.5]]) mauer.push({ g: kasten(6, 0.7, 1.6), f: '#7a4f3a', p: [x, 0.3, zz] }, { g: kasten(1.4, 0.7, 1.2), f: '#d9c08f', p: [x + 1.8, 0.95, zz] }, { g: kasten(3, 0.35, 1.2), f: '#3a3944', p: [x - 1, 0.75, zz] });
-  return [wasser, new THREE.Mesh(verschmelze(mauer), stoff)];
+  // Zwei Lastkähne. Sie schaukeln ein wenig
+  const kaehne = [[4, UFER + 2.5], [27, UFER - 2.5]].map(([x, zz]) => {
+    const o = new THREE.Mesh(verschmelze([{ g: kasten(6, 0.7, 1.6), f: '#7a4f3a', p: [0, 0.3, 0] }, { g: kasten(1.4, 0.7, 1.2), f: '#d9c08f', p: [1.8, 0.95, 0] }, { g: kasten(3, 0.35, 1.2), f: '#3a3944', p: [-1, 0.75, 0] }]), stoff);
+    o.position.set(x, 0, zz);
+    return o;
+  });
+  let zeit = 0;
+  return {
+    teile: [wasser, new THREE.Mesh(verschmelze(mauer), stoff), ...kaehne],
+    zeige(dt) {
+      zeit += dt; wasserLaeuft(dt);
+      kaehne.forEach((o, i) => { const w = zeit * 0.9 + i * 2.1; o.position.y = Math.sin(w) * 0.035; o.rotation.set(Math.sin(w * 0.83 + 1) * 0.018, 0, Math.sin(w * 0.61) * 0.008); });
+    },
+  };
 }
 
 // Pflanzen von Kenney in etwas natürlicheren Farben, jede Sorte in einem Rutsch gezeichnet
@@ -190,8 +204,8 @@ function vieleVon(vorlage, orte, schatten) {
 
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
-  const wolkenGruppe = wolken(), bild = fassade(), paris = baueParis(bild);
-  gruppe.add(himmel(), wolkenGruppe, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...seine(), paris.gruppe);
+  const wolkenGruppe = wolken(), bild = fassade(), paris = baueParis(bild), fluss = seine();
+  gruppe.add(himmel(), wolkenGruppe, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...fluss.teile, paris.gruppe);
   // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
   // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
   const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
@@ -305,6 +319,7 @@ export function baueUmgebung(szene, modelle) {
     zeige(dt, s, auge) {
       wolkenGruppe.rotation.y += dt * 0.002;
       paris.zeige(auge);
+      fluss.zeige(dt);
       const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;
       let anders = neu;
