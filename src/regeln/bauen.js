@@ -200,6 +200,7 @@ export function bauText(s, ort) {
 export function zielOrtOben(s, x, z) {
   const { baute } = s.bau, ebene = stegHier(s), nein = (warum) => ({ x, z, dreh: 0, y: s.figur.y, linien: [], passt: false, warum });
   if (!kannHaengen(baute.art)) return nein('Das geht nur unten am Boden');
+  if (GERUEST[ebene ?? 0].schwebt && bodenHier(s) !== 'buehne') return nein('Hier ist kein Platz: Stell es auf die Hebebühne');
   if (!ebene) return nein(bodenHier(s) === 'buehne' ? 'Warte, bis die Hebebühne steht' : 'Stell dich dafür auf einen Steg');
   const frei = stelleAmSteg(ebene, baute.art, x, z, (p) => passt(s, baute, p.x, p.z, p.dreh, ebene));
   const auf = baute.art === 'sammel' && bodenHier(s) === 'buehne' ? stelleAufBuehne(s, baute, x, z, s.bau.dreh) : null;

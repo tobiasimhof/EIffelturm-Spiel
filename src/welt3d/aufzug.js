@@ -1,13 +1,14 @@
-// Der Aufzug in 3D: der Boden in der Mitte der beiden Etagen, der Schacht mit der Kabine und die Hebebühne. Maße: daten/aufzug.js.
+// Der Aufzug in 3D: der Boden in der Mitte der beiden Etagen, der Schacht mit der Kabine, die Hebebühne und im Schaft der Rundgang darunter. Maße: daten/aufzug.js.
 // Gebaut wird jedes Teil erst, wenn man es zum ersten Mal braucht
 
 import * as THREE from 'three';
-import { AUFZUG_PLATZ, BAUFELD, ETAGE_Y, HALTE, KABINE, MITTEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
+import { AUFZUG_PLATZ, BAUFELD, BUEHNEN, ETAGE_Y, HALTE, KABINE, MITTEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
 import { GERUEST, UEBER } from '../daten/geruest.js';
 import { stehtEbene } from '../regeln/klettern.js';
 import { TURM_MITTE } from '../daten/baustelle.js';
 import { EBENEN } from '../daten/geruest.js';
-import { KNOPF, buehneForm, buehneRuht, haltHoehe, haltestellen, hatAufzug, istOffen, kabineSteht, kenntAufzug, leiterAuf } from '../regeln/aufzug.js';
+import { HUB } from '../daten/turm.js';
+import { KNOPF, buehneForm, buehneRuht, haltHoehe, haltestellen, hatAufzug, istOffen, kabineSteht, kenntAufzug, leiternAuf, rundgang } from '../regeln/aufzug.js';
 import { aufzugPlatzFrei } from '../regeln/bauen.js';
 import { bodenHier } from '../regeln/oben.js';
 import { etageFertig } from '../regeln/turmbau.js';
@@ -21,6 +22,7 @@ import { baueWasserrad } from './wasserrad.js';
 
 const { x: X, z: Z } = TURM_MITTE, ROT = '#b5532f', TURMROT = '#6f4638', TURMROT2 = '#8a5a48', HELL = '#e8dec9';
 const FELD = ETAGE_Y / EBENEN, HINAUS = 2.75; // ein Stück Schacht, und so weit ragt er über den höchsten Halt
+const FELDER = Math.ceil((BUEHNEN.at(-1).y + HINAUS) / FELD);
 const P = SCHACHT + 0.045; // Mitte der Eckpfosten
 // Alles hier ist um die Mitte des Turms herum gebaut, die Maße in daten/ liegen in der Welt
 const herum = (f) => ({ ...f, x1: f.x1 - X, x2: f.x2 - X, z1: f.z1 - Z, z2: f.z2 - Z, ...(f.von ? { von: [f.von[0] - X, f.von[1] - Z], bis: [f.bis[0] - X, f.bis[1] - Z] } : {}) });
@@ -149,7 +151,7 @@ function buehne(form, stufe) {
   for (const f of form.rand.map(herum)) { const quer = f.von[0] === f.bis[0]; teile.push({ g: quer ? kasten(0.07, 0.26, f.z2 - f.z1 + 0.07) : kasten(f.x2 - f.x1 + 0.07, 0.26, 0.07), f: ROT, p: [(f.x1 + f.x2) / 2, -0.17, (f.z1 + f.z2) / 2] }); }
   // Wo eine Treppe durch die Bühne kommt, liegen sie neben der Öffnung
   // Über der zweiten Etage sind sie flacher und die Streben kürzer: Darunter geht man hindurch
-  const flach = form.stufe === UEBER, dick = flach ? 0.12 : 0.18, [y1, y2, tief, weit] = flach ? [-0.15, -0.27, -1, 2.2] : [-0.24, -0.42, -1.7, 3.6];
+  const flach = form.stufe >= UEBER, dick = flach ? 0.12 : 0.18, [y1, y2, tief, weit] = flach ? [-0.15, -0.27, -1, 2.2] : [-0.24, -0.42, -1.7, 3.6];
   const rand = (arm) => (form.auf?.arm === arm ? form.auf.innen - 0.13 : g - 0.3);
   for (const s of [-1, 1]) {
     for (const v of [SCHACHT + 0.14, rand('z')]) teile.push(balken([s * v, y1, -l], [s * v, y1, l], dick, TURMROT));
@@ -158,6 +160,18 @@ function buehne(form, stufe) {
   // Schräge Streben stützen sie am Schacht ab
   if (stufe < 2) for (const s of [-1, 1]) for (const q of [-1, 1]) teile.push(
     balken([s * (P + 0.08), tief, q * P], [s * Math.min(l - 0.5, weit), y2 - 0.03, q * P], 0.1, TURMROT), balken([q * P, tief, s * (P + 0.08)], [q * P, y2 - 0.03, s * Math.min(l - 0.5, weit)], 0.1, TURMROT));
+  return modell(teile);
+}
+// Der Rundgang um den Turm. Er hängt an Stangen unter den Armen der Bühne. b: wie breit die Arme sind
+function steg({ innen, aussen, flaechen, seile: um }, stufe, b) {
+  const teile = [], z = zufallsquelle(97);
+  for (const f of flaechen) belag(herum(f), z, teile, stufe > 0);
+  seile({ seile: um.map((f) => ({ ...herum(f), y: 0, schraeg: 0 })) }, teile, stufe > 0);
+  for (const r of [innen + 0.1, aussen - 0.1]) for (const s of [-1, 1]) teile.push(balken([s * r, -0.16, -r], [s * r, -0.16, r], 0.11, ROT), balken([-r, -0.16, s * r], [r, -0.16, s * r], 0.11, ROT));
+  if (stufe < 2) for (const s of [-1, 1]) for (const q of [-1, 1]) {
+    const v = q * (b - 0.14), r = aussen - 0.04;
+    teile.push(balken([v, -0.12, s * r], [v, HUB - 0.2, s * r], 0.05, EISEN), balken([s * r, -0.12, v], [s * r, HUB - 0.2, v], 0.05, EISEN));
+  }
   return modell(teile);
 }
 const gelaender = (liste, stufe) => { const teile = []; seile({ seile: liste.map(herum) }, teile, stufe > 0); return modell(teile); };
@@ -194,7 +208,7 @@ export function baueAufzug(traegerStoff) {
   let stand = null, genauBuehne = 0;
   const genauOben = MITTEN.map(() => 0);
   function baueWerk() {
-    const g = new THREE.Group(), felder = new THREE.InstancedMesh(schachtfeld(), stoff, 24), kopf = schachtkopf(), rad = scheibe(), k = new THREE.Group(), t = tafel(), tor = gitter(2 * KABINE.halb, 1.96), gewicht = modell([{ g: kasten(1.1, 0.7, 0.12), f: EISEN, p: [0, 0, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, 0.3, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, -0.3, 0] }]);
+    const g = new THREE.Group(), felder = new THREE.InstancedMesh(schachtfeld(), stoff, FELDER), kopf = schachtkopf(), rad = scheibe(), k = new THREE.Group(), t = tafel(), tor = gitter(2 * KABINE.halb, 1.96), gewicht = modell([{ g: kasten(1.1, 0.7, 0.12), f: EISEN, p: [0, 0, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, 0.3, 0] }, { g: kasten(1.16, 0.07, 0.14), f: ROT, p: [0, -0.3, 0] }]);
     felder.castShadow = felder.receiveShadow = true; felder.frustumCulled = false;
     tor.position.z = 0.985;
     k.add(kabine(), t.o, tor);
@@ -212,19 +226,31 @@ export function baueAufzug(traegerStoff) {
   function schacht(w, hoch) {
     if (w.bis === hoch) return;
     w.bis = hoch;
-    const n = Math.min(24, Math.ceil(hoch / FELD - 1e-6));
+    const n = Math.min(FELDER, Math.ceil(hoch / FELD - 1e-6));
     for (let i = 0; i < n; i++) w.felder.setMatrixAt(i, m.makeScale(1, Math.min(1, (hoch - i * FELD) / FELD), 1).setPosition(0, i * FELD, 0));
     w.felder.count = n;
     w.felder.instanceMatrix.needsUpdate = true;
   }
-  // Die Leitern der Bühne, von jeder Ebene eine je Pfeiler. Sie stehen nur, solange die Bühne darunter hält und der Steg darüber schon da ist
-  const LEITERN = GERUEST.filter((e) => e.leiter), baueLeiter = (e, grob) => { const teile = []; leiter(e.leiter, teile, grob); const o = modell(teile); o.position.set(-X, 0, -Z); return o; };
+  // Die Leitern der Bühne, von jeder Ebene eine je Pfeiler, im Schaft bis zu zwei je Ecke. Sie stehen nur, solange die Bühne dort hält und der Steg darüber schon da ist
+  const LEITERN = GERUEST.filter((e) => e.leiter || e.leitern), baueLeiter = (t, grob) => { const teile = []; leiter(t, teile, grob); const o = modell(teile); o.position.set(-X, 0, -Z); return o; };
+  // Im Schaft sieht die Bühne auf jeder Ebene gleich aus. Was sich dort ändert, wird immer neu gebaut und das alte weggeworfen
+  const wechselnd = new Map();
+  const holeNeu = (was, id, baue) => {
+    const alt = wechselnd.get(was);
+    if (alt?.id === id) return alt.o;
+    if (alt) { gruppe.remove(alt.o); alt.o.traverse((x) => x.geometry?.dispose()); }
+    const o = baue();
+    gruppe.add(o); wechselnd.set(was, { id, o });
+    return o;
+  };
+  let eng = 1, letzterRund = null; // wie weit der Rundgang unterwegs noch vom Turm weg ist
   return {
     gruppe,
     zeige(s, dt, station = null) {
       const neu = stand !== s, da = hatAufzug(s), weit = (y) => Math.hypot(Math.max(0, Math.abs(s.figur.x - X) - 5), s.figur.y - y, Math.max(0, Math.abs(s.figur.z - Z) - 5));
       stand = s;
       for (const o of Object.values(gebaut)) (o.g ?? o).visible = false;
+      for (const { o } of wechselnd.values()) o.visible = false;
       if (kenntAufzug(s) && !da) {
         const o = hole('platz', markierung);
         o.visible = true;
@@ -262,10 +288,21 @@ export function baueAufzug(traegerStoff) {
       if (!form) return;
       if ((s.bandbau || s.bau?.baute.art === 'sammel') && bodenHier(s) === 'buehne') { const o = hole('baufeld', baufeld); o.visible = true; o.position.y = a.buehne; }
       genauBuehne = genauigkeit(weit(a.buehne), neu ? null : genauBuehne);
-      const ruht = !!buehneRuht(s), nr = `${form.stufe}-${genauBuehne}`;
-      for (const e of LEITERN) if (leiterAuf(e, buehneRuht(s)) && stehtEbene(s, e.nr)) hole(`leiter-${e.nr}-${genauBuehne ? 1 : 0}`, () => baueLeiter(e, genauBuehne > 0)).visible = true;
+      const ruht = !!buehneRuht(s), oben = form.stufe > UEBER, nr = `${Math.min(form.stufe, UEBER)}-${genauBuehne}`, grob = genauBuehne > 0;
+      for (const e of LEITERN) leiternAuf(s, e).forEach((t, i) => {
+        if (!stehtEbene(s, e.nr)) return;
+        const id = `leiter-${e.nr}-${e.leitern?.indexOf(t) ?? 0}-${grob ? 1 : 0}`;
+        (e.imSchaft ? holeNeu(`leiter-${e.pfeiler}-${i}`, id, () => baueLeiter(t, grob)) : hole(id, () => baueLeiter(t, grob))).visible = true;
+      });
       // Eine Spur tiefer als die Stege, damit an den Kanten nichts flimmert
-      for (const o of [hole(`buehne-${nr}`, () => buehne(form, genauBuehne)), hole(`seile-${ruht}-${nr}`, () => gelaender(ruht ? form.seile : form.rand, genauBuehne))]) { o.visible = true; o.position.y = a.buehne - 0.015; }
+      const zaun = ruht ? form.seile : form.rand;
+      for (const o of [hole(`buehne-${nr}`, () => buehne(form, genauBuehne)), oben && ruht ? holeNeu('seile', `${form.stufe}-${genauBuehne}`, () => gelaender(zaun, genauBuehne)) : hole(`seile-${ruht}-${nr}`, () => gelaender(zaun, genauBuehne))]) { o.visible = true; o.position.y = a.buehne - 0.015; }
+      // Der Rundgang steigt mit und rückt dabei näher an den Turm
+      const rund = rundgang(s);
+      if (!rund) return;
+      if (letzterRund !== rund.form) { eng = neu || !letzterRund ? 1 : letzterRund.innen / rund.form.innen; letzterRund = rund.form; }
+      const o = holeNeu('rundgang', `${rund.form.k}-${genauBuehne}`, () => steg(rund.form, genauBuehne, form.halb)), enger = ruht ? 1 : THREE.MathUtils.lerp(eng, 1, Math.min(1, Math.max(0, 1 - (form.y - a.buehne) / HUB)));
+      o.visible = true; o.position.y = rund.y - 0.015; o.scale.set(enger, 1, enger);
     },
   };
 }

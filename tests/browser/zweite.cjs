@@ -19,7 +19,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await bis(() => window.__spiel.zustand === 'spiel');
     const { GERUEST, UEBER, ebeneNr } = await import('../../src/daten/geruest.js'), { BUEHNEN, ZWEI_Y, TUER } = await import('../../src/daten/aufzug.js'), { TURM_MITTE: M } = await import('../../src/daten/baustelle.js');
-    const OBEN = BUEHNEN.at(-1).y, { leiter } = GERUEST[ebeneNr(0, UEBER)];
+    const OBEN = BUEHNEN.find((b) => b.stufe === UEBER).y, { leiter } = GERUEST[ebeneNr(0, UEBER)];
     await s((y) => Object.assign(window.__spiel.stand, { geld: 4000, warBeimHaendler: true, kenntArbeiter: true, automatik: true, gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], naechsteId: 60, aufzug: { ...window.__spiel.stand.aufzug, buehne: y } }), ZWEI_Y);
     await setze([2749, 2750, 2750, 2750]);
     const setzeEin = async (wie) => {
@@ -59,7 +59,7 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(M.x + 2.9, M.z - 5.2, ZWEI_Y);
     await setzeEin(() => taste('e'));
     await meldung('Die zweite Etage steht!');
-    await steht('abschnitt', 'Alle Abschnitte'); await steht('ziel', 'Die zweite Etage steht! Bald geht es weiter hinauf.');
+    await steht('abschnitt', 'Schaft, Stück 1 von 22'); // was dann kommt, prüft schaft.cjs
     await seite.waitForTimeout(400);
 
     // Quer über die fertige Etage zum Aufzug und hinein. Vier Knöpfe, mit Taste, Maus und Stift

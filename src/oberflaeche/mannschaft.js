@@ -5,6 +5,7 @@ import { BERUFE, MARKT, MONTEUR, SELTEN } from '../daten/arbeiter.js';
 import { HOECHSTE, arbeiterNr, besetzung, chanceFuer, freiePlaetze, genugDavon, inLehre, kannMitnehmen, lageVon, lehrplaetze, lehrzeit, plaetzeFuer, preisFuer, prozent, schubVon, streikt, vollerPreis, warumNichtLernen } from '../regeln/arbeiter.js';
 import { koennen } from '../regeln/ausbau.js';
 import { ZUM } from '../regeln/einsetzen.js';
+import { schaftDran } from '../regeln/turmbau.js';
 import { jeMinute } from '../regeln/monteur.js';
 import { HAKEN, kopf } from './symbole.js';
 
@@ -90,7 +91,7 @@ export function baueMannschaft({ tu, angesehen, nein }) {
     const stufen = SELTEN[a.selten].schub.map((w, i) => `<li${i + 1 === stufe ? ' class="an"' : i + 1 < stufe ? ' class="hat"' : ''}><small>Stufe ${i + 1}</small><b>${prozent(w)}</b></li>`).join('');
     const tut = { neu: genugDavon(stand, a.beruf) ? '' : frei ? `Passt an: ${mal(frei, 'freier Platz', 'freie Plätze')}.` : plaetzeFuer(stand, a.beruf).length ? 'Zurzeit ist kein Platz frei. Du kannst tauschen oder jemanden auf die Bank setzen.' : `Passt nur ${b.an}. So etwas steht noch nicht auf deiner Baustelle.`, arbeit: `Arbeitet gerade für dich: ${b.bringt} geht ${prozent(schubVon(a)).slice(1)} schneller.`, lehre: 'Lernt gerade für die nächste Stufe. So lange läuft die Maschine ohne Schub.', hand: `Kommt mit dir. Setz ${a.name} ${b.an}: hinschauen und E drücken.`, bank: 'Wartet auf der Bank neben der Ausbildung.', streik: `Streikt gerade: ${b.bringt} geht nicht schneller als ohne Arbeiter. Hol den Schlauch am Löschwagen und spritz ${a.name} nass.` }[lage];
     const schafft = a.beruf === 'monteur' && lage === 'arbeit' ? Math.round(jeMinute(stand, a)) : 0;
-    const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>${lage === 'arbeit' && a.pfeiler !== undefined ? `<p>Baut am <b>${ZUM[a.pfeiler]} Pfeiler</b>.</p>` : ''}` : '';
+    const beruf = a.beruf === 'monteur' ? `<p>Holt Träger einzeln aus einer Sammelstation, läuft zum Turm und setzt sie ein. Je näher die Station, desto schneller.${schafft ? ` Zurzeit etwa <b>${schafft} Träger je Minute</b>.` : ''}</p>${lage === 'arbeit' && a.pfeiler !== undefined ? `<p>Baut ${schaftDran(stand) ? `an der <b>${ZUM[a.pfeiler]} Ecke</b> des Schafts und trägt immer fünf Träger auf einmal` : `am <b>${ZUM[a.pfeiler]} Pfeiler</b>`}.</p>` : ''}` : '';
     const grund = neu ? null : warumNichtLernen(stand, a), sek = neu ? 0 : lehrzeit(a);
     const knoepfe = neu ? (genugDavon(stand, a.beruf) ? `<div class="geht-nicht">Du hast schon ${MONTEUR.hoechstens} Monteure, einen je Pfeiler. Mehr braucht es nicht.</div>` : preisFuer(stand, a) <= stand.geld ? `<button class="haupt" data-tu="einstellen">Einstellen<i class="muenze"></i>${geld(preisFuer(stand, a))}</button>` : `<div class="geht-nicht"><i class="muenze"></i>Kostet ${geld(preisFuer(stand, a))}. Dir fehlen noch ${geld(preisFuer(stand, a) - stand.geld)}.</div>`)
       : sicher ? `<div class="geht-nicht">${a.name} wirklich entlassen? Das Geld kommt nicht zurück.</div><div class="paar"><button data-tu="weg">Entlassen</button><button class="haupt" data-tu="behalten">Behalten</button></div>`

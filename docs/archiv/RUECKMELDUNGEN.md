@@ -16,7 +16,14 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Als Nächstes** will Tobias den Turm zu Ende bauen, damit es wieder etwas zu tun gibt. Während er baut, können andere Dinge erledigt werden.
 - **Ende mit Abspann:** Das wird besprochen, wenn der Turm oben ist.
 
-**Daraus wurde:** Nr. 351 bis 356, Plan für v0.47.0 und v0.48.0 mit [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg). OK steht noch aus.
+**Daraus wurde:** Nr. 351 bis 356, Plan für v0.47.0 und v0.48.0 mit [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg).
+
+**OK für Schaft und Spitze**
+- **Unter der Hebebühne** war es nicht zu eng.
+- **Leitern:** leicht zu finden. Manchmal rutscht man an ihnen vorbei, das war aber nicht schlimm.
+- **Sprungkraft:** Tobias trainiert sie nebenbei, um immer eine ganze Ebene hinaufzuspringen und schneller einzusetzen.
+
+**Daraus wurde:** v0.47.0, Nr. 357 bis 362.
 
 ## 27.12.2026 – zu v0.44.0 und v0.45.0, Auftakt zur zweiten Etage
 

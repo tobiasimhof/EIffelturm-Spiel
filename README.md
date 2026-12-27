@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.46.0 vom 27.12.2026 |
-| **Letzter Schritt** | v0.46.0: Die zweite Etage. Die Hebebühne macht dafür Platz, vier Leitern führen hinunter, und der Aufzug hält auch dort. |
-| **Nächster Schritt** | **Den Turm zu Ende bauen:** erst der Schaft (v0.47.0), dann die Spitze (v0.48.0). Plan und [Zeichnung](docs/archiv/entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg) liegen vor, das OK von Tobias fehlt noch. Danach das Ende mit Abspann und der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.47.0 vom 27.12.2026 |
+| **Letzter Schritt** | v0.47.0: Der Schaft bis unter die Spitze, 6.000 Träger in Stücken zu fünft. Die Hebebühne steigt mit, darunter hängt ein Rundgang um den Turm. |
+| **Nächster Schritt** | **Die Spitze** (v0.48.0), das OK von Tobias liegt vor. Danach das Ende mit Abspann (eigene Fragerunde) und der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -26,10 +26,10 @@
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
 8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
-9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen. Findet man die Leitern, und klettern sie sich gut? Geht der Abschnitt schnell genug?
+9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen, die Leitern findet man gut. Geht der Abschnitt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
 11. **Poliermaschine und Glück (v0.41.0, v0.45.0):** Stahl und Gold am Turm gefallen. Noch offen: Lohnen sich 1.000 Geld und die sechs Stufen? Funkelt und klingelt es oft genug, oder zu oft?
-12. **Zweite Etage (v0.46.0):** Geht es schnell genug? Findet man die Leitern? Stört es, dass die Hebebühne jetzt die 4 ist? Ist es unter der Bühne zu eng?
+12. **Schaft (v0.47.0):** Geht es schnell genug voran, oder fehlt Nachschub? Rutscht man noch an Leitern vorbei? Sieht man gut, wo das nächste Stück hinkommt? Läuft es am Tablet flüssig?
 13. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
 14. **Name** des Spiels
 15. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?

@@ -9,7 +9,9 @@ const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
 const sammel = (id, x, z, traeger = 0, dreh = 0) => ({ id, art: 'sammel', x, z, dreh, traeger });
 // Ab diesem Teil sind neun von zehn poliert, immer gleich verteilt. jedes: Jeder wievielte davon ist ein Glanzstück?
-const gemischt = (ab, jedes = 0) => Array.from({ length: 11408 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : jedes && (i * 104729) % jedes === 0 ? 2 : 1)).join('');
+const gemischt = (ab, jedes = 0) => Array.from({ length: 17408 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : jedes && (i * 104729) % jedes === 0 ? 2 : 1)).join('');
+// k Ebenen des Schafts sind fertig, die Bühne steht darüber. dazu: so viele Teile sitzen an jeder Ecke schon von der nächsten
+const schaft = (k, dazu) => { const davor = 2852 + (k <= 10 ? k * 90 : 900 + (k - 10) * 50), je = dazu.map((n) => davor + n); return { platziert: je.reduce((a, b) => a + b), jePfeiler: je, gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 37.024 + (k + 1) * 2.324 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3), hand: { art: 'traeger', menge: 6 }, staerke: { stufe: 6, xp: 0 } }; };
 const AUFZUG_DA = ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'];
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
@@ -330,6 +332,20 @@ const BILDER = {
   'zweite-buehne': { hin: [18.6, 38, -26.6], figur: { x: 18.6, y: 39.348, z: -25.75 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], gekauft: AUFZUG_DA, aufzug: { y: 39.348, nach: 'buehne', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
   'zweite-fertig': { hin: [20.5, 37.6, -28], figur: { x: 12.4, y: 37.02, z: -19.6 }, platziert: 11408, jePfeiler: [2852, 2852, 2852, 2852], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
   'zweite-tuer': { hin: [18.6, 38, -26], figur: { x: 18.9, y: 37.02, z: -21.2 }, platziert: 11408, jePfeiler: [2852, 2852, 2852, 2852], gekauft: AUFZUG_DA, aufzug: { y: 37.024, nach: 'zwei', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
+  // Der Schaft: auf der zweiten Etage, auf dem Rundgang, auf der Hebebühne, oben und von unten
+  'schaft-anfang': { ...schaft(0, [40, 25, 0, 60]), hin: [22.4, 38, -22.6], figur: { x: 19.6, y: 37.02, z: -23.4 } },
+  'schaft-rundgang': { ...schaft(4, [30, 45, 0, 0]), hin: [14.2, 47.6, -22.4], figur: { x: 15.4, y: 46.32, z: -21.6 } },
+  'schaft-leiter': { ...schaft(4, [30, 45, 0, 0]), hin: [16.4, 47.6, -21.4], figur: { x: 13.6, y: 46.32, z: -21.6 } },
+  'schaft-buehne': { ...schaft(4, [30, 45, 0, 0]), hin: [15.6, 47.5, -21.6], figur: { x: 18.4, y: 48.644, z: -20.4 } },
+  'schaft-wand': { ...schaft(4, [90, 45, 85, 60]), hin: [16.2, 47.2, -22.6], figur: { x: 21.4, y: 46.32, z: -21.5 }, hand: null },
+  'schaft-ecke': { ...schaft(12, [30, 45, 45, 50]), hin: [15.4, 65.6, -23.6], figur: { x: 18.9, y: 64.912, z: -22.6 }, hand: null },
+  'schaft-monteure': { ...schaft(6, [30, 45, 45, 50]), hin: [16.8, 52.4, -21], figur: { x: 20.3, y: 50.968, z: -21.6 }, hand: null, bauten: [...VIELE, ...[[17.4, -19.4], [19.8, -19.4], [17.4, -33.8], [19.8, -33.8]].map(([x, z], i) => ({ ...sammel(40 + i, x, z, 25), boden: 'buehne' }))], umbau: 5,
+    arbeiter: ['Henri', 'Yvette', 'Luc', 'Marie'].map((name, i) => leut(200 + i, 'monteur', `baute-${40 + i}`, 'super', 3, name, i % 2 === 0)), laeuftWeiter: 4.2 },
+  'schaft-aussicht': { ...schaft(14, [20, 0, 30, 0]), hin: [60, 62, 40], figur: { x: 21.9, y: 69.56, z: -23.2 }, hand: null },
+  'schaft-oben': { ...schaft(21, [25, 0, 30, 10]), hin: [17.6, 86.8, -25], figur: { x: 15.9, y: 85.828, z: -24.4 } },
+  'schaft-fertig': { ...schaft(21, [50, 50, 50, 50]), hin: [18.6, 89, -26.6], figur: { x: 18.6, y: 88.152, z: -20.4 }, hand: null },
+  'schaft-von-unten': { ...schaft(11, [20, 0, 30, 0]), hin: [18.6, 38, -26.6], figur: { x: -8, z: 5 }, hand: null },
+  'schaft-ganz-von-unten': { ...schaft(21, [50, 50, 50, 50]), hin: [18.6, 46, -26.6], figur: { x: -8, z: 5 }, hand: null },
   'zweite-von-unten': { hin: [18.6, 36, -26], figur: { x: 17, y: 18.43, z: -17.6 }, platziert: 11280, jePfeiler: [2820, 2820, 2820, 2820], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
   // Der Turm mit polierten Trägern: über der ersten Etage, oben auf der Bühne, von der Etage aus und an einem Fuß
   'glanz-buehne': { hin: [16.6, 32.9, -21.4], figur: { x: 20.6, y: 30.052, z: -19.2 }, platziert: 9800, jePfeiler: [2600, 2400, 2400, 2400], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },

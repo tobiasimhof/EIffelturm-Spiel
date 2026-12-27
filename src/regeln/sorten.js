@@ -34,5 +34,7 @@ export function legeZu(o, n = 1, { poliert = 0, glanz = 0 } = {}, was = 'traeger
 export const besteGuete = (o) => (o?.glanz ? 2 : o?.poliert ? 1 : 0);
 export function nimmEinen(o, was) { const guete = besteGuete(o); nimmVon(o, 1, was); return guete; }
 export const legeEinen = (o, guete = 0, was = undefined) => legeZu(o, 1, guete === 2 ? { glanz: 1 } : guete === 1 ? { poliert: 1 } : {}, was);
+// Was ein Monteur trägt (a.gang): ein Träger mit „guete“, im Schaft ein Stück aus mehreren
+export const legeLast = (o, { guete, stueck }) => { for (const g of stueck ?? [guete]) legeEinen(o, g); };
 // Zum Zeichnen: Welche Güte hat der i-te von n? Die besten liegen oben
 export const gueteBei = (o, i, n = o?.traeger ?? 0) => { const glanz = o?.glanz ?? 0; return i >= n - glanz ? 2 : i >= n - glanz - (o?.poliert ?? 0) ? 1 : 0; };

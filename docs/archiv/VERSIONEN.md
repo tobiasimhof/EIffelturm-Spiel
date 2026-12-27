@@ -4,32 +4,19 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.46.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 347.
+**Stand: v0.8.0 bis v0.47.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 362.
 
-### Als Nächstes: der Turm bis zur Spitze
+### Als Nächstes: die Spitze
 
 **Ausgangslage**
-- 11.408 von 18.038 Trägern sind im Spiel, es bleiben **6.630 bis zur Spitze**, das sind 1.326 Stücke zu 5 Trägern (Nr. 291). Beide Etagen stehen, die Hebebühne hält auf Ebene 17, gut 2,3 Einheiten über der zweiten Etage. Ist alles gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
-- **Echte Maße, nachgeschlagen** ([Quelle](https://www.wonders-of-the-world.net/Eiffel-Tower/Description-of-the-Eiffel-tower.php)): Über der zweiten Etage (115,73 m) verschwinden die Innenseiten der Pfeiler, und es bleibt ein einziger hohler Kasten. Außen ist er dort 31,70 m breit, unter der dritten Plattform (276,13 m) noch 10,00 m. Im Spiel sind das 10,1 und 3,2 Einheiten, von Höhe 37 bis 88. Außen reichen die Pfeiler im Spiel oben bis 6,7 Einheiten von der Mitte, der Schaft fängt also etwas weiter innen an. Auf halber Strecke gab es früher eine Zwischenplattform zum Umsteigen.
-- Ziel für das Spiel: Der letzte Teil soll sehr schnell gehen (Nr. 198, 335). Gerechnet dauern 6.630 Träger mit einem guten Monteur je Pfeiler (zusammen rund 65 je Minute) gut 100 Minuten, mit dem vollen Wasserrad (120 je Minute) 55. Beides, ohne dass Tobias selbst mitbaut.
+- 17.408 von 18.038 Trägern sind im Spiel, es bleiben **630 für die Spitze**, das sind 126 Stücke zu 5 Trägern (Nr. 291). Der Schaft endet auf Höhe 88,15 und ist dort außen 3,2 Einheiten breit. Die Hebebühne hält genau auf seinem Ende (Ebene 38), der Rundgang eine Ebene tiefer.
 
-**Schon entschieden (Nr. 288 bis 301):** Über der zweiten Etage ein gemeinsamer Schaft. Größere Stücke aus 5 Trägern. Das Wasserrad bleibt unten auf der ersten Etage. Am Ende ein witziger Abspann und der größere Turm. Wie die Hebebühne im Schaft fährt, ist noch offen.
-
-**In kleinen Versionen (vor jeder wird neu gefragt)**
+**In kleinen Versionen**
 
 | Version | Was |
 |---|---|
-| **v0.47.0** | **Der Schaft** (Nr. 353 bis 355, [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg), OK steht noch aus): 6.000 Träger in 1.200 Stücken zu 5, 300 Stücke je Ecke, in 22 Ebenen von Höhe 37 bis 88. Hebebühne, Leitern, Aufzug und Wasserrad fahren mit, darunter ein Rundgang mit Geländer. |
-| **v0.48.0** | **Die Spitze** (Nr. 354 und 356, OK steht noch aus): dritte Etage, Kuppel, Laterne und Fahnenmast, 630 Träger in 126 Stücken. Eine Treppe ohne Zaun führt außen herum hinauf. |
+| **v0.48.0** | **Die Spitze** (Nr. 354, 356, 357, OK liegt vor): dritte Etage, Kuppel, Laterne und Fahnenmast, 630 Träger in 126 Stücken. Eine Treppe ohne Zaun führt außen herum hinauf. Die Hebebühne wird abgebaut, was darauf steht, kommt ins Lager. |
 | danach | Das Ende mit Kabinenfahrt und Abspann (eigene Fragerunde), der Blick über Paris (Nr. 348 bis 350, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg) gefällt), Fernrohre und Easter Eggs (Nr. 336, 342, 349), der größere Turm. |
-
-**Plan für den Schaft**
-- **Breite:** außen 10,1 Einheiten unten, 3,2 oben, dazwischen gleichmäßig geschwungen (`31,7 m · e^(-0,0072 · Höhe über der zweiten Etage in m)`). Der Aufzugschacht misst 2 × 2 und passt bis oben hinein.
-- **Hebebühne:** Arme 4,14 breit und 8,3 lang, bleibt ab Ebene 17 in dieser Form. Sie steigt, sobald alle vier Ecken eine Ebene fertig haben, das sind im Schnitt 55 Stücke.
-- **Leitern** stehen an den Kanten der Arme und wandern mit dem schmaleren Schaft nach innen. An jedem Arm gibt es zwei mögliche Stellen. Steht an einer schon etwas, nimmt das Spiel die andere.
-- **Tempo, gerechnet:** Die Wege bremsen nicht, der Nachschub schon. Mit 120 Trägern je Minute (vier Öfen, volles Wasserrad) dauert der Schaft 50 Minuten, mit 60 (zwei Öfen) 100.
-- **Ende des Bauplans:** Wer alles eingesetzt hat, liest deutlich, dass es erst mit einer neuen Version weitergeht. Nach v0.46.0 war das unklar.
-- **Zu prüfen:** Platz unter der Bühne (offene Frage 12), Zahl der Dreiecke mit 6.000 Trägern mehr, Schatten und Aufzugfahrt in 90 Einheiten Höhe, ältere Spielstände.
 
 **Skizze zu Paris**
 - [`skizze-paris.mjs`](entwuerfe/skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
@@ -48,8 +35,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): 457.000, 261.000, 524.000, 648.000 und 654.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
-- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 2.852). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, darüber braucht es eigene Maße.
-- `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler. Dahinter kommen 65 bis 68: die Ebene `UEBER` (17) über der zweiten Etage. Dort hält nur die Hebebühne, es gibt keinen Steg (`schwebt`).
+- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 4.352). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Träger zusammen (`imStueck`), `achse` sagt, wie das ganze Stück liegt.
+- `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler. Dahinter kommen ab 65 die Ebenen 17 (`UEBER`) bis 38 (`OBERSTE`), je Ebene vier. Dort hält nur die Hebebühne (`schwebt`), eine tiefer hängt der Rundgang (`RUNDGANG` in `src/daten/aufzug.js`).
+- Wege im Schaft rechnet `schaftWeg()` in `src/regeln/einsetzen.js` aus, für Pfeil, Hinweis und Monteure zugleich.
 - Beide Etagen stehen in `ETAGEN` (`src/daten/geruest.js`), die Böden in der Mitte in `MITTEN` (`src/daten/aufzug.js`), die Haltestellen, die es gerade gibt, liefert `haltestellen(s)`.
 - Wege: `wegAmPfeiler()` in `src/regeln/einsetzen.js` kennt mehrere Treppen und Leitern je Ebene und nimmt die kürzeste Folge. Leitern zählen nur, solange sie stehen (`leiterAuf()` in `src/regeln/aufzug.js`). `UM_HERUM` in `src/daten/aufzug.js` sagt, worum man auf der Bühne herumgeht.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
@@ -59,6 +47,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.47.0 – Der Schaft (27.12.2026)
+
+**Plan:** Nr. 351 bis 357, [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg). Nach der zweiten Etage gab es nichts mehr zu bauen, Tobias will den Turm zu Ende bringen. Der Blick über Paris rückt dafür nach hinten. Offen war, wie die Hebebühne im schmaler werdenden Schaft fährt: Ihre Arme sind 4 Einheiten breit, der Schaft unten 10 und oben 3. Mitten hindurch passt sie also nicht, eine Ebene darüber immer.
+
+**Was** ([Bilder](entwuerfe/v0.47.0-schaft.jpg))
+- **6.000 Träger mehr,** 1.500 je Ecke, in 22 Ebenen bis auf 275 Meter Höhe.
+- **Stücke aus 5 Trägern:** ein Handgriff, dafür braucht man Stärke 5. Monteure tragen immer ein ganzes.
+- **Hebebühne, Aufzug und Wasserrad** wachsen mit, darunter hängt ein **Rundgang** um den Turm. Beides nimmt mit, wer darauf steht.
+- **Leitern** fangen einen, wenn man ungefähr auf sie zuläuft, überall im Spiel. Unter einer Leiter kann man nicht mehr stecken bleiben.
+- **Hinaufspringen** geht neben den Leitern, dort hängt kein Seil.
+- **Ältere Spielstände** machen gleich weiter, eine Meldung sagt es. Ist der Schaft fertig, sagt das Spiel deutlich, dass die Spitze mit der nächsten Version kommt.
+
+**Gemessen:** Vier einfache Monteure mit immer vollen Stationen brauchen 39 Minuten, die erste Ebene 156 Sekunden, die vorletzte 87. Ein Träger braucht mit dem langsamsten Wasserrad knapp drei Minuten bis ganz nach oben. Dreiecke auf Bühne und Rundgang höchstens 475.000, vom Boden aus auf den ganzen Turm 444.000, die alte Messlatte von 654.000 bleibt die höchste.
+
+**Technik:** `schaft()` in `src/daten/turm.js` baut die Stücke, `setzeStueck()` in `src/regeln/turmbau.js` setzt fünf Träger auf einmal ein. `machtPlatz()` gilt jetzt für jede Ebene ab der zweiten Etage, `offenBis()` erlaubt nur das Stück gleich unter der Bühne. `leiternAuf()` und `rundgang()` stehen in `src/regeln/aufzug.js`, `zurLeiter()` in `src/regeln/klettern.js`. In 3D sehen alle Bühnen ab Ebene 17 gleich aus, Seile, Leitern und Rundgang werden je Ebene neu gebaut und das alte weggeworfen. Fassung 29.
+
+**Geprüft:** 278 Regel-Tests (13 neue in `tests/schaft.test.js`), 31 Durchläufe im Browser, neu ist `tests/browser/schaft.cjs`. Zwölf neue Bilder (`schaft-…`) angesehen. Ein Test lässt vier Monteure den ganzen Schaft bauen und prüft, dass überall Holz unter ihren Füßen ist, einer folgt nur dem Pfeil, einer geht jede Leiter an jeder Ecke hinauf und hinunter, auch schräg daneben. Dabei fiel auf: Mit dem allerletzten Stück wäre das Spiel abgestürzt, sobald ein Monteur zurückgeht, und man konnte hinter einer Leiter stecken bleiben. Beides ist behoben. Die Tests zur zweiten Etage nahmen an, dass dort Schluss ist, sie sind angepasst.
 
 ## v0.46.0 – Zweite Etage (27.12.2026)
 

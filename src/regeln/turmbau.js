@@ -3,28 +3,54 @@
 // Die ersten beiden Pfeiler baut man nacheinander, die letzten beiden gleichzeitig: Jeder hat seinen eigenen Stand.
 // Reichen alle vier bis zur ersten Etage, geht es an allen zugleich weiter. So auch bei jedem Schritt danach (turm.js, SCHRITTE).
 // Die zweite Etage liegt dort, wo die Hebebühne zuletzt hielt: Dort geht es erst los, wenn sie eine Ebene höher steht.
+// Im Schaft darüber genauso, Ebene für Ebene: Gebaut wird immer nur das Stück gleich unter ihr. Deshalb braucht es dafür den Aufzug.
+// Dort setzt man immer fünf Träger auf einmal ein, ein fertig vernietetes Stück (setzeStueck).
 // s.platziert zählt alle Träger, s.jePfeiler die an jedem einzelnen. Fertige Abschnitte sind immer ganz. In denen, an denen
 // gerade gebaut wird, darf man frei wählen, wo man weitermacht: s.gesetzt sind die Nummern der Teile, die darin schon sitzen.
 
 import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, PFEILER, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
-import { ABSCHNITTE, ALLE_PFEILER, JE_PFEILER, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
+import { ABSCHNITTE, ALLE_PFEILER, JE_PFEILER, SCHAFT_AB, SCHRITTE, STUECK, TURMTEILE, imStueck, pfeilerVon } from '../daten/turm.js';
 import { BUEHNEN } from '../daten/aufzug.js';
 import { ETAGEN, GERUEST } from '../daten/geruest.js';
 import { GELD } from '../daten/werte.js';
 import { merkeGuete, mitGuete } from './sorten.js';
 
 // Passt es nicht zur Summe (Spielstand bis v0.24.1), sitzen alle der Reihe nach
+const VOLL = SCHRITTE[4].ebenen; // nach so vielen Teilen an einer Ecke ist dort die erste, zweite, dritte Ebene des Schafts fertig
+const reihum = (rest, je) => ALLE_PFEILER.map((p) => Math.min(je, Math.max(0, rest - p * je)));
+function verteilt(n) {
+  const aus = [0, 0, 0, 0], dazu = (ab, je) => reihum(n - ab, je).forEach((m, p) => { aus[p] += m; });
+  for (const x of SCHRITTE) if (!x.ebenen) dazu(x.ab, x.je); else x.ebenen.forEach((bis, k) => { const von = k ? x.ebenen[k - 1] : 0; dazu(x.ab + 4 * von, bis - von); });
+  return aus;
+}
 export function jePfeiler(s) {
-  if (s.jePfeiler?.length !== ALLE_PFEILER.length || s.jePfeiler.reduce((a, b) => a + b, 0) !== s.platziert) s.jePfeiler = ALLE_PFEILER.map((p) => SCHRITTE.reduce((n, x) => n + Math.min(x.je, Math.max(0, s.platziert - x.ab - p * x.je)), 0));
+  if (s.jePfeiler?.length !== ALLE_PFEILER.length || s.jePfeiler.reduce((a, b) => a + b, 0) !== s.platziert) s.jePfeiler = verteilt(s.platziert);
   return s.jePfeiler;
 }
+// Kann es so überhaupt stehen? Einen neuen Schritt gibt es erst, wenn alle vier mit dem alten fertig sind, im Schaft auch jede Ebene. Und dort sitzen immer ganze Stücke
+export function kannStehen(je) {
+  const wenig = Math.min(...je);
+  if (!(je[0] >= JE_PFEILER && je[1] >= JE_PFEILER) || !SCHRITTE.every((x) => wenig >= x.davor || je.every((n) => n <= x.davor))) return false;
+  return wenig < SCHAFT_AB || je.every((n) => n <= SCHAFT_AB + ebeneBis(wenig - SCHAFT_AB) && (n - SCHAFT_AB) % STUECK === 0);
+}
+const ebeneBis = (n) => VOLL.find((v) => v > n) ?? VOLL.at(-1); // so viele sind es, wenn die Ebene fertig ist, an der man mit n Teilen baut
 const steht = (s, p) => jePfeiler(s)[p] >= JE_PFEILER; // bis zur ersten Etage
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
 export const pfeilerFertig = (s) => jePfeiler(s).filter((n) => n >= JE_PFEILER).length; // so viele stehen ganz
 export const etageFertig = (s, nr = 0) => jePfeiler(s).every((n) => n >= ETAGEN[nr].ab); // nr: 0 die erste, 1 die zweite
-// Alle vier Pfeiler sind hoch genug für die zweite Etage, aber die Hebebühne liegt noch im Weg
-const DRUEBER = BUEHNEN.at(-1).y - 1e-6;
-export const machtPlatz = (s) => s.gekauft.includes('aufzug') && s.aufzug.buehne < DRUEBER && jePfeiler(s).every((n) => n >= SCHRITTE[3].davor);
+// Alle vier Pfeiler sind hoch genug, aber die Hebebühne liegt noch im Weg. Unterhalb der zweiten Etage stört sie nicht
+const hoehen = new WeakMap(); // wie viele an jedem Pfeiler sitzen → so hoch muss sie dafür stehen
+function mindestens(s) {
+  const je = jePfeiler(s);
+  if (!hoehen.has(je)) hoehen.set(je, je.every((n) => n >= SCHRITTE[3].davor) ? BUEHNEN.findLast((b) => je.every((n) => n >= b.ab)).y - 1e-6 : 0);
+  return hoehen.get(je);
+}
+export const machtPlatz = (s) => s.gekauft.includes('aufzug') && s.aufzug.buehne < mindestens(s);
+// Steht alles bis zur zweiten Etage? Dann geht es am Schaft weiter. amSchaft: solange der noch nicht fertig ist
+export const schaftDran = (s) => jePfeiler(s).every((n) => n >= SCHAFT_AB);
+export const amSchaft = (s) => !fertig(s) && schaftDran(s);
+// Alles bis zur zweiten Etage steht, aber ohne Aufzug geht es nicht weiter
+export const brauchtAufzug = (s) => amSchaft(s) && !s.gekauft.includes('aufzug');
 // Steht der erste Pfeiler, ist der Zaun rechts weg, und man baut und läuft bis hinter den zweiten. Danach fällt auch der Zaun hinten
 export const zweiterOffen = (s) => steht(s, 0);
 export const alleOffen = (s) => steht(s, 0) && steht(s, 1);
@@ -33,6 +59,8 @@ const offen = (s, p) => !p || (p === 1 ? zweiterOffen(s) : alleOffen(s));
 // Bis hierher darf man an diesem Pfeiler schon bauen, in Teilen. Einen neuen Schritt fängt man erst an, wenn alle vier mit dem alten fertig sind
 export function offenBis(s, p) {
   const wenig = Math.min(...jePfeiler(s)), x = SCHRITTE.findLast((e, i) => wenig >= e.davor && !(i === 3 && machtPlatz(s)));
+  // Im Schaft nur bis unter die Hebebühne
+  if (x.ebenen) return x.davor + (!s.gekauft.includes('aufzug') ? 0 : machtPlatz(s) ? wenig - x.davor : ebeneBis(wenig - x.davor));
   return offen(s, p) ? x.davor + x.je : 0;
 }
 // An diesen Pfeilern wird gerade gebaut: erst an einem, dann an zweien, danach an allen
@@ -58,7 +86,7 @@ export const fertigeAbschnitte = (s) => ABSCHNITTE.filter((a) => a.voll <= jePfe
 // drin: Teile in den Abschnitten, an denen gebaut wird. je: für jeden Pfeiler, was fehlt (offen) und das jeweils nächste Teil jedes Strangs (dran)
 const gemerkt = new WeakMap();
 function lage(s) {
-  const je = jePfeiler(s), alt = gemerkt.get(s), wartet = machtPlatz(s);
+  const je = jePfeiler(s), alt = gemerkt.get(s), wartet = machtPlatz(s) || brauchtAufzug(s);
   if (alt?.je === je && alt.liste === s.gesetzt && alt.wartet === wartet) return alt;
   const abschnitte = ALLE_PFEILER.map((p) => naechster(s, p)), wahl = new Set(s.gesetzt);
   // Passt die Liste nicht zur Anzahl (alter Spielstand), gelten in diesem Abschnitt die ersten
@@ -114,5 +142,16 @@ export function setzeEin(s, teil, von = null, guete = 0) {
   // Alle vier sind mit einem Schritt fertig. Beim ersten sagt es schon die Meldung vom letzten Pfeiler
   const nr = SCHRITTE.findIndex((x) => bis === x.davor + x.je);
   if (nr > 0 && jePfeiler(s).every((n) => n >= bis)) s.ereignisse.push({ typ: 'schritt-fertig', nr });
+  return true;
+}
+// So viele Träger braucht man für das Teil mit dieser Nummer auf einmal: im Schaft fünf, sonst einen
+export const brauchtTraeger = (teil) => imStueck(teil).length;
+// Setzt das ganze Stück ein, zu dem dieses Teil gehört. gueten: für jeden Träger, was für einer es ist. Meldungen und Töne gibt es dann nur einmal (mit: gehört zum ersten)
+export function setzeStueck(s, teil, von = null, gueten = []) {
+  const teile = imStueck(teil), ab = s.ereignisse.length;
+  if (!setzeEin(s, teile[0], von, gueten[0] ?? 0)) return false;
+  for (let i = 1; i < teile.length; i++) setzeEin(s, teile[i], von, gueten[i] ?? 0);
+  const [erstes, ...rest] = s.ereignisse.slice(ab).filter((e) => e.typ === 'platziert');
+  for (const e of rest) { e.mit = true; erstes.geld += e.geld; e.geld = 0; }
   return true;
 }

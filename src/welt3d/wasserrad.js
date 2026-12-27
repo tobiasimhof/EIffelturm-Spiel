@@ -2,7 +2,7 @@
 // Alles ist um die Mitte des Turms herum gebaut. Maße: RAD in daten/aufzug.js, der Weg der Träger: regeln/rad.js
 
 import * as THREE from 'three';
-import { ETAGE_Y, RAD } from '../daten/aufzug.js';
+import { BUEHNEN, ETAGE_Y, RAD } from '../daten/aufzug.js';
 import { gueteBei } from '../regeln/sorten.js';
 import { kasten, modell, rolle, stoff, stoffEisen, zeigeGuete } from './formen.js';
 import { balken } from './geruest.js';
@@ -49,6 +49,7 @@ export function aufDerKette(l, hoch) {
 }
 
 const JE_LAGE = 12, STAPEL = 36;
+const HAKEN = 2 * Math.ceil((BUEHNEN.at(-1).y - ETAGE_Y + Math.PI * R) / ABSTAND + 1); // so viele hängen an der Kette, wenn sie bis ganz oben reicht
 export function baueWasserrad(traegerStoff = stoffEisen) {
   const gruppe = new THREE.Group(), m = new THREE.Matrix4(), einfach = traegerEinfach(), lang = 0.64;
   const oben = new THREE.Group(), unten = new THREE.Group(), raeder = [rad(), rad()];
@@ -61,8 +62,8 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
     g.add(o);
     return o;
   });
-  const haken = viele(modell([{ g: kasten(0.05, 0.05, BREIT), f: EISEN }, ...[-1, 1].flatMap((s) => [{ g: kasten(0.03, 0.13, 0.03), f: MESSING, p: [0, -0.08, s * 0.2] }, { g: kasten(0.09, 0.03, 0.03), f: MESSING, p: [0.03, -0.14, s * 0.2] }])]).geometry, stoff, 64);
-  const traeger = viele(einfach, traegerStoff, 40);
+  const haken = viele(modell([{ g: kasten(0.05, 0.05, BREIT), f: EISEN }, ...[-1, 1].flatMap((s) => [{ g: kasten(0.03, 0.13, 0.03), f: MESSING, p: [0, -0.08, s * 0.2] }, { g: kasten(0.09, 0.03, 0.03), f: MESSING, p: [0.03, -0.14, s * 0.2] }])]).geometry, stoff, HAKEN);
+  const traeger = viele(einfach, traegerStoff, HAKEN / 2);
   // Links und rechts je zwei Ketten
   const ketten = viele(new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: '#4a4652' }), 4);
   gruppe.add(unten, oben, haken, traeger, ketten);
@@ -82,10 +83,10 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
       oben.position.y = a.buehne;
       const rund = 2 * hoch + 2 * Math.PI * R, setze = (netz, i, l, dy, dz, tiefe) => { const [x, y] = aufDerKette(l, hoch); netz.setMatrixAt(i, m.makeScale(1, 1, tiefe).setPosition(x, ETAGE_Y + y + dy, dz)); };
       let n = 0;
-      for (let l = a.lauf; l < rund && n < 64; l += ABSTAND) setze(haken, n++, l, 0, MITTE, 1);
+      for (let l = a.lauf; l < rund && n < HAKEN; l += ABSTAND) setze(haken, n++, l, 0, MITTE, 1);
       haken.count = n;
       n = 0;
-      for (const l of a.kette) if (n < 40) setze(traeger, n++, l, -0.2, HINTEN + 0.02, lang);
+      for (const l of a.kette) if (n < HAKEN / 2) setze(traeger, n++, l, -0.2, HINTEN + 0.02, lang);
       traeger.count = n;
       zeigeGuete(traeger, (i) => a.blank?.[i] ?? 0);
       n = 0;

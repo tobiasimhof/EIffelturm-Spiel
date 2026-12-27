@@ -205,10 +205,14 @@ export function baueArbeiter(traegerGeo, traegerStoff) {
         u.blick = (u.blick ?? soll) + d * Math.min(1, dt * 12);
         if (art === 'pustet') { const jetzt = (u.t * 0.55) % 1; if (jetzt > 0.5 && jetzt < 0.86 && Math.floor(u.t * 9) !== Math.floor(vorher * 9)) pusten(p.set(ort.x + Math.sin(u.blick) * 0.14, ort.y + 0.27, ort.z + Math.cos(u.blick) * 0.14), u.blick); }
         leute.push({ a, x: ort.x, y: ort.y, z: ort.z, blick: u.blick, art, t: u.t, kiste: wo === 'arbeit' && BERUFE[a.beruf].kiste });
-        if (a.gang?.traegt && last.count < 40) {
+        if (a.gang?.traegt && last.count <= 35) {
           const hebt = a.gang.phase === 'nimmt' ? Math.min(1, (a.gang.t / a.gang.dauer) * 1.4) : 1;
-          last.setMatrixAt(last.count++, m.compose(p.set(ort.x, ort.y + 0.12 + hebt * 0.41, ort.z), q.setFromAxisAngle(OBEN, u.blick), g.set(0.8, 0.8, 0.72)).multiply(LIEGT));
-          gueten.push(a.gang.guete ?? 0);
+          // Im Schaft ein Stück aus fünf Trägern: drei nebeneinander, zwei darüber
+          (a.gang.stueck ?? [a.gang.guete ?? 0]).forEach((guete, i, alle) => {
+            const quer = alle.length < 2 ? 0 : (i < 3 ? i - 1 : i - 3.5) * 0.11, hoch = i < 3 ? 0 : 0.12;
+            last.setMatrixAt(last.count++, m.compose(p.set(ort.x + Math.cos(u.blick) * quer, ort.y + 0.12 + hebt * 0.41 + hoch, ort.z - Math.sin(u.blick) * quer), q.setFromAxisAngle(OBEN, u.blick), g.set(0.8, 0.8, 0.72)).multiply(LIEGT));
+            gueten.push(guete);
+          });
         }
       }
       for (const id of uhren.keys()) if (!arbeiterNr(s, id)) uhren.delete(id);
