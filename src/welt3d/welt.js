@@ -9,7 +9,7 @@ import { abstandZu } from '../regeln/bewegung.js';
 import { arbeiterNr, ortVon } from '../regeln/arbeiter.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baueLeuchten } from './leuchten.js';
-import { baueUmgebung, DUNST } from './umgebung.js';
+import { baueUmgebung, DUNST, SONNE_VON } from './umgebung.js';
 import { dunstBis } from './paris.js';
 import { baueAnlagen } from './anlagen.js';
 import { baueStationen, FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
@@ -32,6 +32,7 @@ import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
 import { baueSchatten, NAH } from './schatten.js';
 import { stelleFein, stelleGlut } from './stoffe.js';
+import { baueStrahlen } from './strahlen.js';
 import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
@@ -69,7 +70,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   szene.fog = new THREE.Fog(DUNST, 70, dunstBis(0));
   szene.add(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35));
   const sonne = new THREE.DirectionalLight('#ffe3b4', 3.4);
-  const sonneVon = new THREE.Vector3(-19.6, 38, 20), sonneAuf = new THREE.Vector3(0.6, 0, -5); // Richtung, und die Mitte der Schatten
+  const sonneVon = SONNE_VON, sonneAuf = new THREE.Vector3(0.6, 0, -5); // Richtung, und die Mitte der Schatten
   sonne.target.position.copy(sonneAuf);
   sonne.position.copy(sonneAuf).add(sonneVon);
   sonne.castShadow = true;
@@ -139,11 +140,11 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   }
   // Auf der weiten Karte ist nur, was stehen bleibt
   const schatten = baueSchatten(zeichner, sonne, sonneVon, () => [umgebung.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, stationen.gruppe, anlagen.gruppe, haendler.gruppe, park.gruppe, schule.gruppe]);
-  let bilder = 0, schattenSeit = -1e9, leuchtet = false;
-  const leuchten = baueLeuchten(zeichner);
+  let bilder = 0, schattenSeit = -1e9, leuchtet = false, strahlt = false;
+  const leuchten = baueLeuchten(zeichner), strahlen = baueStrahlen(sonneVon);
   // Erst die Welt, dann die Hände darüber
-  function male(kamera) {
-    zeichner.render(szene, kamera);
+  const maleWelt = (kamera) => zeichner.render(szene, kamera);
+  function maleHaende() {
     if (!mitHaenden) return;
     zeichner.autoClear = false;
     zeichner.clearDepth();
@@ -159,7 +160,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       zeichner.info.reset();
       const jetzt = performance.now();
       if (++bilder >= 2 && jetzt - schattenSeit > 24) { bilder = 0; schattenSeit = jetzt; zeichner.shadowMap.needsUpdate = true; }
-      if (leuchtet) leuchten.zeichne(() => male(kamera)); else male(kamera);
+      if (!leuchtet) { maleWelt(kamera); maleHaende(); return; }
+      leuchten.zeichne(() => maleWelt(kamera), maleHaende, strahlt && ((ziel, fuelle) => { const k = schatten.karten; if (k) strahlen.zeichne(ziel, kamera, k, fuelle); }));
     },
     get feiert() { return turm.leuchtet; },
     // So hoch steht man hier: Am Boden läuft man auch über Bänder
@@ -171,6 +173,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     weich: schatten.weich,
     laub(an) { umgebung.laub(!!an); schatten.neues(); },
     fein: stelleFein,
+    strahlen(an) { strahlt = !!an; if (!an) strahlen.raeumeAuf(); },
     leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {

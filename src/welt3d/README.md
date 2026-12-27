@@ -5,6 +5,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `welt.js`: baut alles auf, Licht, Pfeil zum Ziel
 - `leuchten.js`: der letzte Schritt vor dem Bildschirm: Glühendes strahlt, Helles läuft weich aus, Farben etwas satter. Im Menü abschaltbar
 - `umgebung.js`: Himmel, Boden, Seine, Häuser, Bäume, Zaun direkt um die Baustelle. Auch, was beim Öffnen des zweiten Bauplatzes verschwindet und dazukommt
+- `strahlen.js`: Lichtstrahlen im Dunst, dafür fragt es die Schattenkarten
 - `paris.js`: die Stadt bis zum Horizont, nur zum Anschauen: Häuserblöcke in drei Ringen, Marsfeld, Hügel, Bäume und wie weit man sieht
 - `wasser.js`: fließendes Wasser für Seine, Becken und Teiche
 - `schatten.js`: weiche Schatten, dazu die weite Karte für den ganzen Turm und die Stadt

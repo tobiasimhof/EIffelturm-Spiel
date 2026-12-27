@@ -1,4 +1,4 @@
-// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Bewegen sich die Bäume im Wind? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
+// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Bewegen sich die Bäume im Wind? Gibt es Lichtstrahlen beim Blick zur Sonne? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
 // Aufruf: node tests/browser/grafik.cjs
 
 const assert = require('node:assert/strict');
@@ -58,8 +58,17 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(schatten.weich > 4 && schatten.hart < schatten.weich / 3, `der große Schatten fehlt: ${JSON.stringify(schatten)}`);
     assert.ok(Math.abs(schatten.weich - schatten.wieder) < 0.5, `nach dem Umschalten sieht es anders aus: ${JSON.stringify(schatten)}`);
 
+    // Lichtstrahlen: beim Blick zur Sonne deutlich, von ihr weg kaum. Ohne weiche Schatten oder ohne Leuchten gibt es keine, und nichts geht kaputt
+    const strahlen = await seite.evaluate(() => {
+      const W = window.__spiel.welt, blick = (auge, ziel) => { W.strahlen(true); const an = schau(auge, ziel); W.strahlen(false); const d = anders(an, schau(auge, ziel), [0, 64, 0, 36]); W.strahlen(true); return d; };
+      const hin = blick([30, 2, -70], [14, 14, -30]), weg = blick([10, 3, -30], [40, 3, -66]);
+      W.weich(false); const hart = blick([30, 2, -70], [14, 14, -30]); W.weich(true); W.leuchten(false); const matt = blick([30, 2, -70], [14, 14, -30]); W.leuchten(true);
+      return { hin, weg, hart, matt };
+    });
+    assert.ok(strahlen.hin > 4 && strahlen.weg < strahlen.hin / 3 && strahlen.hart === 0 && strahlen.matt === 0, `Lichtstrahlen: ${JSON.stringify(strahlen)}`);
+
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten`);
+    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten, Lichtstrahlen zur Sonne hin (${strahlen.hin.toFixed(1)}) und kaum von ihr weg (${strahlen.weg.toFixed(1)})`);
   } catch (e) { process.exitCode = 1; console.error('Grafik:', e.message, t.fehler.join('\n').slice(0, 2000)); }
   await t.zu();
 })();

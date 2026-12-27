@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.54.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
+**Stand: v0.8.0 bis v0.55.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
 
 ### Als Nächstes: die Grafik
 
@@ -12,7 +12,6 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 
 | Version | Was |
 |---|---|
-| **v0.55.0** | Lichtstrahlen, nur beim Blick zur Sonne |
 | **v0.56.0** | Spiegelung in der Seine, nur Himmel, Turm und nahe Bauten |
 
 ### Danach: das Ende
@@ -51,6 +50,22 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.55.0 – Sonne und Lichtstrahlen (27.12.2026)
+
+**Plan:** Nr. 381 und 383, der vierte Teil des Grafik-Blocks. Vorgeschlagen waren schwache Strahlen, nur beim Blick zur Sonne. Dabei zeigte sich: Am Himmel gab es gar keine Sonne.
+
+**Was** ([vorher und nachher](entwuerfe/v0.55.0-lichtstrahlen.jpg))
+- **Sonne:** Sie steht jetzt am Himmel, dort, wo das Licht schon immer herkam.
+- **Lichtstrahlen:** Zur Sonne hin leuchtet der Dunst golden, im Schatten des Gerüsts bleibt er dunkel. Lücken im Holz werfen sichtbare Strahlen, auch vor den fernen Häusern liegt ein leichter Schimmer.
+- **Von der Sonne weg** ändert sich fast nichts, es bleibt ein klarer Tag.
+- **Menü:** neuer Haken „Lichtstrahlen in der Luft“. Er ist grau, wenn die weichen Schatten oder das Leuchten aus sind, denn beides wird dafür gebraucht. Am Tablet ist er anfangs aus.
+
+**Technik:** neu ist `src/welt3d/strahlen.js`. Vom Auge aus geht es in 30 Schritten bis zu dem, was man sieht, und jedes Mal sagt eine der beiden Schattenkarten, ob die Sonne dort hinkommt. Gerechnet wird in halber Größe und dann weichgezeichnet, aber nicht über Kanten hinweg. Dazu kommen Strahlen von der Sonne selbst, wenn sie im Bild ist. Der Himmel wird nur dunkler, nie heller. Die Hände kommen erst danach ins Bild.
+
+**Gemessen** ohne Grafikkarte: Ein Bild dauert mit Lichtstrahlen ein Drittel länger bis fast doppelt so lang, je nach Blick. Mit Grafikkarte ist es nicht gemessen. Ruckelt es, ist das nach den weichen Schatten der nächste Haken zum Ausschalten.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `grafik.cjs` prüft neu, dass sich das Bild zur Sonne hin deutlich ändert, von ihr weg kaum, und ohne weiche Schatten oder Leuchten gar nicht. Acht Blickwinkel angesehen, vier stark vergrößert.
 
 ## v0.54.0 – Bäume und Gras aus Blättern (27.12.2026)
 

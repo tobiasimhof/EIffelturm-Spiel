@@ -8,7 +8,7 @@ const STAND = 'eiffelturm-spielstand', SICHERUNG = 'eiffelturm-spielstand-vorher
 const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 // Am Tablet ist das Teuerste an der Grafik anfangs aus. Im Menü lässt es sich einschalten
 const tablet = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
-export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true, weich: !tablet, laub: !tablet, leuchten: true, fein: true, sichtfeld: 65, wackeln: !ruhig };
+export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true, weich: !tablet, laub: !tablet, strahlen: !tablet, leuchten: true, fein: true, sichtfeld: 65, wackeln: !ruhig };
 
 function schreibe(k, w) { try { localStorage.setItem(k, w); return true; } catch { return false; } }
 function lies(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -45,6 +45,7 @@ export function ladeEinstellungen() {
     schatten: typeof e?.schatten === 'boolean' ? e.schatten : VORGABE.schatten,
     weich: typeof e?.weich === 'boolean' ? e.weich : VORGABE.weich,
     laub: typeof e?.laub === 'boolean' ? e.laub : VORGABE.laub,
+    strahlen: typeof e?.strahlen === 'boolean' ? e.strahlen : VORGABE.strahlen,
     leuchten: typeof e?.leuchten === 'boolean' ? e.leuchten : VORGABE.leuchten,
     fein: typeof e?.fein === 'boolean' ? e.fein : VORGABE.fein,
     sichtfeld: zahl(e?.sichtfeld, 50, 90, VORGABE.sichtfeld),
