@@ -10,7 +10,7 @@
 |---|---|
 | **Aktuelle Version** | v0.46.0 vom 27.12.2026 |
 | **Letzter Schritt** | v0.46.0: Die zweite Etage. Die Hebebühne macht dafür Platz, vier Leitern führen hinunter, und der Aufzug hält auch dort. |
-| **Nächster Schritt** | **Blick über Paris** (v0.47.0): Häusermeer und drei Wahrzeichen als erster Eindruck. Plan und [Entwurf](docs/archiv/entwuerfe/v0.47.0-plan-blick-ueber-paris.jpg) liegen vor, das OK von Tobias fehlt noch. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | **Den Turm zu Ende bauen:** erst der Schaft (v0.47.0), dann die Spitze (v0.48.0). Plan und [Zeichnung](docs/archiv/entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg) liegen vor, das OK von Tobias fehlt noch. Danach das Ende mit Abspann und der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 

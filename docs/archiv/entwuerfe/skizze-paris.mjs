@@ -1,4 +1,4 @@
-// SKIZZE zu v0.47.0, wird vom Spiel nicht geladen. Hieraus entstand v0.47.0-plan-blick-ueber-paris.jpg.
+// SKIZZE zum Blick über Paris, wird vom Spiel nicht geladen. Hieraus entstand plan-blick-ueber-paris.jpg.
 // So kam sie ins Bild: als src/welt3d/paris.js, in umgebung.js nach haeuser() mit baueParis(fassade()) einhängen, den Boden „fern“ und die alte Brücke weglassen,
 // die hinteren Häuserreihen auf 42 Einheiten links und rechts der Turmmitte öffnen, Wasser und Ufermauern 800 lang.
 // Himmel 420 weit, Wolken weiter weg und größer, Dunst von 70 bis 390 (welt.js), Kamera bis 700 (kamera.js).

@@ -6,7 +6,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Stand: v0.8.0 bis v0.46.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 347.
 
-### Als Nächstes: Paris und dann der Schaft
+### Als Nächstes: der Turm bis zur Spitze
 
 **Ausgangslage**
 - 11.408 von 18.038 Trägern sind im Spiel, es bleiben **6.630 bis zur Spitze**, das sind 1.326 Stücke zu 5 Trägern (Nr. 291). Beide Etagen stehen, die Hebebühne hält auf Ebene 17, gut 2,3 Einheiten über der zweiten Etage. Ist alles gesetzt, haben Aufzug und Wasserrad nichts mehr zu tun.
@@ -19,11 +19,20 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 | Version | Was |
 |---|---|
-| **v0.47.0** | **Blick über Paris, erster Eindruck** (Nr. 348 bis 350, [Entwurf](entwuerfe/v0.47.0-plan-blick-ueber-paris.jpg), OK steht noch aus): Häuserblöcke bis zum Horizont, der Trocadéro-Palast hinten über der Seine, Sacré-Cœur als Baustelle rechts, die kleine Freiheitsstatue links auf einer Insel, das Marsfeld vorn. Dazu sagt das Spiel am Ende des Bauplans deutlich, dass es erst mit einer neuen Version weitergeht. |
-| danach | Schaft, Spitze mit Abspann, größerer Turm. Dazu Fernrohre und Easter Eggs mit Zähler und kleinen Seitenhieben auf französische Klischees (Nr. 336, 342, 349). Vorschlag: zuerst der Schaft, weil es sonst nichts mehr zu bauen gibt. Jede Version bekommt vorher eine eigene kurze Fragerunde. |
+| **v0.47.0** | **Der Schaft** (Nr. 353 bis 355, [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg), OK steht noch aus): 6.000 Träger in 1.200 Stücken zu 5, 300 Stücke je Ecke, in 22 Ebenen von Höhe 37 bis 88. Hebebühne, Leitern, Aufzug und Wasserrad fahren mit, darunter ein Rundgang mit Geländer. |
+| **v0.48.0** | **Die Spitze** (Nr. 354 und 356, OK steht noch aus): dritte Etage, Kuppel, Laterne und Fahnenmast, 630 Träger in 126 Stücken. Eine Treppe ohne Zaun führt außen herum hinauf. |
+| danach | Das Ende mit Kabinenfahrt und Abspann (eigene Fragerunde), der Blick über Paris (Nr. 348 bis 350, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg) gefällt), Fernrohre und Easter Eggs (Nr. 336, 342, 349), der größere Turm. |
+
+**Plan für den Schaft**
+- **Breite:** außen 10,1 Einheiten unten, 3,2 oben, dazwischen gleichmäßig geschwungen (`31,7 m · e^(-0,0072 · Höhe über der zweiten Etage in m)`). Der Aufzugschacht misst 2 × 2 und passt bis oben hinein.
+- **Hebebühne:** Arme 4,14 breit und 8,3 lang, bleibt ab Ebene 17 in dieser Form. Sie steigt, sobald alle vier Ecken eine Ebene fertig haben, das sind im Schnitt 55 Stücke.
+- **Leitern** stehen an den Kanten der Arme und wandern mit dem schmaleren Schaft nach innen. An jedem Arm gibt es zwei mögliche Stellen. Steht an einer schon etwas, nimmt das Spiel die andere.
+- **Tempo, gerechnet:** Die Wege bremsen nicht, der Nachschub schon. Mit 120 Trägern je Minute (vier Öfen, volles Wasserrad) dauert der Schaft 50 Minuten, mit 60 (zwei Öfen) 100.
+- **Ende des Bauplans:** Wer alles eingesetzt hat, liest deutlich, dass es erst mit einer neuen Version weitergeht. Nach v0.46.0 war das unklar.
+- **Zu prüfen:** Platz unter der Bühne (offene Frage 12), Zahl der Dreiecke mit 6.000 Trägern mehr, Schatten und Aufzugfahrt in 90 Einheiten Höhe, ältere Spielstände.
 
 **Skizze zu Paris**
-- [`v0.47.0-skizze-paris.mjs`](entwuerfe/v0.47.0-skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
+- [`skizze-paris.mjs`](entwuerfe/skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
 - Gemessen kostet sie 23.000 bis 48.000 Dreiecke mehr: `vier` 505.000 statt 457.000, `zwei-treppe` 551.000 statt 524.000, `rad-hinten` 677.000 statt 654.000.
 - Noch zu tun: Statue größer oder näher heran, Wege und Übergänge am Rand der Wiese.
 

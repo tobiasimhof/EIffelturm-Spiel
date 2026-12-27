@@ -388,11 +388,12 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301 und 336 bis 342). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301, 336 bis 342 und 348 bis 356). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen. Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
-2. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 6.630 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+1. **Ein gemeinsamer Schaft** bis unter die Spitze, 6.000 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Wie die Hebebühne dort fährt, steht als Vorschlag im Ausblick.
+2. **Die Spitze,** 630 Träger, mit einem Geländer rund um den Turm und einer Treppe ohne Zaun.
 3. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+4. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen: Häusermeer im Dunst, Trocadéro-Palast, Sacré-Cœur als Baustelle und die kleine Freiheitsstatue. Später Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
 
 ## Balance
 
