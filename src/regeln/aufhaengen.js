@@ -3,7 +3,7 @@
 // Was oben hängt, hat eine Ebene (ebene, siehe geruest.js). Fehlt sie, steht es am Boden. Die freien Strecken stehen in geruest.js.
 
 import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
-import { ETAGENBODEN, GERUEST, amSteg } from '../daten/geruest.js';
+import { ETAGENBODEN, GERUEST, STEGE_JE, amSteg } from '../daten/geruest.js';
 import { ebeneVon, holz, stehtEbene } from './klettern.js';
 
 const LUECKE = 0.1, RAND = 0.03;
@@ -31,7 +31,7 @@ const MAST = { b: 0.5, t: 0.5 };
 export function warumNichtOben(s, a, andere) {
   if (!kannHaengen(a.art)) return 'Das geht nur unten am Boden';
   if (!stehtEbene(s, a.ebene)) return 'So hoch reicht der Turm noch nicht';
-  if (a.art === 'kran' && !GERUEST[a.ebene].ueber) return 'Höher geht es nicht mehr';
+  if (a.art === 'kran' && GERUEST[a.ebene].stufe >= STEGE_JE) return 'Höher geht es nicht mehr';
   const platz = stelleAmSteg(a.ebene, a.art, a.x, a.z);
   if (!platz || platz.d > 0.02) return 'Hier passt es nicht';
   for (const o of andere) {
@@ -47,7 +47,8 @@ export function warumNichtOben(s, a, andere) {
 const ueber = (x, z, rand) => (f) => x > f.x1 - rand && x < f.x2 + rand && z > f.z1 - rand && z < f.z2 + rand;
 export const obenFrei = (s, x, z, von, bis, rand = 0.3) => !holz(s).some((e) => e.y > von + 0.1 && e.y < bis && e.flaechen.some(ueber(x, z, rand)));
 // Hier wächst der Turm noch darüber: kein Platz für einen Mast. oben: was schon am Steg hängt
-export const mastGeht = (x, z, oben) => ![...GERUEST, ...ETAGENBODEN].some((e) => e.flaechen.some(ueber(x, z, 0.45))) && !oben.some((o) => imKasten({ x, z, ...MAST }, o, 0));
+const DARUEBER = [...GERUEST, ...ETAGENBODEN.filter((e) => !e.etage)]; // die zweite Etage liegt ganz über der ersten
+export const mastGeht = (x, z, oben) => !DARUEBER.some((e) => e.flaechen.some(ueber(x, z, 0.45))) && !oben.some((o) => imKasten({ x, z, ...MAST }, o, 0));
 
 // Auf welchem Steg steht man gerade fest? 0: am Boden, auf einer Treppe oder in der Luft
 export function stegHier(s) {

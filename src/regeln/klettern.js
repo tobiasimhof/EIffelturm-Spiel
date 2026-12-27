@@ -3,11 +3,11 @@
 // figur.y ist, wie hoch man steht. figur.luft gibt es nur in der Luft: { vy: Tempo nach oben, ab: dort sprang man ab }
 
 import { ETAGENBODEN, GERUEST, HEUHAUFEN, darueber } from '../daten/geruest.js';
-import { MITTENBODEN } from '../daten/aufzug.js';
+import { MITTEN, ZWEI_Y } from '../daten/aufzug.js';
 import { BAUARTEN, SOCKEL } from '../daten/baustelle.js';
-import { TURMTEILE } from '../daten/turm.js';
+import { SCHRITTE, TURMTEILE } from '../daten/turm.js';
 import { FIGUR, STURZ } from '../daten/werte.js';
-import { aufzugTeile, buehneRuht, inKabine, leiterAuf } from './aufzug.js';
+import { aufzugTeile, buehneRuht, hatAufzug, inKabine, leiterAuf } from './aufzug.js';
 import { schiebeHeraus } from './bewegung.js';
 import { lauftempo, springeAb } from './training.js';
 import { bauplatz, istGesetzt, jePfeiler } from './turmbau.js';
@@ -21,7 +21,7 @@ const FUSS_HOCH = 0.08; // so hoch müssen die Füße sein, um auf etwas Niedrig
 
 // Der Steinsockel hat drei Stufen
 const STUFEN = SOCKEL.flatMap((s) => [[1.7, 0.3], [1.45, 0.48], [1.2, 0.6]].map(([b, y]) => ({ x1: s.x - b / 2, x2: s.x + b / 2, z1: s.z - b / 2, z2: s.z + b / 2, y })));
-const HOLZ = [...GERUEST.slice(1), ...ETAGENBODEN, MITTENBODEN]; // alle Stege und der Boden der Etage
+const HOLZ = [...GERUEST.slice(1), ...ETAGENBODEN, ...MITTEN]; // alle Stege und der Boden der Etagen
 const SEILE = new Map(HOLZ.map((e) => [e, e.seile.map((f) => ({ x: (f.x1 + f.x2) / 2, z: (f.z1 + f.z2) / 2, b: f.x2 - f.x1, t: f.z2 - f.z1, y: f.y }))]));
 
 // Alle Träger, die flach genug liegen, nach Kacheln von 1 × 1 sortiert
@@ -36,19 +36,22 @@ TURMTEILE.forEach(({ von: a, bis: b }, nr) => {
   }
 });
 
-export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && jePfeiler(s)[GERUEST[nr].pfeiler] >= GERUEST[nr].ab;
+// Gibt es diese Ebene schon? Über der zweiten Etage nur, solange die Hebebühne dort hält
+export const stehtEbene = (s, nr) => nr > 0 && nr < GERUEST.length && jePfeiler(s)[GERUEST[nr].pfeiler] >= GERUEST[nr].ab && (!GERUEST[nr].schwebt || buehneRuht(s) === GERUEST[nr].stufe);
+// Ist die Hebebühne oben an den Stegen schon weg? Dann hängen dort Seile, bis der Boden der zweiten Etage liegt
+const buehneWeg = (s, alle) => alle && (!hatAufzug(s) || s.aufzug.buehne > ZWEI_Y + 0.5);
 // Alles aus Holz, was gerade steht, dazu Bühne, Kabine und Schacht. Ändert sich nur, wenn ein Träger dazukommt oder etwas fährt
 const gemerkt = new WeakMap();
 export function holz(s) {
-  const je = jePfeiler(s), alle = (ab) => je.every((n) => n >= ab), faehrt = aufzugTeile(s);
+  const je = jePfeiler(s), alle = (ab) => je.every((n) => n >= ab), faehrt = aufzugTeile(s), weg = buehneWeg(s, alle(SCHRITTE[3].davor));
   let alt = gemerkt.get(s);
-  if (alt?.je !== je) gemerkt.set(s, alt = { je, fest: HOLZ.filter((e) => (e.alle ? alle(e.ab) : je[e.pfeiler] >= e.ab) && !e.bis?.some((b) => je[b.pfeiler] >= b.ab) && !(e.bisAlle && alle(e.bisAlle))) });
+  if (alt?.je !== je || alt.weg !== weg) gemerkt.set(s, alt = { je, weg, fest: HOLZ.filter((e) => (!e.ohneBuehne || weg) && (e.alle ? alle(e.ab) : je[e.pfeiler] >= e.ab) && !e.bis?.some((b) => je[b.pfeiler] >= b.ab) && !(e.bisAlle && alle(e.bisAlle))) });
   if (alt.faehrt !== faehrt) Object.assign(alt, { faehrt, da: faehrt.length ? [...alt.fest, ...faehrt] : alt.fest });
   return alt.da;
 }
 const darin = (f, x, z, r = RAND) => x > f.x1 - r && x < f.x2 + r && z > f.z1 - r && z < f.z2 + r;
 // Die Treppe hinauf zu diesem Steg, dazu die Leiter, wenn sie gerade steht
-const KEINE = [], OHNE = new Map(HOLZ.map((e) => [e, e.treppe ? [e.treppe] : KEINE])), stiegen = (e, ruht) => (leiterAuf(e, ruht) ? [e.treppe, e.leiter] : OHNE.get(e) ?? KEINE);
+const KEINE = [], OHNE = new Map(HOLZ.map((e) => [e, e.treppe ? [e.treppe] : KEINE])), stiegen = (e, ruht) => (leiterAuf(e, ruht) ? [e.treppe, e.leiter].filter(Boolean) : OHNE.get(e) ?? KEINE);
 function aufTreppe(t, x, z) {
   if (!darin(t, x, z, 0)) return null;
   const l = t.lauf ?? Math.max(t.richtung[0] ? t.x2 - t.x1 : t.z2 - t.z1, 1e-6);

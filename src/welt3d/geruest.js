@@ -3,8 +3,8 @@
 
 import * as THREE from 'three';
 import { amPfeiler, istHinten, istRechts } from '../daten/baustelle.js';
-import { DICK, ETAGENBODEN, ETAGENSTEG, GERUEST, HEUHAUFEN } from '../daten/geruest.js';
-import { ALLE_PFEILER, ETAGE, schnitt } from '../daten/turm.js';
+import { DICK, ETAGEN, ETAGENBODEN, GERUEST, HEUHAUFEN, ebeneNr } from '../daten/geruest.js';
+import { ALLE_PFEILER, ETAGE, ETAGE_ZWEI, schnitt } from '../daten/turm.js';
 import { holz } from '../regeln/klettern.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { brocken, kasten, modell, rolle, zufallsquelle } from './formen.js';
@@ -130,15 +130,17 @@ function ebeneAlsModell(e_, stufe, z) {
   return modell(teile);
 }
 
-// Ein Stück vom Boden der Etage oder das Seil an seinem Ende. Schräge Streben tragen, was über den Gitterträger hinausragt
+// Ein Stück vom Boden einer Etage oder das Seil an seinem Ende. Schräge Streben tragen, was über den Gitterträger hinausragt
 function bodenAlsModell(e_, stufe, z) {
-  const teile = [], { x, z: mz } = schnitt(ETAGE.y), traeger = { x: [x - ETAGE.halb, x + ETAGE.halb], z: [mz + ETAGE.halb, mz - ETAGE.halb] };
+  const teile = [], { y, halb } = e_.etage ? ETAGE_ZWEI : ETAGE, { x, z: mz } = schnitt(y), traeger = { x: [x - halb, x + halb], z: [mz + halb, mz - halb] };
   for (const f of e_.flaechen) belag(f, z, teile, stufe > 0);
+  // Der Boden im Pfeiler liegt ein Brett höher: Rundherum schließt eine Leiste die Fuge
+  for (const { x1, x2, z1, z2, y: h } of e_.flaechen) if (h > e_.y + 0.01) for (const [von, bis] of [[[x1, z1], [x2, z1]], [[x1, z2], [x2, z2]], [[x1, z1], [x1, z2]], [[x2, z1], [x2, z2]]]) teile.push(balken([von[0], h - 0.07, von[1]], [bis[0], h - 0.07, bis[1]], 0.13, HOLZ));
   // Der Bohlensteg zum Nachbarn liegt auf zwei Balken
   if (e_.bohlen) for (const s of e_.seile) teile.push(balken([s.von[0], e_.y - 0.19, s.von[1]], [s.bis[0], e_.y - 0.19, s.bis[1]], 0.13, HOLZ));
   if (stufe < 2) {
     seile(e_, teile, stufe > 0);
-    if (e_.feld) for (const s of e_.streben ?? []) {
+    for (const s of e_.streben ?? []) {
       const quer = s.von[0] === s.bis[0], w = quer ? 0 : 1, innen = (quer ? traeger.x : traeger.z).reduce((a, b) => (Math.abs(b - s.von[w]) < Math.abs(a - s.von[w]) ? b : a));
       const m = [(s.von[0] + s.bis[0]) / 2, (s.von[1] + s.bis[1]) / 2], ort = (v, y) => (quer ? [v, y, m[1]] : [m[0], y, v]), rand = s.von[w] + Math.sign(innen - s.von[w]) * 0.12;
       teile.push(balken(ort(innen, e_.y - 1.05), ort(rand, e_.y - 0.16), 0.09), balken(ort(innen, e_.y - 0.16), ort(rand, e_.y - 0.16), 0.09, HOLZ));
@@ -149,7 +151,7 @@ function bodenAlsModell(e_, stufe, z) {
 
 export function baueGeruest() {
   const gruppe = new THREE.Group(), z = zufallsquelle(44), heu = [190, 26, 0].map(heuhaufen), schatten = standschatten(HEU.map((h) => [h.x, h.z, h.r * 2, h.r * 2]));
-  const vorlagen = GERUEST.filter((e_) => e_.nr && !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
+  const stege = GERUEST.filter((e_) => e_.nr && !e_.schwebt), vorlagen = stege.filter((e_) => !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => ebeneAlsModell(e_, stufe, z)));
   const boeden = ETAGENBODEN.filter((e_) => !e_.pfeiler).map((e_) => [0, 1, 2].map((stufe) => bodenAlsModell(e_, stufe, z)));
   const zeigeStufe = (x, s, neu) => {
     const [mx, my, mz] = x.mitte;
@@ -169,8 +171,8 @@ export function baueGeruest() {
       return { o, e: e_, da: 0, genau: 0, halb: 4, mitte: [(x1 + x2) / 2, e_.y, (z1 + z2) / 2] };
     };
     const ebenen = [
-      ...GERUEST.filter((e_) => e_.nr && e_.pfeiler === p).map((e_, i) => neu(e_, vorlagen[i], e_.aussen)),
-      ...ETAGENBODEN.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, boeden[i], GERUEST[ETAGENSTEG(p)].aussen)),
+      ...stege.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, vorlagen[i], e_.aussen)),
+      ...ETAGENBODEN.filter((e_) => e_.pfeiler === p).map((e_, i) => neu(e_, boeden[i], GERUEST[ebeneNr(p, ETAGEN[e_.etage].stufe)].aussen)),
     ];
     return { g, stroh, ebenen, offen: [() => true, zweiterOffen, alleOffen, alleOffen][p] };
   });

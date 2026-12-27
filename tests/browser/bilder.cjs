@@ -9,7 +9,7 @@ const band = (id, [ax, az], [bx, bz], ware = []) => { const n = Math.round(Math.
 const arm = (id, x, z) => ({ id, art: 'greifarm', x, z, dreh: 0, rest: 0, hand: null });
 const sammel = (id, x, z, traeger = 0, dreh = 0) => ({ id, art: 'sammel', x, z, dreh, traeger });
 // Ab diesem Teil sind neun von zehn poliert, immer gleich verteilt. jedes: Jeder wievielte davon ist ein Glanzstück?
-const gemischt = (ab, jedes = 0) => Array.from({ length: 11000 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : jedes && (i * 104729) % jedes === 0 ? 2 : 1)).join('');
+const gemischt = (ab, jedes = 0) => Array.from({ length: 11408 }, (_, i) => (i < ab || (i * 7919) % 10 === 0 ? 0 : jedes && (i * 104729) % jedes === 0 ? 2 : 1)).join('');
 const AUFZUG_DA = ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'];
 const VIELE = [f(1, -0.9, -1.2, 'kuehlt', 4.5), f(2, -0.9, -2.2, 'fertig'), f(3, -0.9, -3.2, 'kuehlt', 1.5), f(4, -0.8, 0.4, 'leer', 0, 1),
   { id: 5, art: 'ruehrmaschine', x: -4.51, z: -0.75, dreh: 0, nr: 0 }, { id: 6, art: 'walzmotor', x: 3.41, z: -1.9, dreh: 0, nr: 0 }];
@@ -324,6 +324,13 @@ const BILDER = {
   'buehne-13-hoch': { hin: [16.3, 30.6, -23.4], figur: { x: 16.3, y: 28.6, z: -20.9 }, platziert: 9400, jePfeiler: [2350, 2350, 2350, 2350], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE },
   'buehne-15': { hin: [16.4, 35.6, -24], figur: { x: 18.7, y: 34.7, z: -21.6 }, platziert: 10500, jePfeiler: [2700, 2600, 2600, 2600], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true },
   'zwei-etage': { hin: [20, 26, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], bauten: VIELE, zahlen: true },
+  // Die zweite Etage: Darüber schwebt die Hebebühne
+  'zweite-anfang': { hin: [18.6, 36.2, -21.5], figur: { x: 13.8, y: 37.02, z: -20.2 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3), hand: { art: 'traeger', menge: 3 }, staerke: { stufe: 6, xp: 0 } },
+  'zweite-feld': { hin: [20, 36.4, -21], figur: { x: 15.6, y: 37.02, z: -19.4 }, platziert: 11210, jePfeiler: [2800, 2810, 2800, 2800], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3), hand: { art: 'traeger', menge: 3 }, staerke: { stufe: 6, xp: 0 } },
+  'zweite-buehne': { hin: [18.6, 38, -26.6], figur: { x: 18.6, y: 39.348, z: -25.75 }, platziert: 11000, jePfeiler: [2750, 2750, 2750, 2750], gekauft: AUFZUG_DA, aufzug: { y: 39.348, nach: 'buehne', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
+  'zweite-fertig': { hin: [20.5, 37.6, -28], figur: { x: 12.4, y: 37.02, z: -19.6 }, platziert: 11408, jePfeiler: [2852, 2852, 2852, 2852], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
+  'zweite-tuer': { hin: [18.6, 38, -26], figur: { x: 18.9, y: 37.02, z: -21.2 }, platziert: 11408, jePfeiler: [2852, 2852, 2852, 2852], gekauft: AUFZUG_DA, aufzug: { y: 37.024, nach: 'zwei', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
+  'zweite-von-unten': { hin: [18.6, 36, -26], figur: { x: 17, y: 18.43, z: -17.6 }, platziert: 11280, jePfeiler: [2820, 2820, 2820, 2820], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 39.348 }, bauten: VIELE, zahlen: true, guete: gemischt(5000, 3) },
   // Der Turm mit polierten Trägern: über der ersten Etage, oben auf der Bühne, von der Etage aus und an einem Fuß
   'glanz-buehne': { hin: [16.6, 32.9, -21.4], figur: { x: 20.6, y: 30.052, z: -19.2 }, platziert: 9800, jePfeiler: [2600, 2400, 2400, 2400], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 30.052 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },
   'glanz-etage': { hin: [19, 27, -30], figur: { x: 8, y: 18.43, z: -15 }, platziert: 10800, jePfeiler: [2700, 2700, 2700, 2700], gekauft: AUFZUG_DA, aufzug: { y: 18.432, nach: 'etage', buehne: 34.7 }, bauten: VIELE, zahlen: true, guete: gemischt(7000) },

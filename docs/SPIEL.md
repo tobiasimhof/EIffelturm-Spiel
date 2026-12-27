@@ -31,14 +31,14 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **B** | Förderband oder Gießrinne legen. Unten im Bild steht, was man gerade legt, B wechselt zwischen beiden (antippen geht auch). Anfang anklicken, dann legt jeder Klick bis dorthin, wohin man schaut, und am Ende geht es weiter. Halten und ziehen geht auch. Ein Band ist am Ziel von selbst fertig. Fängt man auf einem Bandstück an, zweigt man dort ab. Der Stift zeichnet direkt auf den Boden. Auf der ersten Etage und auf der Hebebühne gibt es nur Förderbänder |
 | **Q** | umstellen, was man genau anschaut: Ofen, Walzwerk, Haufen, Stände, Trainingspark, Formen, Greifarme, Sammelstationen und Kräne. Auf einem Steg: Sammelstation oder Kran außen aufhängen. Auf der Hebebühne: Sammelstation hinstellen. Am Förderband: ab dieser Stelle aufheben. Beim Bandlegen: letztes Stück zurück. Sonst aus dem Lager aufstellen oder abbrechen. Frisch Gekauftes kommt zuerst. Selbst Weggelegtes holt Q nur, wenn man gerade nichts genau anschaut |
 | **R** | beim Hinstellen drehen, große Anlagen in alle vier Richtungen |
-| **1**, **2** und **3** | in der Kabine des Aufzugs: Boden, erste Etage, Hebebühne. Oder den Knopf an der Wand anschauen und E drücken |
+| **1** bis **4** | in der Kabine des Aufzugs: Boden, erste Etage, Hebebühne. Steht die zweite Etage, ist sie die 3 und die Hebebühne die 4. Oder den Knopf an der Wand anschauen und E drücken |
 | **F** | beim Hinstellen von Formen und Greifarmen: einrasten oder frei bauen |
 | **X** und **V** | was man gerade in der Hand hat, ins Lager legen (X) oder verkaufen (V) |
 | **B** beim Hinstellen aus dem Lager | wechselt zu etwas anderem, das dort liegt |
 | **Esc**, Enter oder der Knopf „Fertig“ | beim Legen von Band und Rinne: fertig. Beim Hinstellen bricht Esc ab. Am PC gibt der Browser mit Esc immer die Maus frei, die nächste Taste oder ein Klick fängt sie wieder. |
 | **Esc**, P oder der Knopf oben rechts | sonst: Menü mit Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
 
-Die Hinweise mit E, Q, R, F, B, 1 bis 3 und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
+Die Hinweise mit E, Q, R, F, B, 1 bis 4 und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
 
 **Zielen:** In der Bildmitte ist ein kleiner Punkt. Er wird zum Ring, wenn man dort etwas tun kann. Genau treffen muss man nicht. Der Ring füllt sich beim Losschlagen und Walzen.
 
@@ -303,10 +303,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel sind alle vier Pfeiler bis auf Höhe der zweiten Etage und die erste Etage**, zusammen 11.000 Träger. Je Pfeiler sind das 1.500 vom Boden bis zur ersten Etage, 250 für seinen Teil der Etage und 1.000 weiter hinauf. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etagen liegen gut 18 und 37 Einheiten hoch) und steht an seinem endgültigen Platz.
-- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter: erst mit der Etage, dann hinauf bis zur zweiten.
+- **Im Spiel sind alle vier Pfeiler bis zur zweiten Etage und beide Etagen**, zusammen 11.408 Träger. Je Pfeiler sind das 1.500 vom Boden bis zur ersten Etage, 250 für seinen Teil davon, 1.000 weiter hinauf und 102 für seinen Teil der zweiten Etage. Bis zur Spitze fehlen noch 6.630. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etagen liegen gut 18 und 37 Einheiten hoch) und steht an seinem endgültigen Platz.
+- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter: erst mit der Etage, dann hinauf bis zur zweiten, dann mit der.
 - **Man baut an dem Pfeiler, bei dem man steht.** Wechseln darf man jederzeit. Jeder Pfeiler hat seinen eigenen Bauabschnitt und seine eigenen Prämien. **Monteure** bauen an dem Pfeiler, an dem ihre Sammelstation steht. Auf der Hebebühne hat jeder seinen eigenen.
-- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld, und bis zur zweiten Etage 16, zusammen 3.000 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld, bis zur zweiten Etage 16, zusammen 3.000 Geld, und für die zweite Etage 2, zusammen 312 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 
 ### Die erste Etage
@@ -324,17 +324,27 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Kräne auf Kräne:** Auf Höhe der Etage hängt man die nächsten außen an den Steg. Mit dem höchsten Mast reicht einer von dort 4 Ebenen hinauf, der nächste bis ganz nach oben. Dafür darf man jetzt 16 haben. Links ist auf jeder vierten Ebene durchgehend Platz.
 - Von unten zu bauen lohnt sich oben nicht: Ein Monteur schafft mit einer Station 4 Ebenen tiefer weniger als halb so viel wie mit einer in der Nähe.
 
+### Die zweite Etage
+
+- **Los geht es,** sobald alle vier Pfeiler ganz stehen. Die Hebebühne läge genau dort, wo gebaut wird. Deshalb **fährt sie eine Ebene höher** und nimmt alles mit, was darauf steht. Solange sie unterwegs ist, kann man noch nichts einsetzen. Ohne Aufzug geht es sofort weiter.
+- **Klein und schnell:** Jeder Pfeiler streckt sich zu seinen beiden Nachbarn, gebaut wie die erste Etage, nur kleiner. Das sind 2 Felder mit 50 und 52 Trägern. Nach jedem wächst der Boden mit, ein Seil hält vor dem Abgrund.
+- **Leitern:** An jedem Pfeiler führt eine von der Hebebühne hinunter, an der Ecke zur Turmmitte. Auch die Monteure nehmen sie. Am Rand der Bühne hängt hier überall ein Seil, nur an den Leitern ist es offen.
+- **Fertig** liegt überall Boden, auch in den Pfeilern und rund um den Aufzug. Das Geländer steht nur außen, offen ist es an den Treppen und den Brettern vorn. Der Aufzug hält jetzt auch hier.
+- **Sie bleibt frei:** Bänder und Sammelstationen stellt man hier nicht auf, sie stehen auf der Hebebühne. Die Etage ist zum Schauen da, später mit Fernrohren.
+- **Wie lange es dauert:** Vier ausgelernte Monteure mit vollen Stationen brauchen dafür 6 bis 10 Minuten, vier Anfänger 16.
+- Danach gibt es bis zum Schaft nichts einzusetzen.
+
 ### Der Aufzug und die Hebebühne
 
 - Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
-- **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Vom Boden zur Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
-- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege. Geländer hat sie nur ganz außen und an den Öffnungen für die Treppen. Zu den Pfeilern hin ist alles offen, und man geht auf ihr zu Fuß von einem zum anderen. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf jede Ebene bis 16, sobald alle vier Pfeiler dort einen Steg haben. In Trägern je Pfeiler: 1.942, 2.096, 2.192, 2.346, 2.442, 2.596 und 2.692. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
+- **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Steht die zweite Etage, kommt ihr Knopf dazu. Gezählt wird von unten nach oben, dann hat sie die 3 und die Hebebühne die 4. Vom Boden zur ersten Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
+- **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege. Geländer hat sie nur ganz außen und an den Öffnungen für die Treppen. Zu den Pfeilern hin ist alles offen, und man geht auf ihr zu Fuß von einem zum anderen. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf jede Ebene bis 16, sobald alle vier Pfeiler dort einen Steg haben. In Trägern je Pfeiler: 1.942, 2.096, 2.192, 2.346, 2.442, 2.596 und 2.692. Mit 2.750 fährt sie noch eine Ebene höher, über die zweite Etage. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
 - **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, 30 in der Minute, ausgebaut 60 und 120. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
 - **Bänder auf der ersten Etage:** Man zieht sie mit B von den Sammelstationen, die dort außen an den Stegen hängen, zum Wasserrad. Sie fangen direkt an der Station an, einen Greifarm braucht man oben nicht. Am Rad ist Platz für acht Bänder.
 - **Auf der Hebebühne** stellt man Sammelstationen frei hin und zieht Bänder vom Wasserrad dorthin. **Alle Bänder bekommen gleich viel**, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band zur selben Station.
-- **Wo man auf der Bühne bauen darf,** leuchtet beim Bauen hell: überall dort, wo sie auch auf Ebene 16 noch breit genug ist. So passt alles auf jeder Höhe, ohne dass man etwas umstellt.
+- **Wo man auf der Bühne bauen darf,** leuchtet beim Bauen hell: überall dort, wo sie auch ganz oben noch breit genug ist. So passt alles auf jeder Höhe, ohne dass man etwas umstellt.
 - **Steigt die Bühne, fährt alles mit:** Stationen, Bänder, Träger und Arbeiter. Vorher wartet sie höchstens 30 Sekunden, bis ihre Monteure zurück sind.
-- **Leitern:** Hat ein Pfeiler den nächsten Steg schon, stellt die Bühne dort an der Ecke zur Turmmitte eine Leiter auf: zu Ebene 11, 12, 15 und 16. Zu 13 und 14 führt an dieser Seite schon eine Treppe. Steigt die Bühne, ist die alte Leiter weg. Hinunter kann man auch springen, eine Ebene tief passiert nichts. Vor den Leitern lässt sich nichts hinstellen.
+- **Leitern:** Hat ein Pfeiler den nächsten Steg schon, stellt die Bühne dort an der Ecke zur Turmmitte eine Leiter auf: zu Ebene 11, 12, 15 und 16. Zu 13 und 14 führt an dieser Seite schon eine Treppe. Ganz oben ist es umgekehrt: Dort führen vier Leitern von der Bühne hinunter auf die zweite Etage. Steigt die Bühne, ist die alte Leiter weg. Hinunter kann man auch springen, eine Ebene tief passiert nichts. Vor den Leitern lässt sich nichts hinstellen.
 - **Monteure auf der Bühne** haben jeder ihren eigenen Pfeiler: den nächsten zu ihrer Station. Baut dort schon jemand, nehmen sie den nächsten freien. So wächst der Turm überall, egal wo die Stationen stehen. Welcher es ist, steht auf ihrer Karte. Sie behalten ihn, bis er fertig ist oder ihre Station umgestellt wird.
 - **Weniger als vier Monteure:** Liegt ein Pfeiler ohne Monteur mehr als 40 Träger zurück, macht einer dort weiter. Denn die Bühne wartet immer auf den langsamsten.
 - **Wie lange es dauert:** Vier einfache Monteure mit vollen Stationen brauchen von Ebene 10 bis zur zweiten Etage gut anderthalb Stunden, wenn je zwei Stationen vorn und hinten stehen. Stehen alle vier auf einer Seite, sind es zweieinhalb. Mit besseren Leuten geht es entsprechend schneller.
@@ -378,10 +388,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223 und 288 bis 301). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301 und 336 bis 342). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. Die Hebebühne steht im Mittelpunkt.
-2. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 7.038 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
+1. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen. Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
+2. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 6.630 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
 3. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 
 ## Balance
@@ -400,11 +410,13 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Viertes Feld, 4 Abschnitte | 52 bis 96 | 130, 130, 150 und zum Schluss 250 |
 | Erste Etage, 5 Felder | je 50 | 90, 95, 95, 100, 120 |
 | Bis zur zweiten Etage, 16 Abschnitte | 26 bis 96 | 100 bis 140 und zum Schluss 250 |
+| Zweite Etage, 2 Felder | 50 und 52 | 90 und 120 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.
 - Alle 2 bis 5 Minuten soll ein Kauf möglich sein.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
+- **Geld ist nur das Mittel.** Das Ziel ist, den Turm so schnell wie möglich zu bauen. Poliermaschine und Glück sind deshalb früh zu haben: Wer seine Produktion darauf ausrichtet, kann mehr in Maschinen und gute Arbeiter stecken.
 - Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
 - **Ein Ofen reicht für ein Walzwerk.** So lohnt sich jeder weitere, und Ofen und Walzwerk wechseln sich als Engpass ab. Gemessen ohne Arbeiter: ein Ofen mit drei Formen 21 Träger je Minute, zwei Öfen und zwei Walzwerke mit neun Formen 51. Mit vier und vier sollten es gerechnet 120 sein.

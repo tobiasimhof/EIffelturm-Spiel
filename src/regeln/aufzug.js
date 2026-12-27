@@ -1,12 +1,12 @@
-// Der Aufzug in der Mitte: Die Kabine fährt die Figur vom Boden zur ersten Etage und zur Hebebühne. Die Bühne steigt von selbst mit dem Turm. Ohne 3D.
+// Der Aufzug in der Mitte: Die Kabine fährt die Figur vom Boden zu den Etagen und zur Hebebühne. Die Bühne steigt von selbst mit dem Turm. Ohne 3D.
 //
 // s.aufzug = { y: so hoch ist die Kabine, nach: Haltestelle, an der sie steht oder zu der sie fährt, buehne: so hoch ist die Bühne (0: noch nicht ausgefahren),
 //   wartet: so lange wartet die Bühne schon auf Monteure }. Was zum Wasserrad gehört, steht in rad.js
 
-import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, SCHACHT, TUER, UM_DEN_SCHACHT } from '../daten/aufzug.js';
+import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, ebeneNr } from '../daten/geruest.js';
-import { ALLE_PFEILER } from '../daten/turm.js';
+import { ALLE_PFEILER, SCHRITTE } from '../daten/turm.js';
 import { neuesRad } from './rad.js';
 import { etageFertig, jePfeiler } from './turmbau.js';
 
@@ -32,8 +32,9 @@ export function buehneRuht(s) {
   return y ? BUEHNEN.find((b) => Math.abs(b.y - y) < 1e-6)?.stufe ?? 0 : 0;
 }
 
-// Die Leiter hinauf zu diesem Steg (e: ein Eintrag aus GERUEST). Sie gehört zur Bühne und steht nur, solange die eine Ebene tiefer hält. ruht: siehe buehneRuht
-export const leiterAuf = (e, ruht) => (e.leiter && ruht && e.stufe === ruht + 1 ? e.leiter : null);
+// Die Leiter hinauf zu diesem Steg (e: ein Eintrag aus GERUEST). Sie gehört zur Bühne und steht nur, solange die eine Ebene tiefer hält.
+// Über der zweiten Etage führt sie zur Bühne selbst hinauf. ruht: siehe buehneRuht
+export const leiterAuf = (e, ruht) => (e.leiter && ruht && e.stufe === ruht + (e.schwebt ? 0 : 1) ? e.leiter : null);
 
 // Soll sie gleich steigen? Dann wartet sie nur noch, bis die Monteure ihrer Sammelstationen zurück sind
 export const buehneWill = (s) => { const bis = s.aufzug.buehne ? buehneBis(s) : null; return !!bis && !!buehneRuht(s) && Math.abs(s.aufzug.buehne - bis.y) > 1e-6; };
@@ -43,7 +44,10 @@ const unterwegs = (s) => s.arbeiter.some((a) => a.gang && s.bauten.some((b) => b
 export const buehneForm = (s) => (hatAufzug(s) && s.aufzug.buehne ? BUEHNEN.find((b) => b.y >= s.aufzug.buehne - 1e-6) : null);
 
 // So hoch liegt eine Haltestelle. null: Dorthin geht es noch nicht
-export const haltHoehe = (s, id) => (id === 'boden' ? KABINE.boden : id === 'etage' ? ETAGE_Y : s.aufzug.buehne || null);
+export const haltHoehe = (s, id) => (id === 'boden' ? KABINE.boden : id === 'etage' ? ETAGE_Y : id === 'zwei' ? (etageFertig(s, 1) ? ZWEI_Y : null) : s.aufzug.buehne || null);
+// Die Knöpfe in der Kabine, von unten nach oben. Der für die zweite Etage kommt erst mit ihr dazu
+const OHNE_ZWEI = HALTE.filter((h) => h.id !== 'zwei');
+export const haltestellen = (s) => (etageFertig(s, 1) ? HALTE : OHNE_ZWEI);
 export const kabineSteht = (s) => Math.abs(s.aufzug.y - (haltHoehe(s, s.aufzug.nach) ?? NaN)) < 1e-6;
 // Steht die Kabine hier und ist offen?
 export const istOffen = (s, id) => s.aufzug.nach === id && kabineSteht(s);
@@ -81,20 +85,18 @@ const steht = (b, y) => { const { b: breit, t: tief, h } = BAUARTEN[b.art], quer
 const gemerkt = new WeakMap();
 export function aufzugTeile(s) {
   const da = hatAufzug(s), a = s.aufzug, bis = buehneForm(s), ruht = buehneRuht(s);
-  const id = da ? `${a.y}|${a.nach}|${a.buehne}|${etageFertig(s)}|${s.umbau}` : etageFertig(s) ? 'loch' : '';
+  const loecher = [ETAGE_Y, ZWEI_Y].filter((_, i) => etageFertig(s, i)), id = da ? `${a.y}|${a.nach}|${a.buehne}|${loecher.length}|${s.umbau}` : loecher.join('|');
   let alt = gemerkt.get(s);
   if (alt?.id === id) return alt.teile;
   const teile = [];
-  if (!da && id) teile.push(teil(ETAGE_Y, [], UM_DEN_SCHACHT.map((f) => kasten(f, ETAGE_Y, NIEDRIG))));
+  if (!da) for (const y of loecher) teile.push(teil(y, [], UM_DEN_SCHACHT.map((f) => kasten(f, y, NIEDRIG))));
   if (da) {
     const offen = kabineSteht(s);
     teile.push(teil(a.y, [{ x1: X - W, x2: X + W, z1: Z, z2: Z + S + 0.02, y: a.y }], [wand(-W, -W, 0, S, a.y), wand(W, W, 0, S, a.y), wand(-W, W, 0, 0, a.y), ...(offen ? [] : [wand(-W, W, S, S, a.y)])]));
-    const hoehen = HALTE.map((h) => haltHoehe(s, h.id));
-    for (const [i, { id: halt }] of HALTE.entries()) {
-      const y = hoehen[i];
-      if (y === null) continue;
+    const halte = haltestellen(s).map(({ id: halt }) => ({ halt, y: haltHoehe(s, halt) })).filter((h) => h.y !== null);
+    for (const [i, { halt, y }] of halte.entries()) {
       // Die Wände reichen bis unter den nächsten Halt, ganz oben hoch hinauf: Auch wer von einem Steg herunterspringt, kommt nicht hinein
-      const hoch = Math.max(2.4, (hoehen[i + 1] ?? y + 9) - y - 0.31), zu = [wand(-S, -S, -S, S, y, hoch), wand(S, S, -S, S, y, hoch), wand(-S, S, -S, -S, y, hoch), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y, hoch)])];
+      const hoch = Math.max(2.4, (halte[i + 1]?.y ?? y + 9) - y - 0.31), zu = [wand(-S, -S, -S, S, y, hoch), wand(S, S, -S, S, y, hoch), wand(-S, S, -S, -S, y, hoch), ...(istOffen(s, halt) ? [] : [wand(-S, S, S, S, y, hoch)])];
       const flaechen = halt === 'buehne' ? bis.flaechen.map((f) => ({ ...f, y })) : [];
       teile.push(teil(y, flaechen, [...zu, ...(halt === 'buehne' ? [...(ruht ? bis.seile : bis.rand).map((f) => kasten(f, y, NIEDRIG)), ...s.bauten.filter((b) => b.boden).map((b) => steht(b, y))] : [])]));
     }
@@ -125,7 +127,8 @@ export function laufeAufzug(s, dt) {
   const a = s.aufzug, stand = kabineSteht(s), bis = buehneBis(s), f = s.figur;
   a.wartet = buehneWill(s) && unterwegs(s) ? a.wartet + dt : 0;
   if (bis && Math.abs(a.buehne - bis.y) > 1e-6 && !a.wartet) {
-    const alt = a.buehne || ETAGE_Y, ziel = buehneRuht(s) || !a.buehne; // gerade geht es los
+    // Sonst fährt sie von der ersten Etage aus. Wer den Aufzug erst kauft, wenn die Pfeiler ganz stehen, sieht sie an der zweiten starten
+    const alt = a.buehne || (jePfeiler(s).every((n) => n >= SCHRITTE[3].davor) ? ZWEI_Y : ETAGE_Y), ziel = buehneRuht(s) || !a.buehne; // gerade geht es los
     if (ziel) s.ereignisse.push({ typ: 'buehne-steigt', stufe: bis.stufe, zuerst: !a.buehne });
     const vorher = buehneForm(s), steht = !inKabine(s) && Math.abs(f.y - alt) < 0.05;
     a.buehne = Math.min(bis.y, alt + BUEHNE_TEMPO * dt);
@@ -153,10 +156,11 @@ export const faehrtMit = (s) => hatAufzug(s) && (inKabine(s) ? !kabineSteht(s) |
 
 // ---------- Was man anschauen und bedienen kann ----------
 
-// In der Kabine die drei Knöpfe an der Rückwand, oben der für die Bühne. Vor der Tür die Tür selbst
-export const KNOPF = { b: 0.38, h: 0.135, vor: 0.05, y: (i) => 0.6 + i * 0.16 };
+// In der Kabine die Knöpfe an der Rückwand, oben der für die Bühne. Vor der Tür die Tür selbst. y: der i-te von n, Platz ist für vier
+export const KNOPF = { b: 0.38, h: 0.13, vor: 0.05, y: (i, n) => 0.51 + (i + (4 - n) / 2) * 0.152 };
 export function aufzugStationen(s) {
-  if (inKabine(s)) return HALTE.map(({ id }, i) => ({ schluessel: `knopf-${id}`, art: 'knopf', name: 'Aufzug', halt: id, x: X, z: Z + KNOPF.vor, b: KNOPF.b, t: 0.06, y: s.aufzug.y + KNOPF.y(i), h: KNOPF.h }));
+  const halte = haltestellen(s);
+  if (inKabine(s)) return halte.map(({ id }, i) => ({ schluessel: `knopf-${id}`, art: 'knopf', name: 'Aufzug', halt: id, x: X, z: Z + KNOPF.vor, b: KNOPF.b, t: 0.06, y: s.aufzug.y + KNOPF.y(i, halte.length), h: KNOPF.h }));
   const hier = vorDerTuer(s);
   return hier ? [{ schluessel: 'aufzug', art: 'aufzug', name: 'Aufzug', halt: hier, x: X, z: Z + S, b: 1.8, t: 0.1, y: haltHoehe(s, hier), h: 2 }] : [];
 }

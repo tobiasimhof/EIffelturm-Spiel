@@ -1,11 +1,11 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
-import { ABSCHNITTE, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
-import { HALTE, TUER } from '../daten/aufzug.js';
+import { SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
+import { TUER } from '../daten/aufzug.js';
 import { TURM_MITTE, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
-import { ARME, EBENEN, ETAGENSTEG, ETAGE_AB, GERUEST, ebeneNr, ersteEbene } from '../daten/geruest.js';
+import { EBENEN, ETAGEN, GERUEST, STEGE_JE, UEBER, ebeneNr, ersteEbene } from '../daten/geruest.js';
 import { REICHT } from '../daten/werte.js';
-import { buehneRuht, hatAufzug, inKabine, istOffen, kabineSteht, leiterAuf } from './aufzug.js';
+import { buehneRuht, haltHoehe, haltestellen, hatAufzug, inKabine, istOffen, kabineSteht, leiterAuf } from './aufzug.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
 import { platzNeben, querLang } from './oben.js';
 import { jePfeiler, naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
@@ -74,15 +74,18 @@ export function stelleAuf(b, x, z) {
 // Der kürzere Weg von u nach v: positiv heißt weiter im Umlauf
 export function wegAuf(b, u, v) { const U = umfang(b), d = (((v - u) % U) + U) % U; return d > U / 2 ? d - U : d; }
 
-// An der Etage steht man am Ende des Bodens, der schon liegt
-const { davor: AB, je: JE, abschnitte: { length: ANZAHL } } = SCHRITTE[1], FELDER = ABSCHNITTE.filter((a) => a.davor >= AB && a.voll <= AB + JE).map((a) => ({ ...a, feld: Math.round(((a.davor - AB) / JE) * ANZAHL) }));
+// An einer Etage steht man am Ende des Bodens, der schon liegt
+const ETAGENTEILE = [SCHRITTE[1], SCHRITTE[3]];
 function aufDemArm(nr, t) {
-  const a = FELDER.find((x) => nr >= x.von && nr < x.bis);
-  if (!a || a.feld < 2) return []; // an die ersten beiden Felder reicht man vom Steg
+  const etage = ETAGEN.find((_, i) => nr >= ETAGENTEILE[i].ab && nr < ETAGENTEILE[i].ab + ETAGENTEILE[i].je * 4);
+  if (!etage) return [];
+  const { ab, je, abschnitte } = ETAGENTEILE[etage.nr], pfeiler = pfeilerVon(nr), i = (nr - ab) % je, feld = abschnitte.findIndex((a) => i < a.bis);
   const [x, , z] = mitte(t), k = (v, von, bis) => Math.min(bis - 0.35, Math.max(von + 0.35, v));
-  const arm = ARME.filter((e) => e.pfeiler === a.pfeiler).map((e) => ({ ...e, r: e.felder[a.feld - 1] })).map((e) => {
+  const arme = etage.arme.filter((e) => e.pfeiler === pfeiler && e.felder[feld - 1]); // an die ersten Felder reicht man vom Steg
+  if (!arme.length) return [];
+  const arm = arme.map((e) => ({ ...e, r: e.felder[feld - 1] })).map((e) => {
     const { r } = e, ende = (von, bis) => (e.hin > 0 ? bis - 0.35 : von + 0.35), p = e.laengs ? { x: k(x, r.x1, r.x2), z: ende(r.z1, r.z2) } : { x: ende(r.x1, r.x2), z: k(z, r.z1, r.z2) };
-    return { ebene: ETAGENSTEG(a.pfeiler), ...p, d: abstand(t, p.x, p.z) };
+    return { ebene: ebeneNr(pfeiler, etage.stufe), ...p, d: abstand(t, p.x, p.z) };
   }).sort((p, q) => p.d - q.d)[0];
   return arm.d <= REICHT.weit - SPIEL ? [arm] : [];
 }
@@ -164,17 +167,18 @@ export function wegBis(f, hier, p, s = null) {
   return p.ebene || an !== null ? wegAmPfeiler(f, hier, p, s).d : lang([f.x, f.z], [p.x, p.z]);
 }
 
-// Ist diese Stelle draußen auf einem Arm der Etage? Dann der Arm, sonst undefined
-export const armBei = (ebene, x, z) => (ebene && ebene === ETAGENSTEG(GERUEST[ebene].pfeiler) ? ARME.find(({ pfeiler: p, kasten: k }) => p === GERUEST[ebene].pfeiler && x >= k.x1 && x <= k.x2 && z >= k.z1 && z <= k.z2) : undefined);
+// Ist diese Stelle draußen auf einem Arm einer Etage? Dann der Arm, sonst undefined
+export const armBei = (ebene, x, z) => (ebene ? ETAGEN.find((e) => e.stufe === GERUEST[ebene].stufe)?.arme.find(({ pfeiler: p, kasten: k }) => p === GERUEST[ebene].pfeiler && x >= k.x1 && x <= k.x2 && z >= k.z1 && z <= k.z2) : undefined);
 export const amSelbenArm = (ebene, a, b) => { const arm = armBei(ebene, a.x, a.z); return !!arm && arm === armBei(ebene, b.x, b.z); };
 // Wo man vom Steg auf den Arm zum Nachbarn geht, genau in der Mitte
-const zumNachbarn = (p, nach) => { const { bahn: b, aussen: a } = GERUEST[ETAGENSTEG(p)], { laengs, hin } = ARME.find((e) => e.pfeiler === p && e.nach === nach); return laengs ? { x: (a.x1 + a.x2) / 2, z: hin > 0 ? b.z2 : b.z1 } : { x: hin > 0 ? b.x2 : b.x1, z: (a.z1 + a.z2) / 2 }; };
-// Oben über die Etage zu einem anderen Pfeiler: { d: Weglänge, etappen } oder null, wenn sie noch nicht verbunden sind.
+const zumNachbarn = (etage, p, nach) => { const { bahn: b, aussen: a } = GERUEST[ebeneNr(p, etage.stufe)], { laengs, hin } = etage.arme.find((e) => e.pfeiler === p && e.nach === nach); return laengs ? { x: (a.x1 + a.x2) / 2, z: hin > 0 ? b.z2 : b.z1 } : { x: hin > 0 ? b.x2 : b.x1, z: (a.z1 + a.z2) / 2 }; };
+// Oben über eine der Etagen zu einem anderen Pfeiler: { d: Weglänge, etappen, stufe: auf diesem Steg } oder null, wenn sie noch nicht verbunden sind.
 // Eine Etappe geht an einem Pfeiler entlang ({ hier, von, nach }) oder geradeaus hinüber ({ gerade: true, von, nach })
 const REIHUM = [0, 1, 3, 2]; // so liegen die Pfeiler im Kreis
-export function obenHerum(s, f, hier, p) {
-  const je = jePfeiler(s), an = GERUEST[hier.nr || hier.ueber].pfeiler, dort = GERUEST[p.ebene].pfeiler, lang = weitVon;
-  const steht = (q) => je[q] >= ETAGE_AB, verbunden = (a, b) => steht(a) || steht(b); // einer reicht: Von ihm führt ein Bohlensteg hinüber
+export const obenHerum = (s, f, hier, p) => ETAGEN.map((etage) => ueberEtage(etage, s, f, hier, p)).reduce((a, b) => (b && (!a || b.d < a.d) ? b : a), null);
+function ueberEtage(etage, s, f, hier, p) {
+  const je = jePfeiler(s), an = GERUEST[hier.nr || hier.ueber].pfeiler, dort = GERUEST[p.ebene].pfeiler, lang = weitVon, STEG = (q) => ebeneNr(q, etage.stufe);
+  const steht = (q) => je[q] >= etage.ab, verbunden = (a, b) => steht(a) || steht(b); // einer reicht: Von ihm führt ein Bohlensteg hinüber
   let gut = null;
   for (const herum of [1, 3]) {
     const etappen = [];
@@ -182,25 +186,25 @@ export function obenHerum(s, f, hier, p) {
     while (q !== dort) {
       const n = REIHUM[(REIHUM.indexOf(q) + herum) % 4];
       if (!verbunden(q, n)) break;
-      const { laengs } = ARME.find((a) => a.pfeiler === q && a.nach === n), hinten = zumNachbarn(q, n);
+      const { laengs } = etage.arme.find((a) => a.pfeiler === q && a.nach === n), hinten = zumNachbarn(etage, q, n);
       // Auf dem Bohlensteg geht es nur in der Mitte entlang
       const gerade = (...orte) => { for (let i = 1; i < orte.length; i++) if (lang(orte[i - 1], orte[i]) > 0.01) { etappen.push({ gerade: true, von: orte[i - 1], nach: orte[i] }); d += lang(orte[i - 1], orte[i]); } };
       const mittig = (o, r) => (steht(r) ? [] : [laengs ? { ...o, x: hinten.x } : { ...o, z: hinten.z }]);
       let von = wo.von, draussen = true;
       if (wo.hier.treppe || armBei(wo.hier.nr, von.x, von.z)?.nach !== n) {
-        const nach = { ebene: ETAGENSTEG(q), ...hinten };
+        const nach = { ebene: STEG(q), ...hinten };
         draussen = false;
-        etappen.push({ ...wo, nach }); d += wegBis(von, wo.hier, nach);
+        etappen.push({ ...wo, nach }); d += wegBis(von, wo.hier, nach, s);
         von = nach;
       }
-      const amZiel = n === dort && armBei(p.ebene, p.x, p.z)?.nach === q, nach = amZiel ? p : zumNachbarn(n, q);
+      const amZiel = n === dort && armBei(p.ebene, p.x, p.z)?.nach === q, nach = amZiel ? p : zumNachbarn(etage, n, q);
       gerade(von, ...(draussen ? mittig(von, q) : []), ...(amZiel ? mittig(p, n) : []), nach);
-      wo = amZiel ? null : { hier: { nr: ETAGENSTEG(n), treppe: false }, von: nach };
+      wo = amZiel ? null : { hier: { nr: STEG(n), treppe: false }, von: nach };
       q = n;
     }
     if (q !== dort) continue;
-    if (wo) { etappen.push({ ...wo, nach: p }); d += wegBis(wo.von, wo.hier, p); }
-    if (!gut || d < gut.d) gut = { d, etappen };
+    if (wo) { etappen.push({ ...wo, nach: p }); d += wegBis(wo.von, wo.hier, p, s); }
+    if (!gut || d < gut.d) gut = { d, etappen, stufe: etage.stufe };
   }
   return gut;
 }
@@ -210,11 +214,12 @@ export function obenHerum(s, f, hier, p) {
 const FAHRT = 5; // so viel Laufweg darf man sich mit einer Fahrt sparen, damit sie sich lohnt
 // Die Ecke des Stegs zur Mitte hin. Dort geht man hinüber
 const zurMitte = (p, stufe) => { const nr = ebeneNr(p, stufe), { bahn: b } = GERUEST[nr]; return { ebene: nr, x: istRechts(p) ? b.x1 : b.x2, z: istHinten(p) ? b.z2 : b.z1 }; };
-// Gibt eine Suche zurück: zu einem Platz p der kürzeste Weg durch die Mitte, { d, von, nach (Haltestellen), hin (bis dahin läuft man noch auf den Stegen), hinaus }.
+const STUFE = { boden: () => 0, etage: () => EBENEN, zwei: () => STEGE_JE, buehne: (s) => buehneRuht(s) };
+// Gibt eine Suche zurück: zu einem Platz p der kürzeste Weg durch die Mitte, { d, von, nach (Haltestellen), hin (bis dahin läuft man noch auf den Stegen), hinaus, stufe }.
 // Steht man an der Bühne und will auf derselben Höhe zu einem anderen Pfeiler, sind von und nach gleich. null: Es gibt keinen
 function durchDieMitte(s, f, hier) {
   if (!hatAufzug(s)) return () => null;
-  const oben = buehneRuht(s), stufen = [0, EBENEN, ...(oben ? [oben] : [])], drin = inKabine(s), an = hier.nr || hier.treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = pfeilerBei(f.x, f.z);
+  const halte = haltestellen(s).map(({ id }) => ({ id, stufe: haltHoehe(s, id) === null ? 0 : STUFE[id](s) })).filter((h) => h.stufe || h.id === 'boden'), stufen = halte.map((h) => h.stufe), drin = inKabine(s), an = hier.nr || hier.treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = pfeilerBei(f.x, f.z);
   // Steht man schon in der Mitte dieser Haltestelle?
   const mittig = (stufe) => {
     if (hier.treppe || GERUEST[hier.nr].stufe !== stufe) return false;
@@ -238,7 +243,7 @@ function durchDieMitte(s, f, hier) {
       hin.forEach((h, i) => {
         if (!h || (i === j && (drin || !stufe || (ziel === an && !mittig(stufe))))) return;
         const d = i === j ? (h.bis ?? 0) + weitVon(h.ab, e) + weg : h.d + FAHRT + (e ? weitVon(TUER, e) + weg : weitVon(TUER, p));
-        if (!gut || d < gut.d) gut = { d, von: i, nach: j, hin: h.hin ?? null, hinaus: e, pfeiler: ziel, stufe };
+        if (!gut || d < gut.d) gut = { d, von: halte[i].id, nach: halte[j].id, ab: h.stufe, hin: h.hin ?? null, hinaus: e, pfeiler: ziel, stufe };
       });
     });
     return gut;
@@ -247,9 +252,12 @@ function durchDieMitte(s, f, hier) {
 export const ZUM = ['ersten', 'zweiten', 'dritten', 'vierten'];
 // Der Pfeil dafür, und was im Hinweis steht. zeige: der Pfeil auf den Stegen
 function zeigeMitte(s, hier, m, zeige) {
-  const quer = m.von === m.nach, y = m.von ? GERUEST[ebeneNr(0, m.von === 1 ? EBENEN : buehneRuht(s))].y : 0, rest = { hinauf: 0, drueben: true, etage: false };
-  if (inKabine(s)) return { ...rest, kabine: true, punkt: { x: TURM_MITTE.x, y: s.aufzug.y + 1.35, z: TURM_MITTE.z + 0.25 }, text: istOffen(s, HALTE[m.nach].id) ? 'Du bist da: Steig aus' : !kabineSteht(s) && s.aufzug.nach === HALTE[m.nach].id ? 'Gleich bist du da' : `Fahr ${HALTE[m.nach].nach}: Taste ${m.nach + 1}` };
-  const text = quer ? `Geh ${m.von === 1 ? 'über die Etage' : 'über die Hebebühne'} hinüber zum ${ZUM[m.pfeiler]} Pfeiler` : 'Geh zum Aufzug in der Mitte';
+  const quer = m.von === m.nach, y = GERUEST[ebeneNr(0, m.ab)].y, rest = { hinauf: 0, drueben: true, etage: false };
+  if (inKabine(s)) {
+    const halte = haltestellen(s), i = halte.findIndex((h) => h.id === m.nach);
+    return { ...rest, kabine: true, punkt: { x: TURM_MITTE.x, y: s.aufzug.y + 1.35, z: TURM_MITTE.z + 0.25 }, text: istOffen(s, m.nach) ? 'Du bist da: Steig aus' : !kabineSteht(s) && s.aufzug.nach === m.nach ? 'Gleich bist du da' : `Fahr ${halte[i].nach}: Taste ${i + 1}` };
+  }
+  const text = !quer ? 'Geh zum Aufzug in der Mitte' : m.stufe === UEBER && !m.hin ? `Steig die Leiter hinunter zum ${ZUM[m.pfeiler]} Pfeiler` : `Geh über die ${{ etage: 'Etage', zwei: 'zweite Etage', buehne: 'Hebebühne' }[m.von]} hinüber zum ${ZUM[m.pfeiler]} Pfeiler`;
   if (m.hin) return { ...zeige(m.hin, { x: m.hin.x, y: GERUEST[m.hin.ebene].y + 1.2, z: m.hin.z }), text };
   const o = quer ? m.hinaus : TUER;
   return { ...rest, punkt: { x: o.x, y: y + 1.3, z: o.z }, text };
@@ -276,13 +284,13 @@ function zeigeWeg(s, hier, ziel, punkt, durch = durchDieMitte(s, s.figur, hier))
   const m = durch?.(ziel), { ebene } = ziel, f = s.figur;
   if (m && (inKabine(s) || m.d < wegBis(f, hier, ziel, s) - 0.01)) return zeigeMitte(s, hier, m, (e, p) => zeigeWeg(s, hier, e, p, null));
   const drueben = !!hier.nr && (ebene ? GERUEST[ebene].pfeiler : pfeilerBei(punkt.x, punkt.z)) !== GERUEST[hier.nr].pfeiler;
-  const herum = drueben && ebene ? obenHerum(s, f, hier, ziel) : null, etage = !!herum && herum.d < wegBis(f, hier, ziel) + 1e-6;
-  const hinauf = Math.sign((etage ? EBENEN : drueben ? 0 : GERUEST[ebene].stufe) - GERUEST[hier.nr].stufe);
+  const herum = drueben && ebene ? obenHerum(s, f, hier, ziel) : null, etage = !!herum && herum.d < wegBis(f, hier, ziel, s) + 1e-6;
+  const hinauf = Math.sign((etage ? herum.stufe : drueben ? 0 : GERUEST[ebene].stufe) - GERUEST[hier.nr].stufe);
   if (etage && !hinauf) { const { nach } = herum.etappen.find((e) => e.gerade); return { punkt: { x: nach.x, y: GERUEST[hier.nr].y + 1.2, z: nach.z }, hinauf, drueben, etage }; }
   // Welche Treppe oder Leiter als nächste kommt
-  const bis = etage ? { ebene: ETAGENSTEG(GERUEST[hier.nr].pfeiler), ...herum.etappen[0].nach } : drueben ? { ebene: 0, x: f.x, z: f.z } : ziel, t = hinauf ? wegAmPfeiler(f, hier, bis, s).stiegen[0]?.t ?? hier.treppe : null;
+  const bis = etage ? { ebene: ebeneNr(GERUEST[hier.nr].pfeiler, herum.stufe), ...herum.etappen[0].nach } : drueben ? { ebene: 0, x: f.x, z: f.z } : ziel, t = hinauf ? wegAmPfeiler(f, hier, bis, s).stiegen[0]?.t ?? hier.treppe : null;
   if (t) { const [px, pz, py] = hinauf < 0 || (hier.treppe && hier.treppe === t) ? [...t.kopf, t.y2] : [...t.fuss, t.y1]; punkt = { x: px, y: py + 1, z: pz }; }
-  return { punkt, hinauf, drueben, etage, leiter: hinauf > 0 && !!t?.leiter };
+  return { punkt, hinauf, drueben, etage, leiter: !!t?.leiter };
 }
 
 // ---------- Welche Sammelstation liegt am günstigsten? ----------

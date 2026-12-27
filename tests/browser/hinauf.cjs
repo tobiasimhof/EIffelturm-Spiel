@@ -83,12 +83,12 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(zehn.bahn.x1 + 1, zehn.bahn.z2, zehn.y);
     await steht('ziel', 'Hier ist alles dran: Geh hinunter zur Etage und hinüber zum zweiten Pfeiler');
 
-    // Der allerletzte Träger ganz oben
+    // Der letzte Träger an den Pfeilern
     await setze([2750, 2749, 2750, 2750]);
     await geheZu(28, -19, GERUEST[ebeneNr(1, 16)].y);
     await setzeEin(1, () => taste('e'));
-    await meldung('Die zweite Etage ist erreicht!');
-    await steht('abschnitt', 'Alle Abschnitte'); await steht('ziel', 'Alle vier Pfeiler reichen bis zur zweiten Etage! Bald geht es weiter.');
+    await meldung('Jetzt kommt die zweite Etage!'); // wie es dort weitergeht, steht in zweite.cjs
+    await steht('abschnitt', 'Zweite Etage, Feld 1');
     await t.foto('hinauf-fertig');
 
     // Ein Spielstand von v0.32.0 mit fertiger Etage: Es geht gleich weiter, und das Spiel sagt es

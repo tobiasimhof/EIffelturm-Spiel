@@ -14,7 +14,7 @@ import { EBENEN, GERUEST, ebeneNr } from '../src/daten/geruest.js';
 import { ALLE_PFEILER, TURMTEILE } from '../src/daten/turm.js';
 import { AB, DT, lass, oben, setze, spiel, stelle, stelleAuf, stufe } from './oben.js';
 
-const LEITERN = GERUEST.filter((e) => e.leiter), lauf = (s, [dx, dz], t = 1, springt = false) => { for (let i = 0; i < t * 60; i++) laufe(s, dx, dz, DT, hindernisseUeberall(s), springt); return s; };
+const LEITERN = GERUEST.filter((e) => e.leiter && !e.schwebt), lauf = (s, [dx, dz], t = 1, springt = false) => { for (let i = 0; i < t * 60; i++) laufe(s, dx, dz, DT, hindernisseUeberall(s), springt); return s; };
 // Läuft geradeaus dorthin und bleibt stehen
 function geh(s, [x, z], sek = 6, nah = 0.08) {
   const f = s.figur;
@@ -75,7 +75,7 @@ test('Sprungkraft 10: Von der Bühne springt man auf den nächsten Steg. Mit wen
 });
 
 test('Zur Turmmitte hängt über der ersten Etage kein Seil mehr, außen halten sie weiter', () => {
-  for (const e of GERUEST.filter((q) => q.stufe > EBENEN)) {
+  for (const e of GERUEST.filter((q) => q.stufe > EBENEN && !q.schwebt)) {
     const { aussen: a, pfeiler: p } = e, s = spiel(stufe(16), { gekauft: ['transport-1'] }), mx = (a.x1 + a.x2) / 2 - M.x, mz = (a.z1 + a.z2) / 2 - M.z, ix = istRechts(p) ? -1 : 1, iz = istHinten(p) ? 1 : -1;
     const hin = (x, z) => { const y = GERUEST[e.nr].y; stelle(s, x, z, y); return s; }, kante = { x: (ix > 0 ? a.x2 : a.x1) - M.x, z: (iz > 0 ? a.z2 : a.z1) - M.z }, weg = { x: (ix > 0 ? a.x1 : a.x2) - M.x, z: (iz > 0 ? a.z1 : a.z2) - M.z };
     // Zur Mitte: An beiden Seiten kommt man über die Kante. Vorn und links hängt noch ein Seil
@@ -95,7 +95,7 @@ test('Monteure auf der Bühne: Unter jedem Schritt ist Holz, sie nehmen die Leit
     let leitern = 0;
     for (const [x, z, d] of [[-1.2, 7.4, 0], [1.2, -5.4, 0], [-4.9, 1.4, 0], [6.4, -0.7, 1]]) {
       const b = stelleAuf(s, x, z, d), p = platzVor(b), hier = { nr: p.ebene, treppe: false, frei: p.frei };
-      for (const q of ALLE_PFEILER) for (let teil = TURMTEILE.findIndex((t, nr) => standplaetze(nr).some((o) => o.ebene === ebeneNr(q, n + 1))), k = 0; k < 6 && teil < TURMTEILE.length; teil += 23, k++) for (const ziel of standplaetze(teil).filter((o) => GERUEST[o.ebene]?.stufe === n || (q === hoch && GERUEST[o.ebene]?.stufe === n + 1))) {
+      for (const q of ALLE_PFEILER) for (let teil = TURMTEILE.findIndex((t, nr) => standplaetze(nr).some((o) => o.ebene === ebeneNr(q, n + 1))), k = 0; k < 6 && teil < TURMTEILE.length; teil += 23, k++) for (const ziel of standplaetze(teil).filter((o) => GERUEST[o.ebene]?.pfeiler === q).filter((o) => GERUEST[o.ebene]?.stufe === n || (q === hoch && GERUEST[o.ebene]?.stufe === n + 1))) {
         const hin = laufweg(s, p, ziel), zurueck = laufweg(s, ziel, p), l = wegBis(p, hier, ziel, s);
         leitern += hin.some((o) => LEITERN.some(({ leiter: t }) => Math.hypot(o.x - t.start[0], o.z - t.start[1]) < 0.01));
         assert.ok(Math.abs(hin.at(-1).l - l) < 3, `Ebene ${n}: ${hin.at(-1).l} ${l}`);

@@ -2,6 +2,28 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – zu v0.44.0 und v0.45.0, Auftakt zur zweiten Etage
+
+- **Gold:** Das Glitzern gefällt, die Gold-Upgrades insgesamt auch. Am Turm sehen die besonderen Träger sehr gut aus.
+- **Mechanik:** Wer Glück früh im Spiel freischaltet, bekommt einen bunteren Turm, kommt früher an viel Geld und damit an bessere Arbeiter, die wieder mehr Geld bringen. Das findet Tobias gut.
+- **Als Nächstes:** Fragen zur zweiten Etage klären, dann bauen.
+
+**Runde 1 zur zweiten Etage**
+- **Hebebühne** eine Ebene höher: ja. **Kleine, schnelle Etage:** ja, der letzte Teil soll sehr schnell gehen.
+- **Fernrohre:** ja. Dafür muss die Umgebung größer und schöner werden, gern mit kleinen Easter Eggs zum Entdecken.
+- **Poliermaschine und Glück** sind mit Absicht früh zu haben. Es geht nicht ums Geldverdienen, sondern darum, den Turm so schnell wie möglich zu bauen.
+- **Statt eines Test-Spielstands** lieber ein Bild von der Seite und eins von oben.
+
+**Runde 2 zur zweiten Etage**
+- **Zwei Versionen:** erst die Etage ganz fertig, danach der Blick über Paris mit den Fernrohren.
+- **Tasten im Aufzug** und **freie Etage:** ja. Als Aussichtsplatz ist sie so schöner.
+- **Paris** nur zum Anschauen. Idee: die Bauten mit kleinen Seitenhieben auf die Franzosen beleben, wie man sie aus dem Internet kennt.
+- **Easter Eggs:** halb Quatsch, halb echte Geschichte, und auch die echte darf auf den Arm genommen werden.
+
+**OK** für v0.46.0.
+
+**Daraus wurde:** v0.46.0, Nr. 334 bis 347, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Paris kommt mit v0.47.0.
+
 ## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
 
 - **Monteure:** klappt super, jeder bedient jetzt einen eigenen Pfeiler.

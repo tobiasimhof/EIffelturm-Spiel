@@ -14,7 +14,7 @@ import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, ban
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL, VOR_DEM_TURM } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { ABSCHNITTE, ETAGE, GANZ, JE_PFEILER, SCHRITTE as BAUSCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../src/daten/turm.js';
-import { GERUEST, HEUHAUFEN, STEGE_JE, ebeneNr } from '../src/daten/geruest.js';
+import { GERUEST, HEUHAUFEN, ebeneNr } from '../src/daten/geruest.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
 import { FIGUR, SPRUNG, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
 import { spieleBis, stelleAllesAuf } from './bot.js';
@@ -1133,8 +1133,8 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   assert.equal(alles.platziert, TURMTEILE.length);
 });
 
-test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage und 1.000 bis zur zweiten, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
-  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 2750, 11000]);
+test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage, 1.000 bis zur zweiten und 102 für die, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
+  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 2852, 11408]);
   const schon = new Set();
   let hoechstes = 0;
   for (const [nr, t] of TURMTEILE.entries()) {
@@ -1298,12 +1298,12 @@ test('Treppe und Steg: hinauf bis ganz oben, das Seil hält beim Laufen, springe
   assert.equal(stehtEbene(amTurm(111, 0, 0), 1), false);
   assert.ok(stehtEbene(amTurm(112, 0, 0), 1));
   // Jede Treppe zu Fuß hinauf
-  for (const { nr, pfeiler, stufe, unter, ueber, treppe: { fuss, kopf } } of GERUEST.slice(1)) {
+  for (const { nr, pfeiler, stufe, unter, ueber, treppe: { fuss, kopf } } of GERUEST.slice(1).filter((e) => !e.schwebt)) {
     const s = amTurm(TURMTEILE.length, ...fuss, GERUEST[unter].y);
     assert.ok(geh(s, ...kopf), `Treppe ${nr}`);
     assert.ok(Math.abs(s.figur.y - GERUEST[nr].y) < 0.01, `Ebene ${nr}: ${s.figur.y}`);
     assert.deepEqual(ebeneVon(s), { nr, ueber, treppe: false });
-    assert.equal(ueber, stufe < STEGE_JE ? ebeneNr(pfeiler, stufe + 1) : null);
+    assert.equal(ueber, ebeneNr(pfeiler, stufe + 1));
     // und wieder hinunter
     assert.ok(geh(s, ...fuss), `Treppe ${nr} hinunter`);
     assert.ok(Math.abs(s.figur.y - GERUEST[unter].y) < 0.01);

@@ -5,8 +5,7 @@ import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
 import { arbeiterNr } from '../regeln/arbeiter.js';
-import { buehneWartet, haltHoehe, inKabine, kabineSteht } from '../regeln/aufzug.js';
-import { HALTE } from '../daten/aufzug.js';
+import { buehneWartet, haltHoehe, haltestellen, inKabine, kabineSteht } from '../regeln/aufzug.js';
 import { besteGuete } from '../regeln/sorten.js';
 import { wieNass } from '../regeln/streik.js';
 import { BERUFE } from '../daten/arbeiter.js';
@@ -14,7 +13,7 @@ import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
 import { GELD, LAUFBAND } from '../daten/werte.js';
 import { bodenHier, kannBand } from '../regeln/oben.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
-import { abschnittVon, alleOffen, drinIn, jePfeiler, offenBis, wirdGebaut } from '../regeln/turmbau.js';
+import { abschnittVon, alleOffen, drinIn, jePfeiler, machtPlatz, offenBis, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -128,8 +127,8 @@ export function baueAnzeige() {
       const a = abschnittVon(s), je = jePfeiler(s), p = a?.pfeiler ?? pfeilerBei(s.figur.x, s.figur.z), alle = a ? a.voll - a.davor : 1, drin = a ? drinIn(s, a) : 1;
       setze('pfeiler', `Pfeiler ${p + 1}:`);
       setze('traeger', `${ZAHL(je[p])} / ${ZAHL(a ? offenBis(s, p) : GANZ)}`);
-      setze('abschnitt', a ? a.name : 'Alle Abschnitte');
-      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : 'fertig');
+      setze('abschnitt', a ? a.name : machtPlatz(s) ? 'Gleich: zweite Etage' : 'Alle Abschnitte');
+      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : machtPlatz(s) ? '' : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
       // Man baut an mehreren Pfeilern zugleich: darunter klein, wie weit die anderen sind
@@ -208,10 +207,11 @@ export function baueAnzeige() {
         if (alt.xp !== teil) { alt.xp = teil; el('uebung-balken').style.width = teil; }
         if (lage === 'daneben') aktion = { ...aktion, text: u.uebt === 'sprung' ? (u.zuviel ? 'Zu lang gehalten' : 'Zu kurz gehalten') : u.uebt === 'tempo' ? 'Aus dem Takt' : 'Daneben' };
       }
-      // In der Kabine: die drei Haltestellen, zum Drücken und Antippen
+      // In der Kabine: die Haltestellen, zum Drücken und Antippen. Die vierte gibt es erst mit der zweiten Etage
       const faehrt = inKabine(s);
       zeige('fahrt', faehrt);
-      if (faehrt) HALTE.forEach(({ id }, i) => { const l = haltHoehe(s, id) === null ? 'zu' : s.aufzug.nach !== id ? '' : kabineSteht(s) ? 'hier' : 'ziel'; if (alt[`halt${i}`] !== l) { alt[`halt${i}`] = l; el(`halt${i + 1}`).className = `zettel taste klein ${l}`; } });
+      if (faehrt) zeige('halt4', haltestellen(s).length > 3);
+      if (faehrt) haltestellen(s).forEach(({ id, name }, i) => { const l = haltHoehe(s, id) === null ? 'zu' : s.aufzug.nach !== id ? '' : kabineSteht(s) ? 'hier' : 'ziel'; if (alt[`haltName${i}`] !== name) { alt[`haltName${i}`] = name; el(`halt${i + 1}`).querySelector('b').textContent = name; } if (alt[`halt${i}`] !== l) { alt[`halt${i}`] = l; el(`halt${i + 1}`).className = `zettel taste klein ${l}`; } });
       const nein = (!!bau && !bau.passt) || (!!zug && !zug.geht);
       if (alt.nein !== nein) { alt.nein = nein; el('tun').classList.toggle('nein', nein); }
       zeige('info', !aktion && !bau && !zug && !!hinweis);

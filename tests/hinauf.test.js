@@ -11,14 +11,14 @@ import { punktAuf, standplaetze, wegBis, zielAmTurm } from '../src/regeln/einset
 import { jeMinute, laufweg } from '../src/regeln/monteur.js';
 import { verbindung } from '../src/regeln/kran.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
-import { abschnittVon, etageFertig, fertig, imBau, jePfeiler, naechsteTeile, offenBis, offeneTeile, pfeilerHier, setzeEin } from '../src/regeln/turmbau.js';
+import { abschnittVon, etageFertig, fertig, imBau, jePfeiler, naechsteTeile, offenBis, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
 import { spieleBis } from './bot.js';
 import { WARE } from '../src/daten/angebot.js';
 import { TURM_MITTE, amPfeiler } from '../src/daten/baustelle.js';
 import { EBENEN, ETAGENSTEG, GERUEST, STEGE_JE, ebeneNr } from '../src/daten/geruest.js';
 import { ALLE_PFEILER, ETAGE, GANZ, SCHRITTE, TURMTEILE, stueckOben } from '../src/daten/turm.js';
 
-const DT = 1 / 60, AB = SCHRITTE[2].davor, OBEN = GERUEST.filter((e) => e.stufe > EBENEN);
+const DT = 1 / 60, AB = SCHRITTE[2].davor, OBEN = GERUEST.filter((e) => e.stufe > EBENEN && !e.schwebt), ZWEI = SCHRITTE[3].davor; // so viele sitzen an jedem Pfeiler, wenn er bis zur zweiten Etage reicht
 const spiel = (je = [0, 0, 0, 0], mehr = {}) => { const alle = je.map((n) => AB + n); return Object.assign(neuesSpiel(), { platziert: alle.reduce((a, b) => a + b), jePfeiler: alle, automatik: true, gekauft: ['transport-1', 'plan-kran', 'kran-2', 'kran-3', 'winde'], geld: 9000, warBeimHaendler: true, kenntArbeiter: true, streik: { an: false, anteil: 0, wahl: 0, naechster: 20 }, ...mehr }); };
 const monteur = (lager, stufe = 3) => ({ id: ++id, beruf: 'monteur', selten: 'standard', name: 'Luc', bart: true, stufe, platz: `baute-${lager.id}`, lernt: null, zurueck: null });
 let id = 100;
@@ -35,13 +35,12 @@ test('Steht die erste Etage, wachsen alle vier Pfeiler weiter: je 1.000 Träger,
   const s = Object.assign(spiel(), { platziert: 6999, jePfeiler: [1750, 1750, 1749, 1750] });
   assert.deepEqual([imBau(s), etageFertig(s), abschnittVon(s, 0), offenBis(s, 1)], [[2], false, null, AB]);
   setzeEin(s, offeneTeile(s)[0]);
-  assert.deepEqual([imBau(s), etageFertig(s), abschnittVon(s, 0).name, abschnittVon(s, 3).nr, offenBis(s, 1), fertig(s)], [[0, 1, 2, 3], true, 'Eckstiele, Stück 17–18', 31, GANZ, false]);
+  assert.deepEqual([imBau(s), etageFertig(s), abschnittVon(s, 0).name, abschnittVon(s, 3).nr, offenBis(s, 1), fertig(s)], [[0, 1, 2, 3], true, 'Eckstiele, Stück 17–18', 31, ZWEI, false]);
   assert.deepEqual(s.ereignisse.filter((e) => e.typ === 'schritt-fertig').map((e) => e.nr), [1]);
-  for (const p of ALLE_PFEILER) while (offeneTeile(s, p).length) assert.ok(setzeEin(s, offeneTeile(s, p)[0]));
-  assert.deepEqual([fertig(s), imBau(s), s.platziert, pfeilerHier(s)], [true, [], 11000, null]);
+  for (const p of ALLE_PFEILER) while (jePfeiler(s)[p] < ZWEI) assert.ok(setzeEin(s, offeneTeile(s, p)[0]));
+  assert.deepEqual([fertig(s), imBau(s), s.platziert, abschnittVon(s, 0).name], [false, [0, 1, 2, 3], 11000, 'Zweite Etage, Feld 1']);
   assert.deepEqual(s.ereignisse.filter((e) => e.typ === 'ebene').map((e) => [e.pfeiler, e.stufe]), ALLE_PFEILER.flatMap((p) => [9, 10, 11, 12, 13, 14, 15, 16].map((k) => [p, k])));
   assert.deepEqual(s.ereignisse.filter((e) => e.typ === 'schritt-fertig').map((e) => e.nr), [1, 2]);
-  assert.match(naechsterSchritt(s).text, /bis zur zweiten Etage/);
 });
 
 test('Die neuen Stege: gleich hoch wie die Teile, jeder steht erst, wenn die Eckstiele so weit sind, und die Mitte bleibt frei', () => {
@@ -157,5 +156,5 @@ test('Der Bot holt Träger auf der Etage, steigt damit hinauf und setzt sie ein'
     spieleBis((q) => q.bauten.find((b) => b.id === lager.id).traeger === 0 && !q.hand, { s, maxSekunden: s.spielzeit + 900 });
     assert.equal(jePfeiler(s)[p], AB + schon + 10, `Pfeiler ${p + 1} ab ${schon}`);
   }
-  assert.ok(standplaetze(TURMTEILE.length - 1).some((q) => q.ebene === ebeneNr(3, STEGE_JE)) && naechsteTeile(spiel()).size === 16);
+  assert.ok(standplaetze(SCHRITTE[3].ab - 1).some((q) => q.ebene === ebeneNr(3, STEGE_JE)) && naechsteTeile(spiel()).size === 16);
 });
