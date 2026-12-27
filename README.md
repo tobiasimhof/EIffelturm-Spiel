@@ -10,7 +10,7 @@
 |---|---|
 | **Aktuelle Version** | v0.45.0 vom 26.12.2026 |
 | **Letzter Schritt** | v0.45.0: Glück in sechs Stufen. Glanzstücke sind golden und bringen 30 Geld. Seit v0.44.0 sieht man am Turm, was man einsetzt. |
-| **Nächster Schritt** | **Zweite Etage** mit Boden (v0.46.0), vorher eine kurze Fragerunde mit Tobias. Der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Nächster Schritt** | **Zweite Etage** (v0.46.0): Die Fragen sind geklärt, der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), das OK von Tobias steht aus. Danach „Blick über Paris“ (v0.47.0). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 

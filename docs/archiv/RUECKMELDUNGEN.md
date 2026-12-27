@@ -14,7 +14,13 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Poliermaschine und Glück** sind mit Absicht früh zu haben. Es geht nicht ums Geldverdienen, sondern darum, den Turm so schnell wie möglich zu bauen.
 - **Statt eines Test-Spielstands** lieber ein Bild von der Seite und eins von oben.
 
-**Daraus wurde:** Nr. 334 bis 337, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Runde 2 läuft, das OK zum Bauen steht aus.
+**Runde 2 zur zweiten Etage**
+- **Zwei Versionen:** erst die Etage ganz fertig, danach der Blick über Paris mit den Fernrohren.
+- **Tasten im Aufzug** und **freie Etage:** ja. Als Aussichtsplatz ist sie so schöner.
+- **Paris** nur zum Anschauen. Idee: die Bauten mit kleinen Seitenhieben auf die Franzosen beleben, wie man sie aus dem Internet kennt.
+- **Easter Eggs:** halb Quatsch, halb echte Geschichte, und auch die echte darf auf den Arm genommen werden.
+
+**Daraus wurde:** Nr. 334 bis 342, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Der Plan für v0.46.0 steht im Ausblick in [`VERSIONEN.md`](VERSIONEN.md), das OK zum Bauen steht aus.
 
 ## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
 

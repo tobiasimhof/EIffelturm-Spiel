@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.45.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 333.
+**Stand: v0.8.0 bis v0.45.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 342.
 
 ### Als Nächstes: das nächste Turmstück
 
@@ -18,12 +18,25 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **In Runde 2 entschieden (Nr. 294 bis 301):** die Reihenfolge, Zeitungsanzeigen für seltene Arbeiter, die Werte beim Polieren, keine Seile zur Turmmitte, das Wasserrad bleibt unten auf der ersten Etage. Wie die Hebebühne im Schaft fährt, wird erst besprochen, wenn die zweite Etage steht.
 
-**Plan in kleinen Versionen (vor jeder wird neu gefragt)**
+**In kleinen Versionen (vor jeder wird neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.46.0** | **Zweite Etage** mit einem Boden, der alle vier Pfeiler verbindet. |
+| **v0.46.0** | **Zweite Etage**, Plan unten, OK steht aus |
+| **v0.47.0** | **Blick über Paris:** größere Umgebung nur zum Anschauen, Fernrohre auf der zweiten Etage, etwa zehn Easter Eggs mit Zähler (Nr. 336, 341, 342). Vorher eine kurze Fragerunde. Heute sieht man von oben hinter drei Häuserreihen nur Wiese, der Dunst reicht von 50 bis 190 Einheiten, der Himmel bis 210 (`src/welt3d/umgebung.js`, `welt.js`). |
 | danach | Schaft, Spitze mit Abspann, größerer Turm. Jede bekommt vorher eine eigene kurze Fragerunde. |
+
+**Plan für v0.46.0: Zweite Etage** (Nr. 334, 335, 339, 340, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg))
+- **Los geht es,** sobald alle vier Pfeiler ganz stehen (je 2.750 Träger). Dann fährt die Hebebühne auf eine neue Ebene 17, gut 2,3 Einheiten über der zweiten Etage, mit allem, was darauf steht. Vorher wartet sie wie immer höchstens 30 Sekunden auf ihre Monteure.
+- **Gebaut wird darunter:** Jeder Pfeiler streckt sich zu seinen beiden Nachbarn. 102 Träger je Pfeiler in zwei Abschnitten, zusammen 408. Es bleiben 6.630 für den Schaft, das sind genau 1.326 Stücke zu 5 Trägern.
+- **Boden** wächst nach jedem Abschnitt mit. Ist alles fertig, liegt er überall, auch in den Pfeilern und in der Mitte rund um den Aufzug. Geländer nur ganz außen.
+- **Leitern:** vier, an den Ecken zur Turmmitte, vom Steg 16 hinauf zur Bühne. Monteure nehmen sie auch, jeder behält seinen Pfeiler.
+- **Aufzug:** Ist die Etage fertig, hält er dort. Die Tasten zählen dann von unten nach oben, eine Meldung sagt es einmal.
+- **Prämien** wie bisher, der letzte Abschnitt bringt mehr. Feier wie bei der ersten Etage.
+- **Ältere Spielstände:** Stehen alle vier Pfeiler schon, fährt die Bühne nach dem Laden von selbst hinauf.
+- **Nicht dabei:** Fernrohre und Paris (v0.47.0), Schaft und Stücke zu 5 Trägern.
+- **Danach** gibt es bis zum Schaft wieder nichts einzusetzen, das sagt das Spiel auch.
+- **Gerechnet:** Mit vier guten Monteuren 7 bis 15 Minuten, denn die Stationen stehen eine Ebene höher (je 7 bis 14 Träger je Minute).
 
 **Technik für den Aufzug**
 - Maße in `src/daten/aufzug.js`, Regeln in `src/regeln/aufzug.js`, 3D in `src/welt3d/aufzug.js`. Der Schacht misst 2 × 2, vorn die Kabine, hinten das Wasserrad (`regeln/rad.js`, `welt3d/wasserrad.js`).
