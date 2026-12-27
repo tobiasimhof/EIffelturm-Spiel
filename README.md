@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.52.0 vom 27.12.2026 |
-| **Letzter Schritt** | v0.52.0: Die Seine und die Becken fließen und glitzern. Davor v0.51.0: An der Spitze steht jetzt deutlich, dass man selbst weiterbaut und wo es Träger gibt. |
-| **Nächster Schritt** | **Die Grafik** in noch vier Versionen, alle schon mit OK: weiche Schatten (v0.53.0), Bäume und Gras (v0.54.0), Lichtstrahlen (v0.55.0), Spiegelung (v0.56.0). Danach **das Ende** mit Kabinenfahrt und Abspann, vorher eine Fragerunde. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.53.0 vom 27.12.2026 |
+| **Letzter Schritt** | v0.53.0: Schatten werden weicher, je weiter weg ihr Gegenstand ist, und der ganze Turm wirft einen über die Seine. Davor v0.52.0: Die Seine und die Becken fließen und glitzern. |
+| **Nächster Schritt** | **Die Grafik** in noch drei Versionen, alle schon mit OK: Bäume und Gras (v0.54.0), Lichtstrahlen (v0.55.0), Spiegelung (v0.56.0). Danach **das Ende** mit Kabinenfahrt und Abspann, vorher eine Fragerunde. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -24,7 +24,7 @@
 5. **Aufzug und Wasserrad (v0.35.0, v0.36.0):** Aufzug und Hebebühne passen. Noch offen: Ist klar, welche Bänder man oben ziehen muss? Reicht der Platz auf der Bühne? Läuft es am Tablet flüssig?
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
-8. **Leuchten (v0.38.0):** Läuft es am Tablet noch flüssig? Gefällt die Stärke?
+8. **Grafik (v0.38.0, ab v0.52.0):** Läuft es am PC flüssig, auch mit weichen Schatten? Gefallen Wasser und Schatten so, oder ist etwas zu viel?
 9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen, die Leitern findet man gut. Geht der Abschnitt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
 11. **Poliermaschine und Glück (v0.41.0, v0.45.0):** Stahl und Gold am Turm gefallen. Noch offen: Lohnen sich 1.000 Geld und die sechs Stufen? Funkelt und klingelt es oft genug, oder zu oft?

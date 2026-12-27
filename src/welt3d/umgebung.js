@@ -155,7 +155,9 @@ function haeuser(bild) {
       daecher.push({ g: kasten(0.5, 1.2, 0.9), f: '#b9694d', p: [p.x + dx, h + 1.7, p.z + dz] });
     }
   });
-  return [wand, new THREE.Mesh(verschmelze(daecher), stoff)];
+  const dach = new THREE.Mesh(verschmelze(daecher), stoff);
+  for (const o of [wand, dach]) { o.receiveShadow = true; o.userData.wirftWeit = true; }
+  return [wand, dach];
 }
 
 function seine() {
@@ -172,8 +174,10 @@ function seine() {
     return o;
   });
   let zeit = 0;
+  const mauern = new THREE.Mesh(verschmelze(mauer), stoff);
+  for (const o of [mauern, ...kaehne]) { o.receiveShadow = true; o.userData.nurWeich = o.userData.wirftWeit = true; }
   return {
-    teile: [wasser, new THREE.Mesh(verschmelze(mauer), stoff), ...kaehne],
+    teile: [wasser, mauern, ...kaehne],
     zeige(dt) {
       zeit += dt; wasserLaeuft(dt);
       kaehne.forEach((o, i) => { const w = zeit * 0.9 + i * 2.1; o.position.y = Math.sin(w) * 0.035; o.rotation.set(Math.sin(w * 0.83 + 1) * 0.018, 0, Math.sin(w * 0.61) * 0.008); });
@@ -196,7 +200,8 @@ function vieleVon(vorlage, orte, schatten) {
       m.compose(new THREE.Vector3(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(oben, p.w ?? 0), Array.isArray(p.s) ? new THREE.Vector3(...p.s) : new THREE.Vector3().setScalar(p.s ?? 1));
       alle.setMatrixAt(i, m.multiply(o.matrixWorld));
     });
-    alle.castShadow = alle.receiveShadow = schatten;
+    // Bäume und Gras werfen nur dann Schatten, wenn die weichen an sind (schatten.js)
+    alle.castShadow = schatten; alle.receiveShadow = true; alle.userData.nurWeich = !schatten; alle.userData.wirftWeit = true;
     aus.push(alle);
   });
   return aus;
@@ -314,6 +319,8 @@ export function baueUmgebung(szene, modelle) {
   const gruppen = [[vorher, immer, rechtsAuf], [nachher, rechtsAuf, nie], [hinterm, immer, hintenAuf], [dazwischen, rechtsAuf, hintenAuf], [ganz, hintenAuf, nie]]; // womit es kommt und womit es wieder geht
   let stand = null;
   return {
+    gruppe,
+    get zaun() { return schritte.map((x) => x.da === 1).join(); }, // welcher Zaun ist ganz weg?
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
     zeige(dt, s, auge) {

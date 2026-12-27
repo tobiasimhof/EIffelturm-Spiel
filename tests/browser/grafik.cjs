@@ -1,4 +1,4 @@
-// Die Grafik: Fließt das Wasser? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
+// Die Grafik: Fließt das Wasser? Fällt der Schatten des Turms bis über die Seine, und wird er weicher, je weiter weg er ist? Läuft alles auch dann ohne Fehler, wenn es im Menü abgeschaltet ist?
 // Aufruf: node tests/browser/grafik.cjs
 
 const assert = require('node:assert/strict');
@@ -26,6 +26,10 @@ const { starte } = require('./hilfe.cjs');
     window.anders = (a, b, [x1, x2, y1, y2]) => { let n = 0, d = 0; for (let y = y1; y < y2; y++) for (let x = x1; x < x2; x++) for (let i = 0; i < 3; i++) { d += Math.abs(a[(y * 64 + x) * 4 + i] - b[(y * 64 + x) * 4 + i]); n++; } return d / n; };
   });
   try {
+    // Gleich das erste Bild hat die richtigen Schatten, nicht erst das nächste, wenn alles seinen Platz gefunden hat
+    const erstes = await seite.evaluate(() => { const S = window.__spiel, bild = () => schau([-9.4, 0.84, -4], [-14, 2, -7]), a = bild(); S.welt.weich(false); bild(); S.welt.weich(true); return anders(a, bild(), [0, 64, 0, 36]); });
+    assert.ok(erstes < 0.1, `das erste Bild hat andere Schatten als das nächste: ${erstes}`);
+
     // Von der Uferstraße aus: unten rechts die Seine, unten links Sand und Mauer
     const wasser = await seite.evaluate(() => {
       const auge = [26, 1.5, -54.2], ziel = [10, 0.2, -66], messe = () => { const a = schau(auge, ziel), b = schau(auge, ziel, 0.7); return { fluss: anders(a, b, [44, 64, 22, 26]), mauer: anders(a, b, [8, 24, 28, 34]) }; };
@@ -34,8 +38,19 @@ const { starte } = require('./hilfe.cjs');
     });
     for (const [wie, { fluss, mauer }] of Object.entries(wasser)) assert.ok(fluss > 2 && mauer < 0.5, `Feine Oberflächen ${wie}: Seine ${fluss}, Mauer ${mauer}`);
 
+    // Der fertige Turm: Sein Schatten fällt über den Bauplatz und die Seine. Ohne weiche Schatten reicht er nur bis kurz hinter die Figur
+    const schatten = await seite.evaluate(() => {
+      const S = window.__spiel, s = S.stand;
+      Object.assign(s, { platziert: 18038, jePfeiler: [4532, 4502, 4502, 4502], gesetzt: [], gekauft: ['aufzug'] }); Object.assign(s.aufzug, { buehne: 88.152, abgebaut: true });
+      const auge = [52, 60, -40], ziel = [52, 0, -52], bild = (weich, an = true) => { S.welt.schatten(an); S.welt.weich(weich); return schau(auge, ziel, 5); };
+      const ohne = bild(true, false), wie = { weich: bild(true), hart: bild(false), wieder: bild(true) };
+      return Object.fromEntries(Object.entries(wie).map(([n, b]) => [n, anders(ohne, b, [0, 64, 0, 36])]));
+    });
+    assert.ok(schatten.weich > 4 && schatten.hart < schatten.weich / 3, `der große Schatten fehlt: ${JSON.stringify(schatten)}`);
+    assert.ok(Math.abs(schatten.weich - schatten.wieder) < 0.5, `nach dem Umschalten sieht es anders aus: ${JSON.stringify(schatten)}`);
+
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer)`);
+    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten`);
   } catch (e) { process.exitCode = 1; console.error('Grafik:', e.message, t.fehler.join('\n').slice(0, 2000)); }
   await t.zu();
 })();

@@ -36,7 +36,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 | **X** und **V** | was man gerade in der Hand hat, ins Lager legen (X) oder verkaufen (V) |
 | **B** beim Hinstellen aus dem Lager | wechselt zu etwas anderem, das dort liegt |
 | **Esc**, Enter oder der Knopf „Fertig“ | beim Legen von Band und Rinne: fertig. Beim Hinstellen bricht Esc ab. Am PC gibt der Browser mit Esc immer die Maus frei, die nächste Taste oder ein Klick fängt sie wieder. |
-| **Esc**, P oder der Knopf oben rechts | sonst: Menü mit Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Schatten, Vollbild, Speichern, von vorn beginnen |
+| **Esc**, P oder der Knopf oben rechts | sonst: Menü mit Pause, Ton, Tempo beim Umsehen, Sichtfeld, Wippen beim Gehen, Grafik, Vollbild, Speichern, von vorn beginnen |
 
 Die Hinweise mit E, Q, R, F, B, 1 bis 4 und Leertaste im Bild sind auch Knöpfe, die man antippen kann.
 
@@ -500,12 +500,13 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - Träger und Turm baut Claude selbst.
 - Der Turm wird nur bei Tag gezeigt, ohne nächtliche Beleuchtung.
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser, Seine und ganz Paris mit seinen Wahrzeichen sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
-- **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten.
+- **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten. Zwei Knöpfe schalten die ganze Grafik auf einmal an oder aus.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
 - **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
 - **Wasser:** Die Seine und die Becken fließen in kleinen Wellen, Lastkähne schaukeln darauf. Flach von der Seite spiegelt sich der Himmel, von oben schaut man in die dunkle Tiefe, und die Sonne glitzert. Im Schatten glitzert nichts. Die feinsten Wellen gehören zu „Feine Oberflächen“.
+- **Schatten:** Dicht am Gegenstand sind sie scharf, und je weiter weg er ist, desto weicher wird ihr Rand. Der ganze Turm wirft seinen Schatten über Bauplatz, Seine und Häuser, auch Bäume und Häuser ringsum werfen welche. Im Menü abschaltbar („Weiche Schatten“), dann gibt es wie früher nur Schatten rund um die Figur. Am Tablet sind die weichen anfangs aus.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
@@ -524,7 +525,7 @@ Der Turm steht, deshalb kommt jetzt der Grafik-Block, ausgerichtet auf den PC (E
 |---|---|---|---|
 | 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | seit v0.38.0 im Spiel | erledigt |
 | 2 | **Bewegtes Wasser** (animated normals) | seit v0.52.0 im Spiel | erledigt |
-| 3 | **Weiche Schatten** | überall gleich scharf | je weiter weg vom Gegenstand, desto weicher |
+| 3 | **Weiche Schatten** | seit v0.53.0 im Spiel | erledigt |
 | 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | schlichte, eckige Körper | dichter und lebendiger, passend zum übrigen Stil |
 | 5 | **Spiegelung im Wasser** (planar reflection) | keine | Turm und Häuser spiegeln sich in der Seine. Teuer, weil fast alles doppelt gezeichnet wird |
 | 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | lassen wir weg, man sähe es kaum (Nr. 382) |

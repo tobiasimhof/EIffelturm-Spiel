@@ -4,6 +4,7 @@
 // Hemd und Helm haben bei jedem eine eigene Farbe: Welche Flächen das sind, steht in der Farbe des Modells (rot = 2 oder 3).
 
 import * as THREE from 'three';
+import { mitSchatten } from './schatten.js';
 import { BERUFE, SCHULE, SELTEN } from '../daten/arbeiter.js';
 import { ANFANG } from '../daten/werte.js';
 import { GROSS, alleOrte, arbeiterNr, freiePlaetze, lehrplaetze, ortVon, streikt, tempoAn } from '../regeln/arbeiter.js';
@@ -80,6 +81,7 @@ function aufschrift() {
 function eigenerStoff() {
   const stoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82 });
   stoff.onBeforeCompile = (sh) => {
+    mitSchatten(sh);
     sh.vertexShader = `attribute vec3 helm;\nattribute vec3 hemd;\n${sh.vertexShader}`
       .replace('#include <color_vertex>', '#include <color_vertex>\n\tif (color.r > 2.5) vColor.rgb = hemd * color.g; else if (color.r > 1.5) vColor.rgb = helm * color.g;');
   };
