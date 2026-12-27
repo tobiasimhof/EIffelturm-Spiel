@@ -1,6 +1,6 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB, SPITZE_AB, TURMTEILE } from '../daten/turm.js';
+import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB, SPITZE_AB, TURMTEILE, STUECK } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
@@ -144,6 +144,10 @@ export function baueAnzeige() {
       const hebt = buehneWartet(s), fehlen = hebt?.fehlen.length;
       for (const id of ['buehne-wann', 'buehne-fehlt']) zeige(id, !!hebt);
       if (hebt) { setze('buehne-bereit', `${je.length - fehlen} von ${je.length}`); setze('buehne-was', `${wo === 'Ecke' ? 'Ecken' : wo} bereit:`); setze('buehne-stufe', schaft ? `Bis sie steigt, ${fehlen > 1 ? 'fehlen' : 'fehlt'}` : `Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? 'fehlen' : 'fehlt'}`); setze('buehne-pfeiler', fehlen === je.length ? (schaft ? 'alle Ecken' : 'alle Pfeiler') : `${wo} ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
+      // An der Spitze gibt es keine Hebebühne mehr, und die Monteure haben Feierabend. Das steht hier, bis die Fahne weht
+      const selbst = !!s.aufzug.abgebaut && !ganz;
+      for (const id of ['spitze-rest', 'spitze-woher']) zeige(id, selbst);
+      if (selbst) { const n = (TURMTEILE.length - s.platziert) / STUECK; setze('spitze-zahl', n > 1 ? `noch ${n} Stücke` : 'das letzte Stück'); }
       const b = `${(drin / alle) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);

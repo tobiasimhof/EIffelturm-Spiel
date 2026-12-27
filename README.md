@@ -8,10 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.50.0 vom 27.12.2026 |
-| **Letzter Schritt** | v0.50.0: Mehr Nachschub oben. Das Wasserrad hebt fünfmal so viel, und an Schaft und Spitze reicht ein Träger für ein ganzes Stück. Davor v0.49.0: Blick über Paris. |
-| **Nächster Schritt** | **Das Ende** mit Kabinenfahrt und Abspann (v0.51.0). Vorher eine Fragerunde mit Tobias, sobald er oben war. Danach Fernrohre und Easter Eggs. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
-| **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
+| **Aktuelle Version** | v0.51.0 vom 27.12.2026 |
+| **Letzter Schritt** | v0.51.0: An der Spitze steht jetzt deutlich, dass man selbst weiterbaut und wo es Träger gibt. Davor v0.50.0: Mehr Nachschub oben. |
+| **Nächster Schritt** | **Die Grafik** in fünf Versionen, alle schon mit OK: Wasser (v0.52.0), weiche Schatten (v0.53.0), Bäume und Gras (v0.54.0), Lichtstrahlen (v0.55.0), Spiegelung (v0.56.0). Danach **das Ende** mit Kabinenfahrt und Abspann, vorher eine Fragerunde. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -29,8 +28,8 @@
 9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen, die Leitern findet man gut. Geht der Abschnitt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
 11. **Poliermaschine und Glück (v0.41.0, v0.45.0):** Stahl und Gold am Turm gefallen. Noch offen: Lohnen sich 1.000 Geld und die sechs Stufen? Funkelt und klingelt es oft genug, oder zu oft?
-12. **Schaft (v0.47.0, v0.50.0):** Kommt jetzt genug Nachschub, oder geht es sogar zu schnell? Rutscht man noch an Leitern vorbei? Sieht man gut, wo das nächste Stück hinkommt? Läuft es am Tablet flüssig?
-13. **Spitze (v0.48.0):** Ist die Treppe ohne Zaun spannend oder nervt sie? Stört es, dass die Monteure dort nicht mehr helfen?
+12. **Schaft (v0.47.0, v0.50.0):** Der Nachschub passt. Noch offen: Rutscht man noch an Leitern vorbei? Sieht man gut, wo das nächste Stück hinkommt? Läuft es am Tablet flüssig?
+13. **Spitze (v0.48.0, v0.51.0):** Weiß man jetzt, wie es dort weitergeht? Ist die Treppe ohne Zaun spannend oder nervt sie?
 14. **Paris (v0.49.0):** Gefällt und bleibt so. Noch offen: Läuft es am Tablet flüssig?
 15. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
 16. **Name** des Spiels

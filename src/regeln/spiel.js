@@ -473,7 +473,7 @@ function amRad(s, boden) {
 function zumTrog(s) {
   if (!s.aufzug.oben.traeger) return s.figur.y > SPITZE.y - 1 ? { ziel: 'rad-oben', text: 'Warte, bis das Wasserrad Träger bringt' } : null;
   const am = wegZumTrog(s);
-  return { ziel: 'rad-oben', text: am.kabine || am.nachOben ? am.text : 'Nimm Träger am Wasserrad', ...(am.hinauf || am.kabine || am.nachOben ? { am } : {}) };
+  return { ziel: 'rad-oben', text: am.kabine || am.nachOben ? am.text : 'Du baust selbst: Nimm Träger am Wasserrad', ...(am.hinauf || am.kabine || am.nachOben ? { am } : {}) };
 }
 
 // Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.

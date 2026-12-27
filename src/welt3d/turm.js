@@ -135,7 +135,8 @@ export function baueTurm(traegerGeo) {
       const traegt = s.hand?.art === 'traeger', gezeigt = traegt ? stelle ?? am : null, id = `${s.platziert}|${gezeigt}`;
       if (gefuellt !== id || stand !== s) { gefuellt = id; const dort = gezeigt === null ? [] : imStueck(gezeigt); fuelle(vorschau, offeneTeile(s).filter((nr) => !dort.includes(nr)), 0.9); fuelle(umriss, dort, 1.2); }
       vorschau.visible = vorschau.count > 0;
-      vorschauStoff.opacity = traegt ? 0.42 : 0.2;
+      // An der Spitze baut man allein: Dort sieht man auch mit leeren Händen gut, wo es weitergeht
+      vorschauStoff.opacity = traegt ? 0.42 : s.aufzug.abgebaut ? 0.4 + Math.sin(zeit * 3) * 0.12 : 0.2;
       // Orange: Hier kommt der nächste hin. Kräftig, wenn man heranreicht
       umriss.visible = gezeigt !== null;
       if (gezeigt === null) return;
