@@ -8,7 +8,13 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Mechanik:** Wer Glück früh im Spiel freischaltet, bekommt einen bunteren Turm, kommt früher an viel Geld und damit an bessere Arbeiter, die wieder mehr Geld bringen. Das findet Tobias gut.
 - **Als Nächstes:** Fragen zur zweiten Etage klären, dann bauen.
 
-**Daraus wurde:** Fragerunde zur zweiten Etage, dazu ein [Entwurf](entwuerfe/v0.46.0-plan-zweite-etage.jpg). Das OK steht aus.
+**Runde 1 zur zweiten Etage**
+- **Hebebühne** eine Ebene höher: ja. **Kleine, schnelle Etage:** ja, der letzte Teil soll sehr schnell gehen.
+- **Fernrohre:** ja. Dafür muss die Umgebung größer und schöner werden, gern mit kleinen Easter Eggs zum Entdecken.
+- **Poliermaschine und Glück** sind mit Absicht früh zu haben. Es geht nicht ums Geldverdienen, sondern darum, den Turm so schnell wie möglich zu bauen.
+- **Statt eines Test-Spielstands** lieber ein Bild von der Seite und eins von oben.
+
+**Daraus wurde:** Nr. 334 bis 337, Entwürfe [von vorn](entwuerfe/v0.46.0-plan-zweite-etage.jpg) und [von der Seite und von oben](entwuerfe/v0.46.0-plan-seite-und-oben.jpg). Runde 2 läuft, das OK zum Bauen steht aus.
 
 ## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
 
