@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – zu v0.44.0 und v0.45.0, Auftakt zur zweiten Etage
+
+- **Gold:** Das Glitzern gefällt, die Gold-Upgrades insgesamt auch. Am Turm sehen die besonderen Träger sehr gut aus.
+- **Mechanik:** Wer Glück früh im Spiel freischaltet, bekommt einen bunteren Turm, kommt früher an viel Geld und damit an bessere Arbeiter, die wieder mehr Geld bringen. Das findet Tobias gut.
+- **Als Nächstes:** Fragen zur zweiten Etage klären, dann bauen.
+
+**Daraus wurde:** Fragerunde zur zweiten Etage, dazu ein [Entwurf](entwuerfe/v0.46.0-plan-zweite-etage.jpg). Das OK steht aus.
+
 ## 26.12.2026 – zu v0.43.0 und zum Plan für das Glück
 
 - **Monteure:** klappt super, jeder bedient jetzt einen eigenen Pfeiler.
