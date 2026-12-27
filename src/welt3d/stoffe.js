@@ -156,7 +156,7 @@ diffuseColor.rgb *= mix(.66, 1., smoothstep(-.02, .4, vWelt.y)); // unten kommt 
 
 const alle = [];
 let fein = true;
-function merke(mat) {
+export function merke(mat) {
   alle.push(mat);
   if (fein) mat.defines = { ...mat.defines, FEIN: '' };
   return mat;

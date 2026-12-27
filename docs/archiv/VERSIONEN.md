@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.51.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
+**Stand: v0.8.0 bis v0.52.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
 
 ### Als Nächstes: die Grafik
 
@@ -12,7 +12,6 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 
 | Version | Was |
 |---|---|
-| **v0.52.0** | Bewegtes Wasser |
 | **v0.53.0** | Weiche Schatten |
 | **v0.54.0** | Bäume und Gras aus Blättern, durch die die Sonne scheint |
 | **v0.55.0** | Lichtstrahlen, nur beim Blick zur Sonne |
@@ -53,11 +52,23 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Wege: `wegAmPfeiler()` in `src/regeln/einsetzen.js` kennt mehrere Treppen und Leitern je Ebene und nimmt die kürzeste Folge. Leitern zählen nur, solange sie stehen (`leiterAuf()` in `src/regeln/aufzug.js`). `UM_HERUM` in `src/daten/aufzug.js` sagt, worum man auf der Bühne herumgeht.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
-### Fest eingeplant: die Grafik für die fertige Fassung (vor v1.0.0)
-
-Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
-
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.52.0 – Bewegtes Wasser (27.12.2026)
+
+**Plan:** Nr. 381 und 383, der erste Teil des Grafik-Blocks. Bisher war die Seine eine glatte blaue Fläche.
+
+**Was** ([vorher und nachher](entwuerfe/v0.52.0-wasser.jpg))
+- **Seine:** Vier Lagen kleiner Wellen treiben verschieden schnell flussabwärts. Flach von der Seite spiegelt sich der Himmel, von oben schaut man in die dunkle Tiefe. Zum Ufer hin wird es heller, und an der Mauer schwappt ein schmaler Saum.
+- **Glitzern:** Einzelne Wellen blitzen in der Sonne kurz auf, auch von ganz oben. Im Schatten des Turms nicht.
+- **Becken und Teiche:** Auch am Trocadéro und auf dem Marsfeld bewegt sich das Wasser jetzt.
+- **Lastkähne** schaukeln.
+
+**Technik:** neu ist `src/welt3d/wasser.js`. Die Grafikkarte rechnet alles aus, es gibt keine Bilddateien. Wellen, die kleiner sind als ein Bildpunkt, fallen weg, sonst würde es in der Ferne flimmern. Mit „Feine Oberflächen“ aus bleiben nur die beiden großen Lagen, deshalb braucht es keinen eigenen Schalter. Vom Turm aus schaut man von der Sonne weg und sähe in echt kein Glitzern. Hier gibt es dafür ein zweites, schwächeres auf der anderen Seite.
+
+**Gemessen** ohne Grafikkarte: je Bild gleich schnell wie vorher, die Dreiecke bleiben gleich.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. Neu ist `tests/browser/grafik.cjs`: Die Seine verändert sich von Bild zu Bild, die Mauer daneben nicht, mit und ohne „Feine Oberflächen“. Acht Blickwinkel vom Ufer bis zur Spitze angesehen. Dabei fiel auf: Flach von der Seite schien der Boden durchs Wasser. Das ist behoben.
 
 ## v0.51.0 – An der Spitze weiß man, wie es weitergeht (27.12.2026)
 

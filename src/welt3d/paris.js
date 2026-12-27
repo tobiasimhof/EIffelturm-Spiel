@@ -5,9 +5,11 @@
 // Jeder Ring ist in Stücke wie bei einer Torte geteilt, und gezeichnet wird nur, was im Blick liegt.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TURM_MITTE as M, UFER } from '../daten/baustelle.js';
 import { baueWahrzeichen, HUEGEL, STATUE, TROCADERO } from './wahrzeichen.js';
 import { brocken, rolle, zufallsquelle } from './formen.js';
+import { wasserStoff } from './wasser.js';
 
 export const WEIT = 800; // Radius des Himmels
 export const WASSER = 1240; // so lang ist die Seine
@@ -179,6 +181,15 @@ function boden() {
   mitte.position.x = (BILD.x1 + BILD.x2) / 2; mitte.position.z = (BILD.z1 + BILD.z2) / 2;
   return [fern, mitte];
 }
+// Auf den gemalten Teichen am Marsfeld und in den Becken am Trocadéro liegt bewegtes Wasser, alles in einem Rutsch gezeichnet
+function teiche() {
+  const flach = (geo, x, y, zz) => geo.rotateX(-Math.PI / 2).translate(x, y, zz), { x, y, z: tz } = TROCADERO;
+  const formen = [0, 1, 2].map((i) => flach(new THREE.CircleGeometry(3.4, 28), M.x, 0.01, 66.5 + i * 30));
+  for (let i = 0; i < 6; i++) formen.push(flach(new THREE.PlaneGeometry(7.6, 4.6), x, y + 0.29 - i * 0.45, tz + 14 + i * 5.2));
+  formen.push(flach(new THREE.CircleGeometry(7.15, 32), x, 0.82, tz + 49));
+  return new THREE.Mesh(mergeGeometries(formen.map((g) => g.toNonIndexed())), wasserStoff({ fluss: [0.02, 0.12], welle: 0.8, tief: '#2f6f79', seicht: '#6fb0b2' }));
+}
+
 // So weit reicht die Wiese um die Baustelle, dahinter kommt rundum eine Straße
 export const WIESE = { x1: -29.5, x2: 55.5, z1: -51.5, z2: 30 };
 
@@ -224,7 +235,7 @@ export function baueParis(fassade) {
   for (let i = 0; i < 12; i++) alleen.push([STATUE.x - 36 + i * 2.6, 0.9, UFER, 1 + z() * 0.3]);
   const nah = wald([...alleen, ...baeume.filter(([x, , zz]) => vomTurm(x, zz) < RINGE[0])]), weiter = wald(baeume.filter(([x, , zz]) => vomTurm(x, zz) >= RINGE[0]));
   ringe[1].add(...weiter);
-  g.add(...boden(), ...ringe, huegel(), baueWahrzeichen(), ...nah);
+  g.add(...boden(), ...ringe, huegel(), baueWahrzeichen(), teiche(), ...nah);
   return {
     gruppe: g,
     // hoch: so weit oben ist das Auge

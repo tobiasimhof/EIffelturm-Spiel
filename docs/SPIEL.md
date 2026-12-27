@@ -505,6 +505,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
 - **Licht:** warme Tagessonne. Ofen, heiße Formen und Walzwerk leuchten auf ihre Umgebung. Glühendes strahlt über seinen Rand hinaus, sehr Helles läuft weich aus, Schatten sind etwas kühler als die Sonnenseite. Im Menü abschaltbar („Leuchten und satte Farben“).
+- **Wasser:** Die Seine und die Becken fließen in kleinen Wellen, Lastkähne schaukeln darauf. Flach von der Seite spiegelt sich der Himmel, von oben schaut man in die dunkle Tiefe, und die Sonne glitzert. Im Schatten glitzert nichts. Die feinsten Wellen gehören zu „Feine Oberflächen“.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
@@ -515,18 +516,18 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
 3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
-### Grafik für die fertige Fassung (fest eingeplant, vor v1.0.0)
+### Grafik für die fertige Fassung (seit v0.52.0 in Arbeit)
 
-Wenn das Spiel inhaltlich steht, bekommt es einen eigenen Grafik-Block, ausgerichtet auf den PC (Entscheidung Nr. 200). Bis dahin geht der Inhalt vor. Vor dem Bauen gibt es Vergleichsbilder. Alles, was viel Rechenleistung braucht, lässt sich im Menü abschalten, auch fürs Tablet.
+Der Turm steht, deshalb kommt jetzt der Grafik-Block, ausgerichtet auf den PC (Entscheidungen Nr. 200 und 381 bis 385). Alles, was viel Rechenleistung braucht, lässt sich im Menü abschalten, auch fürs Tablet.
 
 | Reihenfolge | Was | Heute | Ziel |
 |---|---|---|---|
 | 1 | **Bloom:** Helles strahlt über seinen Rand hinaus | seit v0.38.0 im Spiel | erledigt |
-| 2 | **Bewegtes Wasser** (animated normals) | Die Seine ist eine glatte blaue Fläche | Kleine Wellen, die fließen und glitzern |
+| 2 | **Bewegtes Wasser** (animated normals) | seit v0.52.0 im Spiel | erledigt |
 | 3 | **Weiche Schatten** | überall gleich scharf | je weiter weg vom Gegenstand, desto weicher |
 | 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | schlichte, eckige Körper | dichter und lebendiger, passend zum übrigen Stil |
 | 5 | **Spiegelung im Wasser** (planar reflection) | keine | Turm und Häuser spiegeln sich in der Seine. Teuer, weil fast alles doppelt gezeichnet wird |
-| 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | ausprobieren, ob man es bei diesem Stil sieht |
+| 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | lassen wir weg, man sähe es kaum (Nr. 382) |
 | 7 | **Lichtstrahlen im Dunst** (volumetric fog) | einfacher Dunst in der Ferne | ausprobieren, zum Beispiel im Rauch am Ofen. Es bleibt ein klarer, sonniger Tag |
 
 Zwei Techniken aus derselben Liste sind schon im Spiel: von der Grafikkarte berechnete Oberflächen (procedural textures) und das schnelle Zeichnen vieler gleicher Teile (instancing). Eine nächtliche Beleuchtung des Turms gibt es auch dann nicht.
