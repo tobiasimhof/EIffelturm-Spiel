@@ -9,7 +9,7 @@ import { START, STATIONEN, ERSTE_FORM, pfeilerBei } from '../daten/baustelle.js'
 import { GERUEST, haengeSeiten, stufeVon } from '../daten/geruest.js';
 import { BERUFE } from '../daten/arbeiter.js';
 import { HALTE } from '../daten/aufzug.js';
-import { SPITZE, STUECK } from '../daten/turm.js';
+import { SPITZE } from '../daten/turm.js';
 import { offeneAnlagen } from './anlagen.js';
 import { fahre, haltHoehe, istOffen, kannFahren, laufeAufzug, neuerAufzug } from './aufzug.js';
 import { arbeiterAn, arbeiterImBlick, arbeiterNr, berufAn, bildeAus, darfEinstellen, freiePlaetze, laufeArbeiter, lehrzeit, leistbar, passender, setzeAufBank, streikt, teileEin, tempoAn, warumNichtLernen } from './arbeiter.js';
@@ -29,7 +29,7 @@ import { laufeRad } from './rad.js';
 import { bodenVon } from './raster.js';
 import { amSchlauch, gegenStreik, hatSchlauch, holeSchlauch, lasseSchlauch, laufeStreik, neuerStreik, spritze } from './streik.js';
 import { legeZu, nimmEinen, nimmVon } from './sorten.js';
-import { amSchaft, brauchtAufzug, brauchtTraeger, fertig, machtPlatz, setzeStueck, spitzeBis } from './turmbau.js';
+import { amSchaft, brauchtAufzug, fertig, machtPlatz, setzeStueck, spitzeBis } from './turmbau.js';
 import { stelleStaende } from './umzug.js';
 import { inhaltVon, laeuftSelbst, neuerOfen, neuesWalzwerk, poliere, werke } from './werke.js';
 
@@ -217,10 +217,10 @@ const AKTIONEN = [
     tu: (s, st) => { const lager = inhaltVon(s, st), m = Math.min(s.hand.menge, platzIn(s, lager)); legeZu(lager, m, gib(s, m)); },
   })),
   {
-    id: 'einsetzen', art: 'turm', reihe: (k) => k.akkord, text: (s, k, st) => { const n = brauchtTraeger(st.teil), { menge } = s.hand; return n > 1 ? `Stück aus ${n} Trägern einsetzen${menge > n ? ` (du hast ${menge})` : ''}` : menge > 1 ? `Träger einsetzen (noch ${menge})` : 'Träger einsetzen'; },
-    geht: (s, st) => traegt(s, 'traeger') && st.teil !== null && s.hand.menge >= brauchtTraeger(st.teil),
+    id: 'einsetzen', art: 'turm', reihe: (k) => k.akkord, text: (s) => (s.hand.menge > 1 ? `Träger einsetzen (noch ${s.hand.menge})` : 'Träger einsetzen'),
+    geht: (s, st) => traegt(s, 'traeger') && st.teil !== null,
     // Das Beste zuerst
-    tu: (s, st) => { const h = { ...s.hand }, gueten = Array.from({ length: brauchtTraeger(st.teil) }, () => nimmEinen(h, 'menge')); if (setzeStueck(s, st.teil, null, gueten)) s.hand = h.menge > 0 ? h : null; },
+    tu: (s, st) => { const h = { ...s.hand }, guete = nimmEinen(h, 'menge'); if (setzeStueck(s, st.teil, null, guete)) s.hand = h.menge > 0 ? h : null; },
   },
   { id: 'fahren', art: 'knopf', text: (s, k, st) => `Fahr ${haltNr(st.halt).nach}`, geht: (s, st) => kannFahren(s, st.halt), tu: (s, st) => fahre(s, st.halt) },
   { id: 'schlauch-holen', art: 'loeschwagen', text: 'Schlauch holen', geht: (s) => !s.hand, tu: (s) => holeSchlauch(s) },
@@ -290,13 +290,10 @@ const UEBT = {
 // Man kann nicht noch mehr davon nehmen
 const zuSchwer = (s, einer, viele) => `Mehr als ${tragkraft(s) > 1 ? `${tragkraft(s)} ${viele}` : `1 ${einer}`} kannst du nicht tragen${ausgelernt(s) ? '' : '. Training macht dich stärker'}`;
 
-// Im Schaft setzt man immer fünf Träger auf einmal ein
-const zuWenig = (s) => (tragkraft(s) < STUECK ? `Hier braucht es ${STUECK} Träger auf einmal. Dafür brauchst du Stärke ${STUECK}` : `Hier braucht es ${STUECK} Träger auf einmal. Hol noch ${STUECK - s.hand.menge} dazu`);
-
 // Warum geht an dieser Station gerade nichts?
 export function hinweisAn(s, st) {
   if (s.bau || s.bandbau) return null;
-  if (st.art === 'turm') return st.teil !== null && s.hand ? zuWenig(s) : ZU_WEIT[st.grund] ?? null;
+  if (st.art === 'turm') return ZU_WEIT[st.grund] ?? null;
   if (st.art === 'aufzug') return istOffen(s, st.halt) ? 'Geh hinein. Drinnen wählst du, wohin es geht' : 'Die Kabine kommt';
   if (st.art === 'knopf') return haltHoehe(s, st.halt) === null ? 'Die Hebebühne gibt es, sobald alle vier Pfeiler Ebene 10 erreicht haben' : istOffen(s, st.halt) ? 'Hier bist du gerade' : `Du fährst ${haltNr(st.halt).nach}`;
   if (st.art === 'loeschwagen') return 'Für den Schlauch brauchst du freie Hände';
@@ -315,7 +312,7 @@ export function hinweisAn(s, st) {
     const { traeger } = inhaltVon(s, st), voll = `${traeger} von ${koennen(s).platz} Trägern`;
     if (s.hand && s.hand.art !== 'traeger') return `Hier liegen nur Träger (${voll})`;
     if (st.art === 'radoben') return s.hand && traeger ? zuSchwer(s, 'Träger', 'Träger') : `Hier kommen die Träger oben an: ${voll}`;
-    return !s.aufzug.buehne ? `Das Wasserrad dreht sich, sobald es die Hebebühne gibt (${voll})` : s.hand ? `Voll: ${voll}` : `Das Wasserrad hebt ${koennen(s).rad} Träger in der Minute. Es warten ${traeger}`;
+    return !s.aufzug.buehne ? `Das Wasserrad dreht sich, sobald es die Hebebühne gibt (${voll})` : s.hand ? `Voll: ${voll}` : `Das Wasserrad hebt bis zu ${koennen(s).rad} Träger in der Minute. Es warten ${traeger}`;
   }
   if (st.art === 'kran') return kranHinweis(s, st.baute);
   if (s.hand) return st.art === s.hand.art || BRAUCHT_FREIE_HAND.includes(st.art) ? SCHON[s.hand.art] : null;
@@ -472,21 +469,11 @@ function amRad(s, boden) {
   return ohne ? { ziel: zuForm(ohne), text: 'Zieh ein Band vom Wasserrad zu dieser Sammelstation: Taste B' } : null;
 }
 
-// Für ein ganzes Stück fehlen noch Träger: Wo liegen genug?
 // An der Spitze gibt es nur noch den Trog vom Wasserrad. Dorthin führt der Weg wie zu einer Station auf der dritten Etage
-function zumTrog(s, noetig) {
-  if (s.aufzug.oben.traeger < noetig) return s.figur.y > SPITZE.y - 1 ? { ziel: 'rad-oben', text: `Warte, bis das Wasserrad mehr Träger bringt: ${s.aufzug.oben.traeger} von ${noetig}` } : null;
+function zumTrog(s) {
+  if (!s.aufzug.oben.traeger) return s.figur.y > SPITZE.y - 1 ? { ziel: 'rad-oben', text: 'Warte, bis das Wasserrad Träger bringt' } : null;
   const am = wegZumTrog(s);
   return { ziel: 'rad-oben', text: am.kabine || am.nachOben ? am.text : 'Nimm Träger am Wasserrad', ...(am.hinauf || am.kabine || am.nachOben ? { am } : {}) };
-}
-function holMehr(s) {
-  if (s.aufzug.abgebaut) return zumTrog(s, STUECK - s.hand.menge);
-  const fehlen = STUECK - s.hand.menge, noch = `Hol noch ${fehlen} Träger dazu: Ein Stück braucht ${STUECK}`;
-  if (bodenHier(s) === 'buehne' && s.aufzug.oben.traeger >= fehlen) return { ziel: 'rad-oben', text: noch };
-  const lager = s.bauten.filter((b) => b.art === 'sammel' && b.traeger >= fehlen), b = lager.length ? bestesLager(s, lager) : null;
-  if (!b) return null;
-  const am = b.ebene || s.figur.y > 1 ? wegZu(s, b) : null;
-  return { ziel: zuForm(b), text: am?.kabine ? am.text : noch, ...(am ? { am } : {}) };
 }
 
 // Der nächste sinnvolle Schritt, für den Hinweis und den Pfeil in der Welt.
@@ -523,8 +510,6 @@ export function naechsterSchritt(s) {
     case 'traeger': {
       const schaft = amSchaft(s);
       if (brauchtAufzug(s)) return s.gekauft.includes('plan-aufzug') ? { ziel: 'werkzeuge', text: 'Für den Schaft brauchst du den Aufzug mit der Hebebühne: Kauf ihn beim Händler für Werkzeuge' } : { ziel: 'upgrades', text: 'Für den Schaft brauchst du den Aufzug mit der Hebebühne: Den Bauplan gibt es bei den Upgrades' };
-      if (schaft && tragkraft(s) < STUECK) return { ziel: 'hantel', text: `Im Schaft setzt man ${STUECK} Träger auf einmal ein: Trainier an der Hantel bis Stärke ${STUECK}` };
-      if (schaft && menge < STUECK) { const mehr = holMehr(s); if (mehr) return mehr; }
       const z = zielAmTurm(s), die = menge > 1 ? 'die' : 'den';
       if (!z) return { ziel: null, text: !machtPlatz(s) ? `Bring ${die} Träger zum Turm` : `Gleich geht es weiter: Die Hebebühne ${schaft ? 'steigt eine Ebene höher' : 'macht Platz für die zweite Etage'}` };
       if (z.text) return { ziel: 'turm', am: z, text: z.text }; // durch die Mitte: mit dem Aufzug oder über die Hebebühne
@@ -536,7 +521,7 @@ export function naechsterSchritt(s) {
     }
   }
   // An der Spitze baut nur noch man selbst
-  if (s.aufzug.abgebaut && !s.hand) { const trog = zumTrog(s, STUECK); if (trog) return trog; }
+  if (s.aufzug.abgebaut && !s.hand) { const trog = zumTrog(s); if (trog) return trog; }
   if (!s.warBeimHaendler && lohntBesuch(s).length) return { ziel: lohntBesuch(s)[0], text: 'Schau mal bei den Händlern vorbei' };
   if (!s.kenntArbeiter && leistbar(s)) return { ziel: 'arbeiter', text: 'Neu: Stell am dritten Stand deinen ersten Arbeiter ein' };
   if (zeigtPark(s)) return { ziel: 'hantel', text: 'Mehr auf einmal tragen? Trainier im Trainingspark' };

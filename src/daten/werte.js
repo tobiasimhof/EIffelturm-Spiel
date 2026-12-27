@@ -29,7 +29,7 @@ export const ANFANG = {
   hebt: 2, // über so viele Ebenen hebt ein Kran
   last: 10, // so viele Träger hebt er auf einmal
   winde: 1.1, // so schnell zieht er sie hoch (Einheiten je Sekunde)
-  rad: 30, // so viele Träger hebt das Wasserrad im Aufzug je Minute
+  rad: 150, // so viele Träger hebt das Wasserrad im Aufzug je Minute
   lehre: 1, // so viele Arbeiter lernen gleichzeitig
   anzeige: 0, // die wievielte Zeitungsanzeige läuft: Dann melden sich mehr seltene Leute (SELTEN.chance in arbeiter.js)
   akkord: 0, // so viele Träger setzt man je Sekunde ein, solange man die Taste hält. 0: jeder braucht einen Klick

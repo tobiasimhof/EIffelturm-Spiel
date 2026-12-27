@@ -169,8 +169,8 @@ Verbesserungen, die Ofen, Formen, Walze, Greifarme oder Kran schneller machen, g
 | Sammelstation | Kran | Einsetzen | Aufzug |
 |---|---|---|---|
 | Höhere Rungen (25 Träger je Station), 60 | Bauplan Kran, 60 | Im Akkord (halten statt klicken), 500, ab dem ersten fertigen Pfeiler | Bauplan Aufzug, 500, sobald die erste Etage ganz steht |
-| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | | Größeres Zahnrad (60 Träger je Minute), 500 |
-| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | Stahlkette (120 Träger je Minute), 1.000 |
+| Eisenrungen (50), 100 | Hoher Mast (3 Ebenen), 100 | | Größeres Zahnrad (300 Träger je Minute), 500 |
+| Trägerlager (100), 150 | Riesenmast (4 Ebenen), 140 | | Stahlkette (600 Träger je Minute), 1.000 |
 | | Dampfwinde (20 Träger), 120, braucht nur den Bauplan | | |
 
 **Arbeiter**
@@ -337,21 +337,21 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ### Der Schaft
 
 - Über der zweiten Etage ist der Turm **ein einziger hohler Kasten**. Unten ist er gut 10 Einheiten breit, unter der Spitze nur noch gut 3. Statt an vier Pfeilern baut man an seinen **vier Ecken**, jede mit der halben Wand nach beiden Seiten.
-- **Stücke aus 5 Trägern:** Man setzt immer ein fertig vernietetes Stück ein, mit einem Handgriff. Dafür braucht man 5 Träger in der Hand, also mindestens Stärke 5. Hat man weniger, sagt das Spiel, wie viele fehlen. Jeder Träger behält seine Farbe und bringt sein Geld. Das sind 300 Stücke je Ecke, 1.200 im Ganzen.
+- **Ein Träger, ein ganzes Stück:** Mit jedem Träger wächst der Turm hier gleich um ein fertig vernietetes Stück aus 5 Teilen, mit einem Handgriff. Es bekommt die Farbe des Trägers, und Geld gibt es für ihn so viel wie überall. Das sind 300 Stücke je Ecke. Für die 6.000 Teile im Schaft braucht man also nur 1.200 Träger.
 - **22 Ebenen.** Die ersten 10 brauchen je Ecke 18 Stücke, die oberen 12 nur noch 10. Nach oben geht es also immer schneller.
 - **Die Hebebühne ist immer eine Ebene über der Baustelle.** Haben alle vier Ecken eine Ebene fertig, steigt sie weiter und nimmt alles mit, was darauf steht. Aufzug und Wasserrad wachsen mit. Ohne Aufzug kann man am Schaft nicht bauen, das Spiel sagt es und zeigt den Weg zum Händler.
 - **Rundgang:** Unter der Bühne hängt ein Steg rund um den Turm, innen und außen mit Seil. Von dort setzt man die Stücke ein. Er steigt mit und wird oben enger. Wer darauf steht, fährt mit. Am ersten Stück baut man noch von der zweiten Etage aus.
 - **Leitern** führen an jeder Ecke hinunter, unten zwei, ganz oben eine. Steht oben schon eine Sammelstation davor, bleibt diese Leiter weg. Sie „fangen“ einen: Wer ungefähr auf sie zuläuft, kommt in ihre Mitte und rutscht nicht daran vorbei. Das gilt für alle Leitern im Spiel.
 - **Neben den Leitern ist die Bühne offen:** Dort springt man hinunter, ohne dass etwas passiert, und mit voller Sprungkraft auch wieder hinauf.
-- **Monteure** haben jeder seine Ecke und tragen immer ein ganzes Stück. Wer fertig ist, hilft an einer anderen. Ab der zweiten Ebene kommen nur noch die mit, deren Sammelstation auf der Hebebühne steht. Die anderen warten, und ihre Karte sagt warum.
-- **Wie lange es dauert:** Vier einfache Monteure mit immer vollen Stationen brauchen 39 Minuten, die erste Ebene zweieinhalb, die letzten je anderthalb. Meistens bremst aber der Nachschub: Mit 60 Trägern je Minute dauert es 100 Minuten, mit 120 noch 50.
+- **Monteure** haben jeder seine Ecke. Wer fertig ist, hilft an einer anderen. Ab der zweiten Ebene kommen nur noch die mit, deren Sammelstation auf der Hebebühne steht. Die anderen warten, und ihre Karte sagt warum.
+- **Wie lange es dauert:** Vier einfache Monteure mit immer vollen Stationen brauchen 39 Minuten, die erste Ebene knapp zweieinhalb, die letzten je anderthalb. Dafür reichen gut 30 Träger je Minute.
 - Danach geht es gleich mit der Spitze weiter.
 
 ### Die Spitze
 
-- **126 Stücke aus 5 Trägern**, 630 Träger. Der Reihe nach: dritte Etage, Kuppel unten, Kuppel oben, Laterne, Fahnenmast. Weiter geht es immer erst, wenn alle vier Ecken so weit sind. Den Mast gibt es nur einmal.
+- **126 Stücke aus 5 Teilen**, zusammen 630. Auch hier reicht je Stück ein Träger. Der Reihe nach: dritte Etage, Kuppel unten, Kuppel oben, Laterne, Fahnenmast. Weiter geht es immer erst, wenn alle vier Ecken so weit sind. Den Mast gibt es nur einmal.
 - **Dritte Etage:** Die baut man noch wie den Schaft vom Rundgang aus, und die Monteure helfen mit. Steht sie, wird die **Hebebühne abgebaut**: An ihrer Stelle liegt ein Boden mit Geländer. Ihre Sammelstationen kommen ins Lager, die Träger daraus in den Trog am Wasserrad, die Bänder gibt es als Geld zurück. Wer gerade auf Bühne oder Rundgang stand, steht danach auf der Etage.
-- **Ab da baut man allein.** Die Monteure sitzen auf der Bank. Träger holt man aus dem Trog, das Wasserrad füllt ihn weiter. Ist er leer, sagt der Hinweis, wie viele noch fehlen.
+- **Ab da baut man allein.** Die Monteure sitzen auf der Bank. Träger holt man aus dem Trog, das Wasserrad füllt ihn weiter. Ist er leer, sagt der Hinweis, dass man warten muss.
 - **Der Aufzug** hält hier statt an der Hebebühne, wieder mit Taste 4.
 - **Treppe ohne Zaun:** Mit jedem fertigen Abschnitt kommt ein Stockwerk dazu, erst zwei Galerien mit Treppen, zuletzt eine Leiter auf das Dach der Laterne. Ein Geländer hat nur die Etage. Wer hinunterfällt, landet meistens auf ihr, sonst auf der zweiten Etage, und fährt wieder hinauf.
 - **Der letzte Träger:** Die französische Fahne steigt am Mast hinauf und weht. Eine Meldung nennt alle 18.038 Träger und den 31. März 1889, an dem Eiffel sie selbst gehisst hat. Links oben steht dann der ganze Turm. Das große Finale mit Abspann kommt noch.
@@ -362,7 +362,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - Kaufen kann man beides, sobald die **erste Etage ganz steht**: den Bauplan im Techbaum (500), den Aufzug beim Händler für Werkzeuge (1.000). Er kommt genau in die Mitte zwischen den vier Pfeilern. Mit dem Bauplan ist sein Platz am Boden markiert: rot, solange dort noch etwas steht. Das räumt man selbst weg, vorher gibt es den Aufzug nicht.
 - **Kabine:** Man stellt sich vor die Tür, und sie kommt von selbst. Drinnen wählt man mit 1, 2 und 3 oder mit den Knöpfen an der Wand: Boden, erste Etage, Hebebühne. Steht die zweite Etage, kommt ihr Knopf dazu. Gezählt wird von unten nach oben, dann hat sie die 3 und die Hebebühne die 4. Vom Boden zur ersten Etage dauert es knapp 5 Sekunden, umentscheiden darf man sich unterwegs. Die Türen sind nur dort offen, wo sie gerade steht, in den Schacht fällt man nie.
 - **Hebebühne:** Sie füllt den Raum zwischen den vier Pfeilern bis zur Außenkante der Stege. Geländer hat sie nur ganz außen und an den Öffnungen für die Treppen. Zu den Pfeilern hin ist alles offen, und man geht auf ihr zu Fuß von einem zum anderen. Das erste Mal fährt sie aus, wenn alle vier Pfeiler Ebene 10 erreicht haben, danach steigt sie auf jede Ebene bis 16, sobald alle vier Pfeiler dort einen Steg haben. In Trägern je Pfeiler: 1.942, 2.096, 2.192, 2.346, 2.442, 2.596 und 2.692. Mit 2.750 fährt sie noch eine Ebene höher, über die zweite Etage. Bis zur ersten Bühne sind das je Pfeiler die zwei Abschnitte „Eckstiele, Stück 17–18“ und „Stück 19–20“. Sie wartet immer auf den langsamsten Pfeiler, kostet nichts und nimmt mit, wer darauf steht. Oben links steht, wie viele Pfeiler für ihre nächste Höhe schon bereit sind und welche noch fehlen.
-- **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, 30 in der Minute, ausgebaut 60 und 120. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
+- **Wasserrad:** Es gehört zum Aufzug und sitzt hinter der Kabine im Schacht. Eine endlose Kette hebt Träger von der ersten Etage zur Hebebühne, bis zu 5 an jedem Haken. Das sind bis zu 150 in der Minute, ausgebaut 300 und 600. Kein Haken wartet, bis er voll ist. Bis unter die Spitze ist ein Träger knapp drei Minuten unterwegs, ausgebaut noch 40 Sekunden. Unten und oben steht je ein Trog. Jeder fasst so viel wie eine Sammelstation. Ist der obere voll, hält die Kette an. Ohne Hebebühne dreht sich das Rad noch nicht. Beide Tröge kann man auch von Hand füllen und leeren.
 - **Bänder auf der ersten Etage:** Man zieht sie mit B von den Sammelstationen, die dort außen an den Stegen hängen, zum Wasserrad. Sie fangen direkt an der Station an, einen Greifarm braucht man oben nicht. Am Rad ist Platz für acht Bänder.
 - **Auf der Hebebühne** stellt man Sammelstationen frei hin und zieht Bänder vom Wasserrad dorthin. **Alle Bänder bekommen gleich viel**, volle Stationen werden übersprungen. Für mehr zieht man ein zweites Band zur selben Station.
 - **Wo man auf der Bühne bauen darf,** leuchtet beim Bauen hell: überall dort, wo sie auch ganz oben noch breit genug ist. So passt alles auf jeder Höhe, ohne dass man etwas umstellt.
@@ -443,7 +443,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Erste Etage, 5 Felder | je 50 | 90, 95, 95, 100, 120 |
 | Bis zur zweiten Etage, 16 Abschnitte | 26 bis 96 | 100 bis 140 und zum Schluss 250 |
 | Zweite Etage, 2 Felder | 50 und 52 | 90 und 120 |
-| Schaft, 22 Stücke | erst 90, ab dem elften 50 | 115 bis 150 und zum Schluss 190 |
+| Schaft, 22 Stücke (je 5 Teile ein Träger) | erst 90, ab dem elften 50 | 115 bis 150 und zum Schluss 190 |
 | Spitze, 4 Abschnitte | 70, 30, 25, 25 | 60 bis 90 |
 | Fahnenmast, einmal | 30 | 60 |
 

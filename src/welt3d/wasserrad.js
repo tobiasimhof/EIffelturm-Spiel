@@ -9,7 +9,7 @@ import { balken } from './geruest.js';
 import { EISEN, EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 import { traegerEinfach } from './traeger.js';
 
-const { r: R, y: ACHSE, abstand: ABSTAND, vor: VOR, trog: TROG } = RAD;
+const { r: R, y: ACHSE, abstand: ABSTAND, buendel: BUENDEL, vor: VOR, trog: TROG } = RAD;
 const VORN = -0.24, HINTEN = -0.92, MITTE = (VORN + HINTEN) / 2, BREIT = VORN - HINTEN; // so tief im Schacht liegt alles
 const ROT = '#b5532f', WAND = 0.5; // so hoch sind die Wände der Tröge, etwas niedriger als die Rampe der Bänder
 const INNEN = R - 0.1; // die Kette läuft außen um das Rad
@@ -63,7 +63,7 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
     return o;
   });
   const haken = viele(modell([{ g: kasten(0.05, 0.05, BREIT), f: EISEN }, ...[-1, 1].flatMap((s) => [{ g: kasten(0.03, 0.13, 0.03), f: MESSING, p: [0, -0.08, s * 0.2] }, { g: kasten(0.09, 0.03, 0.03), f: MESSING, p: [0.03, -0.14, s * 0.2] }])]).geometry, stoff, HAKEN);
-  const traeger = viele(einfach, traegerStoff, HAKEN / 2);
+  const traeger = viele(einfach, traegerStoff, (HAKEN / 2) * BUENDEL);
   // Links und rechts je zwei Ketten
   const ketten = viele(new THREE.BoxGeometry(0.035, 1, 0.035).translate(0, 0.5, 0), new THREE.MeshLambertMaterial({ color: '#4a4652' }), 4);
   gruppe.add(unten, oben, haken, traeger, ketten);
@@ -81,12 +81,16 @@ export function baueWasserrad(traegerStoff = stoffEisen) {
       liegt.forEach((o, i) => { const trog = a[i ? 'oben' : 'unten']; o.count = Math.min(STAPEL, trog.traeger); o.visible = o.count > 0; zeigeGuete(o, (k) => gueteBei(trog, k, o.count)); });
       if (steht) return;
       oben.position.y = a.buehne;
-      const rund = 2 * hoch + 2 * Math.PI * R, setze = (netz, i, l, dy, dz, tiefe) => { const [x, y] = aufDerKette(l, hoch); netz.setMatrixAt(i, m.makeScale(1, 1, tiefe).setPosition(x, ETAGE_Y + y + dy, dz)); };
+      const rund = 2 * hoch + 2 * Math.PI * R, setze = (netz, i, l, dy, dz, tiefe, dx = 0) => { const [x, y] = aufDerKette(l, hoch); netz.setMatrixAt(i, m.makeScale(1, 1, tiefe).setPosition(x + dx, ETAGE_Y + y + dy, dz)); };
       let n = 0;
       for (let l = a.lauf; l < rund && n < HAKEN; l += ABSTAND) setze(haken, n++, l, 0, MITTE, 1);
       haken.count = n;
       n = 0;
-      for (const l of a.kette) if (n < HAKEN / 2) setze(traeger, n++, l, -0.2, HINTEN + 0.02, lang);
+      // Was gleich weit ist, hängt am selben Haken: erst drei nebeneinander, darunter der Rest
+      for (let von = 0, bis; von < a.kette.length; von = bis) {
+        for (bis = von + 1; bis < a.kette.length && a.kette[bis] === a.kette[von]; ) bis++;
+        for (let i = 0; i < bis - von && n < traeger.instanceMatrix.count; i++) { const reihe = Math.floor(i / 3), inReihe = Math.min(3, bis - von - reihe * 3); setze(traeger, n++, a.kette[von], -0.2 - reihe * 0.125, HINTEN + 0.02, lang, ((i % 3) - (inReihe - 1) / 2) * 0.12); }
+      }
       traeger.count = n;
       zeigeGuete(traeger, (i) => a.blank?.[i] ?? 0);
       n = 0;

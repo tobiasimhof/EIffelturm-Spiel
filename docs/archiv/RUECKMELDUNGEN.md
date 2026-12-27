@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – zu v0.49.0 und zum Bauen am Schaft
+
+- **Paris:** sieht auf den ersten Blick gut aus und kann so bleiben.
+- **Nachschub am Schaft:** Oben kommen nicht genug Träger an. Das Wasserrad soll zum Beispiel fünf statt einem heben.
+- **Fünf auf einmal:** Man soll nicht fünf Träger brauchen, sondern nur einen.
+
+**Daraus wurde:** v0.50.0, Nr. 376 bis 380.
+
 ## 27.12.2026 – nach v0.48.0
 
 - **Schaft und Spitze** testet Tobias gleich. In der Zwischenzeit soll die nächste Version entstehen.

@@ -207,7 +207,7 @@ export const SCHAFT = {
   y: (k) => hoehe(2) + k * HUB,
   halb: (k) => ((31.7 * MASSSTAB) / 2) * Math.exp((-Math.log(3.17) * k) / 22), // außen 31,7 m breit auf der zweiten Etage, 10 m unter der Spitze
 };
-export const STUECK = 5; // So viele Träger sind hier zu einem Stück vernietet. Man setzt es mit einem Handgriff ein
+export const STUECK = 5; // So viele Teile sind hier zu einem Stück vernietet. Ein Träger und ein Handgriff reichen dafür
 const TIEFER = 0.36; // So weit unter der Ebene hören die Stücke auf: Darüber liegen die Balken der Hebebühne
 
 // Werkzeug für Stücke aus fünf Trägern. Alles ist für die Ecke vorn links gedacht. a: Abstand von der Turmmitte nach links, b: nach vorn
@@ -352,7 +352,7 @@ function gespiegelt(t, p) {
 }
 if (PFEILERNAME.length !== PFEILERZAHL) throw new Error('Jeder Pfeiler braucht einen Namen');
 export const TURMTEILE = SCHRITTE.flatMap((x) => x.an.flatMap((p) => x.teile.map((t) => gespiegelt(t, p))));
-// Ab hier sitzen immer fünf Träger zusammen. Gibt die Nummern aller Träger, die man mit diesem zugleich einsetzt
+// Ab hier gehören immer fünf Teile zusammen. Gibt die Nummern aller, die mit diesem zugleich sitzen
 export const SCHAFT_TEILE = SCHRITTE[4].ab, SCHAFT_AB = SCHRITTE[4].davor, SPITZE_AB = SCHRITTE[5].davor;
 export const imStueck = (nr) => { if (nr < SCHAFT_TEILE) return [nr]; const erstes = nr - ((nr - SCHAFT_TEILE) % STUECK); return Array.from({ length: STUECK }, (_, i) => erstes + i); };
 // Nach so vielen Teilen eines Pfeilers steht das k-te Stück aller vier Eckstiele. Über der Etage zählen die Stücke weiter

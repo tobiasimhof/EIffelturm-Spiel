@@ -4,7 +4,7 @@
 // Reichen alle vier bis zur ersten Etage, geht es an allen zugleich weiter. So auch bei jedem Schritt danach (turm.js, SCHRITTE).
 // Die zweite Etage liegt dort, wo die Hebebühne zuletzt hielt: Dort geht es erst los, wenn sie eine Ebene höher steht.
 // Im Schaft darüber genauso, Ebene für Ebene: Gebaut wird immer nur das Stück gleich unter ihr. Deshalb braucht es dafür den Aufzug.
-// Dort setzt man immer fünf Träger auf einmal ein, ein fertig vernietetes Stück (setzeStueck).
+// Dort sitzen mit jedem Träger gleich fünf Teile, ein fertig vernietetes Stück (setzeStueck).
 // Ganz oben steht irgendwann die dritte Etage. Dann wird die Bühne abgebaut, und die Spitze baut man von dort aus (spitze.js).
 // s.platziert zählt alle Träger, s.jePfeiler die an jedem einzelnen. Fertige Abschnitte sind immer ganz. In denen, an denen
 // gerade gebaut wird, darf man frei wählen, wo man weitermacht: s.gesetzt sind die Nummern der Teile, die darin schon sitzen.
@@ -124,16 +124,17 @@ export const offeneTeile = (s, p = null) => (p === null ? lage(s).offene : lage(
 export const naechsteTeile = (s, p = null) => (p === null ? lage(s).dran : lage(s).pfeiler[p].dran);
 
 // Ein Teil sitzt. von: Ein Monteur hat es dort eingesetzt, { x, y, z }. guete: poliert und Glanzstück bringen mehr Geld (sorten.js)
-export function setzeEin(s, teil, von = null, guete = 0) {
+// mit: Es gehört zu einem Stück und kommt mit dessen erstem Teil. Geld und Töne gibt es dann nur einmal
+export function setzeEin(s, teil, von = null, guete = 0, mit = false) {
   const p = pfeilerVon(teil);
   if (!(teil >= 0) || !wirdGebaut(s, p) || istGesetzt(s, teil)) return false;
   const a = abschnittVon(s, p), drin = [...gesetzte(s), teil];
   s.jePfeiler = jePfeiler(s).map((n, i) => (i === p ? n + 1 : n));
   s.platziert += 1;
   merkeGuete(s, teil, guete);
-  const geld = [GELD.jeTraeger, GELD.poliert, GELD.glanz][guete];
+  const geld = mit ? 0 : [GELD.jeTraeger, GELD.poliert, GELD.glanz][guete];
   s.geld += geld;
-  s.ereignisse.push({ typ: 'platziert', menge: 1, geld, teil, von, ...mitGuete(guete) });
+  s.ereignisse.push({ typ: 'platziert', menge: 1, geld, teil, von, ...mitGuete(guete), ...(mit ? { mit } : {}) });
   const bis = jePfeiler(s)[p], voll = bis >= a.voll;
   s.gesetzt = voll ? drin.filter((i) => pfeilerVon(i) !== p) : drin;
   if (voll) {
@@ -148,14 +149,10 @@ export function setzeEin(s, teil, von = null, guete = 0) {
   if (nr > 0 && SCHRITTE[nr].an.every((q) => jePfeiler(s)[q] >= bis)) s.ereignisse.push({ typ: 'schritt-fertig', nr });
   return true;
 }
-// So viele Träger braucht man für das Teil mit dieser Nummer auf einmal: im Schaft fünf, sonst einen
-export const brauchtTraeger = (teil) => imStueck(teil).length;
-// Setzt das ganze Stück ein, zu dem dieses Teil gehört. gueten: für jeden Träger, was für einer es ist. Meldungen und Töne gibt es dann nur einmal (mit: gehört zum ersten)
-export function setzeStueck(s, teil, von = null, gueten = []) {
-  const teile = imStueck(teil), ab = s.ereignisse.length;
-  if (!setzeEin(s, teile[0], von, gueten[0] ?? 0)) return false;
-  for (let i = 1; i < teile.length; i++) setzeEin(s, teile[i], von, gueten[i] ?? 0);
-  const [erstes, ...rest] = s.ereignisse.slice(ab).filter((e) => e.typ === 'platziert');
-  for (const e of rest) { e.mit = true; erstes.geld += e.geld; e.geld = 0; }
+// Setzt mit einem Träger das ganze Stück ein, zu dem dieses Teil gehört: im Schaft fünf Teile, sonst nur dieses eine
+export function setzeStueck(s, teil, von = null, guete = 0) {
+  const [erstes, ...rest] = imStueck(teil);
+  if (!setzeEin(s, erstes, von, guete)) return false;
+  for (const nr of rest) setzeEin(s, nr, von, guete, true);
   return true;
 }

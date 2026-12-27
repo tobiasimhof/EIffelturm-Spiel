@@ -9,7 +9,7 @@ import { ebeneVon, grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
 import { erreicht, platzVor, schaftWeg, standplaetze, wegZu, zielAmTurm } from '../src/regeln/einsetzen.js';
 import { jeMinute, kommtNichtHin, laufweg } from '../src/regeln/monteur.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
-import { amSchaft, brauchtAufzug, brauchtTraeger, etageFertig, fertig, imBau, jePfeiler, machtPlatz, naechsteTeile, offeneTeile, setzeStueck } from '../src/regeln/turmbau.js';
+import { amSchaft, brauchtAufzug, etageFertig, fertig, imBau, jePfeiler, machtPlatz, naechsteTeile, offeneTeile, setzeStueck } from '../src/regeln/turmbau.js';
 import { BUEHNEN, ETAGE_Y, KABINE, RUNDGANG, SCHACHT, ZWEI_Y as Y } from '../src/daten/aufzug.js';
 import { TURM_MITTE as M, pfeilerBei } from '../src/daten/baustelle.js';
 import { GERUEST, OBERSTE, STEGE_JE, UEBER, ebeneNr } from '../src/daten/geruest.js';
@@ -156,23 +156,21 @@ test('Jedes Stück erreicht man vom Rundgang aus, Monteure haben überall Holz u
   }
 });
 
-test('Einsetzen: fünf Träger auf einmal, das Geld stimmt, und mit weniger geht es nicht', () => {
+test('Einsetzen: Ein Träger reicht für ein ganzes Stück aus fünf Teilen, und er bringt so viel Geld wie überall', () => {
   const s = amBau(3), teil = offeneTeile(s, 0)[0], ort = standplaetze(teil)[0]; s.geld = 0;
-  s.staerke.stufe = 7; stelle(s, ort.x - M.x, ort.z - M.z, SCHAFT.y(3));
-  s.hand = { art: 'traeger', menge: 4 };
-  let st = stationHier(s);
-  assert.deepEqual([st.art, st.teil !== null, aktionAn(s, st)], ['turm', true, null]); assert.match(hinweisAn(s, st), /Hol noch 1 dazu/); assert.match(naechsterSchritt(s).text, /./);
-  s.hand = { art: 'traeger', menge: 7, poliert: 3, glanz: 1 };
-  st = stationHier(s); const aktion = aktionAn(s, st);
-  assert.match(aktion.text, /Stück aus 5 Trägern einsetzen/);
-  aktion.tu(s, st);
-  const sitzt = imStueck(st.teil), da = s.ereignisse.filter((e) => e.typ === 'platziert');
-  // Glanzstück 30, drei polierte zu 2, ein normaler
-  assert.deepEqual([s.hand, s.geld, da.length, da.filter((e) => !e.mit).map((e) => e.geld), sitzt.map((n) => Number(s.guete[n] ?? 0))], [{ art: 'traeger', menge: 2 }, 37, 5, [37], [2, 1, 1, 1, 0]]);
-  assert.equal(jePfeiler(s)[0], bisEbene(3) + 5); assert.ok(!offeneTeile(s, 0).some((n) => sitzt.includes(n)));
-  // Zu schwach: Das Spiel schickt einen zum Training
-  s.staerke.stufe = 3; s.hand = { art: 'traeger', menge: 3 }; assert.equal(naechsterSchritt(s).ziel, 'hantel'); assert.match(hinweisAn(s, stationHier(s)), /Stärke 5/);
-  assert.deepEqual([brauchtTraeger(teil), brauchtTraeger(100)], [5, 1]);
+  s.staerke.stufe = 1; stelle(s, ort.x - M.x, ort.z - M.z, SCHAFT.y(3));
+  // Das Beste zuerst: ein Glanzstück für 30, ein polierter für 2, ein normaler für 1. Das ganze Stück bekommt seine Farbe
+  s.hand = { art: 'traeger', menge: 3, poliert: 1, glanz: 1 };
+  for (const [n, geld, guete] of [[1, 30, 2], [2, 2, 1], [3, 1, 0]]) {
+    const st = stationHier(s), aktion = aktionAn(s, st), vorher = s.geld; s.ereignisse.length = 0;
+    assert.equal(aktion.text, n < 3 ? `Träger einsetzen (noch ${4 - n})` : 'Träger einsetzen');
+    aktion.tu(s, st);
+    const sitzt = imStueck(st.teil), da = s.ereignisse.filter((e) => e.typ === 'platziert');
+    assert.deepEqual([s.hand?.menge ?? 0, s.geld - vorher, da.length, da.filter((e) => !e.mit).map((e) => e.geld), sitzt.map((nr) => Number(s.guete[nr] ?? 0))], [3 - n, geld, 5, [geld], Array(5).fill(guete)]);
+    assert.equal(jePfeiler(s)[0], bisEbene(3) + 5 * n); assert.ok(!offeneTeile(s, 0).some((nr) => sitzt.includes(nr)));
+  }
+  // Auch mit Stärke 1 schickt einen niemand zum Training
+  s.hand = { art: 'traeger', menge: 1 }; assert.equal(naechsterSchritt(s).ziel, 'turm');
 });
 
 test('Hinweis und Pfeil: vom Boden bis zum Stück und weiter, bis die Ebene steht', () => {
@@ -201,7 +199,7 @@ test('Hinweis und Pfeil: vom Boden bis zum Stück und weiter, bis die Ebene steh
   }
 });
 
-test('Vier Monteure bauen den Schaft von der Bühne aus fertig, jeder trägt ganze Stücke, und kein Träger geht verloren', () => {
+test('Vier Monteure bauen den Schaft von der Bühne aus fertig, jeder trägt einen Träger für ein ganzes Stück', () => {
   const s = ganzeAnlage(16, 2); setze(s, alle(bisEbene(0))); const auf = s.bauten.filter((b) => b.boden), vorher = auf.map((b) => [b.x, b.z]), zeiten = [];
   lass(s, 36); assert.equal(buehneRuht(s), UEBER);
   let t = 0, letzte = 0, ebenen = 1;
@@ -212,7 +210,7 @@ test('Vier Monteure bauen den Schaft von der Bühne aus fertig, jeder trägt gan
     if (ruht >= UEBER + ebenen) { zeiten.push(t - letzte); letzte = t; ebenen++; }
     assert.ok(jePfeiler(s).every((n) => (n - SCHAFT_AB) % STUECK === 0));
     if (Math.round(t * 20) % 9) continue;
-    for (const a of s.arbeiter) { const o = a.gang?.ort; if (o && ruht) assert.ok(Math.abs(grund(s, o.x, o.z, o.y + 0.45).y - o.y) < 0.45, `${a.name}: ${o.x - M.x} ${o.y} ${o.z - M.z}`); if (a.gang?.traegt) assert.equal(a.gang.stueck.length, 5); }
+    for (const a of s.arbeiter) { const o = a.gang?.ort; if (o && ruht) assert.ok(Math.abs(grund(s, o.x, o.z, o.y + 0.45).y - o.y) < 0.45, `${a.name}: ${o.x - M.x} ${o.y} ${o.z - M.z}`); }
   }
   console.log(`   vier einfache Monteure mit vollen Stationen brauchen für den Schaft ${(t / 60).toFixed(1)} Minuten, die erste Ebene ${zeiten[0].toFixed(0)} s, die vorletzte ${zeiten.at(-1).toFixed(0)} s`);
   assert.ok(steht(s), JSON.stringify([t, jePfeiler(s), s.aufzug.buehne]));
@@ -234,7 +232,7 @@ test('Wasserrad: Es hebt auch bis unter die Spitze', () => {
   for (const b of s.bauten.filter((x) => x.boden)) b.traeger = 0;
   Object.assign(s.aufzug, { kette: [], blank: [] }); s.aufzug.unten.traeger = 20; s.aufzug.oben.traeger = 0; s.baender = []; s.umbau++;
   for (const b of s.bauten.filter((x) => !x.boden && x.art === 'sammel')) b.traeger = 0;
-  lass(s, 230); // so lange ist er auch mit dem langsamsten Rad höchstens unterwegs
+  lass(s, 175); // so lange sind sie auch mit dem langsamsten Rad höchstens unterwegs
   assert.deepEqual([rad(s, 'oben').inhalt.traeger, s.aufzug.kette.length], [10, 10], 'der Trog ist voll, der Rest wartet auf der Kette');
   assert.equal(haltHoehe(s, 'buehne'), hoch(20));
 });
@@ -244,13 +242,16 @@ test('Spielstände: Aus v0.46.0 geht es gleich weiter, mitten im Schaft bleibt a
   const alt = entpacke(JSON.stringify({ ...JSON.parse(packe(s)), fassung: 28 }));
   assert.deepEqual([alt.ereignisse, imBau(alt), etageFertig(alt, 1), amSchaft(alt)], [[{ typ: 'neu-oben', nr: 4 }], [0, 1, 2, 3], true, true]);
   assert.deepEqual(entpacke(JSON.stringify({ ...JSON.parse(packe(s)), fassung: FASSUNG })).ereignisse, []);
-  const t = amBau(7), b = stelleAuf(t, 1.2, 6.4, 0, 9); for (const p of [0, 0, 1, 3]) setzeStueck(t, offeneTeile(t, p).at(-1), null, [2, 1, 1, 0, 0]);
+  const t = amBau(7), b = stelleAuf(t, 1.2, 6.4, 0, 9); for (const p of [0, 0, 1, 3]) setzeStueck(t, offeneTeile(t, p).at(-1), null, p ? 1 : 2);
   stelle(t, -RUNDGANG[7].innen - 0.6, 0, SCHAFT.y(7));
   t.arbeiter = [{ id: 900, beruf: 'monteur', selten: 'standard', stufe: 1, name: 'Luc', bart: true, platz: `baute-${b.id}`, lernt: null, zurueck: null }]; lass(t, 0.5);
-  assert.deepEqual([b.traeger, t.arbeiter[0].gang.stueck.length], [4, 5]);
+  assert.deepEqual([b.traeger, t.arbeiter[0].gang.traegt], [8, true]);
   const da = entpacke(packe(t));
   assert.deepEqual([jePfeiler(da), da.gesetzt.toSorted(), da.guete, da.aufzug.buehne, da.figur.y, da.bauten.find((x) => x.boden).traeger], [jePfeiler(t), t.gesetzt.toSorted(), t.guete, hoch(7), SCHAFT.y(7), 9]);
-  assert.ok(jeMinute(t, t.arbeiter[0]) > 15);
+  // Bis v0.49.0 trug er fünf auf einmal: Beim Laden liegen alle wieder in seiner Station
+  const frueher = JSON.parse(packe(t)); frueher.arbeiter[0].gang.stueck = [2, 1, 0, 0, 0]; frueher.bauten.find((x) => x.boden).traeger = 4;
+  const wieder = entpacke(JSON.stringify(frueher)).bauten.find((x) => x.boden); assert.deepEqual([wieder.traeger, wieder.glanz, wieder.poliert], [9, 1, 1]);
+  assert.ok(jeMinute(t, t.arbeiter[0]) > 3);
   // Unsinn: halbe Stücke, eine Ecke zu weit, krumme Anzahl
   const roh = JSON.parse(packe(t)), je = (liste, mehr) => { const u = entpacke(JSON.stringify({ ...roh, jePfeiler: liste, platziert: liste.reduce((a, c) => a + c), ...mehr })); return u; };
   for (const u of [je([bisEbene(7) + 3, bisEbene(7), bisEbene(7), bisEbene(7)]), je([bisEbene(9), bisEbene(7), bisEbene(7), bisEbene(7)]), je(alle(bisEbene(7)), { platziert: 4 * bisEbene(7) + 13 }), je(alle(bisEbene(7)), { gesetzt: [SCHAFT_TEILE + VOLL[6] + 2] })]) {
