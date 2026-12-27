@@ -1,20 +1,22 @@
 // Monteure: holen Träger einzeln aus ihrer Sammelstation, laufen zur nächsten freien Stelle am Turm und setzen sie ein. Ohne 3D.
+// Im Schaft tragen sie immer ein ganzes Stück aus fünf Trägern.
 //
-// a.gang gibt es nur unterwegs: { phase: 'nimmt' | 'hin' | 'setzt' | 'zurueck', t, dauer, teil, traegt, weg, ort }
+// a.gang gibt es nur unterwegs: { phase: 'nimmt' | 'hin' | 'setzt' | 'zurueck', t, dauer, teil, traegt, guete, stueck, weg, ort }
+// guete: was für ein Träger es ist, stueck: dasselbe für alle fünf (sorten.js)
 // weg: Punkte { x, y, z, l } mit der Weglänge bis dorthin. ort: wo er gerade ist { x, y, z, blick, laeuft }
 
 import { MONTEUR } from '../daten/arbeiter.js';
 import { WARTET } from '../daten/aufzug.js';
 import { PFEILER, SOCKEL, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
 import { GERUEST, ebeneNr } from '../daten/geruest.js';
-import { TURMTEILE } from '../daten/turm.js';
+import { STUECK, TURMTEILE } from '../daten/turm.js';
 import { alleHindernisse } from './bauen.js';
 import { umgehe } from './bewegung.js';
-import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, standplaetze, stelleAuf, wegAmPfeiler, wegAuf, wegBis } from './einsetzen.js';
+import { amSelbenArm, bisZurBaustelle, obenHerum, platzVor, punktAuf, schaftWeg, standplaetze, stelleAuf, wegAmPfeiler, wegAuf, wegBis } from './einsetzen.js';
 import { stehtEbene } from './klettern.js';
 import { bleibtHier, quer } from './oben.js';
-import { legeEinen, mitGuete, nimmEinen } from './sorten.js';
-import { fertig, imBau, istGesetzt, jePfeiler, offeneTeile, pfeilerFuer, setzeEin } from './turmbau.js';
+import { legeLast, mitGuete, nimmEinen } from './sorten.js';
+import { amSchaft, brauchtTraeger, schaftDran, fertig, imBau, istGesetzt, jePfeiler, offeneTeile, pfeilerFuer, setzeStueck } from './turmbau.js';
 import { ortVon, stehBleiben, streikt, tempoAn } from './arbeiter.js';
 
 const lagerVon = (s, a) => s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === a.platz) ?? null;
@@ -28,6 +30,8 @@ function bodenhoehe(x, z) {
 // Der ganze Weg von einer Stelle zu einer anderen, über Stege, Treppen und die Etage. von, nach: { ebene, x, z }
 // frei: Die Stelle ist auf der Hebebühne. Von dort und dorthin geht es geradeaus, gleich an den richtigen Pfeiler
 export function laufweg(s, von, nach) {
+  const imSchaft = von.ebene && nach.ebene && schaftDran(s) && schaftWeg(s, von, nach);
+  if (imSchaft) return mitLaenge([{ x: von.x, y: GERUEST[von.ebene].y, z: von.z }, ...imSchaft.punkte.map(([x, y, z]) => ({ x, y, z }))]);
   const amSelben = (ort, dort) => (ort.frei && dort.ebene ? { ...ort, ebene: ebeneNr(GERUEST[dort.ebene].pfeiler, GERUEST[ort.ebene].stufe) } : ort);
   [von, nach] = [amSelben(von, nach), amSelben(nach, von)];
   const punkte = [{ x: von.x, y: von.ebene ? GERUEST[von.ebene].y : bodenhoehe(von.x, von.z), z: von.z }];
@@ -85,6 +89,10 @@ export function laufweg(s, von, nach) {
       nr = neu;
     });
   }
+  return mitLaenge(punkte);
+}
+// l: So weit ist es bis zu diesem Punkt
+function mitLaenge(punkte) {
   let l = 0;
   return punkte.map((p, i) => { if (i) l += Math.hypot(p.x - punkte[i - 1].x, p.y - punkte[i - 1].y, p.z - punkte[i - 1].z); return { ...p, l }; });
 }
@@ -147,8 +155,10 @@ function arbeite(s, a, dt) {
     if (!lager.traeger || fertig(s) || bleibt) return;
     const hin = sucheStelle(s, start, a.pfeiler);
     if (!hin) return;
-    const guete = nimmEinen(lager);
-    a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, ...mitGuete(guete), weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
+    const viele = brauchtTraeger(hin.teil);
+    if (lager.traeger < viele) return;
+    const gueten = Array.from({ length: viele }, () => nimmEinen(lager)); // das beste zuerst
+    a.gang = phase({ teil: hin.teil, p: hin.p, traegt: true, ...mitGuete(gueten[0]), ...(viele > 1 ? { stueck: gueten } : {}), weg: null, ort: ruhe }, 'nimmt', MONTEUR.griff);
   }
   const g = a.gang, zuhause = { ebene: start.ebene, x: ruhe.x, z: ruhe.z, frei: start.frei };
   g.t += dt * tempoAn(s, a.platz);
@@ -159,13 +169,13 @@ function arbeite(s, a, dt) {
       if (istGesetzt(s, g.teil) || fertig(s)) { // jemand war schneller: gleich die nächste Stelle
         g.teil = null;
         const neu = fertig(s) || bleibt ? null : sucheStelle(s, g.nach, a.pfeiler);
-        if (neu) { g.teil = neu.teil; gehe(s, g, 'hin', g.nach, neu.p); } else gehe(s, g, 'zurueck', g.nach, zuhause);
+        if (neu && brauchtTraeger(neu.teil) === (g.stueck?.length ?? 1)) { g.teil = neu.teil; gehe(s, g, 'hin', g.nach, neu.p); } else gehe(s, g, 'zurueck', g.nach, zuhause);
       } else phase(g, 'setzt', MONTEUR.griff);
     } else if (g.phase === 'setzt') {
       // Hat inzwischen jemand anders hier eingesetzt, sucht er von hier aus weiter
-      if (setzeEin(s, g.teil, { x: g.ort.x, y: g.ort.y, z: g.ort.z }, g.guete)) { g.traegt = false; g.teil = null; gehe(s, g, 'zurueck', g.nach, zuhause); } else phase(Object.assign(g, { weg: [{ ...g.ort, l: 0 }] }), 'hin', 0);
+      if (setzeStueck(s, g.teil, { x: g.ort.x, y: g.ort.y, z: g.ort.z }, g.stueck ?? [g.guete])) { g.traegt = false; g.teil = null; gehe(s, g, 'zurueck', g.nach, zuhause); } else phase(Object.assign(g, { weg: [{ ...g.ort, l: 0 }] }), 'hin', 0);
     } else {
-      if (g.traegt) legeEinen(lager, g.guete);
+      if (g.traegt) legeLast(lager, g);
       delete a.gang;
       return;
     }
@@ -186,5 +196,5 @@ export function laufeMonteure(s, dt) {
 // So viele Träger setzt er in der Minute ein, wenn seine Station nie leer ist
 export function jeMinute(s, a) {
   const lager = streikt(a) ? null : lagerVon(s, a), weg = lager && bisZurBaustelle(s, lager, a.pfeiler);
-  return weg < Infinity && lager ? 60 * tempoAn(s, a.platz) / (2 * MONTEUR.griff + (2 * weg) / MONTEUR.tempo) : 0;
+  return weg < Infinity && lager ? (amSchaft(s) ? STUECK : 1) * 60 * tempoAn(s, a.platz) / (2 * MONTEUR.griff + (2 * weg) / MONTEUR.tempo) : 0;
 }

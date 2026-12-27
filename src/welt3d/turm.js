@@ -1,7 +1,7 @@
 // Der Turm: Sockel, eingebaute Träger und die weiße Struktur des aktuellen Abschnitts
 
 import * as THREE from 'three';
-import { ABSCHNITTE, SCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../daten/turm.js';
+import { ABSCHNITTE, SCHAFT_TEILE, SCHRITTE, STUECK, TURMTEILE, SOCKEL_HOEHE, imStueck, pfeilerVon } from '../daten/turm.js';
 import { gueteVon } from '../regeln/sorten.js';
 import { istGesetzt, offeneTeile } from '../regeln/turmbau.js';
 import { SOCKEL } from '../daten/baustelle.js';
@@ -28,8 +28,8 @@ export function baueTurm(traegerGeo) {
 
   // In Scheiben übereinander: Was darunter oder darüber aus dem Bild ist, wird nicht gezeichnet
   const m = new THREE.Matrix4(), lage = TURMTEILE.map((t) => Math.max(0, Math.floor((t.von[1] + t.bis[1]) / 2 / SCHEIBE))), anzahl = Math.max(...lage) + 1;
-  // Jeder Pfeiler für sich, und die Etage auch
-  const scheibeNr = lage.map((l, nr) => l + (pfeilerVon(nr) + SCHRITTE.findLastIndex((x) => nr >= x.ab) * 4) * anzahl), belegt = [...new Set(scheibeNr)];
+  // Jeder Pfeiler für sich, und die Etage auch. Im Schaft sind die vier Ecken so dicht beisammen, dass eine Scheibe für alle reicht
+  const scheibeNr = lage.map((l, nr) => l + ((nr < SCHAFT_TEILE ? pfeilerVon(nr) : 0) + SCHRITTE.findLastIndex((x) => nr >= x.ab) * 4) * anzahl), belegt = [...new Set(scheibeNr)];
   const scheibeVon = scheibeNr.map((nr) => belegt.indexOf(nr));
   const scheiben = belegt.map((_, i) => {
     const teile = TURMTEILE.filter((_t, nr) => scheibeVon[nr] === i), o = new THREE.InstancedMesh(einfach, stoffTurm, teile.length);
@@ -45,8 +45,8 @@ export function baueTurm(traegerGeo) {
   let drin = 0; // so viele Teile stehen schon
 
   const umrissStoff = new THREE.MeshBasicMaterial({ color: '#ff9b2f', transparent: true, opacity: 0.5, depthWrite: false });
-  const umriss = new THREE.Mesh(einfach, umrissStoff);
-  umriss.matrixAutoUpdate = false;
+  const umriss = new THREE.InstancedMesh(einfach, umrissStoff, STUECK); // im Schaft ein ganzes Stück
+  umriss.frustumCulled = false;
   // Der ganze Rest des Bauabschnitts, weiß: So sieht man, was noch fehlt. Oben baut man an vier Pfeilern zugleich
   const groesster = 4 * Math.max(...ABSCHNITTE.map((a) => a.bis - a.von));
   const vorschauStoff = new THREE.MeshBasicMaterial({ color: '#fff8e8', transparent: true, opacity: 0.2, depthWrite: false });
@@ -59,9 +59,9 @@ export function baueTurm(traegerGeo) {
   gruppe.add(vorschau, glanz);
   const fuelle = (netz, teile, mehr) => { teile.forEach((nr, i) => netz.setMatrixAt(i, teilLage(TURMTEILE[nr], m, mehr))); netz.count = teile.length; netz.instanceMatrix.needsUpdate = true; };
   let gefuellt = null, leuchtet = 0;
-  // Bis zu sechs Träger gleiten zugleich aus den Händen an ihren Platz
+  // So viele Träger gleiten höchstens zugleich aus den Händen an ihren Platz
   const neuerTraeger = () => { const o = new THREE.Mesh(traegerGeo, stoffEisen); o.castShadow = true; o.visible = false; gruppe.add(o); return o; };
-  const haende = Array.from({ length: 6 }, neuerTraeger);
+  const haende = Array.from({ length: 12 }, neuerTraeger);
   gruppe.add(umriss);
 
   const p = new THREE.Vector3(), q = new THREE.Quaternion(), g = new THREE.Vector3();
@@ -105,10 +105,10 @@ export function baueTurm(traegerGeo) {
       if (!o) { sitzt(e.teil, guete); return; }
       o.visible = true;
       o.material = STOFF_GUETE[guete];
-      fluege.push({ teil: e.teil, guete, geld: e.geld, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
+      fluege.push({ teil: e.teil, guete, geld: e.geld, mit: !!e.mit, o, t: 0, von: e.von, ...(e.von ? { p: new THREE.Vector3(e.von.x, e.von.y + 0.53, e.von.z), q: new THREE.Quaternion(), s: new THREE.Vector3(0.8, 0.8, 0.72) } : { p: new THREE.Vector3(0.22, -0.2, -0.45).applyMatrix4(kamera.matrixWorld), q: kamera.quaternion.clone(), s: new THREE.Vector3(0.6, 0.6, 1) }) });
     },
     // stelle: der Platz, auf den man gerade schaut. am: dorthin führt der Pfeil (beides Nummern oder null).
-    // gelandet(ort, von): wird für jeden Träger aufgerufen, der ankommt. geschafft(orte): wenn ein Bauabschnitt fertig ist
+    // gelandet(ort, von): wird für jeden Träger aufgerufen, der ankommt, bei einem ganzen Stück nur einmal. geschafft(orte): wenn ein Bauabschnitt fertig ist
     zeige(s, dt, { stelle = null, am = null, gelandet, geschafft }) {
       zeit += dt;
       if (stand !== s || drin + fluege.length !== s.platziert) allesNeu(s);
@@ -119,7 +119,7 @@ export function baueTurm(traegerGeo) {
       }
       for (const f of fluege) {
         f.t += dt / 0.3;
-        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil, f.guete); gelandet(mitte(f.teil), f.von, f.geld); continue; }
+        if (f.t >= 1) { f.o.visible = false; sitzt(f.teil, f.guete); if (!f.mit) gelandet(mitte(f.teil), f.von, f.geld); continue; }
         const w = f.t * f.t * (3 - 2 * f.t);
         teilLage(TURMTEILE[f.teil], m).decompose(p, q, g);
         f.o.position.lerpVectors(f.p, p, w);
@@ -133,15 +133,13 @@ export function baueTurm(traegerGeo) {
       glanz.visible = leuchtet > 0;
       glanzStoff.opacity = Math.max(0, leuchtet / LEUCHTET) ** 1.5 * 0.9;
       const traegt = s.hand?.art === 'traeger', gezeigt = traegt ? stelle ?? am : null, id = `${s.platziert}|${gezeigt}`;
-      if (gefuellt !== id || stand !== s) { gefuellt = id; fuelle(vorschau, offeneTeile(s).filter((nr) => nr !== gezeigt), 0.9); }
+      if (gefuellt !== id || stand !== s) { gefuellt = id; const dort = gezeigt === null ? [] : imStueck(gezeigt); fuelle(vorschau, offeneTeile(s).filter((nr) => !dort.includes(nr)), 0.9); fuelle(umriss, dort, 1.2); }
       vorschau.visible = vorschau.count > 0;
       vorschauStoff.opacity = traegt ? 0.42 : 0.2;
       // Orange: Hier kommt der nächste hin. Kräftig, wenn man heranreicht
       umriss.visible = gezeigt !== null;
       if (gezeigt === null) return;
       umrissStoff.opacity = (stelle !== null ? 0.72 : 0.4) + Math.sin(zeit * (stelle !== null ? 7 : 4)) * 0.18;
-      teilLage(TURMTEILE[gezeigt], umriss.matrix, 1.2);
-      umriss.matrixWorldNeedsUpdate = true;
     },
   };
 }

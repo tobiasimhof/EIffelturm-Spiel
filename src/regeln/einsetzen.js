@@ -1,30 +1,34 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
-import { SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
-import { TUER } from '../daten/aufzug.js';
-import { TURM_MITTE, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
+import { SCHAFT, SCHAFT_TEILE, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
+import { RUNDGANG, TUER, UM_DEN_TURM } from '../daten/aufzug.js';
+import { TURM_MITTE, amPfeiler, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, ETAGEN, GERUEST, STEGE_JE, UEBER, ebeneNr, ersteEbene } from '../daten/geruest.js';
 import { REICHT } from '../daten/werte.js';
-import { buehneRuht, haltHoehe, haltestellen, hatAufzug, inKabine, istOffen, kabineSteht, leiterAuf } from './aufzug.js';
+import { buehneRuht, haltHoehe, haltestellen, hatAufzug, inKabine, istOffen, kabineSteht, leiterAuf, leiternAuf } from './aufzug.js';
+import { umgehe } from './bewegung.js';
 import { ebeneVon, stehtEbene } from './klettern.js';
-import { platzNeben, querLang } from './oben.js';
-import { jePfeiler, naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
+import { platzNeben, quer as querUeber, querLang } from './oben.js';
+import { schaftDran, jePfeiler, naechsteTeile, offeneTeile, pfeilerFuer, pfeilerHier } from './turmbau.js';
 
 const UNGEFAEHR = 0.6; // so weit (etwa 34 Grad) darf man daran vorbeischauen
 const SPIEL = 0.35; // so viel näher als nötig führt der Pfeil heran
 
+// Von wo bis wo reicht es? Im Schaft zählt das ganze Stück aus fünf Trägern
+const enden = (t) => t.achse ?? [t.von, t.bis];
 // Waagerechter Abstand von (x, z) zum Teil. Bei „griff“ reicht eines der beiden Enden
 function abstand(t, x, z) {
   if (t.griff) return Math.min(...t.griff.map((g) => Math.hypot(g[0] - x, g[2] - z)));
-  const [ax, , az] = t.von, dx = t.bis[0] - ax, dz = t.bis[2] - az, w = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+  const [von, bis] = enden(t), [ax, , az] = von, dx = bis[0] - ax, dz = bis[2] - az, w = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
   return Math.hypot(ax + dx * w - x, az + dz * w - z);
 }
-const oben = (t) => Math.max(t.von[1], t.bis[1]);
+const oben = (t) => Math.max(...enden(t).map((e) => e[1]));
 const hochGenug = (t, y, spiel = 0) => oben(t) - y <= REICHT.hoch - spiel && y - oben(t) <= (t.tief ?? REICHT.tief) - spiel;
 export const erreicht = (f, nr) => hochGenug(TURMTEILE[nr], f.y ?? 0) && abstand(TURMTEILE[nr], f.x, f.z) <= REICHT.weit;
 
 // Um welchen Winkel schaut man an diesem Teil vorbei?
-function winkel(b, { von, bis }) {
+function winkel(b, t) {
+  const [von, bis] = enden(t);
   let gut = -1;
   for (let i = 0; i <= 4; i++) {
     const x = von[0] + ((bis[0] - von[0]) * i) / 4 - b.x, y = von[1] + ((bis[1] - von[1]) * i) / 4 - b.y, z = von[2] + ((bis[2] - von[2]) * i) / 4 - b.z;
@@ -32,7 +36,7 @@ function winkel(b, { von, bis }) {
   }
   return Math.acos(Math.min(1, gut));
 }
-const mitte = (t) => t.von.map((w, i) => (w + t.bis[i]) / 2);
+const mitte = (t) => { const [von, bis] = enden(t); return von.map((w, i) => (w + bis[i]) / 2); };
 const weitVon = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // Die Stelle am Turm, auf die man schaut, in der Form einer Station. teil: Nummer des Teils, das dort hinkommt.
@@ -90,14 +94,23 @@ function aufDemArm(nr, t) {
   return arm.d <= REICHT.weit - SPIEL ? [arm] : [];
 }
 
+// Im Schaft steht man auf dem Rundgang darunter, an der Wand, zu der das Stück gehört. Auf der zweiten Etage innen, da liegt überall Boden
+function amRundgang(nr, t) {
+  const p = pfeilerVon(nr), x = SCHRITTE[4], k = x.ebenen.findIndex((bis) => (nr - x.ab) % x.je < bis), r = k ? RUNDGANG[k].innen + 0.5 : SCHAFT.halb(0) - 0.95;
+  // Von der Ecke vorn links aus gerechnet: a nach links, b nach vorn
+  const [px, , pz] = t.griff ? t.griff[0] : mitte(t), a = Math.min(r, Math.abs(px - TURM_MITTE.x)), b = Math.min(r, Math.abs(pz - TURM_MITTE.z));
+  return [[a, r], [r, b]].map(([l, v]) => { const [ox, oz] = amPfeiler(p, TURM_MITTE.x - l, TURM_MITTE.z + v); return { ebene: ebeneNr(p, STEGE_JE + k), x: ox, z: oz, d: abstand(t, ox, oz) }; }).filter((o) => o.d <= REICHT.weit - SPIEL);
+}
+
 // Von welchen Ebenen aus kommt man an dieses Teil, und wo steht man dafür?
 const PLAETZE = new Map();
 export function standplaetze(nr) {
   if (PLAETZE.has(nr)) return PLAETZE.get(nr);
+  if (nr >= SCHAFT_TEILE) { PLAETZE.set(nr, amRundgang(nr, TURMTEILE[nr])); return PLAETZE.get(nr); }
   const t = TURMTEILE[nr], aus = [], [x, , z] = mitte(t);
   if (hochGenug(t, 0, 0.05)) aus.push({ ebene: 0, x, z });
   for (const e of GERUEST) {
-    if (!e.nr || !hochGenug(t, e.y, 0.05)) continue;
+    if (!e.nr || e.imSchaft || !hochGenug(t, e.y, 0.05)) continue;
     let gut = null;
     for (const [px, , pz] of t.griff ?? [t.von, mitte(t), t.bis]) {
       // Lieber mitten auf dem Steg, sonst dicht an der Innenkante
@@ -112,6 +125,37 @@ export function standplaetze(nr) {
   PLAETZE.set(nr, aus);
   return aus;
 }
+
+// ---------- Im Schaft: auf der Hebebühne, über die Leitern und auf dem Rundgang ----------
+
+// Oben sieht es anders aus als an den Pfeilern: Bühne und Rundgang gehen um alle vier Ecken, und acht Leitern verbinden sie.
+// Gehört dieser Weg dazu? Dann rechnet schaftWeg ihn aus. von, nach: Nummern der Ebenen. Auf der zweiten Etage gilt es, solange man von dort am ersten Stück baut
+function imSchaft(s, von, nach) {
+  const ruht = buehneRuht(s), a = GERUEST[von].stufe, b = GERUEST[nach].stufe;
+  if (a >= UEBER || b >= UEBER) return ruht !== UEBER || schaftDran(s);
+  return ruht === UEBER && a === STEGE_JE && b === STEGE_JE && schaftDran(s);
+}
+const strecke = (p, orte) => orte.reduce(([l, a], b) => [l + Math.hypot(b[0] - a[0], b[1] - a[1]), b], [0, p])[0];
+// Der kürzeste Weg: { d, punkte: [[x, y, z], …] ohne den Anfang, leiter: die Leiter, wenn es über eine geht }. null: So kommt man nicht hin.
+// von, nach: { ebene, x, z }. auf: Auf dieser Leiter steht man schon
+export function schaftWeg(s, von, nach, auf = null) {
+  const ruht = buehneRuht(s), a = GERUEST[von.ebene], b = GERUEST[nach.ebene];
+  if (!ruht || [a, b].some((e) => e.stufe !== ruht && e.stufe !== ruht - 1)) return null;
+  const geh = (e, p, q) => (e.stufe === ruht ? querUeber(ruht, p, q) : umgehe(p, q, UM_DEN_TURM[ruht - UEBER])), hier = [von.x, von.z], dort = [nach.x, nach.z], mitHoehe = (e, orte) => orte.map(([x, z]) => [x, e.y, z]);
+  if (a.stufe === b.stufe && !auf) { const orte = geh(a, hier, dort); return { d: strecke(hier, orte), punkte: mitHoehe(a, orte), leiter: null }; }
+  const hinauf = b.stufe === ruht;
+  if (auf) { const ende = hinauf ? auf.kopf : auf.fuss, orte = [ende, ...geh(b, ende, dort)]; return { d: strecke(hier, orte), punkte: mitHoehe(b, orte), leiter: auf }; }
+  let gut = null;
+  for (const t of [0, 1, 2, 3].flatMap((p) => leiternAuf(s, GERUEST[ebeneNr(p, ruht)], ruht))) {
+    const { fuss, kopf, start: [sx, sz], richtung: [rx, rz], lauf, y1, y2 } = t, ende = hinauf ? kopf : fuss, zu = geh(a, hier, hinauf ? fuss : kopf), weiter = geh(b, ende, dort);
+    const sprossen = [[...fuss.toSpliced(1, 0, y1)], [sx, y1, sz], [sx + rx * lauf, y2, sz + rz * lauf], [...kopf.toSpliced(1, 0, y2)]];
+    const d = strecke(hier, zu) + Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]) - lauf + Math.hypot(lauf, y2 - y1) + strecke(ende, weiter);
+    if (!gut || d < gut.d) gut = { d, leiter: t, punkte: [...mitHoehe(a, zu), ...(hinauf ? sprossen : sprossen.toReversed()), ...mitHoehe(b, weiter)] };
+  }
+  return gut;
+}
+// Dasselbe von einer Figur aus (hier: siehe ebeneVon). Steht sie auf einer Leiter, geht es dort weiter
+const abHier = (s, f, hier, p) => schaftWeg(s, { ebene: hier.nr, x: f.x, z: f.z }, p, hier.treppe?.leiter ? hier.treppe : null);
 
 // Wie weit man läuft: über Stege, Treppen und Leitern von da, wo man steht, bis zu diesem Platz
 const ABSATZ = 0.8; // von der Treppe bis auf die Mitte des Stegs
@@ -157,6 +201,7 @@ export function wegAmPfeiler(f, hier, p, s = null) {
   return beste(orte.map((x) => ({ d: x.d + letztes(x.v, x.ort), stiegen: x.stiegen })));
 }
 export function wegBis(f, hier, p, s = null) {
+  if (s && imSchaft(s, hier.nr, p.ebene)) return abHier(s, f, hier, p)?.d ?? Infinity;
   // Die Hebebühne liegt an allen vier Pfeilern an
   if (hier.frei && p.ebene) hier = { ...hier, nr: ebeneNr(GERUEST[p.ebene].pfeiler, GERUEST[hier.nr].stufe) };
   const an = hier.nr || hier.treppe ? GERUEST[hier.nr || hier.ueber].pfeiler : null, dort = p.ebene ? GERUEST[p.ebene].pfeiler : an ?? 0;
@@ -241,7 +286,7 @@ function durchDieMitte(s, f, hier) {
       if (!stufe !== !p.ebene) return; // unten steigt man nur aus, wenn es unten weitergeht
       const e = stufe ? zurMitte(ziel, stufe) : null, weg = e ? wegBis(e, { nr: e.ebene, treppe: false }, p, s) : 0;
       hin.forEach((h, i) => {
-        if (!h || (i === j && (drin || !stufe || (ziel === an && !mittig(stufe))))) return;
+        if (!h || (i === j && (drin || !stufe || (stufe >= UEBER && schaftDran(s)) || (ziel === an && !mittig(stufe))))) return;
         const d = i === j ? (h.bis ?? 0) + weitVon(h.ab, e) + weg : h.d + FAHRT + (e ? weitVon(TUER, e) + weg : weitVon(TUER, p));
         if (!gut || d < gut.d) gut = { d, von: halte[i].id, nach: halte[j].id, ab: h.stufe, hin: h.hin ?? null, hinaus: e, pfeiler: ziel, stufe };
       });
@@ -283,6 +328,13 @@ export function zielAmTurm(s) {
 function zeigeWeg(s, hier, ziel, punkt, durch = durchDieMitte(s, s.figur, hier)) {
   const m = durch?.(ziel), { ebene } = ziel, f = s.figur;
   if (m && (inKabine(s) || m.d < wegBis(f, hier, ziel, s) - 0.01)) return zeigeMitte(s, hier, m, (e, p) => zeigeWeg(s, hier, e, p, null));
+  // Im Schaft zeigt der Pfeil auf die Stelle oder auf die Leiter dorthin
+  if (imSchaft(s, hier.nr, ebene)) {
+    const t = abHier(s, f, hier, ziel)?.leiter, hinauf = !t ? 0 : GERUEST[ebene].stufe === buehneRuht(s) ? 1 : -1;
+    // Erst zu ihrem Anfang. Steht man schon darauf, zu ihrem Ende
+    if (t) { const [px, pz, py] = (hinauf > 0) === !!hier.treppe ? [...t.kopf, t.y2] : [...t.fuss, t.y1]; punkt = { x: px, y: py + 1, z: pz }; }
+    return { punkt, hinauf, drueben: false, etage: false, leiter: !!t };
+  }
   const drueben = !!hier.nr && (ebene ? GERUEST[ebene].pfeiler : pfeilerBei(punkt.x, punkt.z)) !== GERUEST[hier.nr].pfeiler;
   const herum = drueben && ebene ? obenHerum(s, f, hier, ziel) : null, etage = !!herum && herum.d < wegBis(f, hier, ziel, s) + 1e-6;
   const hinauf = Math.sign((etage ? herum.stufe : drueben ? 0 : GERUEST[ebene].stufe) - GERUEST[hier.nr].stufe);

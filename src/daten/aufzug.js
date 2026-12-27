@@ -4,7 +4,8 @@
 // des Schachts, und man steigt vorn ein.
 
 import { TURM_MITTE } from './baustelle.js';
-import { BUEHNEN_STUFEN, EBENEN, ETAGEN, ETAGENBODEN, ETAGENSTEG, GERUEST, STEGE_JE, UEBER, ebeneNr } from './geruest.js';
+import { BUEHNEN_STUFEN, EBENEN, ETAGEN, ETAGENBODEN, ETAGENSTEG, GERUEST, STEGE_JE, UEBER, ebeneNr, rundgangAussen, rundgangInnen } from './geruest.js';
+import { SCHAFT } from './turm.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
@@ -95,10 +96,27 @@ function buehne(stufe) {
     }
   }
   // Über der zweiten Etage liegt kein Steg daneben: Das Seil bleibt hängen, nur an den Leitern ist es offen
-  if (e.schwebt) { const { z2 } = e.leiter; aus.seile = aus.rand.flatMap((r) => { const s = Math.sign(r.z2 - Z); return r.x1 !== r.x2 || Math.abs(r.x1 - X) > g + 1e-6 ? [r] : [seil(r.x1 - X, s * (z2 - Z + 0.05), r.x1 - X, s * lang)]; }); }
+  // Im Schaft ist es überall dort offen, wo gleich darunter der Rundgang liegt: Dort stehen die Leitern, und man kann hinunter- und hinaufspringen
+  if (e.imSchaft) {
+    const von = Math.max(g, rundgangInnen(e.imSchaft) + 0.2), bis = rundgangAussen(e.imSchaft) - 0.2;
+    aus.seile = aus.rand.flatMap((r) => {
+      const hochkant = r.x1 === r.x2, quer = (hochkant ? r.x1 - X : r.z1 - Z), s = Math.sign(hochkant ? r.z1 + r.z2 - 2 * Z : r.x1 + r.x2 - 2 * X);
+      if (Math.abs(quer) > g + 1e-6) return [r]; // ganz außen am Arm
+      return [[g, von], [bis, lang]].filter(([a, b]) => b - a > 0.1).map(([a, b]) => (hochkant ? seil(quer, s * a, quer, s * b) : seil(s * a, quer, s * b, quer)));
+    });
+  } else if (e.schwebt) { const { z2 } = e.leiter; aus.seile = aus.rand.flatMap((r) => { const s = Math.sign(r.z2 - Z); return r.x1 !== r.x2 || Math.abs(r.x1 - X) > g + 1e-6 ? [r] : [seil(r.x1 - X, s * (z2 - Z + 0.05), r.x1 - X, s * lang)]; }); }
   return aus;
 }
 export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
+
+// Der Rundgang um den Schaft: Bohlen rund um den Turm, innen und außen ein Seil. Er hängt an der Hebebühne, eine Ebene tiefer.
+// Einer je Ebene, denn der Turm wird schmaler. Den ersten braucht es erst, wenn die Bühne über die Ebene UEBER hinausfährt: Davor steht man auf der zweiten Etage
+const quadrat = (r) => [[-r, r, r, r], [r, r, r, -r], [r, -r, -r, -r], [-r, -r, -r, r]].map((w) => seil(...w));
+export const RUNDGANG = Array.from({ length: SCHAFT.ebenen }, (_, k) => {
+  if (!k) return null;
+  const i = rundgangInnen(k), a = rundgangAussen(k);
+  return { k, y: SCHAFT.y(k), innen: i, aussen: a, flaechen: [flaeche(-a, a, i, a), flaeche(-a, a, -a, -i), flaeche(-a, -i, -i, i), flaeche(i, a, -i, i)], seile: [...quadrat(a), ...quadrat(i)] };
+});
 
 // Was auf der Bühne steht, fährt mit nach oben und bleibt an seinem Platz. Gebaut wird deshalb nur dort, wo sie auf jeder Ebene breit genug ist:
 // drei Rechtecke um die Mitte herum, { b, t } jeweils bis zur halben Breite und Tiefe
@@ -111,8 +129,10 @@ const stiegenNach = (p, stufe) => { const e = stufe <= STEGE_JE ? GERUEST[ebeneN
 export const UM_HERUM = Object.fromEntries(BUEHNEN.map(({ stufe, auf, halb }) => [stufe, [
   { x: X, z: Z, b: 2 * SCHACHT, t: 2 * SCHACHT },
   // Über der zweiten Etage ist neben der Bühne nichts, sonst liegen dort die Stege
-  ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)][stufe === UEBER ? 'aussen' : 'innen'], ...stiegenNach(p, stufe + 1)]).map(kasten),
+  ...PFEILER.flatMap((p) => [GERUEST[ebeneNr(p, stufe)][stufe >= UEBER ? 'aussen' : 'innen'], ...stiegenNach(p, stufe + 1)]).map(kasten),
   ...(auf ? [-1, 1].flatMap((s) => [-1, 1].map((q) => { const laengs = (s * (auf.von + auf.bis)) / 2, quer = (q * (auf.innen + halb)) / 2, l = auf.bis - auf.von, w = halb - auf.innen; return auf.arm === 'x' ? { x: X + laengs, z: Z + quer, b: l, t: w } : { x: X + quer, z: Z + laengs, b: w, t: l }; })) : []),
 ]]));
+// Darum geht man auf dem Rundgang herum: um den Turm und um die Leitern. Auf der zweiten Etage steht man innen, da ist statt des Turms nur der Schacht im Weg
+export const UM_DEN_TURM = RUNDGANG.map((r, k) => { const d = 2 * (r?.innen ?? SCHACHT); return [{ x: X, z: Z, b: d, t: d }, ...PFEILER.flatMap((p) => { const e = GERUEST[ebeneNr(p, UEBER + k)]; return (e.leitern ?? [e.leiter]).map(kasten); })]; });
 // Vor den Leitern muss auf der Baufläche Platz bleiben: Rechtecke um die Mitte herum, eins für jede der vier Ecken. Von innen nach außen
 export const VOR_LEITERN = BUEHNEN.map((b) => b.stufe < STEGE_JE && GERUEST[ebeneNr(0, b.stufe + 1)].leiter).filter((t) => t && X - t.fuss[0] < HALB).map((t) => ({ x1: X - t.fuss[0] - 0.3, x2: HALB, z1: t.z1 - Z, z2: t.z2 - Z }));

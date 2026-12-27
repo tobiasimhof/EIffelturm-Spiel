@@ -9,16 +9,18 @@
 // außen neben dem Steg, und man läuft dicht am Turm. Rechts und hinten geht es dort zur Turmmitte: Da hängen keine Seile,
 // und wo die nächste Treppe von der Hebebühne aus weit weg ist, stellt sie an der Ecke zur Mitte zusätzlich eine Leiter auf.
 //
-// Der sechzehnte Steg liegt auf Höhe der zweiten Etage. Eine Ebene darüber (UEBER) hält nur noch die Hebebühne: Dort gibt es keinen Steg,
-// aber an jedem Pfeiler eine Leiter von der Etage hinauf.
+// Der sechzehnte Steg liegt auf Höhe der zweiten Etage. Ab der Ebene darüber (UEBER) hält nur noch die Hebebühne: Dort gibt es keinen Steg,
+// aber an jedem Pfeiler Leitern von der Etage hinauf. So geht es im Schaft bis unter die Spitze (OBERSTE). Statt der Etage hängt dort
+// unter der Bühne ein Rundgang um den Turm. Er steigt mit ihr und liegt immer eine Ebene tiefer (RUNDGANG in aufzug.js).
 
-import { PFEILERZAHL, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
-import { ETAGE, ETAGE_ZWEI, SCHRITTE, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
+import { PFEILERZAHL, TURM_MITTE, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
+import { ETAGE, ETAGE_ZWEI, SCHAFT, SCHRITTE, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
 
 export const EBENEN = 8; // so viele Stege hat jeder Pfeiler bis zur ersten Etage
 export const STEGE_JE = 16; // und so viele im Ganzen
 export const UEBER = STEGE_JE + 1; // über der zweiten Etage
-export const BUEHNEN_STUFEN = [10, 11, 12, 13, 14, 15, 16, UEBER]; // auf diesen hält die Hebebühne in der Mitte (aufzug.js)
+export const OBERSTE = UEBER + SCHAFT.ebenen - 1; // höher fährt die Hebebühne nicht
+export const BUEHNEN_STUFEN = Array.from({ length: OBERSTE - 9 }, (_, i) => 10 + i); // auf diesen hält die Hebebühne in der Mitte (aufzug.js)
 const BREIT = 1; // Breite der Stege
 const TREPPE = 0.62, TREPPE_AUSSEN = 0.9, TREPPE_DURCH = 0.52; // Breite der Treppen über einem Steg, außen daneben und vorn durch die Hebebühne hindurch
 const STEIL = 0.745; // Höhe je Länge einer Treppe
@@ -64,12 +66,26 @@ function baueLeiter(e, unten) {
 // Über der zweiten Etage: Die Leiter steht auf dem Steg, rechts an der Ecke zur Turmmitte, und führt nach außen auf die Hebebühne.
 // Dort ist am Rand ohnehin Platz für die Leiter eine Ebene tiefer frei geblieben. schwebt: Hier hält nur die Bühne
 function baueUeber(e, unten) {
-  const n = aussenBei(e.aussen, 1), bis = laengs(unten.aussen, 1)[1], d = [bis - LEITER.breit, bis], mitte = bis - LEITER.breit / 2, y = 2 * e.y - unten.y, { n: richtung } = SEITEN[1];
+  const n = aussenBei(e.aussen, 1), bis = laengs(unten.aussen, 1)[1], d = [bis - LEITER.breit, bis], mitte = bis - LEITER.breit / 2, y = SCHAFT.y(1), { n: richtung } = SEITEN[1];
   const [x, z] = ort(1, n + 0.4, mitte), bahn = { x1: x - 1, x2: x, z1: z, z2: z + 1 }; // die Ecke zur Mitte hin ist genau das obere Ende der Leiter
   return {
     nr: UEBER, schwebt: true, y, ab: SCHRITTE[3].davor, innen: e.innen, aussen: e.aussen, bahn, amTurm: bahn, flaechen: [], seile: [], bretter: [], haengt: [], treppe: null,
-    leiter: { leiter: true, lauf: LEITER.lauf, ...flaeche(1, [n - LEITER.tief, n], d, e.y), y1: e.y, y2: y, start: ort(1, n - LEITER.tief, mitte), richtung, fuss: ort(1, n - LEITER.tief - 0.3, mitte), kopf: [x, z] },
+    leiter: { leiter: true, lauf: LEITER.lauf, ...flaeche(1, [n - LEITER.tief, n], d, e.y), y1: e.y, y2: y, start: ort(1, n - LEITER.tief, mitte), richtung, fuss: ort(1, n - LEITER.tief - 0.45, mitte), kopf: [x, z] },
   };
+}
+
+// Im Schaft: Links und vorn an der Ecke lehnt je eine Leiter am Rand der Hebebühne. Unten steht sie außen auf dem Rundgang, am Turm entlang bleibt der Weg frei.
+// Weiter oben wird der Turm schmaler, dann rücken die Leitern mit nach innen. Ist an der Ecke nur noch wenig Platz, bleibt allein die vordere oder hintere. rand: So weit reicht die Bühne von der Mitte zur Seite
+const LEITER_BREIT = 0.7;
+export const rundgangInnen = (k) => SCHAFT.halb(k) + 0.1, rundgangAussen = (k) => rundgangInnen(k) + 1.65; // auf der k-ten Ebene des Schafts, von der Mitte aus
+function baueImSchaft(ueber, nr) {
+  const k = nr - UEBER, y = SCHAFT.y(k + 1), y1 = SCHAFT.y(k), { x: mx, z: mz } = TURM_MITTE, rand = mx - ueber.aussen.x2, d1 = rundgangInnen(k) + 0.75, eng = d1 < rand + LEITER.tief + 0.46, mitte = d1 + LEITER_BREIT / 2;
+  // l: Abstand der Leiter vom Rand der Bühne nach außen, d: von der Mitte aus am Rand entlang
+  const leiter = (vorn) => {
+    const ort = (l, d) => (vorn ? [mx - rand - l, mz + d] : [mx - d, mz + rand + l]), [xa, za] = ort(0, d1), [xb, zb] = ort(LEITER.tief, d1 + LEITER_BREIT);
+    return { leiter: true, lauf: LEITER.lauf, x1: Math.min(xa, xb), x2: Math.max(xa, xb), z1: Math.min(za, zb), z2: Math.max(za, zb), y: y1, y1, y2: y, start: ort(LEITER.tief, mitte), richtung: vorn ? [1, 0] : [0, -1], fuss: ort(LEITER.tief + 0.45, mitte), kopf: ort(-0.4, mitte) };
+  };
+  return { ...ueber, nr, y, ab: SCHRITTE[4].davor + SCHRITTE[4].ebenen[k - 1], leiter: undefined, leitern: eng ? [leiter(true)] : [leiter(true), leiter(false)], imSchaft: k };
 }
 
 function baue() {
@@ -163,6 +179,7 @@ function baue() {
     e.amTurm = { x1: e.innen.x1 - 0.3, x2: e.innen.x2 + 0.3, z1: e.innen.z1 - 0.3, z2: e.innen.z2 + 0.3 }; // dicht an der Innenkante, zum Einsetzen
   }
   ebenen.push(baueUeber(ebenen[STEGE_JE], ebenen[STEGE_JE - 1]));
+  for (let nr = UEBER + 1; nr <= OBERSTE; nr++) ebenen.push(baueImSchaft(ebenen[UEBER], nr));
   return ebenen;
 }
 
@@ -178,20 +195,20 @@ function gespiegelt(e, p) {
     ...boden, innen: rechteck(e.innen), aussen: rechteck(e.aussen), bahn: rechteck(e.bahn), amTurm: rechteck(e.amTurm),
     // Gedreht wird es so, dass es wieder vom Turm weg zeigt: links wird rechts, vorn wird hinten
     haengt: e.haengt.map((h) => ({ ...h, pfeiler: p, dreh: h.dreh === 3 ? (istRechts(p) ? 1 : 3) : istHinten(p) ? 2 : 0 })),
-    treppe: t && stiege(t), ...(e.leiter ? { leiter: stiege(e.leiter) } : {}),
+    treppe: t && stiege(t), ...(e.leiter ? { leiter: stiege(e.leiter) } : {}), ...(e.leitern ? { leitern: e.leitern.map(stiege) } : {}),
   };
 }
 // Ebene 0 ist der Boden, 1 bis 8 sind die Stege am ersten Pfeiler bis zur ersten Etage, 9 bis 16 die am zweiten und so weiter.
-// Die über der Etage stehen dahinter: 33 bis 40 am ersten Pfeiler, 41 bis 48 am zweiten. Ganz hinten je Pfeiler die Ebene über der zweiten Etage.
+// Die über der Etage stehen dahinter: 33 bis 40 am ersten Pfeiler, 41 bis 48 am zweiten. Ganz hinten die über der zweiten Etage, dort Ebene für Ebene alle vier Pfeiler.
 // So behält jede ihre Nummer, auch in alten Spielständen.
 // ab: steht, sobald an diesem Pfeiler so viele Teile sitzen. treppe, flaechen, seile und bretter kommen mit ihr dazu.
 // haengt: freie Strecken außen am Steg (von und bis entlang der Seite i, n: die Kante)
 // pfeiler: 0 bis 3. stufe: der wievielte Steg an diesem Pfeiler. unter: die Ebene darunter, ueber: die darüber (null: keine)
 const [BODEN, ...STEGE] = baue();
 // der wievielte Steg an diesem Pfeiler → Nummer der Ebene
-export const ebeneNr = (p, stufe) => (!stufe ? 0 : stufe <= EBENEN ? p * EBENEN + stufe : stufe === UEBER ? PFEILERZAHL * STEGE_JE + p + 1 : PFEILERZAHL * EBENEN + p * (STEGE_JE - EBENEN) + stufe - EBENEN);
+export const ebeneNr = (p, stufe) => (!stufe ? 0 : stufe <= EBENEN ? p * EBENEN + stufe : stufe >= UEBER ? PFEILERZAHL * (STEGE_JE + stufe - UEBER) + p + 1 : PFEILERZAHL * EBENEN + p * (STEGE_JE - EBENEN) + stufe - EBENEN);
 export const GERUEST = [{ ...BODEN, stufe: 0 }];
-for (let p = 0; p < PFEILERZAHL; p++) for (const e of STEGE) { const stufe = e.nr, nr = ebeneNr(p, stufe); GERUEST[nr] = { ...gespiegelt(e, p), nr, pfeiler: p, stufe, unter: ebeneNr(p, stufe - 1), ueber: stufe < UEBER ? ebeneNr(p, stufe + 1) : null }; }
+for (let p = 0; p < PFEILERZAHL; p++) for (const e of STEGE) { const stufe = e.nr, nr = ebeneNr(p, stufe); GERUEST[nr] = { ...gespiegelt(e, p), nr, pfeiler: p, stufe, unter: ebeneNr(p, stufe - 1), ueber: stufe < OBERSTE ? ebeneNr(p, stufe + 1) : null }; }
 export const ersteEbene = (p) => ebeneNr(p, 1);
 export const ETAGENSTEG = (p) => ebeneNr(p, EBENEN); // dieser Steg gehört zur ersten Etage
 // Welche Ebene kommt über dieser? Vom Boden aus hängt das davon ab, an welchem Pfeiler man ist

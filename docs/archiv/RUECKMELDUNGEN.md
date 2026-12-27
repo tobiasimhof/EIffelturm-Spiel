@@ -2,6 +2,29 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 27.12.2026 – zu v0.46.0, Fragerunde zum Blick über Paris
+
+- **Ende erreicht:** Beide Etagen stehen, auch unter der Hebebühne ist alles ausgebaut, und Tobias kann nicht mehr weiterbauen. Das ist kein Fehler, hier endet im Moment der Bauplan. Das Spiel sagt es aber nicht deutlich genug.
+- **Umfang von v0.47.0:** noch nicht alles, nur ein grober erster Eindruck, wie es am Ende aussehen könnte: Häusermeer ringsum und Wahrzeichen.
+- **Wahrzeichen:** Trocadéro-Palast, Sacré-Cœur als Baustelle und die kleine Freiheitsstatue.
+- **Fernrohr:** noch nicht. **Ferne:** sanft im Dunst.
+
+**Daraus wurde:** Nr. 348 bis 350, Plan mit [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg).
+
+**Zweite Runde: erst der Turm**
+- **Entwurf zu Paris:** sieht sehr gut aus und wird so aufgehoben. Gebaut wird er später.
+- **Als Nächstes** will Tobias den Turm zu Ende bauen, damit es wieder etwas zu tun gibt. Während er baut, können andere Dinge erledigt werden.
+- **Ende mit Abspann:** Das wird besprochen, wenn der Turm oben ist.
+
+**Daraus wurde:** Nr. 351 bis 356, Plan für v0.47.0 und v0.48.0 mit [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg).
+
+**OK für Schaft und Spitze**
+- **Unter der Hebebühne** war es nicht zu eng.
+- **Leitern:** leicht zu finden. Manchmal rutscht man an ihnen vorbei, das war aber nicht schlimm.
+- **Sprungkraft:** Tobias trainiert sie nebenbei, um immer eine ganze Ebene hinaufzuspringen und schneller einzusetzen.
+
+**Daraus wurde:** v0.47.0, Nr. 357 bis 362.
+
 ## 27.12.2026 – zu v0.44.0 und v0.45.0, Auftakt zur zweiten Etage
 
 - **Gold:** Das Glitzern gefällt, die Gold-Upgrades insgesamt auch. Am Turm sehen die besonderen Träger sehr gut aus.

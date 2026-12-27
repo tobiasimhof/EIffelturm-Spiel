@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { neuesSpiel, schritt, aktionAn, naechsterSchritt, hinweisAn, fertig, formen, stationHier, lohntBesuch } from '../src/regeln/spiel.js';
+import { neuesSpiel, schritt, aktionAn, naechsterSchritt, hinweisAn, formen, stationHier, lohntBesuch } from '../src/regeln/spiel.js';
 import { packe, entpacke } from '../src/regeln/speichern.js';
 import { stationenInReichweite } from '../src/regeln/bewegung.js';
 import { ebeneVon, grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
@@ -13,7 +13,7 @@ import { anschluesse, tafeln } from '../src/regeln/anschluss.js';
 import { anschlussVon, armBei, bandAnfang, bandHier, bandHinweise, bandText, bandWeg, bandZelle, beginneBand, hebeBandAuf, laeuftAllein, legeBand, neuerAnfang, nimmZurueck, rinneVon, setzeAnfang, unterwegs, wechsleBand, wegeVonArm } from '../src/regeln/transport.js';
 import { BAUARTEN, STATIONEN as S, GRENZE, START, SOCKEL, VOR_DEM_TURM } from '../src/daten/baustelle.js';
 import { abschnittVon, istGesetzt, naechsteTeile, offeneTeile, setzeEin } from '../src/regeln/turmbau.js';
-import { ABSCHNITTE, ETAGE, GANZ, JE_PFEILER, SCHRITTE as BAUSCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../src/daten/turm.js';
+import { ABSCHNITTE, ETAGE, GANZ, JE_PFEILER, SCHAFT, SCHAFT_TEILE, SCHRITTE as BAUSCHRITTE, TURMTEILE, SOCKEL_HOEHE, pfeilerVon } from '../src/daten/turm.js';
 import { GERUEST, HEUHAUFEN, ebeneNr } from '../src/daten/geruest.js';
 import { ANGEBOT, WARE, WERTE, SCHRITTE, HAENDLER, SEITEN } from '../src/daten/angebot.js';
 import { FIGUR, SPRUNG, ANFANG, BAND, GELD, MENGEN, REICHT, STURZ, ZEITEN } from '../src/daten/werte.js';
@@ -1124,7 +1124,8 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   baueHoch(neu, 1);
   assert.equal(neu.geld, 7 + a.praemie);
   // Alles auf einmal: jede Prämie an allen Pfeilern, danach keine mehr
-  const alles = neuesSpiel();
+  // Am Schaft geht es nur mit der Hebebühne weiter, sie steht hier immer gleich richtig
+  const alles = Object.assign(neuesSpiel(), { gekauft: ['aufzug'] }); alles.aufzug.buehne = 1e3;
   baueHoch(alles, 1e6);
   assert.equal(alles.geld, TURMTEILE.length + 4 * GELD.praemien.reduce((x, y) => x + y));
   assert.deepEqual(alles.ereignisse.filter((x) => x.typ === 'pfeiler-fertig').map((x) => x.pfeiler), [0, 1, 2, 3]);
@@ -1133,15 +1134,16 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   assert.equal(alles.platziert, TURMTEILE.length);
 });
 
-test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage, 1.000 bis zur zweiten und 102 für die, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
-  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 2852, 11408]);
+test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage, 1.000 bis zur zweiten, 102 für die und 1.500 je Ecke im Schaft, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
+  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 4352, 17408]);
   const schon = new Set();
   let hoechstes = 0;
   for (const [nr, t] of TURMTEILE.entries()) {
     if (nr < 4 * JE_PFEILER && nr % JE_PFEILER === 0) hoechstes = 0; // jeder fängt wieder unten an
     if (nr === BAUSCHRITTE[2].ab + pfeilerVon(nr) * BAUSCHRITTE[2].je) hoechstes = ETAGE.y; // und über der Etage noch einmal
+    if (nr === BAUSCHRITTE[4].ab + pfeilerVon(nr) * BAUSCHRITTE[4].je) hoechstes = SCHAFT.y(0); // genauso im Schaft
     const l = Math.hypot(...t.bis.map((w, i) => w - t.von[i]));
-    assert.ok(l > 0.3 && l < 2.2, `Länge ${l}`);
+    assert.ok(nr < SCHAFT_TEILE ? l > 0.3 && l < 2.2 : l > 0.19 && l < 2.5, `Länge ${l}`); // im Schaft sind es fertige Stücke mit kurzen Stegen darin
     assert.ok(Math.min(t.von[1], t.bis[1]) >= SOCKEL_HOEHE - 0.2);
     const k = [t.von, t.bis].map((p) => p.map((w) => w.toFixed(3)).join()).sort().join('|');
     assert.ok(!schon.has(k), `doppelt: ${k}`);
@@ -1235,7 +1237,7 @@ test('Im Akkord: Wer hält, setzt einen Träger nach dem anderen ein, aber erst 
 test('jedes Teil ist erreichbar: bis zur ersten Treppe vom Boden, danach von einem Steg, der schon steht', () => {
   const s = neuesSpiel();
   s.hand = { art: 'traeger', menge: 1 };
-  for (let n = 0; n < TURMTEILE.length; n++) {
+  for (let n = 0; n < SCHAFT_TEILE; n++) { // den Schaft darüber prüft schaft.test.js
     const z = zielAmTurm(s);
     assert.ok(z, `Teil ${n}: kein Platz`);
     if (n < 4 * JE_PFEILER && n % JE_PFEILER < GERUEST[1].ab) assert.equal(z.ebene, 0, `Teil ${n} vom Boden aus`);
@@ -1244,7 +1246,7 @@ test('jedes Teil ist erreichbar: bis zur ersten Treppe vom Boden, danach von ein
     assert.ok(erreicht(s.figur, z.teil), `Teil ${z.teil} von Ebene ${z.ebene}`);
     setzeEin(s, z.teil);
   }
-  assert.ok(fertig(s));
+  assert.equal(s.platziert, SCHAFT_TEILE);
 });
 
 test('Springen: auf eine Form hinauf und darüber hinweg, schon ganz am Anfang. Laufen allein reicht nicht', () => {

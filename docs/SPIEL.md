@@ -303,10 +303,10 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 ## Der Turm
 
 - Er wächst sichtbar Teil für Teil und hat am Ende **18.038 Teile**, so viele wie der echte Turm.
-- **Im Spiel sind alle vier Pfeiler bis zur zweiten Etage und beide Etagen**, zusammen 11.408 Träger. Je Pfeiler sind das 1.500 vom Boden bis zur ersten Etage, 250 für seinen Teil davon, 1.000 weiter hinauf und 102 für seinen Teil der zweiten Etage. Bis zur Spitze fehlen noch 6.630. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etagen liegen gut 18 und 37 Einheiten hoch) und steht an seinem endgültigen Platz.
-- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter: erst mit der Etage, dann hinauf bis zur zweiten, dann mit der.
+- **Im Spiel ist der Turm bis unter die Spitze,** zusammen 17.408 Träger. Je Pfeiler sind das 1.500 vom Boden bis zur ersten Etage, 250 für seinen Teil davon, 1.000 weiter hinauf und 102 für seinen Teil der zweiten Etage, dazu 1.500 je Ecke im Schaft. Für die Spitze fehlen noch 630. Alles hat schon seine endgültige Größe (1 Meter = 0,32 Einheiten, die Etagen liegen gut 18 und 37 Einheiten hoch, der Schaft endet bei 88) und steht an seinem endgültigen Platz.
+- **Reihenfolge:** erst vorn links, dann vorn rechts. Danach gehen die beiden hinteren zusammen auf, und man baut an beiden gleichzeitig. Reichen alle vier bis zur ersten Etage, geht es **an allen vier zugleich** weiter: erst mit der Etage, dann hinauf bis zur zweiten, dann mit der, dann mit dem Schaft.
 - **Man baut an dem Pfeiler, bei dem man steht.** Wechseln darf man jederzeit. Jeder Pfeiler hat seinen eigenen Bauabschnitt und seine eigenen Prämien. **Monteure** bauen an dem Pfeiler, an dem ihre Sammelstation steht. Auf der Hebebühne hat jeder seinen eigenen.
-- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld, bis zur zweiten Etage 16, zusammen 3.000 Geld, und für die zweite Etage 2, zusammen 312 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
+- Jeder Pfeiler besteht aus denselben **25 Bauabschnitten** mit denselben Prämien, zusammen rund 4.450 Geld je Pfeiler. Für die Etage kommen je Pfeiler 5 Abschnitte dazu, zusammen 750 Geld, bis zur zweiten Etage 16, zusammen 3.000 Geld, für die zweite Etage 2, zusammen 312 Geld, und für jede Ecke im Schaft 22, zusammen 4.500 Geld. Was vom aktuellen Abschnitt noch fehlt, steht als weiße Struktur am Turm. Oben links stehen sein Name, wie viele Träger schon sitzen und welche Prämie wartet. Darunter stehen klein die anderen Pfeiler, an denen gerade gebaut wird: wie weit sie sind und wie viele Träger dort bis zur Prämie fehlen.
 - Ein fertiger Abschnitt leuchtet golden auf. Es läutet, blau-weiß-rote Schnipsel fliegen, und eine Meldung nennt die Prämie.
 
 ### Die erste Etage
@@ -332,7 +332,20 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Fertig** liegt überall Boden, auch in den Pfeilern und rund um den Aufzug. Das Geländer steht nur außen, offen ist es an den Treppen und den Brettern vorn. Der Aufzug hält jetzt auch hier.
 - **Sie bleibt frei:** Bänder und Sammelstationen stellt man hier nicht auf, sie stehen auf der Hebebühne. Die Etage ist zum Schauen da, später mit Fernrohren.
 - **Wie lange es dauert:** Vier ausgelernte Monteure mit vollen Stationen brauchen dafür 6 bis 10 Minuten, vier Anfänger 16.
-- Danach gibt es bis zum Schaft nichts einzusetzen.
+- Danach geht es gleich mit dem Schaft weiter.
+
+### Der Schaft
+
+- Über der zweiten Etage ist der Turm **ein einziger hohler Kasten**. Unten ist er gut 10 Einheiten breit, unter der Spitze nur noch gut 3. Statt an vier Pfeilern baut man an seinen **vier Ecken**, jede mit der halben Wand nach beiden Seiten.
+- **Stücke aus 5 Trägern:** Man setzt immer ein fertig vernietetes Stück ein, mit einem Handgriff. Dafür braucht man 5 Träger in der Hand, also mindestens Stärke 5. Hat man weniger, sagt das Spiel, wie viele fehlen. Jeder Träger behält seine Farbe und bringt sein Geld. Das sind 300 Stücke je Ecke, 1.200 im Ganzen.
+- **22 Ebenen.** Die ersten 10 brauchen je Ecke 18 Stücke, die oberen 12 nur noch 10. Nach oben geht es also immer schneller.
+- **Die Hebebühne ist immer eine Ebene über der Baustelle.** Haben alle vier Ecken eine Ebene fertig, steigt sie weiter und nimmt alles mit, was darauf steht. Aufzug und Wasserrad wachsen mit. Ohne Aufzug kann man am Schaft nicht bauen, das Spiel sagt es und zeigt den Weg zum Händler.
+- **Rundgang:** Unter der Bühne hängt ein Steg rund um den Turm, innen und außen mit Seil. Von dort setzt man die Stücke ein. Er steigt mit und wird oben enger. Wer darauf steht, fährt mit. Am ersten Stück baut man noch von der zweiten Etage aus.
+- **Leitern** führen an jeder Ecke hinunter, unten zwei, ganz oben eine. Steht oben schon eine Sammelstation davor, bleibt diese Leiter weg. Sie „fangen“ einen: Wer ungefähr auf sie zuläuft, kommt in ihre Mitte und rutscht nicht daran vorbei. Das gilt für alle Leitern im Spiel.
+- **Neben den Leitern ist die Bühne offen:** Dort springt man hinunter, ohne dass etwas passiert, und mit voller Sprungkraft auch wieder hinauf.
+- **Monteure** haben jeder seine Ecke und tragen immer ein ganzes Stück. Wer fertig ist, hilft an einer anderen.
+- **Wie lange es dauert:** Vier einfache Monteure mit immer vollen Stationen brauchen 39 Minuten, die erste Ebene zweieinhalb, die letzten je anderthalb. Meistens bremst aber der Nachschub: Mit 60 Trägern je Minute dauert es 100 Minuten, mit 120 noch 50.
+- Danach gibt es bis zur Spitze nichts einzusetzen. Das Spiel sagt es.
 
 ### Der Aufzug und die Hebebühne
 
@@ -388,11 +401,11 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301 und 336 bis 342). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301, 336 bis 342 und 348 bis 356). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen. Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
-2. **Darüber ein gemeinsamer Schaft** bis zur Spitze, noch 6.630 Träger. Man setzt größere, fertig vernietete Stücke aus je 5 Trägern ein. Das Wasserrad fängt weiter auf der ersten Etage an, nur die Kette wird länger. Ab einer bestimmten Höhe hält die Hebebühne an, darüber führen ein Geländer rund um den Turm und eine Treppe ohne Zaun weiter.
-3. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+1. **Die Spitze,** 630 Träger, mit einem Geländer rund um den Turm und einer Treppe ohne Zaun.
+2. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
+3. **Blick über Paris:** eine größere, schönere Umgebung wie um 1889, nur zum Anschauen: Häusermeer im Dunst, Trocadéro-Palast, Sacré-Cœur als Baustelle und die kleine Freiheitsstatue. Später Fernrohre auf der zweiten Etage und etwa zehn Easter Eggs zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
 
 ## Balance
 
@@ -411,6 +424,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 | Erste Etage, 5 Felder | je 50 | 90, 95, 95, 100, 120 |
 | Bis zur zweiten Etage, 16 Abschnitte | 26 bis 96 | 100 bis 140 und zum Schluss 250 |
 | Zweite Etage, 2 Felder | 50 und 52 | 90 und 120 |
+| Schaft, 22 Stücke | erst 90, ab dem elften 50 | 115 bis 150 und zum Schluss 190 |
 
 - Wichtig ist das Verhältnis, nicht die einzelne Zahl: 1 Träger bringt 1 Geld, nach 3 Trägern reicht es für das erste Werkzeug.
 - **Der Anfang ist zäh, und jedes Werkzeug macht ihn spürbar leichter.** Erst Werkzeug, dann Formen, Ofen und Walze, dann Automatisieren. Aus 1 Geld je Gang werden Schritt für Schritt 5, wenn man nebenbei trainiert.

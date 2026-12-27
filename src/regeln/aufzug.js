@@ -2,11 +2,13 @@
 //
 // s.aufzug = { y: so hoch ist die Kabine, nach: Haltestelle, an der sie steht oder zu der sie fährt, buehne: so hoch ist die Bühne (0: noch nicht ausgefahren),
 //   wartet: so lange wartet die Bühne schon auf Monteure }. Was zum Wasserrad gehört, steht in rad.js
+//
+// Im Schaft hängt unter der Bühne ein Rundgang um den Turm und steigt mit ihr. Leitern führen von dort hinauf.
 
-import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
+import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, ETAGE_Y, HALTE, KABINE, RUNDGANG, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, pfeilerBei } from '../daten/baustelle.js';
-import { EBENEN, GERUEST, ebeneNr } from '../daten/geruest.js';
-import { ALLE_PFEILER, SCHRITTE } from '../daten/turm.js';
+import { EBENEN, GERUEST, UEBER, ebeneNr } from '../daten/geruest.js';
+import { ALLE_PFEILER, HUB, SCHRITTE } from '../daten/turm.js';
 import { neuesRad } from './rad.js';
 import { etageFertig, jePfeiler } from './turmbau.js';
 
@@ -35,6 +37,26 @@ export function buehneRuht(s) {
 // Die Leiter hinauf zu diesem Steg (e: ein Eintrag aus GERUEST). Sie gehört zur Bühne und steht nur, solange die eine Ebene tiefer hält.
 // Über der zweiten Etage führt sie zur Bühne selbst hinauf. ruht: siehe buehneRuht
 export const leiterAuf = (e, ruht) => (e.leiter && ruht && e.stufe === ruht + (e.schwebt ? 0 : 1) ? e.leiter : null);
+
+// Alle Leitern, die gerade zu dieser Ebene hinaufführen. Im Schaft lehnen an jeder Ecke zwei an der Bühne.
+// Steht oben an der einen schon eine Sammelstation, bleibt sie weg. Eine je Ecke gibt es immer
+const verstellt = (s, { kopf: [x, z] }) => s.bauten.some((b) => { if (!b.boden) return false; const { b: breit, t: tief } = BAUARTEN[b.art], quer = b.dreh % 2; return Math.abs(b.x - x) < (quer ? tief : breit) / 2 + 0.3 && Math.abs(b.z - z) < (quer ? breit : tief) / 2 + 0.3; });
+const KEINE = [], freie = new WeakMap(); // Spiel → { id, je Ebene die freien Leitern }
+export function leiternAuf(s, e, ruht = buehneRuht(s)) {
+  if (!e.leitern) return leiterAuf(e, ruht) ? [e.leiter] : KEINE;
+  if (!ruht || e.stufe !== ruht) return KEINE;
+  let alt = freie.get(s);
+  const id = `${s.umbau}|${s.bauten.length}|${ruht}`;
+  if (alt?.id !== id) freie.set(s, alt = { id, je: new Map() });
+  if (!alt.je.has(e.nr)) { const frei = e.leitern.filter((t) => !verstellt(s, t)); alt.je.set(e.nr, frei.length ? frei : [e.leitern[0]]); }
+  return alt.je.get(e.nr);
+}
+
+// Der Rundgang unter der Bühne, sobald es ihn gibt: { form: einer aus RUNDGANG, y: So hoch ist er gerade }. Unterwegs ist er schon so eng wie auf der nächsten Ebene
+export function rundgang(s) {
+  const form = buehneForm(s), k = form ? form.stufe - UEBER : 0;
+  return k > 0 ? { form: RUNDGANG[k], y: buehneRuht(s) ? RUNDGANG[k].y : s.aufzug.buehne - HUB } : null;
+}
 
 // Soll sie gleich steigen? Dann wartet sie nur noch, bis die Monteure ihrer Sammelstationen zurück sind
 export const buehneWill = (s) => { const bis = s.aufzug.buehne ? buehneBis(s) : null; return !!bis && !!buehneRuht(s) && Math.abs(s.aufzug.buehne - bis.y) > 1e-6; };
@@ -101,6 +123,8 @@ export function aufzugTeile(s) {
       teile.push(teil(y, flaechen, [...zu, ...(halt === 'buehne' ? [...(ruht ? bis.seile : bis.rand).map((f) => kasten(f, y, NIEDRIG)), ...s.bauten.filter((b) => b.boden).map((b) => steht(b, y))] : [])]));
     }
   }
+  const rund = da && rundgang(s);
+  if (rund) teile.push(teil(rund.y, rund.form.flaechen.map((f) => ({ ...f, y: rund.y })), rund.form.seile.map((f) => kasten(f, rund.y, NIEDRIG))));
   gemerkt.set(s, { id, teile });
   return teile;
 }
@@ -130,8 +154,12 @@ export function laufeAufzug(s, dt) {
     // Sonst fährt sie von der ersten Etage aus. Wer den Aufzug erst kauft, wenn die Pfeiler ganz stehen, sieht sie an der zweiten starten
     const alt = a.buehne || (jePfeiler(s).every((n) => n >= SCHRITTE[3].davor) ? ZWEI_Y : ETAGE_Y), ziel = buehneRuht(s) || !a.buehne; // gerade geht es los
     if (ziel) s.ereignisse.push({ typ: 'buehne-steigt', stufe: bis.stufe, zuerst: !a.buehne });
-    const vorher = buehneForm(s), steht = !inKabine(s) && Math.abs(f.y - alt) < 0.05;
+    const vorher = buehneForm(s), steht = !inKabine(s) && Math.abs(f.y - alt) < 0.05, unten = rundgang(s)?.y ?? ZWEI_Y;
     a.buehne = Math.min(bis.y, alt + BUEHNE_TEMPO * dt);
+    // Wer auf dem Rundgang steht, fährt genauso mit. Ganz am Rand rückt er dabei nach innen
+    const rund = rundgang(s);
+    if (rund && !inKabine(s) && Math.abs(f.y - unten) < 0.05 && Math.max(Math.abs(f.x - X), Math.abs(f.z - Z)) < rund.form.aussen + 0.3 && !darauf(rund.form, f, -0.2) && Math.max(Math.abs(f.x - X), Math.abs(f.z - Z)) > rund.form.innen - 0.3) rueckeHerein(f, rund.form);
+    if (rund && !inKabine(s) && darauf(rund.form, f)) nimmMit(f, unten, rund.y);
     const form = buehneForm(s), amSteg = { flaechen: GERUEST[ebeneNr(pfeilerBei(f.x, f.z), vorher?.stufe ?? EBENEN)].flaechen };
     if (steht && vorher && vorher !== form && darauf(vorher, f) && (!darauf(form, f, 0) || amEnde(form, f)) && !darauf(amSteg, f, 0)) rueckeHerein(f, form);
     if (!inKabine(s) && darauf(form, f)) nimmMit(f, alt, a.buehne);

@@ -45,9 +45,9 @@ test('Hebebühne: Man erfährt, welche Pfeiler noch fehlen und bis zu welcher Eb
   assert.deepEqual(buehneWartet(s), { stufe: 10, fehlen: [1, 3] });
   setze(s, [zehn, zehn, zehn, zehn]);
   assert.deepEqual(buehneWartet(s), { stufe: 11, fehlen: [0, 1, 2, 3] }, 'gleich steigt sie, dann zählt die nächste Ebene');
-  const oben = BUEHNEN.at(-1).ab;
+  const { ab: oben, stufe: ganz } = BUEHNEN.at(-1);
   setze(s, [GANZ, GANZ, oben - 1, oben]);
-  assert.deepEqual(buehneWartet(s), { stufe: 17, fehlen: [2] });
+  assert.deepEqual(buehneWartet(s), { stufe: ganz, fehlen: [2] });
   setze(s, [oben, oben, oben, oben]);
   assert.equal(buehneWartet(s), null, 'ganz oben');
 });

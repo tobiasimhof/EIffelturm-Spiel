@@ -1,6 +1,6 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { ALLE_PFEILER, GANZ, JE_PFEILER } from '../daten/turm.js';
+import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
@@ -13,7 +13,7 @@ import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
 import { GELD, LAUFBAND } from '../daten/werte.js';
 import { bodenHier, kannBand } from '../regeln/oben.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
-import { abschnittVon, alleOffen, drinIn, jePfeiler, machtPlatz, offenBis, wirdGebaut } from '../regeln/turmbau.js';
+import { abschnittVon, alleOffen, brauchtAufzug, drinIn, jePfeiler, machtPlatz, offenBis, schaftDran, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -125,10 +125,12 @@ export function baueAnzeige() {
     zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       const a = abschnittVon(s), je = jePfeiler(s), p = a?.pfeiler ?? pfeilerBei(s.figur.x, s.figur.z), alle = a ? a.voll - a.davor : 1, drin = a ? drinIn(s, a) : 1;
-      setze('pfeiler', `Pfeiler ${p + 1}:`);
-      setze('traeger', `${ZAHL(je[p])} / ${ZAHL(a ? offenBis(s, p) : GANZ)}`);
-      setze('abschnitt', a ? a.name : machtPlatz(s) ? 'Gleich: zweite Etage' : 'Alle Abschnitte');
-      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : machtPlatz(s) ? '' : 'fertig');
+      // Im Schaft zählen die vier Ecken, jede für sich
+      const schaft = schaftDran(s), wo = schaft ? 'Ecke' : 'Pfeiler', ab = schaft ? SCHAFT_AB : 0, gleich = machtPlatz(s);
+      setze('pfeiler', `${wo} ${p + 1}:`);
+      setze('traeger', `${ZAHL(je[p] - ab)} / ${ZAHL((a && !schaft ? offenBis(s, p) : GANZ) - ab)}`);
+      setze('abschnitt', a ? a.name : brauchtAufzug(s) ? 'Schaft: Aufzug fehlt' : gleich ? (schaft ? 'Gleich: nächstes Stück' : 'Gleich: zweite Etage') : 'Alle Abschnitte');
+      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : gleich || brauchtAufzug(s) ? '' : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
       // Man baut an mehreren Pfeilern zugleich: darunter klein, wie weit die anderen sind
@@ -136,12 +138,12 @@ export function baueAnzeige() {
       for (let i = 0; i < 3; i++) {
         const q = andere[i], b = q === undefined ? null : abschnittVon(s, q);
         zeige(`anderer-${i}`, q !== undefined);
-        if (q !== undefined) { setze(`anderer-rest-${i}`, b ? `Noch ${b.voll - je[q]} zur Prämie` : 'Fertig'); setze(`anderer-zahl-${i}`, `Pfeiler ${q + 1}: ${ZAHL(je[q])}`); }
+        if (q !== undefined) { setze(`anderer-rest-${i}`, b ? `Noch ${b.voll - je[q]} zur Prämie` : 'Fertig'); setze(`anderer-zahl-${i}`, `${wo} ${q + 1}: ${ZAHL(je[q] - ab)}`); }
       }
       // Wann kommt oder steigt die Hebebühne? Darunter, welche Pfeiler dafür noch fehlen
       const hebt = buehneWartet(s), fehlen = hebt?.fehlen.length;
       for (const id of ['buehne-wann', 'buehne-fehlt']) zeige(id, !!hebt);
-      if (hebt) { setze('buehne-bereit', `${je.length - fehlen} von ${je.length}`); setze('buehne-stufe', `Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? 'fehlen' : 'fehlt'}`); setze('buehne-pfeiler', fehlen === je.length ? 'alle Pfeiler' : `Pfeiler ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
+      if (hebt) { setze('buehne-bereit', `${je.length - fehlen} von ${je.length}`); setze('buehne-was', `${wo === 'Ecke' ? 'Ecken' : wo} bereit:`); setze('buehne-stufe', schaft ? `Bis sie steigt, ${fehlen > 1 ? 'fehlen' : 'fehlt'}` : `Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? 'fehlen' : 'fehlt'}`); setze('buehne-pfeiler', fehlen === je.length ? (schaft ? 'alle Ecken' : 'alle Pfeiler') : `${wo} ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
       const b = `${(drin / alle) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);

@@ -17,11 +17,11 @@ import { aufBauflaeche, bodenZelle, lagerAufBuehne, rueckeMit } from './oben.js'
 import { radWeg } from './rad.js';
 import { aufZelle, weit } from './raster.js';
 import { grund } from './klettern.js';
-import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, zweiterOffen } from './turmbau.js';
-import { legeEinen, lesGuete, mitGuete } from './sorten.js';
+import { bauplatz, etageFertig, gesetzte, istGesetzt, jePfeiler, kannStehen, zweiterOffen } from './turmbau.js';
+import { legeLast, lesGuete, mitGuete } from './sorten.js';
 import { BUEHNEN, ETAGE_Y, HALTE, KABINE, RAD, ZWEI_Y } from '../daten/aufzug.js';
 import { EBENEN, GERUEST } from '../daten/geruest.js';
-import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHRITTE, TURMTEILE } from '../daten/turm.js';
+import { ALLE_PFEILER, GANZ, SCHAFT_TEILE, SCHRITTE, STUECK, TURMTEILE, imStueck } from '../daten/turm.js';
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, MONTEUR, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
@@ -101,7 +101,7 @@ function lesArbeiter(roh, s, neueNr) {
     const m = mensch(a);
     if (!m) return null;
     const stufe = Math.max(1, ganz(a.stufe, HOECHSTE)), lernt = stufe < HOECHSTE && Number.isFinite(a.lernt) ? zahl(a.lernt, 0.1, LEHRE.dauer[stufe - 1], 0.1) : null, platz = lernt === null ? nr(a.platz) : null;
-    if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); legeEinen(lager ?? s.walzwerk, lesEinen(a.gang)); }
+    if (a.gang?.traegt === true) { const lager = s.bauten.find((b) => b.art === 'sammel' && `baute-${b.id}` === platz); legeLast(lager ?? s.walzwerk, { guete: lesEinen(a.gang), ...(Array.isArray(a.gang.stueck) ? { stueck: a.gang.stueck.slice(0, STUECK).map((guete) => lesEinen({ guete })) } : {}) }); }
     return {
       id: s.naechsteId++, ...m, stufe, platz, lernt, zurueck: nr(a.zurueck), ...(m.beruf === 'monteur' && platz && ALLE_PFEILER.includes(a.pfeiler) ? { pfeiler: a.pfeiler } : {}),
       ...(roh.streik?.an === true && platz && ['an', 'nass'].includes(a.streik) ? { streik: a.streik } : {}), ...(a.eifer > 0 ? { eifer: zahl(a.eifer, 0, STREIK.eifer, 0) } : {}),
@@ -162,11 +162,13 @@ export function entpacke(text) {
   s.geld = ganz(roh.geld);
   s.platziert = ganz(roh.platziert, TURMTEILE.length);
   // Die hinteren Pfeiler gibt es erst, wenn die vorderen stehen. Sonst (und bis v0.24.1) sitzt alles der Reihe nach
-  // Und einen neuen Schritt erst, wenn alle vier mit dem alten fertig sind
-  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], GANZ)), wenig = Math.min(...je);
-  if (je[0] >= JE_PFEILER && je[1] >= JE_PFEILER && SCHRITTE.every((x) => wenig >= x.davor || je.every((n) => n <= x.davor))) s.jePfeiler = je;
+  // Und einen neuen Schritt erst, wenn alle vier mit dem alten fertig sind. Im Schaft sitzen immer ganze Stücke
+  s.platziert -= Math.max(0, s.platziert - SCHAFT_TEILE) % STUECK;
+  const je = ALLE_PFEILER.map((p) => ganz(liste(roh.jePfeiler)[p], GANZ));
+  if (kannStehen(je)) s.jePfeiler = je;
   jePfeiler(s);
-  s.gesetzt = [...new Set(liste(roh.gesetzt).filter(Number.isInteger))];
+  const wahl = new Set(liste(roh.gesetzt).filter(Number.isInteger));
+  s.gesetzt = [...wahl].filter((nr) => imStueck(nr).every((n) => wahl.has(n)));
   gesetzte(s); // bis v0.12.0 saß immer alles der Reihe nach
   s.guete = lesGuete(roh.guete, TURMTEILE.length, (teil) => istGesetzt(s, teil)); // gibt es seit v0.44.0, davor weiß man es nicht
   s.spielzeit = zahl(roh.spielzeit, 0, 1e9, 0);
@@ -226,7 +228,7 @@ export function entpacke(text) {
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   if (gegangen.zahl) s.ereignisse.push({ typ: 'monteure-weg', ...gegangen });
   // Bis v0.31.0 war hier Schluss
-  const SEIT = [0, 20, 21, 28]; // die Etage, dann ging es darüber weiter, dann die zweite Etage
+  const SEIT = [0, 20, 21, 28, 29]; // die Etage, dann ging es darüber weiter, dann die zweite Etage, dann der Schaft
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= SEIT[i]) && jePfeiler(s).every((n) => n === x.davor));
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug
@@ -240,7 +242,7 @@ export function entpacke(text) {
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),
     z: zahl(roh.figur?.z, platz.z1, platz.z2, s.figur.z),
-    y: zahl(roh.figur?.y, 0, 50, 0),
+    y: zahl(roh.figur?.y, 0, 110, 0),
     blick: zahl(roh.figur?.blick, -10, 10, s.figur.blick),
   };
   // Oben am Turm steht man wieder dort. Wer gerade sprang oder fiel, steht auf dem, was darunter ist
