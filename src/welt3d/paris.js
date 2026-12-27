@@ -235,7 +235,11 @@ export function baueParis(fassade) {
   for (let i = 0; i < 12; i++) alleen.push([STATUE.x - 36 + i * 2.6, 0.9, UFER, 1 + z() * 0.3]);
   const nah = wald([...alleen, ...baeume.filter(([x, , zz]) => vomTurm(x, zz) < RINGE[0])]), weiter = wald(baeume.filter(([x, , zz]) => vomTurm(x, zz) >= RINGE[0]));
   ringe[1].add(...weiter);
-  g.add(...boden(), ...ringe, huegel(), baueWahrzeichen(), teiche(), ...nah);
+  const bauten = [...ringe, huegel(), baueWahrzeichen(), ...nah], unten = [...boden(), teiche()];
+  g.add(...unten, ...bauten);
+  // Die Sonne wirft Schatten in die Straßen. Gerechnet wird das nur, wenn sich etwas ändert (schatten.js)
+  for (const o of [...unten, ...bauten]) o.traverse((x) => { x.receiveShadow = true; });
+  for (const o of bauten) o.traverse((x) => { x.userData.wirftWeit = true; });
   return {
     gruppe: g,
     // hoch: so weit oben ist das Auge

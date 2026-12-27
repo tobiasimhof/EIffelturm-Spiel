@@ -30,6 +30,7 @@ import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
 import { traegerForm } from './traeger.js';
+import { baueSchatten, NAH } from './schatten.js';
 import { stelleFein, stelleGlut } from './stoffe.js';
 import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
@@ -62,7 +63,6 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
 
   const zeichner = new THREE.WebGLRenderer({ canvas: leinwand, antialias: true, powerPreference: 'high-performance' });
   zeichner.shadowMap.enabled = true;
-  zeichner.shadowMap.type = THREE.PCFShadowMap;
   zeichner.shadowMap.autoUpdate = false; // siehe zeichne
   zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
@@ -73,15 +73,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   sonne.target.position.copy(sonneAuf);
   sonne.position.copy(sonneAuf).add(sonneVon);
   sonne.castShadow = true;
-  sonne.shadow.mapSize.set(2048, 2048);
-  // Reicht über die Baustelle und bis zur Spitze des Pfeilers
-  Object.assign(sonne.shadow.camera, { left: -17, right: 17, top: 24, bottom: -14, near: 1, far: 75 });
   sonne.shadow.bias = -0.0006;
   sonne.shadow.normalBias = 0.03;
   szene.add(sonne, sonne.target);
   // Ist der zweite Bauplatz offen, wandern die Schatten mit. Immer um ganze Bildpunkte, sonst flimmern ihre Ränder
   const quer = new THREE.Vector3().crossVectors(sonneVon, new THREE.Vector3(0, 1, 0)).normalize(), hochkant = new THREE.Vector3().crossVectors(quer, sonneVon).normalize();
-  const { left, right, top, bottom } = sonne.shadow.camera, punktB = (right - left) / 2048, punktH = (top - bottom) / 2048;
+  const punktB = (NAH.rechts - NAH.links) / 2048, punktH = (NAH.oben - NAH.unten) / 2048;
   function schattenBei(s) {
     const w = zweiterOffen(s) ? THREE.MathUtils.clamp((s.figur.x - 8) / 21, 0, 1) : 0, h = alleOffen(s) ? THREE.MathUtils.clamp((-14 - s.figur.z) / 22, 0, 1) : 0, z = sonne.target.position.copy(sonneAuf);
     // Über der ersten Etage auch nach oben
@@ -140,6 +137,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     const l = Math.hypot(e.x - st.x, e.z - st.z) || 1;
     return punkt.set(st.x + ((e.x - st.x) / l) * st.r * 0.72, 0.42, st.z + ((e.z - st.z) / l) * st.r * 0.72);
   }
+  // Auf der weiten Karte ist nur, was stehen bleibt
+  const schatten = baueSchatten(zeichner, sonne, sonneVon, () => [umgebung.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, stationen.gruppe, anlagen.gruppe, haendler.gruppe, park.gruppe, schule.gruppe]);
   let bilder = 0, schattenSeit = -1e9, leuchtet = false;
   const leuchten = baueLeuchten(zeichner);
   // Erst die Welt, dann die Hände darüber
@@ -156,6 +155,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // Die Schatten neu zu berechnen kostet fast so viel wie das Bild selbst:
     // höchstens bei jedem zweiten Bild und höchstens vierzigmal in der Sekunde. Dazwischen bleiben sie stehen
     zeichne(kamera) {
+      if (stand) schatten.vorher(`${stand.platziert}|${stand.umbau}|${stand.bauten.length}|${stand.aufzug.buehne}|${umgebung.zaun}`);
       zeichner.info.reset();
       const jetzt = performance.now();
       if (++bilder >= 2 && jetzt - schattenSeit > 24) { bilder = 0; schattenSeit = jetzt; zeichner.shadowMap.needsUpdate = true; }
@@ -167,7 +167,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       const { x, y, z } = s.figur, boden = y < 0.05 ? null : bodenHier(s);
       return y + (y < 0.05 ? baender.hoehe(s, x, z) : boden && Math.abs(y - bodenHoehe(s, boden)) < 0.05 ? baenderOben[boden].hoehe(s, x, z) : 0);
     },
-    schatten(an) { sonne.castShadow = an; },
+    schatten: schatten.schatten,
+    weich: schatten.weich,
     fein: stelleFein,
     leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)

@@ -5,6 +5,7 @@
 // Mit „Feine Oberflächen“ aus bleiben nur die beiden großen Lagen.
 
 import * as THREE from 'three';
+import { mitSchatten } from './schatten.js';
 import { merke } from './stoffe.js';
 
 const zeit = { value: 0 };
@@ -32,6 +33,7 @@ export function wasserStoff({ fluss = [0, 0], welle = 1, ufer = [0, 0], tief = '
   const farbe = (f) => ({ value: new THREE.Color(f) });
   const werte = { zeit, welle: { value: welle }, fluss: { value: new THREE.Vector2(...fluss) }, ufer: { value: new THREE.Vector2(...ufer) }, tief: farbe(tief), seicht: farbe(seicht) };
   mat.onBeforeCompile = (s) => {
+    mitSchatten(s);
     Object.assign(s.uniforms, werte);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWelt;').replace('#include <project_vertex>', '#include <project_vertex>\nvWelt = (modelMatrix * vec4(transformed, 1.)).xyz;');
     s.fragmentShader = s.fragmentShader

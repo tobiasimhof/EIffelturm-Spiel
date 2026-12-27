@@ -6,7 +6,9 @@ import { STAND_VERSION } from '../regeln/spiel.js';
 const STAND = 'eiffelturm-spielstand', SICHERUNG = 'eiffelturm-spielstand-vorher', EINSTELLUNGEN = 'eiffelturm-einstellungen';
 // Wer am Gerät weniger Bewegung eingestellt hat, bei dem wackelt das Bild beim Gehen nicht
 const ruhig = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true, leuchten: true, fein: true, sichtfeld: 65, wackeln: !ruhig };
+// Am Tablet ist das Teuerste an der Grafik anfangs aus. Im Menü lässt es sich einschalten
+const tablet = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+export const VORGABE = { laut: 0.7, umsehen: 1, schatten: true, weich: !tablet, leuchten: true, fein: true, sichtfeld: 65, wackeln: !ruhig };
 
 function schreibe(k, w) { try { localStorage.setItem(k, w); return true; } catch { return false; } }
 function lies(k) { try { return localStorage.getItem(k); } catch { return null; } }
@@ -41,6 +43,7 @@ export function ladeEinstellungen() {
     laut: zahl(e?.laut, 0, 1, VORGABE.laut),
     umsehen: zahl(e?.umsehen, 0.2, 3, VORGABE.umsehen),
     schatten: typeof e?.schatten === 'boolean' ? e.schatten : VORGABE.schatten,
+    weich: typeof e?.weich === 'boolean' ? e.weich : VORGABE.weich,
     leuchten: typeof e?.leuchten === 'boolean' ? e.leuchten : VORGABE.leuchten,
     fein: typeof e?.fein === 'boolean' ? e.fein : VORGABE.fein,
     sichtfeld: zahl(e?.sichtfeld, 50, 90, VORGABE.sichtfeld),

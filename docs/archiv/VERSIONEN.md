@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.52.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
+**Stand: v0.8.0 bis v0.53.0 sind fertig, der ganze Turm steht, und ringsum liegt Paris.** Einzelheiten: Entscheidungen Nr. 167 bis 386.
 
 ### Als Nächstes: die Grafik
 
@@ -12,7 +12,6 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 
 | Version | Was |
 |---|---|
-| **v0.53.0** | Weiche Schatten |
 | **v0.54.0** | Bäume und Gras aus Blättern, durch die die Sonne scheint |
 | **v0.55.0** | Lichtstrahlen, nur beim Blick zur Sonne |
 | **v0.56.0** | Spiegelung in der Seine, nur Himmel, Turm und nahe Bauten |
@@ -53,6 +52,22 @@ Tobias hat am 27.12.2026 alles auf einmal freigegeben (Nr. 381 bis 385). Jede Ve
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.53.0 – Weiche Schatten (27.12.2026)
+
+**Plan:** Nr. 381 und 383, der zweite Teil des Grafik-Blocks. Bisher waren alle Schatten gleich scharf, und es gab sie nur rund um die Figur. Von oben hatten weder Turm noch Stadt welche.
+
+**Was** ([vorher und nachher](entwuerfe/v0.53.0-schatten.jpg))
+- **Weicher Rand:** dicht am Gegenstand scharf, weiter weg immer breiter, wie bei der echten Sonne, nur etwas kräftiger.
+- **Der ganze Turm** wirft seinen Schatten über den Bauplatz, die Seine und die Häuser dahinter. Er wächst mit.
+- **Bäume und Häuser** ringsum werfen jetzt auch Schatten. Von oben wirkt Paris dadurch viel plastischer.
+- **Menü:** neuer Haken „Weiche Schatten, auch vom ganzen Turm“, dazu die Knöpfe „Alles an“ und „Alles aus“ für die ganze Grafik. Am Tablet sind die weichen Schatten anfangs aus.
+
+**Technik:** neu ist `src/welt3d/schatten.js`. Es gibt zwei Schattenkarten: eine feine um die Figur (jetzt 4.096 statt 2.048 Punkte) und eine weite mit 248 × 208 Einheiten. In der weiten ist nur, was stehen bleibt. Sie wird nur neu gezeichnet, wenn etwas dazukommt, höchstens alle 2,5 Sekunden. Was darauf Schatten wirft, hat `castShadow` oder `userData.wirftWeit`. Für die Weichheit wird der Teil von three.js ersetzt, den `BasicShadowMap` benutzt. Wer ein Material mit eigenem `onBeforeCompile` baut, ruft darin `mitSchatten()` auf. Vier Bildpunkte teilen sich ihre Proben, sonst krisselt der Rand.
+
+**Gemessen** ohne Grafikkarte: Die fünf Szenen der Messlatte haben gleich viele Dreiecke wie vorher. Ein Bild dauert mit weichen Schatten etwa das 1,5- bis 2-Fache, denn jeder Bildpunkt sieht in der Karte bis zu 44-mal nach statt 5-mal. Eine Grafikkarte macht das viel schneller, gemessen ist es dort nicht.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `grafik.cjs` prüft neu, dass der lange Schatten des Turms da ist und dass sich weich und hart beliebig umschalten lassen. `steuerung.cjs` prüft die neuen Knöpfe im Menü. 13 Blickwinkel neben die alten gelegt, vier davon stark vergrößert. Dabei fiel auf: Beim ersten Bild nach dem Laden lagen ferne Bauwerke in der weiten Karte noch in der Mitte der Welt und warfen dort Schatten. Das ist behoben und hat einen eigenen Test.
 
 ## v0.52.0 – Bewegtes Wasser (27.12.2026)
 

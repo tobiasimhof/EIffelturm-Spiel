@@ -4,6 +4,7 @@
 // Welches Material ein Teil hat, sagt seine Farbe (ARTEN) oder „m“ am Teil. Farben ohne Eintrag bleiben glatt.
 
 import * as THREE from 'three';
+import { mitSchatten } from './schatten.js';
 
 const NUMMER = { glatt: 0, holz: 1, ziegel: 2, eisen: 3, stein: 4, sand: 5, leder: 6, messing: 7, seil: 8, walzeisen: 9 };
 const ARTEN = {
@@ -210,6 +211,7 @@ export function materialStoff(werte, { amBoden = true, inWelt = false, gold = fa
   if (inWelt) mat.defines.IN_WELT = '';
   if (gold) mat.defines.GOLD = '';
   mat.onBeforeCompile = (s) => {
+    mitSchatten(s);
     s.vertexShader = ersetze(s.vertexShader, VERTEX);
     s.fragmentShader = ersetze(s.fragmentShader, [
       ['#include <common>', `#include <common>\nvarying vec4 vOrt; varying vec3 vHalb, vWelt; varying float vGold; float hoch = 0., rauh = 0.;${RAUSCH}${KIPPE}`],
@@ -227,6 +229,7 @@ export function materialStoff(werte, { amBoden = true, inWelt = false, gold = fa
 export function bodenStoff(bild, feines = null, feld = null) {
   const mat = new THREE.MeshStandardMaterial({ map: bild, roughness: 1 });
   mat.onBeforeCompile = (s) => {
+    mitSchatten(s);
     if (feines) { s.uniforms.feines = { value: feines }; s.uniforms.feld = { value: new THREE.Vector3(feld.x, feld.z, feld.l) }; }
     s.vertexShader = ersetze(s.vertexShader, [['#include <common>', '#include <common>\nvarying vec3 vWelt;'], ['#include <project_vertex>', '#include <project_vertex>\nvWelt = (modelMatrix * vec4(transformed, 1.)).xyz;']]);
     s.fragmentShader = ersetze(s.fragmentShader, [
@@ -265,6 +268,7 @@ const KALT = new THREE.Color('#5d4a45'), ROT = new THREE.Color('#d8401c'), HELL 
 export function glut() {
   const mat = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.6 }), hitze = { value: 1 };
   mat.onBeforeCompile = (s) => {
+    mitSchatten(s);
     s.uniforms.hitze = hitze; s.uniforms.glimmen = GLIMMEN;
     s.vertexShader = ersetze(s.vertexShader, [['#include <common>', '#include <common>\nvarying vec3 vLok;'], ['#include <begin_vertex>', '#include <begin_vertex>\nvLok = position;']]);
     s.fragmentShader = ersetze(s.fragmentShader, [

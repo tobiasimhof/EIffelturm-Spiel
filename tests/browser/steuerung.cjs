@@ -109,7 +109,11 @@ async function echteMaus() {
     await seite.keyboard.down('w'); await kurz(500); await seite.keyboard.up('w');
     b = await hole();
     assert.equal(b.zeit, a.zeit, 'in der Pause läuft keine Zeit'); assert.deepEqual(b.f, a.f);
-    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#schatten'); await seite.uncheck('#leuchten'); await seite.uncheck('#fein'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
+    // Die ganze Grafik mit einem Knopf aus und an. Ohne Schatten gibt es auch keine weichen
+    const grafik = () => seite.evaluate(() => [schatten, weich, leuchten, fein].map((o) => o.checked));
+    await seite.click('#grafik-aus'); assert.deepEqual([await grafik(), await seite.isDisabled('#weich')], [[false, false, false, false], true]);
+    await seite.click('#grafik-an'); assert.deepEqual([await grafik(), await seite.isDisabled('#weich')], [[true, true, true, true], false]);
+    await seite.fill('#laut', '25'); await seite.fill('#umsehen', '200'); await seite.uncheck('#weich'); await seite.uncheck('#schatten'); await seite.uncheck('#leuchten'); await seite.uncheck('#fein'); await seite.fill('#sichtfeld', '80'); await seite.uncheck('#wackeln');
     assert.equal(await seite.textContent('#laut-wert'), '25 %');
     assert.equal(await seite.textContent('#sichtfeld-wert'), '80°');
     assert.equal(await seite.evaluate(() => window.__spiel.kamera.kamera.fov), 80, 'das Sichtfeld ändert sich sofort');
@@ -149,7 +153,7 @@ async function echteMaus() {
 
     // Einstellungen überleben das Neuladen
     await t.oeffne();
-    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, leuchten.checked, fein.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, false, false, '80', false]);
+    assert.deepEqual(await seite.evaluate(() => [laut.value, umsehen.value, schatten.checked, weich.checked, leuchten.checked, fein.checked, sichtfeld.value, wackeln.checked]), ['25', '200', false, false, false, false, '80', false]);
     assert.ok(await seite.evaluate(() => document.fonts.check('700 20px "Zilla Slab"')), 'eigene Schrift ist da');
     await seite.click('#spielen'); await kurz(500);
     assert.ok((await seite.evaluate(() => window.__spiel.klang.geladen())) > 20, 'Geräusche sind geladen');
