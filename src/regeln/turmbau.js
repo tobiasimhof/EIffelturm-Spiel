@@ -5,22 +5,22 @@
 // Die zweite Etage liegt dort, wo die Hebebühne zuletzt hielt: Dort geht es erst los, wenn sie eine Ebene höher steht.
 // Im Schaft darüber genauso, Ebene für Ebene: Gebaut wird immer nur das Stück gleich unter ihr. Deshalb braucht es dafür den Aufzug.
 // Dort setzt man immer fünf Träger auf einmal ein, ein fertig vernietetes Stück (setzeStueck).
+// Ganz oben steht irgendwann die dritte Etage. Dann wird die Bühne abgebaut, und die Spitze baut man von dort aus (spitze.js).
 // s.platziert zählt alle Träger, s.jePfeiler die an jedem einzelnen. Fertige Abschnitte sind immer ganz. In denen, an denen
 // gerade gebaut wird, darf man frei wählen, wo man weitermacht: s.gesetzt sind die Nummern der Teile, die darin schon sitzen.
 
 import { GRENZE, GRENZE_ALLE, GRENZE_ZWEI, PFEILER, amPfeiler, pfeilerBei } from '../daten/baustelle.js';
-import { ABSCHNITTE, ALLE_PFEILER, JE_PFEILER, SCHAFT_AB, SCHRITTE, STUECK, TURMTEILE, imStueck, pfeilerVon } from '../daten/turm.js';
+import { ABSCHNITTE, ALLE_PFEILER, JE_PFEILER, SCHAFT_AB, SCHRITTE, SPITZE_AB, STUECK, TURMTEILE, imStueck, pfeilerVon } from '../daten/turm.js';
 import { BUEHNEN } from '../daten/aufzug.js';
 import { ETAGEN, GERUEST } from '../daten/geruest.js';
 import { GELD } from '../daten/werte.js';
 import { merkeGuete, mitGuete } from './sorten.js';
 
 // Passt es nicht zur Summe (Spielstand bis v0.24.1), sitzen alle der Reihe nach
-const VOLL = SCHRITTE[4].ebenen; // nach so vielen Teilen an einer Ecke ist dort die erste, zweite, dritte Ebene des Schafts fertig
 const reihum = (rest, je) => ALLE_PFEILER.map((p) => Math.min(je, Math.max(0, rest - p * je)));
 function verteilt(n) {
-  const aus = [0, 0, 0, 0], dazu = (ab, je) => reihum(n - ab, je).forEach((m, p) => { aus[p] += m; });
-  for (const x of SCHRITTE) if (!x.ebenen) dazu(x.ab, x.je); else x.ebenen.forEach((bis, k) => { const von = k ? x.ebenen[k - 1] : 0; dazu(x.ab + 4 * von, bis - von); });
+  const aus = [0, 0, 0, 0], dazu = (x, ab, je) => reihum(n - ab, je).forEach((m, p) => { if (x.an.includes(p)) aus[p] += m; });
+  for (const x of SCHRITTE) if (!x.ebenen) dazu(x, x.ab, x.je); else x.ebenen.forEach((bis, k) => { const von = k ? x.ebenen[k - 1] : 0; dazu(x, x.ab + x.an.length * von, bis - von); });
   return aus;
 }
 export function jePfeiler(s) {
@@ -29,11 +29,12 @@ export function jePfeiler(s) {
 }
 // Kann es so überhaupt stehen? Einen neuen Schritt gibt es erst, wenn alle vier mit dem alten fertig sind, im Schaft auch jede Ebene. Und dort sitzen immer ganze Stücke
 export function kannStehen(je) {
-  const wenig = Math.min(...je);
+  const wenig = Math.min(...je), x = schrittBei(wenig);
   if (!(je[0] >= JE_PFEILER && je[1] >= JE_PFEILER) || !SCHRITTE.every((x) => wenig >= x.davor || je.every((n) => n <= x.davor))) return false;
-  return wenig < SCHAFT_AB || je.every((n) => n <= SCHAFT_AB + ebeneBis(wenig - SCHAFT_AB) && (n - SCHAFT_AB) % STUECK === 0);
+  return wenig < SCHAFT_AB || je.every((n, p) => n <= (x.an.includes(p) ? ebeneBis(x, wenig) : x.davor) && (n - SCHAFT_AB) % STUECK === 0);
 }
-const ebeneBis = (n) => VOLL.find((v) => v > n) ?? VOLL.at(-1); // so viele sind es, wenn die Ebene fertig ist, an der man mit n Teilen baut
+const schrittBei = (n) => SCHRITTE.findLast((x) => n >= x.davor);
+const ebeneBis = (x, n) => x.davor + (x.ebenen.find((v) => v > n - x.davor) ?? x.je); // so viele sind es an einem Pfeiler, wenn die Ebene fertig ist, an der man mit n Teilen baut
 const steht = (s, p) => jePfeiler(s)[p] >= JE_PFEILER; // bis zur ersten Etage
 export const fertig = (s) => s.platziert >= TURMTEILE.length;
 export const pfeilerFertig = (s) => jePfeiler(s).filter((n) => n >= JE_PFEILER).length; // so viele stehen ganz
@@ -51,6 +52,9 @@ export const schaftDran = (s) => jePfeiler(s).every((n) => n >= SCHAFT_AB);
 export const amSchaft = (s) => !fertig(s) && schaftDran(s);
 // Alles bis zur zweiten Etage steht, aber ohne Aufzug geht es nicht weiter
 export const brauchtAufzug = (s) => amSchaft(s) && !s.gekauft.includes('aufzug');
+// An der Spitze: Wie viele ihrer Abschnitte sind an allen vier Ecken fertig? 1: Die dritte Etage steht, 4: Es fehlt nur noch der Fahnenmast
+const SPITZE_EBENEN = SCHRITTE[5].ebenen;
+export const spitzeBis = (s) => { const n = Math.min(...jePfeiler(s)) - SPITZE_AB; return n <= 0 ? 0 : SPITZE_EBENEN.filter((v) => n >= v).length; };
 // Steht der erste Pfeiler, ist der Zaun rechts weg, und man baut und läuft bis hinter den zweiten. Danach fällt auch der Zaun hinten
 export const zweiterOffen = (s) => steht(s, 0);
 export const alleOffen = (s) => steht(s, 0) && steht(s, 1);
@@ -59,8 +63,8 @@ const offen = (s, p) => !p || (p === 1 ? zweiterOffen(s) : alleOffen(s));
 // Bis hierher darf man an diesem Pfeiler schon bauen, in Teilen. Einen neuen Schritt fängt man erst an, wenn alle vier mit dem alten fertig sind
 export function offenBis(s, p) {
   const wenig = Math.min(...jePfeiler(s)), x = SCHRITTE.findLast((e, i) => wenig >= e.davor && !(i === 3 && machtPlatz(s)));
-  // Im Schaft nur bis unter die Hebebühne
-  if (x.ebenen) return x.davor + (!s.gekauft.includes('aufzug') ? 0 : machtPlatz(s) ? wenig - x.davor : ebeneBis(wenig - x.davor));
+  // Im Schaft nur bis unter die Hebebühne, an der Spitze nur, solange die anderen Ecken nicht zurückliegen
+  if (x.ebenen) return !s.gekauft.includes('aufzug') || !x.an.includes(p) ? x.davor : machtPlatz(s) ? wenig : ebeneBis(x, wenig);
   return offen(s, p) ? x.davor + x.je : 0;
 }
 // An diesen Pfeilern wird gerade gebaut: erst an einem, dann an zweien, danach an allen
@@ -141,7 +145,7 @@ export function setzeEin(s, teil, von = null, guete = 0) {
   if (bis === JE_PFEILER) s.ereignisse.push({ typ: 'pfeiler-fertig', pfeiler: p });
   // Alle vier sind mit einem Schritt fertig. Beim ersten sagt es schon die Meldung vom letzten Pfeiler
   const nr = SCHRITTE.findIndex((x) => bis === x.davor + x.je);
-  if (nr > 0 && jePfeiler(s).every((n) => n >= bis)) s.ereignisse.push({ typ: 'schritt-fertig', nr });
+  if (nr > 0 && SCHRITTE[nr].an.every((q) => jePfeiler(s)[q] >= bis)) s.ereignisse.push({ typ: 'schritt-fertig', nr });
   return true;
 }
 // So viele Träger braucht man für das Teil mit dieser Nummer auf einmal: im Schaft fünf, sonst einen

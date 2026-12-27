@@ -4,19 +4,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.47.1 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 362.
+**Stand: v0.8.0 bis v0.48.0 sind fertig, der ganze Turm steht.** Einzelheiten: Entscheidungen Nr. 167 bis 368.
 
-### Als Nächstes: die Spitze
+### Als Nächstes: das Ende und Paris
 
-**Ausgangslage**
-- 17.408 von 18.038 Trägern sind im Spiel, es bleiben **630 für die Spitze**, das sind 126 Stücke zu 5 Trägern (Nr. 291). Der Schaft endet auf Höhe 88,15 und ist dort außen 3,2 Einheiten breit. Die Hebebühne hält genau auf seinem Ende (Ebene 38), der Rundgang eine Ebene tiefer.
+**Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun.
 
-**In kleinen Versionen**
+**In kleinen Versionen (vor jeder wird neu gefragt)**
 
 | Version | Was |
 |---|---|
-| **v0.48.0** | **Die Spitze** (Nr. 354, 356, 357, OK liegt vor): dritte Etage, Kuppel, Laterne und Fahnenmast, 630 Träger in 126 Stücken. Eine Treppe ohne Zaun führt außen herum hinauf. Die Hebebühne wird abgebaut, was darauf steht, kommt ins Lager. |
-| danach | Das Ende mit Kabinenfahrt und Abspann (eigene Fragerunde), der Blick über Paris (Nr. 348 bis 350, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg) gefällt), Fernrohre und Easter Eggs (Nr. 336, 342, 349), der größere Turm. |
+| **v0.49.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
+| danach | Der Blick über Paris (Nr. 348 bis 350, [Entwurf](entwuerfe/plan-blick-ueber-paris.jpg) gefällt), Fernrohre und Easter Eggs (Nr. 336, 342, 349), der größere Turm. |
 
 **Skizze zu Paris**
 - [`skizze-paris.mjs`](entwuerfe/skizze-paris.mjs) hat den Entwurf gezeichnet. Oben in der Datei steht, was sonst noch zu ändern ist.
@@ -35,8 +34,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): 457.000, 261.000, 524.000, 648.000 und 654.000 Dreiecke. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
-- `src/daten/turm.js`: Weitere Schritte hinten an `SCHRITTE` anhängen (`davor` 4.352). `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Träger zusammen (`imStueck`), `achse` sagt, wie das ganze Stück liegt.
+- `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Träger zusammen (`imStueck`), `achse` sagt, wie das ganze Stück liegt.
 - `src/daten/geruest.js`: Ebenen bis zur ersten Etage haben die Nummern 1 bis 32, die darüber 33 bis 64. `ebeneNr(p, stufe)` ist die eine Stelle dafür, `STEGE_JE` die Zahl je Pfeiler. Dahinter kommen ab 65 die Ebenen 17 (`UEBER`) bis 38 (`OBERSTE`), je Ebene vier. Dort hält nur die Hebebühne (`schwebt`), eine tiefer hängt der Rundgang (`RUNDGANG` in `src/daten/aufzug.js`).
+- Die Spitze steht in `src/daten/spitze.js` (Stockwerke, Treppen, Wege), `src/regeln/spitze.js` (`baueBuehneAb`, `spitzeWeg`) und `src/welt3d/spitze.js`. `s.aufzug.abgebaut` sagt, dass statt der Hebebühne die dritte Etage da ist. `s.aufzug.buehne` behält ihre Höhe.
 - Wege im Schaft rechnet `schaftWeg()` in `src/regeln/einsetzen.js` aus, für Pfeil, Hinweis und Monteure zugleich.
 - Beide Etagen stehen in `ETAGEN` (`src/daten/geruest.js`), die Böden in der Mitte in `MITTEN` (`src/daten/aufzug.js`), die Haltestellen, die es gerade gibt, liefert `haltestellen(s)`.
 - Wege: `wegAmPfeiler()` in `src/regeln/einsetzen.js` kennt mehrere Treppen und Leitern je Ebene und nimmt die kürzeste Folge. Leitern zählen nur, solange sie stehen (`leiterAuf()` in `src/regeln/aufzug.js`). `UM_HERUM` in `src/daten/aufzug.js` sagt, worum man auf der Bühne herumgeht.
@@ -47,6 +47,24 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.48.0 – Die Spitze (27.12.2026)
+
+**Plan:** Nr. 354, 356 und 357, [Zeichnung](entwuerfe/v0.47.0-plan-schaft-und-spitze.jpg). Die Spitze entstand gleich nach dem Schaft, damit Tobias ohne Pause weiterbauen kann.
+
+**Was** ([Bilder](entwuerfe/v0.48.0-spitze.jpg))
+- **630 Träger mehr, der Turm ist vollständig:** dritte Etage, Kuppel, Laterne und Fahnenmast, 126 Stücke zu fünft.
+- **Die Hebebühne wird abgebaut,** sobald die dritte Etage steht. Stationen ins Lager, ihre Träger in den Trog, Bänder als Geld zurück, Monteure auf die Bank.
+- **Treppe ohne Zaun:** zwei Galerien und eine Leiter, jedes Stockwerk kommt mit dem Abschnitt darunter.
+- **Aufzug:** Taste 4 führt jetzt zur dritten Etage.
+- **Zum Schluss** steigt die Fahne auf, und links oben steht der ganze Turm mit 18.038 Trägern.
+- **Ältere Spielstände** machen gleich weiter.
+
+**Gemessen:** Höchstens 450.000 Dreiecke, beim Blick von ganz oben nach unten.
+
+**Technik:** `spitze()` und `fahnenmast()` in `src/daten/turm.js`, dafür ist das Werkzeug für Fünferstücke aus `schaft()` herausgelöst (`werkstatt`). Ein Vergleich zeigt, dass dabei kein einziger der 17.408 Träger verrutscht ist. Fassung 30.
+
+**Geprüft:** 287 Regel-Tests (8 neue in `tests/spitze.test.js`), 32 Durchläufe im Browser, neu ist `tests/browser/spitze.cjs`. Zehn neue Bilder (`spitze-…`) angesehen. Dazu 133 zufällige Lagen an der Spitze, je eine halbe Minute lang. Ein Test folgt nur dem Hinweis, vom Aufzug unten bis zum letzten Träger, einer geht jede Treppe von jedem Stockwerk zu jedem anderen, langsam und mit vollem Tempo. Dabei fiel auf: Auf den oberen Galerien stieß man an unsichtbare Wände des Aufzugs, und an der letzten Leiter wurde man im Vorbeigehen hinaufgezogen. Beides ist behoben.
 
 ## v0.47.1 – Monteure unten am Steg (27.12.2026)
 

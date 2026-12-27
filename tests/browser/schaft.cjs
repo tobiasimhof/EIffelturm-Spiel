@@ -85,7 +85,7 @@ const { starte } = require('./hilfe.cjs');
     await geheZu(M.x - RUNDGANG[21].innen - 0.5, M.z + 1, SCHAFT.y(21));
     await setzeEin(() => taste('e'));
     await meldung('Der Schaft steht!');
-    await steht('abschnitt', 'Alle Abschnitte'); await steht('ziel', 'Der Schaft steht! Die Spitze kommt mit der nächsten Version.');
+    await steht('abschnitt', 'Dritte Etage'); // wie es weitergeht, prüft spitze.cjs
     await t.foto('schaft-fertig');
 
     // Ein Spielstand von v0.46.0 mit fertiger zweiter Etage: Meldung, und es geht gleich weiter

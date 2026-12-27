@@ -23,7 +23,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Leitern:** leicht zu finden. Manchmal rutscht man an ihnen vorbei, das war aber nicht schlimm.
 - **Sprungkraft:** Tobias trainiert sie nebenbei, um immer eine ganze Ebene hinaufzuspringen und schneller einzusetzen.
 
-**Daraus wurde:** v0.47.0, Nr. 357 bis 362.
+**Daraus wurde:** v0.47.0 und v0.48.0, Nr. 357 bis 368.
 
 ## 27.12.2026 – zu v0.44.0 und v0.45.0, Auftakt zur zweiten Etage
 

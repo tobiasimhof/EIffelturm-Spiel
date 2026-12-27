@@ -1,6 +1,6 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
-import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB } from '../daten/turm.js';
+import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB, SPITZE_AB, TURMTEILE } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
 import { darfBand, darfRinne, koennen } from '../regeln/ausbau.js';
@@ -13,7 +13,7 @@ import { BAUARTEN, pfeilerBei } from '../daten/baustelle.js';
 import { GELD, LAUFBAND } from '../daten/werte.js';
 import { bodenHier, kannBand } from '../regeln/oben.js';
 import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '../regeln/training.js';
-import { abschnittVon, alleOffen, brauchtAufzug, drinIn, jePfeiler, machtPlatz, offenBis, schaftDran, wirdGebaut } from '../regeln/turmbau.js';
+import { abschnittVon, alleOffen, brauchtAufzug, drinIn, jePfeiler, fertig, machtPlatz, offenBis, schaftDran, spitzeBis, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
 const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
@@ -125,16 +125,16 @@ export function baueAnzeige() {
     zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
       setze('geld', s.geld.toLocaleString('de-DE'));
       const a = abschnittVon(s), je = jePfeiler(s), p = a?.pfeiler ?? pfeilerBei(s.figur.x, s.figur.z), alle = a ? a.voll - a.davor : 1, drin = a ? drinIn(s, a) : 1;
-      // Im Schaft zählen die vier Ecken, jede für sich
-      const schaft = schaftDran(s), wo = schaft ? 'Ecke' : 'Pfeiler', ab = schaft ? SCHAFT_AB : 0, gleich = machtPlatz(s);
-      setze('pfeiler', `${wo} ${p + 1}:`);
-      setze('traeger', `${ZAHL(je[p] - ab)} / ${ZAHL((a && !schaft ? offenBis(s, p) : GANZ) - ab)}`);
+      // Im Schaft und an der Spitze zählen die vier Ecken, jede für sich. Am Ende zählt der ganze Turm
+      const schaft = schaftDran(s), spitze = Math.min(...je) >= SPITZE_AB, ganz = fertig(s), wo = schaft ? 'Ecke' : 'Pfeiler', ab = spitze ? SPITZE_AB : schaft ? SCHAFT_AB : 0, gleich = machtPlatz(s);
+      setze('pfeiler', ganz ? 'Der ganze Turm:' : `${wo} ${p + 1}:`);
+      setze('traeger', ganz ? `${ZAHL(s.platziert)} / ${ZAHL(TURMTEILE.length)}` : `${ZAHL(je[p] - ab)} / ${ZAHL((spitzeBis(s) === 4 ? GANZ[p] : spitze ? Math.min(...GANZ) : schaft ? SPITZE_AB : offenBis(s, p)) - ab)}`);
       setze('abschnitt', a ? a.name : brauchtAufzug(s) ? 'Schaft: Aufzug fehlt' : gleich ? (schaft ? 'Gleich: nächstes Stück' : 'Gleich: zweite Etage') : 'Alle Abschnitte');
       setze('abschnitt-zahl', a ? `${drin} / ${alle}` : gleich || brauchtAufzug(s) ? '' : 'fertig');
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
       // Man baut an mehreren Pfeilern zugleich: darunter klein, wie weit die anderen sind
-      const oben = Math.min(...je) >= JE_PFEILER, andere = alleOffen(s) && a ? ALLE_PFEILER.filter((q) => q !== p && (oben || wirdGebaut(s, q))) : [];
+      const oben = Math.min(...je) >= JE_PFEILER, andere = alleOffen(s) && a && spitzeBis(s) < 4 ? ALLE_PFEILER.filter((q) => q !== p && (oben || wirdGebaut(s, q))) : [];
       for (let i = 0; i < 3; i++) {
         const q = andere[i], b = q === undefined ? null : abschnittVon(s, q);
         zeige(`anderer-${i}`, q !== undefined);

@@ -6,7 +6,7 @@ import { FASSUNG, STAND_VERSION, laufenLassen, neuesSpiel } from '../src/regeln/
 import { buehneWartet } from '../src/regeln/aufzug.js';
 import { alsDatei, entpacke, liesDatei, packe } from '../src/regeln/speichern.js';
 import { BUEHNEN } from '../src/daten/aufzug.js';
-import { GANZ } from '../src/daten/turm.js';
+import { SPITZE_AB } from '../src/daten/turm.js';
 import { ganzeAnlage, setze, spiel, stufe, AB } from './oben.js';
 
 test('Mitnehmen: Aus der Datei wird am anderen Gerät genau derselbe Spielstand', () => {
@@ -46,7 +46,7 @@ test('Hebebühne: Man erfährt, welche Pfeiler noch fehlen und bis zu welcher Eb
   setze(s, [zehn, zehn, zehn, zehn]);
   assert.deepEqual(buehneWartet(s), { stufe: 11, fehlen: [0, 1, 2, 3] }, 'gleich steigt sie, dann zählt die nächste Ebene');
   const { ab: oben, stufe: ganz } = BUEHNEN.at(-1);
-  setze(s, [GANZ, GANZ, oben - 1, oben]);
+  setze(s, [SPITZE_AB, SPITZE_AB, oben - 1, oben]);
   assert.deepEqual(buehneWartet(s), { stufe: ganz, fehlen: [2] });
   setze(s, [oben, oben, oben, oben]);
   assert.equal(buehneWartet(s), null, 'ganz oben');

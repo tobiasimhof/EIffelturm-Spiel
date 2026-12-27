@@ -22,6 +22,7 @@ Alles Sichtbare in 3D mit three.js. Zeigt nur, was in `regeln/` passiert, und en
 - `lager.js`: die Sammelstation mit Stapel und Zahlentafel
 - `kran.js`: der Kran mit Mast, Ausleger und Haken, dazu die Bühne unter allem, was am Steg hängt
 - `aufzug.js`: Schacht, Kabine, Türen, Hebebühne und Rundgang, dazu die helle Fläche, auf der man dort bauen darf
+- `spitze.js`: Boden der dritten Etage, Galerien, Treppe ohne Zaun und die Fahne
 - `wasserrad.js`: die zwei Räder, die Kette mit den Trägern und die Tröge
 - `geruest.js`: Stege, Treppen, Seile, Bretter und Heuhaufen an den Pfeilern, je Ebene genau und einfach (für die Ferne)
 - `haende.js`: was man von sich selbst sieht: Hände, Werkzeug, Korb, Schubkarre, Kelle, Blöcke, Träger, Hantel

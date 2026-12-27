@@ -17,6 +17,7 @@ import { radStationen } from './rad.js';
 import { aufZelle, bodenVon } from './raster.js';
 import { legeEinen, nimmEinen } from './sorten.js';
 import { NEUES_WERK } from './werke.js';
+import { ebeneVon } from './klettern.js';
 
 const LUECKE = 0.1;
 
@@ -196,11 +197,13 @@ export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
   return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).filter((st) => !armSchonDa(s, st, s.bau.baute)).map((st) => st.art))})` : 'Hier hinstellen';
 }
+// Auf dem Rundgang und an der Spitze kann man gar nichts hinstellen
+export const nichtsHinstellen = (s) => GERUEST[ebeneVon(s).nr].schwebt && bodenHier(s) !== 'buehne';
 // Oben am Turm: die nächste freie Stelle außen an dem Steg, auf dem man steht. Eine Sammelstation passt auch auf die Hebebühne
 export function zielOrtOben(s, x, z) {
   const { baute } = s.bau, ebene = stegHier(s), nein = (warum) => ({ x, z, dreh: 0, y: s.figur.y, linien: [], passt: false, warum });
   if (!kannHaengen(baute.art)) return nein('Das geht nur unten am Boden');
-  if (GERUEST[ebene ?? 0].schwebt && bodenHier(s) !== 'buehne') return nein('Hier ist kein Platz: Stell es auf die Hebebühne');
+  if (GERUEST[ebene ?? 0].schwebt && bodenHier(s) !== 'buehne') return nein(s.aufzug.abgebaut ? 'Hier oben stellt man nichts mehr hin' : 'Hier ist kein Platz: Stell es auf die Hebebühne');
   if (!ebene) return nein(bodenHier(s) === 'buehne' ? 'Warte, bis die Hebebühne steht' : 'Stell dich dafür auf einen Steg');
   const frei = stelleAmSteg(ebene, baute.art, x, z, (p) => passt(s, baute, p.x, p.z, p.dreh, ebene));
   const auf = baute.art === 'sammel' && bodenHier(s) === 'buehne' ? stelleAufBuehne(s, baute, x, z, s.bau.dreh) : null;

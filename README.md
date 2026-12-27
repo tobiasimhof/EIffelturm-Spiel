@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.47.1 vom 27.12.2026 |
-| **Letzter Schritt** | v0.47.0: Der Schaft bis unter die Spitze, 6.000 Träger in Stücken zu fünft. Die Hebebühne steigt mit, darunter hängt ein Rundgang um den Turm. |
-| **Nächster Schritt** | **Die Spitze** (v0.48.0), das OK von Tobias liegt vor. Danach das Ende mit Abspann (eigene Fragerunde) und der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.48.0 vom 27.12.2026 |
+| **Letzter Schritt** | v0.48.0: Die Spitze. Der Turm hat alle 18.038 Träger, die Hebebühne weicht der dritten Etage, und am Ende steigt die Fahne auf. Davor v0.47.0: der Schaft. |
+| **Nächster Schritt** | **Das Ende** mit Kabinenfahrt und Abspann (v0.49.0). Vorher eine Fragerunde mit Tobias, sobald er oben war. Danach der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
@@ -30,9 +30,10 @@
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
 11. **Poliermaschine und Glück (v0.41.0, v0.45.0):** Stahl und Gold am Turm gefallen. Noch offen: Lohnen sich 1.000 Geld und die sechs Stufen? Funkelt und klingelt es oft genug, oder zu oft?
 12. **Schaft (v0.47.0):** Geht es schnell genug voran, oder fehlt Nachschub? Rutscht man noch an Leitern vorbei? Sieht man gut, wo das nächste Stück hinkommt? Läuft es am Tablet flüssig?
-13. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
-14. **Name** des Spiels
-15. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+13. **Spitze (v0.48.0):** Ist die Treppe ohne Zaun spannend oder nervt sie? Reichen die Träger im Trog, oder wartet man zu lange? Stört es, dass die Monteure dort nicht mehr helfen?
+14. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
+15. **Name** des Spiels
+16. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
 
 ## Wegweiser
 

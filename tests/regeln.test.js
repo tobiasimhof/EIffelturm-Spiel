@@ -1085,11 +1085,12 @@ test('kaputte Spielstände bringen das Spiel nicht zum Absturz', () => {
 });
 
 test('Bauabschnitte: lückenlos vom ersten bis zum letzten Teil, die Prämien werden nie kleiner', () => {
-  const einer = ABSCHNITTE.filter((a) => !a.pfeiler), von = (p) => ABSCHNITTE.filter((a) => a.pfeiler === p);
+  const einer = ABSCHNITTE.filter((a) => !a.pfeiler), von = (p) => ABSCHNITTE.filter((a) => a.pfeiler === p), gleich = einer.slice(0, -1);
   assert.equal(einer.length, GELD.praemien.length, 'jeder Abschnitt hat eine Prämie');
+  assert.equal(einer.at(-1).name, 'Fahnenmast', 'den gibt es nur einmal');
   assert.equal(new Set(einer.map((a) => a.name)).size, einer.length, 'jeder hat einen eigenen Namen');
-  for (const p of [1, 2, 3]) assert.deepEqual(von(p).map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), einer.map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), 'jeder Pfeiler bringt genauso viel');
-  assert.deepEqual(von(1).map((a) => a.name), einer.map((a) => a.name));
+  for (const p of [1, 2, 3]) assert.deepEqual(von(p).map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), gleich.map((a) => [a.nr, a.davor, a.voll, a.bis - a.von, a.praemie]), 'jeder Pfeiler bringt genauso viel');
+  assert.deepEqual(von(1).map((a) => a.name), gleich.map((a) => a.name));
   // Hinten sind vorn und hinten vertauscht. Der Name stimmt mit dem überein, was man sieht
   assert.deepEqual([1, 2, 6].map((i) => [einer[i].name, von(3)[i].name]), [['Vordere Eckstiele', 'Hintere Eckstiele'], ['Hintere Eckstiele', 'Vordere Eckstiele'], ['Erste Kreuze, vorn', 'Erste Kreuze, hinten']]);
   const mitteZ = (a) => TURMTEILE.slice(a.von, a.bis).reduce((summe, t) => summe + t.von[2], 0) / (a.bis - a.von);
@@ -1127,23 +1128,24 @@ test('Prämie: genau einmal, sobald der Abschnitt fertig ist, auch wenn man dar�
   // Am Schaft geht es nur mit der Hebebühne weiter, sie steht hier immer gleich richtig
   const alles = Object.assign(neuesSpiel(), { gekauft: ['aufzug'] }); alles.aufzug.buehne = 1e3;
   baueHoch(alles, 1e6);
-  assert.equal(alles.geld, TURMTEILE.length + 4 * GELD.praemien.reduce((x, y) => x + y));
+  assert.equal(alles.geld, TURMTEILE.length + 4 * GELD.praemien.slice(0, -1).reduce((x, y) => x + y) + GELD.praemien.at(-1), 'den Fahnenmast gibt es nur einmal');
   assert.deepEqual(alles.ereignisse.filter((x) => x.typ === 'pfeiler-fertig').map((x) => x.pfeiler), [0, 1, 2, 3]);
   assert.equal(abschnittVon(alles), null);
   baueHoch(alles, 5);
   assert.equal(alles.platziert, TURMTEILE.length);
 });
 
-test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage, 1.000 bis zur zweiten, 102 für die und 1.500 je Ecke im Schaft, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
-  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, 4352, 17408]);
+test('Bauplan: je Pfeiler 1.500 Teile, 250 für die Etage, 1.000 bis zur zweiten, 102 für die, 1.500 je Ecke im Schaft und 150 an der Spitze, dazu der Fahnenmast, jedes hat eine Länge, keins doppelt, alles hängt zusammen', () => {
+  assert.deepEqual([JE_PFEILER, GANZ, TURMTEILE.length], [1500, [4532, 4502, 4502, 4502], 18038]);
   const schon = new Set();
   let hoechstes = 0;
   for (const [nr, t] of TURMTEILE.entries()) {
     if (nr < 4 * JE_PFEILER && nr % JE_PFEILER === 0) hoechstes = 0; // jeder fängt wieder unten an
     if (nr === BAUSCHRITTE[2].ab + pfeilerVon(nr) * BAUSCHRITTE[2].je) hoechstes = ETAGE.y; // und über der Etage noch einmal
     if (nr === BAUSCHRITTE[4].ab + pfeilerVon(nr) * BAUSCHRITTE[4].je) hoechstes = SCHAFT.y(0); // genauso im Schaft
+    if (nr >= BAUSCHRITTE[5].ab) hoechstes = Math.max(hoechstes, SCHAFT.y(22) - 1); // und an der Spitze
     const l = Math.hypot(...t.bis.map((w, i) => w - t.von[i]));
-    assert.ok(nr < SCHAFT_TEILE ? l > 0.3 && l < 2.2 : l > 0.19 && l < 2.5, `Länge ${l}`); // im Schaft sind es fertige Stücke mit kurzen Stegen darin
+    assert.ok(nr < SCHAFT_TEILE ? l > 0.3 && l < 2.2 : l > 0.13 && l < 2.5, `Länge ${l}`); // im Schaft sind es fertige Stücke mit kurzen Stegen darin
     assert.ok(Math.min(t.von[1], t.bis[1]) >= SOCKEL_HOEHE - 0.2);
     const k = [t.von, t.bis].map((p) => p.map((w) => w.toFixed(3)).join()).sort().join('|');
     assert.ok(!schon.has(k), `doppelt: ${k}`);

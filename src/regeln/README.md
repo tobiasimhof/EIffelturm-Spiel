@@ -13,6 +13,7 @@ Was im Spiel passiert. Dieser Bereich kennt weder 3D noch Oberfläche. So lässt
 - `aufhaengen.js`: wo oben am Steg eine Sammelstation oder ein Kran hängen kann
 - `kran.js`: Kräne: welche Stationen sie verbinden, wo der Haken ist, heben
 - `aufzug.js`: Kabine, Hebebühne und Rundgang: fahren, halten, steigen, und worauf man dort steht
+- `spitze.js`: die Hebebühne abbauen, dann Galerien, Treppe ohne Zaun und Wege an der Spitze
 - `oben.js`: Bauen auf der ersten Etage und auf der Hebebühne, und was mit ihr mitfährt
 - `sorten.js`: normale und polierte Träger und Glanzstücke mitzählen, überall, wo sie liegen oder unterwegs sind, und sich merken, welche am Turm sitzen
 - `rad.js`: das Wasserrad im Aufzug: Kette und Tröge

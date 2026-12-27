@@ -5,7 +5,7 @@
 
 import { TURM_MITTE } from './baustelle.js';
 import { BUEHNEN_STUFEN, EBENEN, ETAGEN, ETAGENBODEN, ETAGENSTEG, GERUEST, STEGE_JE, UEBER, ebeneNr, rundgangAussen, rundgangInnen } from './geruest.js';
-import { SCHAFT } from './turm.js';
+import { SCHAFT, SPITZE } from './turm.js';
 
 const { x: X, z: Z } = TURM_MITTE;
 export const SCHACHT = 1; // so weit reicht der Schacht von der Mitte nach allen Seiten
@@ -25,6 +25,7 @@ export const HALTE = [
   { id: 'etage', name: 'Erste Etage', nach: 'zur ersten Etage' },
   { id: 'zwei', name: 'Zweite Etage', nach: 'zur zweiten Etage' },
   { id: 'buehne', name: 'Hebebühne', nach: 'zur Hebebühne' },
+  { id: 'drei', name: 'Dritte Etage', nach: 'zur dritten Etage' }, // statt der Hebebühne, sobald die abgebaut ist (spitze.js)
 ];
 // Das Wasserrad in der hinteren Hälfte des Schachts: eine endlose Kette über zwei Räder. Unten schöpft es Träger aus dem Trog auf der ersten Etage,
 // links steigen sie hinauf, oben über das Rad, und rechts landen sie im Trog auf der Hebebühne. Wie viele je Minute, steht in werte.js (rad)
@@ -112,6 +113,8 @@ export const BUEHNEN = BUEHNEN_STUFEN.map(buehne);
 // Der Rundgang um den Schaft: Bohlen rund um den Turm, innen und außen ein Seil. Er hängt an der Hebebühne, eine Ebene tiefer.
 // Einer je Ebene, denn der Turm wird schmaler. Den ersten braucht es erst, wenn die Bühne über die Ebene UEBER hinausfährt: Davor steht man auf der zweiten Etage
 const quadrat = (r) => [[-r, r, r, r], [r, r, r, -r], [r, -r, -r, -r], [-r, -r, -r, r]].map((w) => seil(...w));
+// Die dritte Etage. Sie liegt genau dort, wo die Hebebühne zuletzt hielt, und hat dieselbe Form wie die: ein Boden rund um den Schacht, außen ein Seil
+export const DRITTE = { ...BUEHNEN.at(-1), halb: SPITZE.halb, lang: SPITZE.halb, flaechen: rundherum(SPITZE.halb, 0), seile: quadrat(SPITZE.halb), rand: quadrat(SPITZE.halb) };
 export const RUNDGANG = Array.from({ length: SCHAFT.ebenen }, (_, k) => {
   if (!k) return null;
   const i = rundgangInnen(k), a = rundgangAussen(k);

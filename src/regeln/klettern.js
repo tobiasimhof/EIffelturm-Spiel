@@ -40,7 +40,7 @@ TURMTEILE.forEach(({ von: a, bis: b }, nr) => {
 export function stehtEbene(s, nr) {
   if (!(nr > 0 && nr < GERUEST.length) || jePfeiler(s)[GERUEST[nr].pfeiler] < GERUEST[nr].ab) return false;
   const { schwebt, stufe } = GERUEST[nr], ruht = schwebt ? buehneRuht(s) : 0;
-  return !schwebt || stufe === ruht || stufe === ruht - 1;
+  return !schwebt || stufe === ruht || (stufe === ruht - 1 && !s.aufzug.abgebaut);
 }
 // Ist die Hebebühne oben an den Stegen schon weg? Dann hängen dort Seile, bis der Boden der zweiten Etage liegt
 const buehneWeg = (s, alle) => alle && (!hatAufzug(s) || s.aufzug.buehne > ZWEI_Y + 0.5);
@@ -120,15 +120,15 @@ function aufLeiter(s, x, z, y) {
   return t ? (KLETTERN * t.lauf) / (t.y2 - t.y1) : 1;
 }
 // Wer dicht vor einer Leiter ungefähr auf sie zuläuft, rutscht nicht daran vorbei, sondern kommt in ihre Mitte. Unterwegs hält man sich an den Holmen fest.
-// Gibt den Weg (dx, dz) zurück, etwas zur Seite gerückt
-const FANG = { seite: 0.4, davor: 0.7 }; // so weit daneben und so weit davor zieht sie
+// Gibt den Weg (dx, dz) zurück, etwas zur Seite gerückt. eng: An dieser Leiter geht man dicht vorbei, sie zieht einen nicht von der Seite heran
+const FANG = { seite: 0.4, obenSeite: 0.15, davor: 0.7 }; // so weit daneben und so weit davor zieht sie. Oben weniger, da läuft man oft nur vorbei
 function zurLeiter(s, f, dx, dz) {
   const l = Math.hypot(dx, dz);
   for (const t of l > 1e-6 ? alleLeitern(s) : KEINE) {
     if (f.y < t.y1 - 0.3 || f.y > t.y2 + 0.3) continue;
     const [rx, rz] = t.richtung, quer = rx ? 'z' : 'x', breit = (t[`${quer}2`] - t[`${quer}1`]) / 2, neben = f[quer] - (t[`${quer}1`] + t[`${quer}2`]) / 2, vor = (f.x - t.start[0]) * rx + (f.z - t.start[1]) * rz, hinein = (dx * rx + dz * rz) / l;
     const drauf = vor > 0 && vor < t.lauf + 0.02 && f.y > t.y1 + 0.5 && f.y < t.y2 - 0.05, unten = f.y < t.y1 + 0.5, hin = unten ? (vor < 0.5 * t.lauf ? hinein : 0) : -hinein; // von unten hinauf, aber nicht von hinten, und von oben hinunter
-    if (Math.abs(neben) > breit + FANG.seite || vor < -FANG.davor || vor > 0.5 + FANG.davor || (!drauf && hin < 0.6)) continue;
+    if (Math.abs(neben) > breit + (t.eng ? 0 : unten ? FANG.seite : FANG.obenSeite) || vor < -FANG.davor || vor > 0.5 + FANG.davor || (!drauf && hin < 0.6)) continue;
     const zurMitte = Math.max(-0.9 * l, Math.min(0.9 * l, -neben)); // nie schneller, als man läuft
     return rx ? [dx, zurMitte] : [zurMitte, dz];
   }
@@ -179,11 +179,11 @@ function lande(s, heu) {
 // Auf welcher Ebene ist man? 0 ist der Boden. ueber: die nächste darüber. treppe: die Treppe oder Leiter dorthin, wenn man gerade darauf steht, sonst false
 export function ebeneVon(s) {
   const { x, z, y = 0 } = s.figur, ruht = buehneRuht(s);
-  // Im Schaft gibt es über der zweiten Etage nur die Hebebühne und darunter den Rundgang
+  // Im Schaft gibt es über der zweiten Etage nur die Hebebühne und darunter den Rundgang, später nur die dritte Etage und was darüber liegt (spitze.js)
   if (ruht > UEBER) {
     const b = GERUEST[ebeneNr(pfeilerBei(x, z), ruht)], r = GERUEST[b.unter];
     if (y >= b.y - 0.05) return { nr: b.nr, ueber: b.ueber, treppe: false };
-    if (y >= r.y - 0.05) return { nr: r.nr, ueber: b.nr, treppe: leiternAuf(s, b, ruht).find((t) => Math.abs((aufTreppe(t, x, z) ?? NaN) - y) < 0.4) ?? false };
+    if (y >= r.y - 0.05 && !s.aufzug.abgebaut) return { nr: r.nr, ueber: b.nr, treppe: leiternAuf(s, b, ruht).find((t) => Math.abs((aufTreppe(t, x, z) ?? NaN) - y) < 0.4) ?? false };
   }
   let nr = 0, ueber = darueber(0, x, z);
   while (stehtEbene(s, ueber) && GERUEST[ueber].y <= y + 0.05) { nr = ueber; ueber = darueber(nr); }
