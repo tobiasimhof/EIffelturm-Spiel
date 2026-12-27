@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.47.0 vom 27.12.2026 |
+| **Aktuelle Version** | v0.47.1 vom 27.12.2026 |
 | **Letzter Schritt** | v0.47.0: Der Schaft bis unter die Spitze, 6.000 Träger in Stücken zu fünft. Die Hebebühne steigt mit, darunter hängt ein Rundgang um den Turm. |
 | **Nächster Schritt** | **Die Spitze** (v0.48.0), das OK von Tobias liegt vor. Danach das Ende mit Abspann (eigene Fragerunde) und der Blick über Paris ([Entwurf](docs/archiv/entwuerfe/plan-blick-ueber-paris.jpg)). Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Fest eingeplant** | Vor v1.0.0 ein eigener Grafik-Block für den PC, siehe „Aussehen“ in [`docs/SPIEL.md`](docs/SPIEL.md) |

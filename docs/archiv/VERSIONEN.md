@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.47.0 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 362.
+**Stand: v0.8.0 bis v0.47.1 sind fertig.** Einzelheiten: Entscheidungen Nr. 167 bis 362.
 
 ### Als Nächstes: die Spitze
 
@@ -47,6 +47,15 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 Wenn das Spiel inhaltlich steht, kommt ein eigener Block nur für die Grafik, ausgerichtet auf den PC (Nr. 200). Was dazugehört und in welcher Reihenfolge, steht in [`SPIEL.md`](../SPIEL.md) unter „Aussehen“. v1.0.0 erscheint nicht ohne diesen Schritt.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.47.1 – Monteure unten am Steg (27.12.2026)
+
+**Fehlerkorrektur,** gleich nach der Veröffentlichung von v0.47.0 beim Nachprüfen gefunden.
+
+- **Absturz behoben:** Stieg die Hebebühne in den Schaft und ein Monteur hatte seine Station noch unten an einem Steg oder am Boden, blieb das Spiel stehen. Er wartet dort jetzt, und die anderen übernehmen seine Ecke. Seine Karte und eine Meldung sagen, dass die Station auf die Hebebühne muss.
+- **Schneller:** Der Pfeil brauchte auf der Hebebühne im Schaft 4,4 Millisekunden je Bild, jetzt 0,13. Feste Wege bleiben gemerkt.
+
+**Geprüft:** 279 Regel-Tests (einer neu), dazu 62 zufällige Lagen im Schaft mit Figur, Stationen und Monteuren überall, jede eine halbe Minute lang. Der Durchlauf `schaft.cjs` im Browser noch einmal.
 
 ## v0.47.0 – Der Schaft (27.12.2026)
 

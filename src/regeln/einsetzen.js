@@ -135,24 +135,37 @@ function imSchaft(s, von, nach) {
   if (a >= UEBER || b >= UEBER) return ruht !== UEBER || schaftDran(s);
   return ruht === UEBER && a === STEGE_JE && b === STEGE_JE && schaftDran(s);
 }
-const strecke = (p, orte) => orte.reduce(([l, a], b) => [l + Math.hypot(b[0] - a[0], b[1] - a[1]), b], [0, p])[0];
+const strecke = (p, orte) => { let l = 0, a = p; for (const b of orte) { l += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } return l; };
+// Geradeaus von p nach q, nur um das herum, was dort im Weg ist: { orte, l }. ruht: Ebene der Bühne, oben: auf ihr oder auf dem Rundgang darunter.
+// Das wird jedes Bild für viele Stellen gebraucht. Wege zwischen festen Orten bleiben deshalb gemerkt, die von der Figur aus nur, solange sie dort steht
+const feste = new Map(), vonHier = new Map();
+let wasHier = '';
+function geh(ruht, oben, p, q, fest) {
+  const start = `${ruht}|${oben}|${p[0]}|${p[1]}`, merke = fest ? feste : vonHier, id = `${start}|${q[0]}|${q[1]}`;
+  if (fest ? feste.size > 20000 : wasHier !== start) { merke.clear(); if (!fest) wasHier = start; }
+  let w = merke.get(id);
+  if (!w) { const orte = oben ? querUeber(ruht, p, q) : umgehe(p, q, UM_DEN_TURM[ruht - UEBER]); merke.set(id, w = { orte, l: strecke(p, orte) }); }
+  return w;
+}
 // Der kürzeste Weg: { d, punkte: [[x, y, z], …] ohne den Anfang, leiter: die Leiter, wenn es über eine geht }. null: So kommt man nicht hin.
 // von, nach: { ebene, x, z }. auf: Auf dieser Leiter steht man schon
 export function schaftWeg(s, von, nach, auf = null) {
   const ruht = buehneRuht(s), a = GERUEST[von.ebene], b = GERUEST[nach.ebene];
   if (!ruht || [a, b].some((e) => e.stufe !== ruht && e.stufe !== ruht - 1)) return null;
-  const geh = (e, p, q) => (e.stufe === ruht ? querUeber(ruht, p, q) : umgehe(p, q, UM_DEN_TURM[ruht - UEBER])), hier = [von.x, von.z], dort = [nach.x, nach.z], mitHoehe = (e, orte) => orte.map(([x, z]) => [x, e.y, z]);
-  if (a.stufe === b.stufe && !auf) { const orte = geh(a, hier, dort); return { d: strecke(hier, orte), punkte: mitHoehe(a, orte), leiter: null }; }
+  const hier = [von.x, von.z], dort = [nach.x, nach.z], mitHoehe = (e, orte) => orte.map(([x, z]) => [x, e.y, z]);
+  if (a.stufe === b.stufe && !auf) { const w = geh(ruht, a.stufe === ruht, hier, dort, false); return { d: w.l, punkte: mitHoehe(a, w.orte), leiter: null }; }
   const hinauf = b.stufe === ruht;
-  if (auf) { const ende = hinauf ? auf.kopf : auf.fuss, orte = [ende, ...geh(b, ende, dort)]; return { d: strecke(hier, orte), punkte: mitHoehe(b, orte), leiter: auf }; }
+  if (auf) { const ende = hinauf ? auf.kopf : auf.fuss, orte = [ende, ...geh(ruht, hinauf, ende, dort, true).orte]; return { d: strecke(hier, orte), punkte: mitHoehe(b, orte), leiter: auf }; }
   let gut = null;
   for (const t of [0, 1, 2, 3].flatMap((p) => leiternAuf(s, GERUEST[ebeneNr(p, ruht)], ruht))) {
-    const { fuss, kopf, start: [sx, sz], richtung: [rx, rz], lauf, y1, y2 } = t, ende = hinauf ? kopf : fuss, zu = geh(a, hier, hinauf ? fuss : kopf), weiter = geh(b, ende, dort);
-    const sprossen = [[...fuss.toSpliced(1, 0, y1)], [sx, y1, sz], [sx + rx * lauf, y2, sz + rz * lauf], [...kopf.toSpliced(1, 0, y2)]];
-    const d = strecke(hier, zu) + Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]) - lauf + Math.hypot(lauf, y2 - y1) + strecke(ende, weiter);
-    if (!gut || d < gut.d) gut = { d, leiter: t, punkte: [...mitHoehe(a, zu), ...(hinauf ? sprossen : sprossen.toReversed()), ...mitHoehe(b, weiter)] };
+    const { fuss, kopf, lauf, y1, y2 } = t, [unten, ende] = hinauf ? [fuss, kopf] : [kopf, fuss], ueber = Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]) - lauf + Math.hypot(lauf, y2 - y1);
+    if (gut && lang(hier, unten) + ueber + lang(ende, dort) >= gut.d) continue; // selbst geradeaus wäre es weiter
+    const zu = geh(ruht, !hinauf, hier, unten, false), weiter = geh(ruht, hinauf, ende, dort, true), d = zu.l + ueber + weiter.l;
+    if (!gut || d < gut.d) gut = { d, leiter: t, zu, weiter };
   }
-  return gut;
+  if (!gut) return null;
+  const { fuss, kopf, start: [sx, sz], richtung: [rx, rz], lauf, y1, y2 } = gut.leiter, sprossen = [[fuss[0], y1, fuss[1]], [sx, y1, sz], [sx + rx * lauf, y2, sz + rz * lauf], [kopf[0], y2, kopf[1]]];
+  return { d: gut.d, leiter: gut.leiter, punkte: [...mitHoehe(a, gut.zu.orte), ...(hinauf ? sprossen : sprossen.toReversed()), ...mitHoehe(b, gut.weiter.orte)] };
 }
 // Dasselbe von einer Figur aus (hier: siehe ebeneVon). Steht sie auf einer Leiter, geht es dort weiter
 const abHier = (s, f, hier, p) => schaftWeg(s, { ebene: hier.nr, x: f.x, z: f.z }, p, hier.treppe?.leiter ? hier.treppe : null);
@@ -311,11 +324,13 @@ function zeigeMitte(s, hier, m, zeige) {
 // Die nächste freie Stelle an dem Pfeiler, bei dem man gerade ist. ebene, x, z: dort stellt man sich hin. punkt: Darüber steht der Pfeil, bei anderen Ebenen erst an der Treppe
 const zuletzt = new WeakMap(); // Spiel → Nummer des Teils: So springt der Pfeil nicht hin und her
 export function zielAmTurm(s) {
-  const f = s.figur, hier = ebeneVon(s), durch = durchDieMitte(s, f, hier);
+  // oben: im Schaft. Wer schon auf der Bühne oder dem Rundgang steht, fährt nicht erst mit dem Aufzug
+  const f = s.figur, hier = ebeneVon(s), durch = durchDieMitte(s, f, hier), oben = GERUEST[hier.nr].stufe >= UEBER && schaftDran(s);
   let ziel = null;
   for (const teil of naechsteTeile(s, pfeilerHier(s)).values()) for (const p of standplaetze(teil)) {
     if (p.ebene && !stehtEbene(s, p.ebene)) continue;
-    const wert = Math.min(wegBis(f, hier, p, s), durch(p)?.d ?? Infinity) - (zuletzt.get(s) === teil ? 1 : 0);
+    if (ziel && weitVon(f, p) - 1 >= ziel.wert) continue; // selbst geradeaus wäre es weiter
+    const gleich = wegBis(f, hier, p, s), wert = (oben && gleich < Infinity ? gleich : Math.min(gleich, durch(p)?.d ?? Infinity)) - (zuletzt.get(s) === teil ? 1 : 0);
     if (!ziel || wert < ziel.wert) ziel = { ...p, teil, wert };
   }
   if (!ziel) return null;

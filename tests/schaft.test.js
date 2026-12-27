@@ -7,7 +7,7 @@ import { beginneBau, hindernisseUeberall, zielOrtOben } from '../src/regeln/baue
 import { buehneRuht, buehneWartet, haltHoehe, leiternAuf, rundgang } from '../src/regeln/aufzug.js';
 import { ebeneVon, grund, laufe, stehtEbene } from '../src/regeln/klettern.js';
 import { erreicht, platzVor, schaftWeg, standplaetze, wegZu, zielAmTurm } from '../src/regeln/einsetzen.js';
-import { jeMinute, laufweg } from '../src/regeln/monteur.js';
+import { jeMinute, kommtNichtHin, laufweg } from '../src/regeln/monteur.js';
 import { entpacke, packe } from '../src/regeln/speichern.js';
 import { amSchaft, brauchtAufzug, brauchtTraeger, etageFertig, fertig, imBau, jePfeiler, machtPlatz, naechsteTeile, offeneTeile, setzeStueck } from '../src/regeln/turmbau.js';
 import { BUEHNEN, ETAGE_Y, KABINE, RUNDGANG, SCHACHT, ZWEI_Y as Y } from '../src/daten/aufzug.js';
@@ -15,7 +15,7 @@ import { TURM_MITTE as M, pfeilerBei } from '../src/daten/baustelle.js';
 import { GERUEST, OBERSTE, STEGE_JE, UEBER, ebeneNr } from '../src/daten/geruest.js';
 import { ABSCHNITTE, ALLE_PFEILER, GANZ, HUB, SCHAFT, SCHAFT_AB, SCHAFT_TEILE, SCHRITTE, STUECK, TURMTEILE, imStueck } from '../src/daten/turm.js';
 import { TURM_TEILE_ZIEL } from '../src/daten/werte.js';
-import { DT, ganzeAnlage, lass, oben, rad, setze, spiel, stelle, stelleAuf } from './oben.js';
+import { DT, ganzeAnlage, haenge, lass, oben, rad, setze, spiel, stelle, stelleAuf } from './oben.js';
 
 const VOLL = SCHRITTE[4].ebenen, bisEbene = (k) => SCHAFT_AB + (k ? VOLL[k - 1] : 0); // so viele Teile sitzen, wenn k Ebenen des Schafts fertig sind
 const hoch = (k) => SCHAFT.y(k + 1); // dort hält die Bühne, während an der k-ten Ebene (ab 0) gebaut wird
@@ -266,4 +266,16 @@ test('Auf dem Rundgang stellt man nichts hin, das Spiel schickt einen auf die He
   assert.match(naechsterSchritt(s).text, /Auf dem Rundgang ist kein Platz/);
   const ort = zielOrtOben(s, s.figur.x - 1, s.figur.z); assert.deepEqual([ort.passt, /auf die Hebebühne/.test(ort.warum)], [false, true]);
   stelle(s, 0, 5, hoch(6)); assert.match(naechsterSchritt(s).text, /Platz auf der Hebebühne/); assert.ok(zielOrtOben(s, M.x + 1.2, M.z + 6.4).passt);
+});
+
+test('Ein Monteur, dessen Station nicht auf der Hebebühne steht, wartet im Schaft, und die anderen übernehmen seine Ecke', () => {
+  const s = amBau(5), unten = haenge(s, 0, 25), oben = [[-1.2, 7.4], [1.2, -7.4]].map(([x, z]) => stelleAuf(s, x, z, 0, 25));
+  s.arbeiter = [unten, ...oben].map((b, i) => ({ id: 900 + i, beruf: 'monteur', selten: 'standard', stufe: 1, name: 'Luc', bart: true, platz: `baute-${b.id}`, lernt: null, zurueck: null, pfeiler: i }));
+  const vorher = jePfeiler(s);
+  for (let t = 0; t < 60 * 60 * 8 && !machtPlatz(s); t++) { for (const b of oben) b.traeger = 25; laufenLassen(s, DT); }
+  assert.deepEqual([unten.traeger, s.arbeiter[0].gang, s.arbeiter[0].pfeiler, kommtNichtHin(s, s.arbeiter[0]), kommtNichtHin(s, s.arbeiter[1]), jeMinute(s, s.arbeiter[0])], [25, undefined, undefined, true, false, 0]);
+  assert.ok(machtPlatz(s) && jePfeiler(s).every((n, p) => n > vorher[p]), `${jePfeiler(s)}`);
+  // Am ersten Stück kommt er noch über die zweite Etage hin
+  const t = amBau(0), b = haenge(t, 0, 25); t.arbeiter = [{ ...s.arbeiter[0], platz: `baute-${b.id}` }]; lass(t, 60);
+  assert.ok(!kommtNichtHin(t, t.arbeiter[0]) && jePfeiler(t)[0] > SCHAFT_AB);
 });
