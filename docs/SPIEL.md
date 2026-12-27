@@ -508,6 +508,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 - **Wasser:** Die Seine und die Becken fließen in kleinen Wellen, Lastkähne schaukeln darauf. Flach von der Seite spiegelt sich der Himmel, von oben schaut man in die dunkle Tiefe, und die Sonne glitzert. Im Schatten glitzert nichts. Die feinsten Wellen gehören zu „Feine Oberflächen“.
 - **Schatten:** Dicht am Gegenstand sind sie scharf, und je weiter weg er ist, desto weicher wird ihr Rand. Der ganze Turm wirft seinen Schatten über Bauplatz, Seine und Häuser, auch Bäume und Häuser ringsum werfen welche. Im Menü abschaltbar („Weiche Schatten“), dann gibt es wie früher nur Schatten rund um die Figur. Am Tablet sind die weichen anfangs aus.
 - **Bäume und Gras:** Platanen, Linden und Kastanien aus einzelnen Blättern, dazu Büsche und eine Wiese voller Halme. Alles schwankt leicht im Wind, und steht die Sonne dahinter, scheint sie durch die Blätter. Die Blätter malt das Spiel beim Start selbst. In der Nähe sind die Bäume fein, weiter weg einfacher, und Gras gibt es nur in der Nähe. Im Menü abschaltbar („Dichtes Laub und Gras“), dann stehen dort wie früher die eckigen Kenney-Bäume. Am Tablet ist das anfangs so.
+- **Spiegelung:** In der Seine spiegeln sich das andere Ufer mit seinen Bäumen, Trocadéro-Palast, Brücken, Freiheitsstatue, Lastkähne und Himmel, von den Wellen verzerrt. Den Turm selbst sähe man nur vom anderen Ufer aus darin. Im Menü abschaltbar („Spiegelung in der Seine“), am Tablet anfangs aus.
 - **Sonne und Lichtstrahlen:** Am Himmel steht eine Sonne, genau dort, wo das Licht herkommt. Schaut man in ihre Richtung, leuchtet der Dunst golden, und sie blitzt in Strahlen durch jede Lücke im Gerüst. Von ihr weg bleibt es ein klarer Tag. Im Menü abschaltbar („Lichtstrahlen in der Luft“). Sie brauchen die weichen Schatten und das Leuchten. Am Tablet sind sie anfangs aus.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
 - **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
@@ -519,9 +520,9 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
 3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
-### Grafik für die fertige Fassung (seit v0.52.0 in Arbeit)
+### Grafik für die fertige Fassung (v0.52.0 bis v0.56.0, fertig)
 
-Der Turm steht, deshalb kommt jetzt der Grafik-Block, ausgerichtet auf den PC (Entscheidungen Nr. 200 und 381 bis 385). Alles, was viel Rechenleistung braucht, lässt sich im Menü abschalten, auch fürs Tablet.
+Der Grafik-Block ist ausgerichtet auf den PC (Entscheidungen Nr. 200 und 381 bis 387). Alles, was viel Rechenleistung braucht, lässt sich im Menü abschalten, auch fürs Tablet.
 
 | Reihenfolge | Was | Heute | Ziel |
 |---|---|---|---|
@@ -529,7 +530,7 @@ Der Turm steht, deshalb kommt jetzt der Grafik-Block, ausgerichtet auf den PC (E
 | 2 | **Bewegtes Wasser** (animated normals) | seit v0.52.0 im Spiel | erledigt |
 | 3 | **Weiche Schatten** | seit v0.53.0 im Spiel | erledigt |
 | 4 | **Bäume und Gras aus feinen Blättern** (alpha-cut foliage), durch die Sonne scheint (subsurface scattering) | seit v0.54.0 im Spiel | erledigt |
-| 5 | **Spiegelung im Wasser** (planar reflection) | keine | Turm und Häuser spiegeln sich in der Seine. Teuer, weil fast alles doppelt gezeichnet wird |
+| 5 | **Spiegelung im Wasser** (planar reflection) | seit v0.56.0 im Spiel | erledigt |
 | 6 | **Echte Tiefe im Boden** (displacement) | nur durch Licht vorgetäuscht | lassen wir weg, man sähe es kaum (Nr. 382) |
 | 7 | **Lichtstrahlen im Dunst** (volumetric fog) | seit v0.55.0 im Spiel | erledigt |
 

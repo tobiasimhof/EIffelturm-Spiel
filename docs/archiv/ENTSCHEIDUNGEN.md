@@ -390,3 +390,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 384 | 27.12.2026 | Bäume werden dicht belaubt und rundlich. | Von Tobias mit dem Vorschlag bestätigt. Es passt zum gemalten Stil besser als echte Fotoblätter. |
 | 385 | 27.12.2026 | In der Seine spiegeln sich nur Himmel, Turm und nahe Bauten. Das kommt zuletzt. | Sonst müsste fast alles doppelt gezeichnet werden. |
 | 386 | 27.12.2026 | An der Spitze bleiben die Monteure auf der Bank, dafür sagt das Spiel deutlicher, dass man selbst weiterbaut. Bestätigt Nr. 365. | Tobias wartete dort auf die Hebebühne. Es sind nur noch 70 Stücke, und den letzten Träger setzt man selbst ein. |
+| 387 | 27.12.2026 | Der Turm spiegelt sich nur, wenn man vom anderen Ufer aus schaut. Setzt Nr. 385 um. | Vom Turm aus könnte man ihn auch in echt nicht im Wasser sehen. So kostet es nichts, und für den Abspann ist es schon da. |
