@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v1.0.0 vom 28.12.2026 |
-| **Letzter Schritt** | v1.0.0: die Fassung für den Launch, mit dem Pseudonym im Abspann. Davor v0.66.0 mit einem kurzen Ende ohne Worte. |
-| **Nächster Schritt** | **Tobias lädt v1.0.0 auf itch.io hoch und stellt die Seite auf „Public“,** nach [`docs/itch/anleitung.md`](docs/itch/anleitung.md), Schritt 4. Danach Rückmeldungen sammeln und Fehler beheben, dann eine Fragerunde zum größeren Turm. |
+| **Aktuelle Version** | v1.0.1 vom 28.12.2026 (nur Doku, das Spiel ist v1.0.0) |
+| **Letzter Schritt** | v1.0.0 ist auf itch.io und seit dem 28.12.2026 öffentlich. |
+| **Nächster Schritt** | Rückmeldungen sammeln und Fehler beheben. Danach eine Fragerunde („Grill Me“) zum größeren Turm mit Top 100. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ (bleibt, dort spielen auch Freunde). Auf itch.io ist es ein eigenes Spiel mit eigenem Speicher, neue Versionen lädt Tobias dort als ZIP-Datei hoch. |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, W und S im Fernrohr näher und weiter, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -36,7 +36,7 @@
 17. **Musik (v0.65.1):** Gefällt sehr. Noch offen: Wirkt „Clair de Lune“, wenn die Fahne steigt und die Sonne herauskommt? Claude kann es nur messen, nicht hören.
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
-20. **itch.io:** Ist die Seite öffentlich? Was schreiben die ersten Spieler?
+20. **itch.io:** Findet die Suche das Spiel inzwischen? Falls nicht, steht in [`docs/itch/anleitung.md`](docs/itch/anleitung.md) unter Schritt 5, was zu tun ist. Was schreiben die ersten Spieler?
 
 ## Wegweiser
 

@@ -2,6 +2,13 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – Launch auf itch.io
+
+- **Veröffentlicht:** v1.0.0 ist hochgeladen und auf „Public“ gestellt.
+- **Suche:** Dort findet er das Spiel noch nicht und fragt, ob das normal ist.
+
+**Daraus wurde:** v1.0.1, Schritt 5 in der Anleitung.
+
 ## 28.12.2026 – itch.io steht, Ende noch kürzer, Repo bleibt öffentlich
 
 - **itch.io:** Das Konto ist angelegt, die Seite nach der Anleitung ausgefüllt, v0.65.1 hochgeladen und getestet. Nach dem Neuladen steht dort „Weiterspielen“. Sie ist noch auf „Draft“.

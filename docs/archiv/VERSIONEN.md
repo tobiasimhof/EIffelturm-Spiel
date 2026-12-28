@@ -4,13 +4,12 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v1.0.0 ist fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
+**Stand: v1.0.0 ist auf itch.io und öffentlich. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
 
 ### Als Nächstes: nach dem Launch
 
 | Version | Was | Aufwand |
 |---|---|---|
-| Launch | v1.0.0 auf itch.io hochladen und auf „Public“ stellen | Tobias |
 | v1.0.x | Fehler beheben, die beim Spielen auffallen | klein |
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
 
@@ -66,6 +65,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v1.0.1 – Das Spiel ist öffentlich, nur Doku (28.12.2026)
+
+**Was:** Tobias hat v1.0.0 auf itch.io hochgeladen und auf „Public“ gestellt. Die Suche dort findet es noch nicht. Warum, und was man tun kann, steht jetzt in der [Anleitung](../itch/anleitung.md), Schritt 5. Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
+
+**Nachgesehen:** die Hilfeseite von itch.io zur [Suche](https://itch.io/docs/creators/getting-indexed).
+
+**Geprüft:** 311 Regel-Tests, ein kurzer Durchlauf im Browser.
 
 ## v1.0.0 – Launch (28.12.2026)
 
