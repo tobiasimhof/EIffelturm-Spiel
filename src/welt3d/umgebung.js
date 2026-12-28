@@ -8,6 +8,7 @@ import { JE_PFEILER } from '../daten/turm.js';
 import { alleOffen, zweiterOffen } from '../regeln/turmbau.js';
 import { baufeld, baufeldNeu, FELD, FELD_HINTEN, FELD_ZWEI } from './baufeld.js';
 import { kasten, rolle, brocken, modell, verschmelze, stoff, zufallsquelle } from './formen.js';
+import { BREIT, haeuserReihe } from './haeuser.js';
 import { baueParis, WASSER, WEIT, WIESE } from './paris.js';
 import { gruenzeug, windWeht } from './pflanzen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
@@ -108,54 +109,19 @@ function boden() {
   return o;
 }
 
-// Pariser Häuser: helle Fassade mit Fensterreihen, graues Mansarddach, rote Schornsteine
-function fassade() {
-  const b = document.createElement('canvas');
-  b.width = 128; b.height = 192;
-  const c = b.getContext('2d');
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, 128, 192);
-  for (let r = 0; r < 4; r++) {
-    const y = r * 48;
-    c.fillStyle = 'rgba(120,95,70,.28)'; c.fillRect(0, y + 44, 128, 4);
-    for (let s = 0; s < 3; s++) {
-      const x = 10 + s * 42;
-      c.fillStyle = 'rgba(120,95,70,.25)'; c.fillRect(x - 3, y + 5, 28, 38);
-      c.fillStyle = r === 3 ? '#6b5145' : '#5d7286'; c.fillRect(x, y + 8, 22, 34);
-      c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + 10, y + 8, 2, 34); c.fillRect(x, y + 20, 22, 2);
-      if (r === 1) { c.fillStyle = '#4a4650'; c.fillRect(x - 4, y + 36, 30, 7); }
-    }
-  }
-  const t = new THREE.CanvasTexture(b);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
-  return t;
-}
-
-function haeuser(bild) {
-  const z = zufallsquelle(8), plaetze = [];
-  const reihe = (n, f) => { for (let i = 0; i < n; i++) { const p = f(i); if (p.w || Math.abs(p.x - TURM_MITTE.x) > 42) plaetze.push(p); } }; // hinten bleibt der Blick auf den Trocadéro frei
-  reihe(27, (i) => ({ x: -62 + i * 6, z: -78 - z() * 1.2, w: 0 }));
-  reihe(26, (i) => ({ x: -59 + i * 6, z: -86, w: 0, mehr: 2.5 }));
-  reihe(14, (i) => ({ x: -35 - z(), z: -50 + i * 6, w: Math.PI / 2 }));
-  reihe(14, (i) => ({ x: 62 + z(), z: -50 + i * 6, w: -Math.PI / 2 }));
-  const wand = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: bild, roughness: 1 }), plaetze.length);
-  const daecher = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), oben = new THREE.Vector3(0, 1, 0), c = new THREE.Color();
-  const putz = ['#f0e2c4', '#ead7b8', '#f4ead2', '#e6cdb0', '#efdcc6'];
-  plaetze.forEach((p, i) => {
-    const h = 5.2 + z() * 1.8 + (p.mehr ?? 0), b = 5.9, t = 5;
-    m.compose(new THREE.Vector3(p.x, h / 2, p.z), q.setFromAxisAngle(oben, p.w), new THREE.Vector3(b, h, t));
-    wand.setMatrixAt(i, m);
-    wand.setColorAt(i, c.set(putz[Math.floor(z() * putz.length)]));
-    daecher.push({ g: rolle(0.707, 1, 4, 0.53).rotateY(Math.PI / 4), f: z() < 0.5 ? '#74808f' : '#67727f', p: [p.x, h + 0.75, p.z], r: [0, p.w, 0], s: [b * 1.02, 1.5, t * 1.04] });
-    for (const s of [-0.38, 0.36]) {
-      const dx = Math.cos(p.w) * b * s, dz = -Math.sin(p.w) * b * s;
-      daecher.push({ g: kasten(0.5, 1.2, 0.9), f: '#b9694d', p: [p.x + dx, h + 1.7, p.z + dz] });
-    }
-  });
-  const dach = new THREE.Mesh(verschmelze(daecher), stoff);
-  for (const o of [wand, dach]) { o.receiveShadow = true; o.userData.wirftWeit = true; }
-  return [wand, dach];
+// Die Häuserreihen rund um die Baustelle: links und rechts mit echter Tiefe an der Fassade, am anderen Ufer reicht das Dach.
+// Steht man oben auf dem Turm, sind auch die links und rechts einfacher, von dort sieht man den Unterschied nicht
+const OBEN = 14;
+function haeuser() {
+  const z = zufallsquelle(8), reihe = (n, f) => Array.from({ length: n }, (_, i) => f(i)).filter((p) => p.w || Math.abs(p.x - TURM_MITTE.x) > 42); // hinten bleibt der Blick auf den Trocadéro frei
+  const hinten = [...reihe(27, (i) => ({ x: -62 + i * 6, z: -78 - z() * 1.2, w: 0 })), ...reihe(26, (i) => ({ x: -59 + i * 6, z: -86, w: 0, mehr: 2.5 }))];
+  const links = reihe(14, (i) => ({ x: -35 - z() * 0.5, z: -50 + i * BREIT, w: Math.PI / 2 })), rechts = reihe(14, (i) => ({ x: 62 + z() * 0.5, z: -50 + i * BREIT, w: -Math.PI / 2 }));
+  const beide = (genau) => [[links, 81], [rechts, 82]].flatMap(([orte, saat]) => haeuserReihe(orte, genau, zufallsquelle(saat)));
+  const nah = beide(true), fern = beide(false);
+  return {
+    teile: [...nah, ...fern, ...haeuserReihe(hinten.filter((p) => p.x < TURM_MITTE.x), false, z), ...haeuserReihe(hinten.filter((p) => p.x > TURM_MITTE.x), false, z)],
+    zeige(hoch) { for (const o of nah) o.visible = hoch < OBEN; for (const o of fern) o.visible = hoch >= OBEN; },
+  };
 }
 
 function seine() {
@@ -206,8 +172,8 @@ function vieleVon(vorlage, orte) {
 
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
-  const wolken = baueWolken(SONNE_VON, DUNST), bild = fassade(), paris = baueParis(bild), fluss = seine();
-  gruppe.add(himmel(), wolken, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...fluss.teile, paris.gruppe);
+  const wolken = baueWolken(SONNE_VON, DUNST), paris = baueParis(), reihen = haeuser(), fluss = seine();
+  gruppe.add(himmel(), wolken, boden(), schutt(GRENZE, 150, 53), ...reihen.teile, ...fluss.teile, paris.gruppe);
   // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
   // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
   const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
@@ -338,7 +304,7 @@ export function baueUmgebung(szene, modelle) {
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
     zeige(dt, s, auge) {
       wolken.rotation.y += dt * 0.002; wolkenZiehen(dt);
-      paris.zeige(auge.y);
+      paris.zeige(auge.y); reihen.zeige(auge.y);
       fluss.zeige(dt); windWeht(dt); gruen.naehe(auge);
       const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;

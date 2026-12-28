@@ -59,6 +59,21 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v0.59.0 – Häuser (28.12.2026)
+
+**Plan:** Nr. 390, der dritte Teil des runden Grafikupdates. Bisher hatten alle Häuser dieselbe glatte Wand mit drei Fenstern.
+
+**Was** ([vorher und nachher](entwuerfe/v0.59.0-haeuser.jpg))
+- **Vier Häuser im Wechsel:** mit Café, Bäckerei („Boulangerie“), Buchladen („Librairie“) oder einem Tor mit Bogen.
+- **Echte Tiefe** links und rechts der Baustelle: Fensterläden mit Lamellen, Balkone mit geschmiedeten Gittern, Simse, gestreifte Markisen, Dachgauben, Brandmauern und Schornsteine mit Töpfen.
+- **Am anderen Ufer und in der Stadt** sind dieselben Fassaden gemalt. Von oben sieht man in jedem Dach Gauben.
+
+**Technik:** neu ist `src/welt3d/haeuser.js`. `PLAN` beschreibt die vier Häuser, danach werden sowohl das Bild gemalt als auch die Teile gebaut. Das Bild gibt es zweimal: mit gemalten Läden und Balkonen für die Stadt und ohne für die gebauten Häuser. Die Stadt braucht dafür kein Dreieck mehr als vorher, weil die Gauben im Bild des Dachs stecken.
+
+**Gemessen:** Zuerst lagen zwei Szenen über der Grenze. Deshalb stehen ab 14 Einheiten Höhe auch links und rechts die einfacheren Häuser. Jetzt haben die fünf Szenen der Messlatte 499.000, 308.000, 656.000, 688.000 und 685.000 Dreiecke. Ein Haus mit allem hat höchstens 1.524.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `paris.cjs` prüft neu, dass die Häuserreihen stehen und nicht zu teuer werden. Neun Blickwinkel angesehen, vom Gehsteig bis über die Dächer.
+
 ## v0.58.0 – Wolken und Rauch (28.12.2026)
 
 **Plan:** Nr. 390, der zweite Teil des runden Grafikupdates. Wolken und Rauch waren eckige Brocken ohne Licht und Schatten.

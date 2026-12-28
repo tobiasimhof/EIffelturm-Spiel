@@ -9,6 +9,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TURM_MITTE as M, UFER } from '../daten/baustelle.js';
 import { baueWahrzeichen, HUEGEL, STATUE, TROCADERO } from './wahrzeichen.js';
 import { zufallsquelle } from './formen.js';
+import { BILD as FASSADE, BREIT, fassadenBild } from './haeuser.js';
 import { gruenzeug } from './pflanzen.js';
 import { wasserStoff } from './wasser.js';
 
@@ -45,7 +46,7 @@ function gelaende(x, z) {
 const immer = (x, z) => gelaende(x, z) > 1 || (z > FELD.z2 && z < FELD.z2 + 45 && Math.abs(x - M.x) < 36);
 
 // Sammelt Vierecke zu einem Netz. Punkte sind [x, y, z], gegen den Uhrzeigersinn von außen gesehen
-const GLATT = [[0.03, 0.5], [0.03, 0.5], [0.03, 0.5], [0.03, 0.5]]; // eine weiße Stelle im Bild der Fassade
+const GLATT = Array(4).fill(FASSADE.glatt); // eine weiße Stelle im Bild der Fassaden
 function netzbau() {
   const orte = [], normalen = [], farben = [], bild = [];
   return {
@@ -68,11 +69,11 @@ function netzbau() {
 }
 
 const PUTZ = ['#f0e2c4', '#ead7b8', '#f4ead2', '#e6cdb0', '#efdcc6'].map((f) => new THREE.Color(f));
-const BLEI = ['#74808f', '#67727f', '#7d8794', '#6d7683'].map((f) => new THREE.Color(f)), KAMIN = new THREE.Color('#b9694d');
+const BLEI = ['#74808f', '#67727f', '#7d8794', '#6d7683'].map((f) => new THREE.Color(f)), KAMIN = new THREE.Color('#b27a62'), WEISS = new THREE.Color('#ffffff');
 const ECKEN = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
 
 // Die Stadt besteht aus Vierteln, jedes mit eigener Richtung. Dazwischen laufen Boulevards mit Bäumen
-function stadt(fassade) {
+function stadt() {
   const z = zufallsquelle(77), je = 70, weit = Math.ceil(STADT / je) + 1, viertel = new Map(), baeume = [];
   const nr = (i, j) => i * 1000 + j;
   for (let i = -weit; i <= weit; i++) for (let j = -weit; j <= weit; j++) {
@@ -98,16 +99,17 @@ function stadt(fassade) {
   function block(cx, cz, w, b, t) {
     const d = vomTurm(cx, cz), ring = RINGE.findIndex((r) => d <= r), grob = ring === 2, co = Math.cos(w), si = Math.sin(w), g = gelaende(cx, cz);
     const n = stuecke[immer(cx, cz) ? 0 : ring][Math.floor(((Math.atan2(cz - M.z, cx - M.x) / (2 * Math.PI) + 1) % 1) * STUECKE)];
-    const h = 5 + z() * 1.7, f = PUTZ[Math.floor(z() * 5)].clone().multiplyScalar(0.94 + z() * 0.1), dach = BLEI[Math.floor(z() * 4)], first = dach.clone().multiplyScalar(1.14);
+    const h = 5 + z() * 1.7, f = PUTZ[Math.floor(z() * 5)].clone().multiplyScalar(0.94 + z() * 0.1), dach = BLEI[Math.floor(z() * 4)], first = dach.clone().multiplyScalar(1.14), schiefer = WEISS.clone().multiplyScalar(0.86 + f.g * 0.18);
     // Rundherum in dieser Höhe, um „ein“ nach innen gerückt
     const rund = (ein, y) => ECKEN.map(([p, q]) => { const x = p * (b / 2 - ein), zz = q * (t / 2 - ein); return [cx + x * co + zz * si, g + y, cz - x * si + zz * co]; });
     const hof = !grob && g === 0 && Math.min(b, t) > 8.5, fuss = rund(0, g > 0 ? -4 : 0), traufe = rund(0, h), knick = grob ? null : rund(0.8, h + 1.5), oben = rund(hof ? 3.1 : Math.min(b, t) * 0.34, h + 1.9), innen = hof ? rund(3.1, 0) : null;
     const schatten = f.clone().multiplyScalar(0.7), dunkel = f.clone().multiplyScalar(0.42), hell = f.clone().multiplyScalar(0.68);
+    const vorn = Math.floor(Math.abs(Math.sin(cx * 12.9 + cz * 78.2)) * 997) % 4; // mit welcher der vier Fassaden es losgeht
     for (let i = 0; i < 4; i++) {
-      const j = (i + 1) % 4, l = (i % 2 ? t : b) / 5.9;
-      n.viereck([fuss[i], fuss[j], traufe[j], traufe[i]], schatten, f, [[0, 0], [l, 0], [l, 1], [0, 1]]);
+      const j = (i + 1) % 4, l = (i % 2 ? t : b) / BREIT, u1 = (vorn + i) * FASSADE.je, u2 = u1 + Math.max(1, Math.round(l)) * FASSADE.je, streifen = ([v1, v2]) => [[u1, v1], [u2, v1], [u2, v2], [u1, v2]];
+      n.viereck([fuss[i], fuss[j], traufe[j], traufe[i]], schatten, f, streifen(FASSADE.fassade));
       if (grob) { n.viereck([traufe[i], traufe[j], oben[j], oben[i]], dach); continue; }
-      n.viereck([traufe[i], traufe[j], knick[j], knick[i]], dach);
+      n.viereck([traufe[i], traufe[j], knick[j], knick[i]], schiefer, schiefer, streifen(FASSADE.dach)); // mit gemalten Gauben
       n.viereck([knick[i], knick[j], oben[j], oben[i]], first);
       if (hof) n.viereck([innen[j], innen[i], oben[i], oben[j]], dunkel, hell);
       // Schornsteine, je weiter weg, desto weniger
@@ -146,7 +148,7 @@ function stadt(fassade) {
       }
     }
   }
-  const stoff = new THREE.MeshLambertMaterial({ map: fassade, vertexColors: true });
+  const stoff = new THREE.MeshLambertMaterial({ map: fassadenBild(), vertexColors: true });
   return { ringe: stuecke.map((alle, i) => { const g = new THREE.Group(); g.name = `ring-${i}`; g.add(...alle.filter((n) => !n.leer()).map((n) => n.netz(stoff))); return g; }), baeume };
 }
 
@@ -203,9 +205,8 @@ function huegel() {
   return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#9db36c' }));
 }
 
-// fassade: das Bild mit den Fenstern (umgebung.js)
-export function baueParis(fassade) {
-  const g = new THREE.Group(), z = zufallsquelle(5), { ringe, baeume } = stadt(fassade), alleen = [];
+export function baueParis() {
+  const g = new THREE.Group(), z = zufallsquelle(5), { ringe, baeume } = stadt(), alleen = [];
   // Vier Baumreihen am Marsfeld
   for (let i = 0; i < 26; i++) for (const q of [-25.2, -3.9, 3.9, 25.2]) if (Math.abs(q) > 5 || ![6, 7, 12, 13, 19, 20].includes(i)) alleen.push([M.x + q + z() * 0.4, 0, 39.5 + i * 4.6, 1.5 + z() * 0.4]);
   // Der Garten am Trocadéro steigt vom Ufer an

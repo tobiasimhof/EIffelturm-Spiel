@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.58.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.58.0: Weiche Wolken, feine Schleier am Himmel und weicher Rauch. |
-| **Nächster Schritt** | **Häuser und Figuren** (v0.59.0 und v0.60.0), das OK ist da. Danach **das Ende** mit Kabinenfahrt und Abspann (v0.61.0), vorher eine Fragerunde, sobald Tobias oben war. Plan und Ausblick stehen oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.59.0 vom 28.12.2026 |
+| **Letzter Schritt** | v0.59.0: Pariser Häuser mit Läden, Balkonen, Gauben und Geschäften. |
+| **Nächster Schritt** | **Figuren** (v0.60.0), das OK ist da. Danach **das Ende** mit Kabinenfahrt und Abspann (v0.61.0), vorher eine Fragerunde, sobald Tobias oben war. Plan und Ausblick stehen oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
