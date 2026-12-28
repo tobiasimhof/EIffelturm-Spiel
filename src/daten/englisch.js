@@ -385,6 +385,7 @@ export const ENGLISCH = {
   'gemeinfrei': 'public domain',
   'Saint-Saëns: „Aquarium“': 'Saint-Saëns: “Aquarium”',
   'Seattle Youth Symphony, Klavier: Neil und Nancy O’Doan': 'Seattle Youth Symphony, piano: Neil and Nancy O’Doan',
+  'Debussy: „Clair de Lune“': 'Debussy: “Clair de lune”',
   // ---------- daten/streik.js ----------
   'Löschwagen': 'Fire engine',
   // ---------- daten/turm.js ----------

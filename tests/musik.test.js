@@ -11,8 +11,8 @@ import { neuesSpiel } from '../src/regeln/spiel.js';
 import { stimmung } from '../src/regeln/stimmung.js';
 import { baueMusik } from '../src/oberflaeche/musik.js';
 
-test('Sechs Stücke, jedes kommt irgendwo vor und steht mit Lizenz im Abspann', () => {
-  assert.equal(Object.keys(STUECKE).length, 6);
+test('Sieben Stücke, jedes kommt irgendwo vor und steht mit Lizenz im Abspann', () => {
+  assert.equal(Object.keys(STUECKE).length, 7);
   const benutzt = new Set(Object.values(MOMENTE).flatMap((m) => m.stuecke));
   assert.deepEqual([...benutzt].sort(), Object.keys(STUECKE).sort());
   const dank = DANK.find((d) => d.titel === 'Musik').zeilen;
@@ -58,11 +58,20 @@ test('Ein Streik unterbricht sofort, danach ist Ruhe', () => {
   lauf(m, 'bauen', 5); assert.equal(m.laeuft, null); assert.ok(Ton.alle.every((t) => t.paused)); assert.ok(m.stille > 15);
 });
 
+test('Wenn die Fahne steigt, kommt sofort der Ausschnitt mit dem großen Anstieg, an der Spitze das ganze Stück', () => {
+  Ton.alle.length = 0;
+  const m = baueMusik(1), ende = FILME.ende[0];
+  assert.equal(ende.id, 'fahne');
+  lauf(m, 'bauen', 30); lauf(m, IM_FILM.fahne, 2);
+  assert.equal(m.laeuft.stueck, 'clairdelune'); assert.ok(Ton.alle.at(-1).src.endsWith('/clair-de-lune-fahne.mp3')); assert.ok(m.laeuft.laut > 0.7);
+  const oben = baueMusik(1); lauf(oben, 'spitze', 6); assert.ok(Ton.alle.at(-1).src.endsWith('/clair-de-lune.mp3'));
+});
+
 test('Regler auf 0: Es wird nichts geladen, und was läuft, hört auf. Im Hintergrund hält es an', () => {
   Ton.alle.length = 0;
   const m = baueMusik(0);
   lauf(m, 'spitze', 20); assert.equal(Ton.alle.length, 0);
-  m.lautstaerke(1); lauf(m, 'spitze', 6); assert.equal(m.laeuft.stueck, 'aquarium');
+  m.lautstaerke(1); lauf(m, 'spitze', 6); assert.equal(m.laeuft.stueck, 'clairdelune');
   m.pause(true); const da = Ton.alle[0].currentTime; lauf(m, 'spitze', 5); assert.ok(Ton.alle[0].paused && Ton.alle[0].currentTime === da);
   m.pause(false); lauf(m, 'spitze', 1); assert.ok(Ton.alle[0].currentTime > da);
   m.lautstaerke(0); lauf(m, 'spitze', 1); assert.equal(m.laeuft, null); assert.ok(Ton.alle[0].paused);

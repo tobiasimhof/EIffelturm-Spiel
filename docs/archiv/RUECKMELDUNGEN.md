@@ -2,6 +2,18 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – zu v0.61.0 bis v0.65.0, vor dem Launch
+
+- **Gesamteindruck:** wirkt wie ein fertiges Spiel. Er ist stolz auf uns beide.
+- **Anfang:** sehr gut, kann so bleiben.
+- **Ende:** etwas zu lang, die Szenen könnten viel schneller vorbei sein.
+- **Musik:** sehr gut. „Clair de Lune“ hat er selbst heruntergeladen und geschickt.
+- **Schild am Aufzug:** sieht sehr gut aus.
+- **Text und Titelbild für itch.io:** gefallen.
+- **Veröffentlichen:** gleich öffentlich. Freunde haben in diesen Tagen kaum Zeit zum Testen, er selbst spielt parallel mit einem neuen Spielstand.
+
+**Daraus wurde:** v0.65.1, Nr. 430 bis 433 und der Plan für v0.66.0 in `VERSIONEN.md`.
+
 ## 28.12.2026 – Auftrag für v0.61.0 bis v0.65.0
 
 - **Bauen:** die Versionen der Reihe nach, ohne auf ein OK zu warten. Nach jeder ein paar Bilder und in zwei, drei Sätzen, was er ausprobieren soll. Kleinigkeiten entscheidet Claude und schreibt sie auf.

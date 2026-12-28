@@ -39,17 +39,13 @@ Rechts oben kommt unter „Upload Cover Image“ das Titelbild hinein, darunter 
 3. **Deinen Spielstand mitnehmen:** Im alten Spiel Esc drücken, „Mitnehmen oder laden“, „Als Datei speichern“. Auf itch.io dasselbe Fenster öffnen und die Datei laden.
 4. Seite neu laden: Steht da „Weiterspielen“?
 
-## 4. Freunde testen lassen (wenn du magst)
-
-Unter „Visibility & access“ auf „Restricted“ stellen und „Also allow a password to view page“ ankreuzen. Dann schickst du ihnen den Link und das Passwort.
-
-## 5. Veröffentlichen
+## 4. Veröffentlichen
 
 **Die Reihenfolge ist wichtig,** sonst findet man über den Namen des Spiels zu dir:
 
-1. Sag Claude im Chat Bescheid, dass es losgeht, und nenn dein Pseudonym.
+1. **Spielstand sichern:** Spielst du noch über den alten Live-Link, nimm deinen Stand jetzt mit (Schritt 3, Punkt 3). Der Link geht gleich nicht mehr, und dann kommst du nicht mehr heran.
 2. **Erst das Repo auf privat stellen:** auf GitHub im Repo auf „Settings“, ganz unten in der „Danger Zone“ auf „Change visibility“, dann „Change to private“. Der alte Live-Link geht danach nicht mehr.
-3. Claude trägt das Pseudonym ein und schickt dir eine neue ZIP-Datei. Die lädst du auf itch.io hoch und löschst die alte.
+3. Nenn Claude im Chat dein Pseudonym. Claude trägt es ein und schickt dir eine neue ZIP-Datei. Die lädst du auf itch.io hoch und löschst die alte.
 4. **Erst dann** unter „Visibility & access“ auf „Public“ stellen. Ganz oben unter „Most Recent“ steht eine Seite nur beim ersten Mal, deshalb vorher alles fertig haben.
 
 ## Später eine neue Version
