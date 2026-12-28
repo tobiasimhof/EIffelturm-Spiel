@@ -260,7 +260,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       geruest.zeige(s, dt);
       aufzug.zeige(s, dt, station);
       spitze.zeige(s, dt);
-      namen.zeige(s, imFilm ? film.kreide ?? undefined : undefined);
+      namen.zeige(s);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
         gelandet: (p, von, geld) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von, geld); },

@@ -1,9 +1,9 @@
 // Macht Bilder von Anfang und Ende zum Ansehen (test-output/film-….png). Prüft nichts, das macht film.cjs.
-// Aufruf: node tests/browser/filmbilder.cjs [bild:sekunde …], zum Beispiel london:3 schlange:13. Ohne Angabe je ein paar aus jedem Bild.
+// Aufruf: node tests/browser/filmbilder.cjs [bild:sekunde …], zum Beispiel london:1.2 pisa:2. Ohne Angabe je ein paar aus jedem Bild.
 
 const { starte } = require('./hilfe.cjs');
 
-const ALLE = ['flug:2', 'flug:7', 'anstehen:2', 'anstehen:6', 'nummer:3', 'nummer:10.5', 'erz:0.6', 'erz:3.6', 'fahne:4', 'fahne:9.6', 'fahne:11.5', 'london:1', 'london:3', 'alpen:2', 'alpen:4', 'pisa:1.5', 'pisa:4.5', 'newyork:2', 'newyork:6', 'schlange:3', 'schlange:10', 'schlange:13', 'schlange:18', 'namen:3', 'namen:12', 'abspann:6'];
+const ALLE = ['flug:2', 'flug:7', 'anstehen:2', 'anstehen:6', 'nummer:3', 'nummer:10.5', 'erz:0.6', 'erz:3.6', 'fahne:2', 'fahne:5.2', 'fahne:7', 'london:1', 'london:2', 'pisa:0.9', 'pisa:2.2', 'newyork:1', 'newyork:2.4', 'abspann:6'];
 // Ein fertiger Turm mit ein paar Leuten und Zahlen für den Abspann
 const FERTIG = `(async () => {
   const { GANZ } = await import('./src/daten/turm.js?v=' + (await (await fetch('src/version.js')).text()).match(/'(.*)'/)[1]);

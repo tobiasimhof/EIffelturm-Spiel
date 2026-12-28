@@ -1,4 +1,4 @@
-// Was bei einem Film über dem Bild liegt: Balken, Untertitel, Ortsnamen, schwarze Blenden und der Abspann. Dazu läuft hier die Uhr.
+// Was bei einem Film über dem Bild liegt: Balken, Untertitel, schwarze Blenden und der Abspann. Dazu läuft hier die Uhr.
 // Welche Bilder es gibt und was gesagt wird, steht in daten/geschichte.js.
 
 import { L, LAND, zitat } from '../daten/sprache.js';
@@ -16,13 +16,10 @@ const OHNE_ENDE = ['erz'];
 // Geräusche: [wann, was, wie]
 const TOENE = {
   nummer: [[1.5, 'hammer', { hoehe: 2.2, leiser: 0.12 }], [7.7, 'klick', { leiser: 0.5 }]],
-  fahne: [[0.2, 'glocke', { hoehe: 0.8, leiser: 0.7 }], [8.4, 'glocke', { hoehe: 1.2, leiser: 0.9 }], [10, 'glocke', { hoehe: 1.8, leiser: 0.8 }]],
-  london: [[1.2, 'glocke', { hoehe: 2.2, leiser: 0.35 }], [5.6, 'hinstellen', { hoehe: 1.2, leiser: 0.6 }]],
-  alpen: [[1, 'glocke', { hoehe: 2.2, leiser: 0.35 }], [5.3, 'hinstellen', { hoehe: 1.2, leiser: 0.6 }]],
-  pisa: [[2.8, 'glocke', { hoehe: 2.2, leiser: 0.35 }], [3.6, 'werfen', { hoehe: 0.5, leiser: 1.1 }], [5.9, 'hinstellen', { hoehe: 1.2, leiser: 0.6 }]],
-  newyork: [[0.9, 'glocke', { hoehe: 2.2, leiser: 0.35 }], [4.9, 'hinstellen', { hoehe: 1.2, leiser: 0.6 }]],
-  schlange: [[2.4, 'hammer', { hoehe: 2.2, leiser: 0.12 }]],
-  namen: [[8.4, 'schritt', { hoehe: 1.8, leiser: 0.8 }], [9.1, 'schritt', { hoehe: 1.9, leiser: 0.8 }], [9.9, 'schritt', { hoehe: 1.7, leiser: 0.8 }]],
+  fahne: [[0.2, 'glocke', { hoehe: 0.8, leiser: 0.7 }], [4.5, 'glocke', { hoehe: 1.2, leiser: 0.9 }], [6, 'glocke', { hoehe: 1.8, leiser: 0.8 }]],
+  london: [[0.7, 'glocke', { hoehe: 2.2, leiser: 0.35 }]],
+  pisa: [[0.6, 'glocke', { hoehe: 2.2, leiser: 0.35 }], [1.45, 'werfen', { hoehe: 0.5, leiser: 1.1 }]],
+  newyork: [[0.7, 'glocke', { hoehe: 2.2, leiser: 0.35 }]],
 };
 
 // fertig(name): Der Film ist zu Ende oder wurde übersprungen
@@ -60,9 +57,7 @@ export function baueFilmBild({ fertig, spiele }) {
   }
   function wechsle(n) {
     nr = n; t = 0; gespielt = 0;
-    const b = bild(), ab = b.id === 'abspann', ort = el('film-ort');
-    ort.hidden = !b.ort; ort.textContent = b.ort ?? '';
-    ort.classList.remove('da'); void ort.offsetWidth; ort.classList.add('da');
+    const b = bild(), ab = b.id === 'abspann';
     el('abspann').hidden = !ab;
     el('film').classList.toggle('am-ende', ab);
     el('film-weiter').textContent = ab ? L('Weiterspielen') : L('Überspringen');

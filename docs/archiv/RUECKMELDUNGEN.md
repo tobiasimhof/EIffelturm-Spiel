@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – itch.io steht, Ende noch kürzer, Repo bleibt öffentlich
+
+- **itch.io:** Das Konto ist angelegt, die Seite nach der Anleitung ausgefüllt, v0.65.1 hochgeladen und getestet. Nach dem Neuladen steht dort „Weiterspielen“. Sie ist noch auf „Draft“.
+- **Ende:** noch kürzer und ohne Text. Zwei, drei Orte, die man sofort erkennt, zum Beispiel New York, und das kurze Funkeln, das reicht.
+- **Freunde** spielen schon über den Live-Link. Sie sollen weiterspielen können.
+- **GitHub:** Es ist nicht schlimm, wenn Leute das Projekt dort finden. Alles ist kostenlos, und Transparenz ist ihm wichtig.
+
+**Daraus wurde:** v0.66.0 und v1.0.0, Nr. 434 bis 436.
+
 ## 28.12.2026 – zu v0.61.0 bis v0.65.0, vor dem Launch
 
 - **Gesamteindruck:** wirkt wie ein fertiges Spiel. Er ist stolz auf uns beide.

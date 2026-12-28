@@ -1,5 +1,5 @@
 // Die falsche Schlange vor der Baustelle: der Tisch vom Vorarbeiter mit seiner Kreidetafel und daneben das Kassenhäuschen der Weltausstellung, an dem niemand steht.
-// Zu sehen nur in den Filmen am Anfang und am Ende (film.js), sonst ist hier nichts.
+// Zu sehen nur im Film am Anfang (film.js), sonst ist hier nichts.
 
 import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
@@ -82,21 +82,16 @@ function kasse() {
   g.add(modell(teile), standschatten([[x, z, 1.5, 1], ...pfosten.map(([a, b]) => [a, b, 0.12, 0.12])]));
   const brett = tafel(1.9, 0.5, [[L('WELTAUSSTELLUNG'), 0.19], ['1889', 0.17, '#a63a30']], { px: 360 });
   brett.o.position.set(x, 1.93, z + 0.62);
-  const zettel = tafel(0.98, 0.5, [[L('Geschlossen'), 0.15, '#a63a30'], [L('bis 1889'), 0.13]]);
+  const zettel = tafel(0.98, 0.5, [[L('Geschlossen'), 0.16, '#a63a30'], [L('bis 1889'), 0.13]]);
   zettel.o.position.set(x, 0.98, z + 0.36);
   g.add(brett.o, modell([{ g: kasten(1.98, 0.58, 0.04), f: HOLZ2, p: [x, 1.93, z + 0.59] }, { g: kasten(0.06, 0.4, 0.06), f: HOLZ2, p: [x - 0.7, 1.7, z + 0.52] }, { g: kasten(0.06, 0.4, 0.06), f: HOLZ2, p: [x + 0.7, 1.7, z + 0.52] }, { g: kasten(1.36, 0.72, 0.03), f: '#7d9db3', m: 'holz', p: [x, 0.99, z + 0.335] }]), zettel.o);
-  return { g, zettel };
+  return g;
 }
 
 export function baueSchlange() {
-  const gruppe = new THREE.Group(), nummer = nummernTafel(), k = kasse();
-  gruppe.add(tisch(), nummer.g, k.g);
-  let alt = null;
-  return {
-    gruppe, nummer: nummer.schreibe,
-    // Ist die Weltausstellung schon offen?
-    offen(ja) { if (ja === alt) return; alt = ja; k.zettel.male(ja ? [[L('Eintritt'), 0.17, '#4f7a3a'], [L('hier anstellen'), 0.12]] : [[L('Geschlossen'), 0.16, '#a63a30'], [L('bis 1889'), 0.13]]); },
-  };
+  const gruppe = new THREE.Group(), nummer = nummernTafel();
+  gruppe.add(tisch(), nummer.g, kasse());
+  return { gruppe, nummer: nummer.schreibe };
 }
 
 // Ein Koffer zum Tragen. Der Griff ist oben in der Mitte, dort hält ihn die Hand

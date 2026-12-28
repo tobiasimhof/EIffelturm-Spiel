@@ -58,12 +58,13 @@ test('Ein Streik unterbricht sofort, danach ist Ruhe', () => {
   lauf(m, 'bauen', 5); assert.equal(m.laeuft, null); assert.ok(Ton.alle.every((t) => t.paused)); assert.ok(m.stille > 15);
 });
 
-test('Wenn die Fahne steigt, kommt sofort der Ausschnitt mit dem großen Anstieg, an der Spitze das ganze Stück', () => {
+test('Wenn die Fahne steigt, kommt sofort der Ausschnitt mit dem großen Anstieg und läuft bis zum Abspann durch. An der Spitze kommt das ganze Stück', () => {
   Ton.alle.length = 0;
   const m = baueMusik(1), ende = FILME.ende[0];
   assert.equal(ende.id, 'fahne');
   lauf(m, 'bauen', 30); lauf(m, IM_FILM.fahne, 2);
   assert.equal(m.laeuft.stueck, 'clairdelune'); assert.ok(Ton.alle.at(-1).src.endsWith('/clair-de-lune-fahne.mp3')); assert.ok(m.laeuft.laut > 0.7);
+  const anzahl = Ton.alle.length; for (const { id } of FILME.ende.slice(1, -1)) lauf(m, IM_FILM[id], 2); assert.equal(Ton.alle.length, anzahl, 'Es fängt zwischendurch nichts Neues an');
   const oben = baueMusik(1); lauf(oben, 'spitze', 6); assert.ok(Ton.alle.at(-1).src.endsWith('/clair-de-lune.mp3'));
 });
 

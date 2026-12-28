@@ -5,7 +5,7 @@ Automatische Prüfungen, die Claude vor jeder neuen Version laufen lässt.
 - `npm test`: Spielregeln ohne Grafik, dazu ob alle Dateien und Lizenzen da sind. Ein Bot (`bot.js`) spielt dabei den ganzen ersten Pfeiler im Schnelldurchlauf und kauft alles. Mit `LISTE=1 npm test` steht dabei, wann er was kauft.
 - `oben.js` baut für Tests und Bilder ein Spiel mit Aufzug, Hebebühne, Bändern und Stationen oben im Turm auf.
 - `npm run test:browser`: das Spiel im echten Browser mit Tastatur, Maus und Stift.
-- `node tests/browser/filmbilder.cjs`: Bilder von Anfang und Ende, auch einzeln: `london:3 schlange:13` heißt Bild und Sekunde.
+- `node tests/browser/filmbilder.cjs`: Bilder von Anfang und Ende, auch einzeln: `london:1.2 pisa:2` heißt Bild und Sekunde.
 - `node tests/browser/titelbild.cjs`: das Titelbild für itch.io.
 - `node tests/browser/rohrbilder.cjs`: Bilder von allem, was man durch die Fernrohre entdeckt.
 - `node tests/browser/bilder.cjs`: Bilder aller Arbeitsschritte zum Ansehen, landen in `test-output/`. Mit `SPRACHE=en` davor gibt es sie auf Englisch.

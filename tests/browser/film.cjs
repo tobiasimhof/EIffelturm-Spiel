@@ -9,7 +9,7 @@ const { FERTIG } = require('./filmbilder.cjs');
   const { seite } = t, s = (f, x) => seite.evaluate(f, x), bis = (f, x = null) => seite.waitForFunction(f, x, { timeout: 25000, polling: 30 });
   const taste = (k) => seite.keyboard.press(k, { delay: 40 }), zustand = (z) => bis((w) => window.__spiel.zustand === w, z);
   // Merkt sich, was alles zu sehen und zu lesen war
-  const horche = () => s(() => { window.__gesehen = { bilder: [], texte: [], orte: [] }; const g = window.__gesehen, neu = (l, w) => { if (w && l.at(-1) !== w) l.push(w); }; window.__uhr = setInterval(() => { const w = window.__spiel.film.wo; if (!w) return; neu(g.bilder, w.id); if (!document.getElementById('film-text').hidden) neu(g.texte, document.getElementById('film-satz').textContent); if (!document.getElementById('film-ort').hidden) neu(g.orte, document.getElementById('film-ort').textContent); }, 15); });
+  const horche = () => s(() => { window.__gesehen = { bilder: [], texte: [] }; const g = window.__gesehen, neu = (l, w) => { if (w && l.at(-1) !== w) l.push(w); }; window.__uhr = setInterval(() => { const w = window.__spiel.film.wo; if (!w) return; neu(g.bilder, w.id); if (!document.getElementById('film-text').hidden) neu(g.texte, document.getElementById('film-satz').textContent); }, 15); });
   const gesehen = () => s(() => window.__gesehen);
   // Wie viele Gruppen in der Welt zu sehen sind und wie hell es ist: Nach dem Film muss alles wieder da sein
   const welt = () => s(() => { const { szene } = window.__spiel.welt; let hell = 0; for (const o of szene.children) if (o.isLight) hell += o.intensity; return [szene.children.filter((o) => o.visible && o.children.length > 3).length, Math.round(hell * 100), Math.round(szene.fog.near), szene.fog.color.getHexString(), window.__spiel.kamera.kamera.fov]; });
@@ -53,9 +53,8 @@ const { FERTIG } = require('./filmbilder.cjs');
       await bis(() => window.__spiel.film.wo?.id === 'pisa'); await t.foto('film-test-pisa');
       await bis(() => window.__spiel.film.wo?.id === 'abspann');
       const g = await gesehen();
-      assert.deepEqual(g.bilder.filter((b) => b !== 'abspann'), ['fahne', 'london', 'alpen', 'pisa', 'newyork', 'schlange', 'namen']);
-      assert.deepEqual(g.orte.slice(0, 5), ['London', 'In den Alpen', 'Pisa', 'New York', 'Paris, ein paar Wochen später']);
-      for (const satz of ['„Der Nächste! Du bist Nummer 74.“', '„Keine Ahnung. Irgendein französischer Turm.“', 'Na ja, fast keine.']) assert.ok(g.texte.includes(satz), `${satz} fehlt: ${g.texte}`);
+      assert.deepEqual(g.bilder.filter((b) => b !== 'abspann'), ['fahne', 'london', 'pisa', 'newyork']);
+      assert.deepEqual(g.texte, [], 'Das Ende kommt ohne Worte aus');
       const abspann = await seite.innerText('#abspann-inhalt'), zahlen = await s(() => [...document.querySelectorAll('.zahlen div')].map((o) => [...o.children].map((k) => k.textContent)));
       assert.deepEqual(zahlen, [['gespielt', '11 Std. 27 Min.'], ['Träger eingesetzt', '18.038', 'davon 11.541 poliert und 193 golden'], ['Stürze', '0', 'gezählt seit Version 0.61'], ['Arbeiter und Arbeiterinnen', '12']]);
       for (const was of ['Gaston Schmelzer', 'Basile Monteur', 'Claude von Anthropic, eine KI', 'Kenney']) assert.ok(abspann.includes(was), `${was} fehlt: ${abspann}`);

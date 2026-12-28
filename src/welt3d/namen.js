@@ -12,7 +12,7 @@ import { schreibeZahl } from './kreide.js';
 
 const VOR = GERUEST[ebeneNr(0, 8)].aussen.z2 - M.z + 0.03; // so weit vor der Turmmitte hängt das Blech, außen am Rand der Etage
 const HOCH = 0.66, OBEN = ETAGE.y - 0.1, BREIT = 2 * VOR, JE = BREIT / 18, MITTE = OBEN - HOCH / 2;
-export const FRIES = { z: M.z + VOR + 0.05, y: MITTE, je: JE, tafel: OBEN - HOCH - 0.43 }; // für die Kamera im Film. tafel: Mitte der Kreidetafel
+const TAFEL = OBEN - HOCH - 0.43; // Mitte der Kreidetafel
 const SEITEN = [['vorn', 0], ['rechts', Math.PI / 2], ['hinten', Math.PI], ['links', -Math.PI / 2]];
 const EISEN = '#6f4638', EISEN2 = '#8a5a48';
 
@@ -61,25 +61,17 @@ function kreidetafel() {
   const t = new THREE.CanvasTexture(b);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   const o = new THREE.Mesh(new THREE.PlaneGeometry(B, H), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 }));
-  o.position.set(0, FRIES.tafel, VOR + 0.032); o.receiveShadow = true;
+  o.position.set(0, TAFEL, VOR + 0.032); o.receiveShadow = true;
   g.add(o, modell([
-    { g: kasten(B, H, 0.05), f: EISEN, p: [0, FRIES.tafel, VOR] },
+    { g: kasten(B, H, 0.05), f: EISEN, p: [0, TAFEL, VOR] },
     ...[-1, 1].map((s) => ({ g: kasten(0.05, 0.2, 0.04), f: EISEN2, p: [s * B * 0.36, OBEN - HOCH - 0.06, VOR] })),
-    ...[-1, 1].map((s) => ({ g: kasten(B + 0.06, 0.045, 0.08), f: EISEN2, p: [0, FRIES.tafel + (s * H) / 2, VOR + 0.01] })), ...[-1, 1].map((s) => ({ g: kasten(0.045, H, 0.08), f: EISEN2, p: [(s * B) / 2, FRIES.tafel, VOR + 0.01] })),
+    ...[-1, 1].map((s) => ({ g: kasten(B + 0.06, 0.045, 0.08), f: EISEN2, p: [0, TAFEL + (s * H) / 2, VOR + 0.01] })), ...[-1, 1].map((s) => ({ g: kasten(0.045, H, 0.08), f: EISEN2, p: [(s * B) / 2, TAFEL, VOR + 0.01] })),
   ], stoffEisen));
-  let alt = -1;
-  return {
-    g,
-    // anteil: So weit ist die Zahl schon geschrieben
-    schreibe(anteil) {
-      if (anteil === alt) return;
-      alt = anteil;
-      c.fillStyle = '#5b382c'; c.fillRect(0, 0, b.width, b.height);
-      for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? 'rgba(120, 76, 56, .10)' : 'rgba(40, 20, 12, .10)'; c.beginPath(); c.ellipse((i * 397) % b.width, (i * 211) % b.height, 60 + (i * 37) % 90, 14 + (i * 13) % 30, i, 0, 7); c.fill(); }
-      if (anteil > 0) schreibeZahl(c, 73, [330, 88, 170, 290], anteil);
-      t.needsUpdate = true;
-    },
-  };
+  c.fillStyle = '#5b382c'; c.fillRect(0, 0, b.width, b.height);
+  for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? 'rgba(120, 76, 56, .10)' : 'rgba(40, 20, 12, .10)'; c.beginPath(); c.ellipse((i * 397) % b.width, (i * 211) % b.height, 60 + (i * 37) % 90, 14 + (i * 13) % 30, i, 0, 7); c.fill(); }
+  schreibeZahl(c, 73, [330, 88, 170, 290]);
+  t.needsUpdate = true;
+  return g;
 }
 
 export function baueNamen() {
@@ -88,8 +80,7 @@ export function baueNamen() {
   let schilder = null, tafel = null;
   return {
     gruppe,
-    // kreide: im Film, wie weit die 73 schon geschrieben ist. Sonst steht sie da, sobald man das Ende gesehen hat
-    zeige(s, kreide = s.ende ? 1 : null) {
+    zeige(s) {
       const da = etageFertig(s);
       if (da && !schilder) {
         // Auch im Schatten schimmert das Gold ein wenig
@@ -99,10 +90,9 @@ export function baueNamen() {
         gruppe.add(...schilder);
       }
       if (schilder) for (const o of schilder) o.visible = da;
-      const mit = da && kreide !== null;
-      if (mit && !tafel) { tafel = kreidetafel(); gruppe.add(tafel.g); }
-      if (tafel) tafel.g.visible = mit;
-      if (mit) tafel.schreibe(kreide);
+      const mit = da && s.ende;
+      if (mit && !tafel) { tafel = kreidetafel(); gruppe.add(tafel); }
+      if (tafel) tafel.visible = mit;
     },
   };
 }
