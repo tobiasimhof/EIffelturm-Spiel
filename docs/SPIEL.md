@@ -422,10 +422,11 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Wie es danach weitergeht
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 167 bis 177, 192, 220 bis 223, 288 bis 301, 336, 342, 349 und 352). Der Ausblick steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 292, 336, 342, 349, 352 und 393). Der Weg bis zum Launch steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
 1. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
 2. **Fernrohre** auf der zweiten Etage und etwa zehn Easter Eggs in Paris zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
+3. **Anfang und Musik:** ein kurzes Intro und Musik. Beides ist noch nicht besprochen.
 
 ## Balance
 

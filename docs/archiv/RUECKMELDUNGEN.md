@@ -2,6 +2,16 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – zu v0.60.1, und wie es weitergeht
+
+- **Sprungglocke:** behoben.
+- **Fehlermeldung nach dem Laden:** „zeilen is not iterable“.
+- **Am PC** funktioniert alles, es sieht wirklich gut und spielbar aus.
+- **itch.io:** verstanden. Veröffentlicht wird aber erst, wenn das Spiel vollkommen funktioniert, mit Intro und Outro.
+- **Weiter:** Claude plant die nächsten Schritte, besprochen werden sie in einem neuen Chat.
+
+**Daraus wurde:** v0.60.2, Nr. 393 und der Plan bis zum Launch in `VERSIONEN.md`.
+
 ## 28.12.2026 – zu v0.60.0, Sprungglocke und itch.io
 
 - **Sprungkraft:** Ab etwa Stufe 7 sprang Tobias so hoch, dass die Übung jedes Mal von vorn anfing. Es gab immer nur 4 XP.

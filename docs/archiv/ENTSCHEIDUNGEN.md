@@ -396,3 +396,4 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 390 | 28.12.2026 | Bäume, Wolken, Häuser und Figuren ziehen nach (v0.57.0 bis v0.60.0). Jede Version geht nach der Prüfung gleich live. | Von Tobias bestätigt, damit alles aus einem Guss ist. |
 | 391 | 28.12.2026 | Die Figuren bleiben klein und zwergenhaft, aber nicht mehr kantig. Bestätigt Nr. 175. | Tobias: Sie sehen noch nach „Pixel-Game“ aus. Es soll gut aussehen, ohne viel Aufwand. |
 | 392 | 28.12.2026 | Bäume, Häuser, Wolken und Leute baut das Spiel selbst. Von Kenney bleiben Zaun, Holzstapel und alle Geräusche. | So passt alles zusammen, und das Spiel lädt schneller. |
+| 393 | 28.12.2026 | Auf itch.io kommt das Spiel erst, wenn es vollkommen funktioniert, mit Intro, Outro und allem. | Von Tobias entschieden: Das ist sein Anspruch an sich selbst. |

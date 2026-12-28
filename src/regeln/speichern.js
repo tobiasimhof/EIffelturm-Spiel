@@ -228,7 +228,7 @@ export function entpacke(text) {
   if (zurueck) s.ereignisse.push({ typ: 'erstattet', geld: zurueck });
   if (gegangen.zahl) s.ereignisse.push({ typ: 'monteure-weg', ...gegangen });
   // Bis v0.31.0 war hier Schluss
-  const SEIT = [0, 20, 21, 28, 29, 30]; // die Etage, dann ging es darüber weiter, dann die zweite Etage, dann der Schaft, dann die Spitze
+  const SEIT = [0, 20, 21, 28, 29, 30, 30]; // je Schritt: die Etage, dann ging es darüber weiter, dann die zweite Etage, dann der Schaft, dann die Spitze samt Fahnenmast
   const dazu = SCHRITTE.findIndex((x, i) => i && !(roh.fassung >= SEIT[i]) && jePfeiler(s).every((n) => n === x.davor));
   if (dazu > 0) s.ereignisse.push({ typ: 'neu-oben', nr: dazu });
   if (!(roh.fassung >= 22) && etageFertig(s)) s.ereignisse.push({ typ: 'aufzug-neu' }); // seit Fassung 22 gibt es den Aufzug

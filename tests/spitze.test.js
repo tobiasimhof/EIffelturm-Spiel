@@ -43,6 +43,17 @@ test('Bauplan: Mit der Spitze hat der Turm alle 18.038 Träger, 126 Stücke, und
   }
 });
 
+test('Laden: „Am Turm geht es weiter!“ kommt nur bei alten Spielständen, die dort am Ende waren, und nie an einer Stelle, zu der es keinen Text gibt', () => {
+  const lade = (i, fassung) => {
+    const s = amBau(0); setze(s, ALLE_PFEILER.map(() => SCHRITTE[i].davor));
+    const roh = JSON.parse(packe(s)); if (fassung) roh.fassung = fassung;
+    return entpacke(JSON.stringify(roh)).ereignisse.filter((x) => x.typ === 'neu-oben').map((x) => x.nr);
+  };
+  for (let i = 1; i < SCHRITTE.length; i++) assert.deepEqual(lade(i), [], `Stand von heute, alle vier vor Schritt ${i}`);
+  // [Schritt, letzte Fassung, in der dort Schluss war]. Spitze und Fahnenmast kamen zusammen, vor dem Mast war nie Schluss
+  for (const [i, fassung] of [[1, 19], [2, 20], [3, 27], [4, 28], [5, 29]]) assert.deepEqual([lade(i, fassung), lade(i, fassung + 1)], [[i], []], `Schritt ${i}`);
+});
+
 test('Die dritte Etage baut man noch vom Rundgang aus. Steht sie, wird die Hebebühne abgebaut, und nichts geht verloren', () => {
   const s = ganzeAnlage(16, 3); setze(s, ALLE_PFEILER.map((p) => SPITZE_AB + VOLL[0] - (p === 2 ? STUECK : 0))); s.aufzug.buehne = Y; laufenLassen(s, DT);
   assert.deepEqual([imBau(s), abschnittVon(s, 2).name, rundgang(s).form.k, stockBis(s)], [[2], 'Dritte Etage', 21, 0]);
