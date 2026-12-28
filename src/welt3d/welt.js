@@ -43,11 +43,6 @@ export const MODELLE = {
   ingenieurin: 'mini-characters/character-female-d',
   werber: 'mini-characters/character-male-d',
   polizist: 'mini-characters/character-male-c',
-  tree_oak: 'nature-kit/tree_oak',
-  tree_default: 'nature-kit/tree_default',
-  tree_fat: 'nature-kit/tree_fat',
-  plant_bushLarge: 'nature-kit/plant_bushLarge',
-  grass_large: 'nature-kit/grass_large',
   fence_planks: 'nature-kit/fence_planks',
   log_stack: 'nature-kit/log_stack',
 };

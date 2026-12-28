@@ -59,6 +59,21 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v0.57.0 – Alle Bäume aus Blättern (28.12.2026)
+
+**Plan:** Nr. 390, der erste Teil des runden Grafikupdates. Ohne „Dichtes Laub und Gras“, also am Tablet von Anfang an, standen noch die eckigen Kenney-Bäume da.
+
+**Was** ([vorher und nachher](entwuerfe/v0.57.0-baeume.jpg))
+- **Eckige Bäume weg:** Ohne den Haken stehen dieselben Bäume da, nur einfacher und ohne Gras.
+- **Dicht davor** sieht man keine Riesenblätter und keine Striche mehr.
+- **Sprenkel in manchen Kronen** sind weg. Sie kamen vom Übergang zwischen den beiden Schattenkarten.
+
+**Technik:** `pflanzen.js` kennt jetzt drei Genauigkeiten: fein bis 24 Einheiten, mittel auf der Wiese, grob in der Stadt. Im Kern der Krone zeigt jede Fläche ein eigenes Stück vom Blätterteppich, so groß wie die Blätter auf den Karten. Karten, die man genau von der Seite sieht, werden durchsichtig. Eine Pflanze liegt immer ganz auf einer der beiden Schattenkarten (`EINE_KARTE` in `schatten.js`). Fünf Kenney-Modelle sind aus `assets/` heraus.
+
+**Gemessen:** Die fünf Szenen der Messlatte haben 465.000, 288.000, 656.000, 689.000 und 687.000 Dreiecke.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. „Umbau“ lief zuerst in eine Zeitgrenze, weil nebenher Bilder gerechnet wurden, allein lief er durch. `grafik.cjs` prüft neu, dass auch die einfachen Bäume im Wind schwanken und ohne den Haken deutlich weniger gezeichnet wird. Acht Blickwinkel angesehen, mit und ohne weiche Schatten.
+
 ## v0.56.2 – Kostenloses Browserspiel statt Steam, nur Doku (28.12.2026)
 
 **Was:** Das Spiel kommt nicht mehr auf Steam, sondern kostenlos auf Seiten wie itch.io (Nr. 388). Was itch.io verlangt, steht jetzt in `SPIEL.md` unter „Veröffentlichung“. Electron entfällt, die weltweite Bestenliste ist wieder offen (Nr. 389). Das OK für v0.57.0 bis v0.60.0 ist festgehalten.

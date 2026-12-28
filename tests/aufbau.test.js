@@ -29,7 +29,7 @@ test('das Spiel lädt nichts aus dem Lager und alle Assets sind da', async () =>
   const modelle = [...lies('src/welt3d/welt.js').matchAll(/: '([a-z-]+\/[\w-]+)',/g)].map((m) => `assets/modelle/${m[1]}.glb`);
   const { GERAEUSCHE } = await import('../src/oberflaeche/klang.js');
   const klang = Object.values(GERAEUSCHE).flatMap((g) => g.dateien).map((f) => `assets/klang/${f}.ogg`);
-  assert.ok(modelle.length >= 9 && klang.length >= 25);
+  assert.ok(modelle.length >= 2 && klang.length >= 25);
   for (const d of [...modelle, ...klang]) assert.ok(da(d), `fehlt: ${d}`);
   // Umgekehrt: nichts liegt ungenutzt herum
   const schrift = [...lies('src/oberflaeche/stil.css').matchAll(/url\("\.\.\/\.\.\/(assets\/schriften\/[^"]+)"\)/g)].map((m) => m[1]);

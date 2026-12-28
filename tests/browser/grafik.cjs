@@ -38,14 +38,14 @@ const { starte } = require('./hilfe.cjs');
     });
     for (const [wie, { fluss, mauer }] of Object.entries(wasser)) assert.ok(fluss > 2 && mauer < 0.5, `Feine Oberflächen ${wie}: Seine ${fluss}, Mauer ${mauer}`);
 
-    // Bäume und Gras: aus Blättern schwanken sie im Wind, einfach gezeichnet stehen sie still. Beide stehen an denselben Stellen
+    // Bäume und Gras schwanken im Wind. Ohne „Dichtes Laub und Gras“ sind die Bäume einfacher und das Gras ist weg, aber es sind immer noch Bäume aus Blättern
     const laub = await seite.evaluate(() => {
       const S = window.__spiel, auge = [-9.4, 0.84, -4], ziel = [-14, 2, -7], messe = () => { const a = schau(auge, ziel), n = S.zahlen.triangles, b = schau(auge, ziel, 0.6); return { wind: anders(a, b, [0, 20, 6, 24]), n }; };
       const an = messe(); S.welt.laub(false); const aus = messe(); S.welt.laub(true); const wieder = messe();
       return { an, aus, wieder };
     });
-    assert.ok(laub.an.wind > 0.5 && laub.aus.wind < 0.2 && laub.wieder.wind > 0.5, `Wind: ${JSON.stringify(laub)}`);
-    assert.ok(Math.abs(laub.an.n - laub.wieder.n) < 500); assert.ok(laub.aus.n < laub.an.n);
+    assert.ok(laub.an.wind > 0.5 && laub.aus.wind > 0.3 && laub.wieder.wind > 0.5, `Wind: ${JSON.stringify(laub)}`);
+    assert.ok(Math.abs(laub.an.n - laub.wieder.n) < 500); assert.ok(laub.aus.n < laub.an.n * 0.9, `ohne dichtes Laub wird kaum weniger gezeichnet: ${JSON.stringify(laub)}`);
 
     // Der fertige Turm: Sein Schatten fällt über den Bauplatz und die Seine. Ohne weiche Schatten reicht er nur bis kurz hinter die Figur
     const schatten = await seite.evaluate(() => {
