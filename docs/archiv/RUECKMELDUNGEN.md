@@ -2,6 +2,22 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – OK für das runde Grafikupdate, und kein Steam mehr
+
+- **OK** für v0.57.0 bis v0.60.0, jede geht nach der Prüfung gleich live.
+- **Figuren:** zwergenhaft bleiben ist in Ordnung. Im Moment sehen alle noch nach „Pixel-Game“ aus, davon will Tobias weg. Es soll gut aussehen, ohne viel Arbeit zu machen.
+- **Veröffentlichung:** nicht mehr auf Steam, sondern kostenlos als Browserspiel auf Seiten wie itch.io. Das spart die Gebühren.
+
+**Daraus wurde:** v0.56.2 bis v0.60.0, Nr. 388 bis 391.
+
+## 28.12.2026 – zu v0.52.0 bis v0.56.0, dem Grafik-Block
+
+- **Neue Grafik:** gefällt sehr.
+- **Rundes Grafikupdate:** Bäume, Wolken, Spielfiguren und Häuser sollen nachziehen.
+- **Tablet:** läuft nicht mehr so flüssig und ruckelt etwas. Das ist nicht schlimm, das Spiel erscheint für den PC.
+
+**Daraus wurde:** Plan für v0.57.0 bis v0.60.0.
+
 ## 27.12.2026 – zu v0.50.0, und OK für die Grafik
 
 - **Nachschub oben:** Jetzt kommt genug an, die beiden Änderungen waren genau richtig.
