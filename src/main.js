@@ -1,5 +1,6 @@
 // Verbindet Regeln, 3D-Welt, Steuerung und Oberfläche
 
+import { L, LAND, zitat } from './daten/sprache.js';
 import { fertig, neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
 import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
@@ -97,6 +98,7 @@ const menue = baueMenue(einst, {
   neu() { s = neuesSpiel(); kamera.schaue(s.figur.blick - Math.PI); speichereStand(s); losgehts(); },
   film: (name) => starteFilm(name, true),
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
+  neuLaden: () => location.reload(), // gespeichert wird dabei von allein (pagehide)
 });
 
 function wendeAn() { klang.lautstaerke(einst.laut); musik.lautstaerke(einst.musik); welt.laub(einst.laub); welt.schatten(einst.schatten); welt.weich(einst.weich); welt.leuchten(einst.leuchten); welt.strahlen(einst.strahlen); welt.spiegel(einst.spiegel); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
@@ -106,7 +108,7 @@ function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spie
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   sammleKaeufe();
-  if (neues.length) { anzeige.melde('Neu', neues.splice(0).map((id) => [WARE[id].name, WARE[id].neu])); }
+  if (neues.length) { anzeige.melde(L('Neu'), neues.splice(0).map((id) => [WARE[id].name, WARE[id].neu])); }
   zustand = 'spiel';
   hielt = false;
   el('start').hidden = true;
@@ -209,11 +211,11 @@ function sprich(haendler, mehr) {
   handel.oeffne(haendler, s, mehr);
 }
 
-el('spielen').textContent = s.spielzeit > 0 ? 'Weiterspielen' : 'Spielen';
+el('spielen').textContent = s.spielzeit > 0 ? L('Weiterspielen') : L('Spielen');
 el('spielen').addEventListener('click', losgehts);
-el('start-was').textContent = s.spielzeit > 0 ? `Dein Stand: ${kurz(s)}` : '';
+el('start-was').textContent = s.spielzeit > 0 ? L`Dein Stand: ${kurz(s)}` : '';
 el('start-was').hidden = !(s.spielzeit > 0);
-el('start-umzug').textContent = s.spielzeit > 0 ? 'Spielstand mitnehmen oder laden' : 'Spielstand von einem anderen Gerät laden';
+el('start-umzug').textContent = s.spielzeit > 0 ? L('Spielstand mitnehmen oder laden') : L('Spielstand von einem anderen Gerät laden');
 el('start-umzug').addEventListener('click', () => { klang.spiele('klick'); mitnehmen.oeffne(); });
 el('menueknopf').addEventListener('click', pause);
 addEventListener('pointerdown', (e) => eingabe.merkeZeiger(e.pointerType), true);
@@ -241,11 +243,11 @@ const TON = {
   giessen: 'werfen', 'block-nehmen': 'blech', auflegen: 'blech', walzen: 'blech', 'traeger-nehmen': 'blech',
 };
 const KLICK_GILT = 0.25; // Sekunden: Ein Klick kurz vor der Station zählt noch
-const komma = (w) => w.toLocaleString('de-DE');
+const komma = (w) => w.toLocaleString(LAND);
 const GELERNT = {
-  staerke: (stufe) => [`Stärke ${stufe}!`, `Du trägst jetzt ${stufe} Blöcke oder Träger auf einmal.`],
-  tempo: (stufe) => [`Tempo ${stufe}!`, `Du läufst jetzt ${Math.round((schneller(s) - 1) * 100)} % schneller als am Anfang.`],
-  sprung: (stufe) => [`Sprungkraft ${stufe}!`, `Du springst jetzt ${komma(sprunghoehe(s))} m hoch.${stufe === 3 ? ' Damit kommst du am Turm auf die Bretter mit rotem Rand.' : stufe === hoechstens('sprung') ? ' Damit springst du von der Hebebühne gleich auf den nächsten Steg.' : ''}`],
+  staerke: (stufe) => [L`Stärke ${stufe}!`, L`Du trägst jetzt ${stufe} Blöcke oder Träger auf einmal.`],
+  tempo: (stufe) => [L`Tempo ${stufe}!`, L`Du läufst jetzt ${Math.round((schneller(s) - 1) * 100)} % schneller als am Anfang.`],
+  sprung: (stufe) => [L`Sprungkraft ${stufe}!`, L`Du springst jetzt ${komma(sprunghoehe(s))} m hoch.${stufe === 3 ? L(' Damit kommst du am Turm auf die Bretter mit rotem Rand.') : stufe === hoechstens('sprung') ? L(' Damit springst du von der Hebebühne gleich auf den nächsten Steg.') : ''}`],
 };
 const RUFE = ['Sacrebleu!', 'Zut alors!', 'Oh là là!', 'Mon Dieu!'];
 let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0, ruf = 0;
@@ -282,21 +284,21 @@ function stueckBei(rinne, x, y, weit, hindernisse) {
 
 // Was macht die Taste Q gerade? Umstellen kann man alles, was man genau anschaut, auch die großen Anlagen
 function umstellbar() {
-  if (s.bandbau) return s.bandbau.von ? { art: 'abbrechen', text: s.bandbau.band ? 'Letztes Stück zurück' : 'Doch nicht' } : null;
-  if (s.bau) return { art: 'abbrechen', text: 'Doch nicht' };
+  if (s.bandbau) return s.bandbau.von ? { art: 'abbrechen', text: s.bandbau.band ? L('Letztes Stück zurück') : L('Doch nicht') } : null;
+  if (s.bau) return { art: 'abbrechen', text: L('Doch nicht') };
   if (inKabine(s)) return null; // hier drückt man nur Knöpfe
   const oben = s.figur.y > 1, wartet = naechstesAusLager(s);
-  if (wartet && !wartet.weg && !(oben && nichtsHinstellen(s))) return { art: 'aufstellen', text: `${BAUARTEN[wartet.art].name} ${oben && !(wartet.art === 'sammel' && bodenHier(s) === 'buehne') ? 'an den Steg hängen' : 'aufstellen'}` };
+  if (wartet && !wartet.weg && !(oben && nichtsHinstellen(s))) return { art: 'aufstellen', text: oben && !(wartet.art === 'sammel' && bodenHier(s) === 'buehne') ? L`${BAUARTEN[wartet.art].name} an den Steg hängen` : L`${BAUARTEN[wartet.art].name} aufstellen` };
   const strahl = kamera.strahl(), alle = imBlick(s.figur, stationenUeberall(s), strahl), genau = alle[0]?.w === 0 ? alle[0].station : null;
   // Ein Band meint man, wenn man direkt darauf schaut oder darauf steht. Weg kommt es ab dieser Stelle bis zum Ende
   const b = genau || (oben && !bodenHier(s)) ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, zeigtAuf(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
-  if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
+  if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? L`${b.band.rinne ? L('Rinne') : L('Band')} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : L`${b.band.rinne ? L('Gießrinne') : L('Förderband')} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
-  if (genau && !genau.baute) return ['loeschwagen', 'aufzug', 'radunten', 'radoben', 'fernrohr'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  if (genau && !genau.baute) return ['loeschwagen', 'aufzug', 'radunten', 'radoben', 'fernrohr'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: L`${genau.art === 'haendler' ? L('Stand') : genau.name} umstellen` };
   // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
-  if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
+  if (wartet && !genau) return { art: 'aufstellen', text: L`Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
-  return baute ? { art: 'umstellen', baute, text: `${BAUARTEN[baute.art].name} umstellen` } : null;
+  return baute ? { art: 'umstellen', baute, text: L`${BAUARTEN[baute.art].name} umstellen` } : null;
 }
 function stelleUm() {
   const u = umstellbar();
@@ -461,7 +463,7 @@ function meldeEreignisse() {
     if (x.typ === 'losgebrochen') { klang.spiele('werfen', { hoehe: 1.3, leiser: 0.6 }); anzeige.kiloPlus(); }
     if (x.typ === 'automatik') {
       klang.spiele('glocke');
-      anzeige.melde('5 Träger auf dem Tisch!', ['Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.']);
+      anzeige.melde(L('5 Träger auf dem Tisch!'), [L('Jetzt darfst du automatisieren: Förderbänder und Maschinen erst bei den Upgrades freischalten, dann geht es bei den Werkzeugen weiter.')]);
     }
     // Jeder Treffer in Folge klingt etwas höher
     if (x.typ === 'geuebt') {
@@ -476,10 +478,10 @@ function meldeEreignisse() {
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
       const [titel, text] = GELERNT[x.uebt](x.stufe);
-      anzeige.melde(titel, [`${text}${ausgelernt(s, x.uebt) ? ' Mehr geht nicht.' : ''}`], 'gold');
+      anzeige.melde(titel, [`${text}${ausgelernt(s, x.uebt) ? L(' Mehr geht nicht.') : ''}`], 'gold');
       speichereStand(s);
     }
-    if (x.typ === 'zu-schwer') anzeige.melde('Mehr kannst du noch nicht tragen', ['An der Hantel im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.']);
+    if (x.typ === 'zu-schwer') anzeige.melde(L('Mehr kannst du noch nicht tragen'), [L('An der Hantel im Trainingspark bei den Händlern wirst du stärker. Du musst nicht hin, aber es spart dir Wege.')]);
     if (x.typ === 'abgekuehlt') klang.spiele('blech', { hoehe: 1.5, leiser: 0.6 });
     if (x.typ === 'geschmolzen') klang.spiele('werfen', { hoehe: 0.7, leiser: 0.5 / (1 + entfernt(x.werk) / 8) });
     if (x.typ === 'hingestellt') { klang.spiele('hinstellen'); speichereStand(s); }
@@ -493,42 +495,42 @@ function meldeEreignisse() {
       klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
       klang.spiele('kauf', { leiser: 0.8 });
       anzeige.praemie(x.praemie);
-      anzeige.melde(`${a.name}: fertig!`, [[`+${x.praemie} Prämie`, a.davor >= SCHAFT_AB ? `Diese Ecke ist so weit. Sind es alle vier, ${a.voll >= SPITZE_AB ? 'geht es weiter hinauf' : 'steigt die Hebebühne'}.` : weiterMit ? `Als Nächstes ${a.pfeiler > 1 || a.davor >= JE_PFEILER ? `an Pfeiler ${a.pfeiler + 1}` : 'am Turm'}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} ${a.voll > JE_PFEILER ? 'ist mit seinem Teil fertig' : 'steht'}!`]], 'gold');
+      anzeige.melde(L`${a.name}: fertig!`, [[L`+${x.praemie} Prämie`, a.davor >= SCHAFT_AB ? L`Diese Ecke ist so weit. Sind es alle vier, ${a.voll >= SPITZE_AB ? L('geht es weiter hinauf') : L('steigt die Hebebühne')}.` : weiterMit ? L`Als Nächstes ${a.pfeiler > 1 || a.davor >= JE_PFEILER ? L`an Pfeiler ${a.pfeiler + 1}` : L('am Turm')}: ${weiterMit.name}` : `${PFEILERNAME[a.pfeiler]} ${a.voll > JE_PFEILER ? L('ist mit seinem Teil fertig') : L('steht')}!`]], 'gold');
     }
     if (x.typ === 'arbeiter-da') {
       klang.spiele('glocke', { hoehe: 1.1 });
-      anzeige.melde(`${ARBEITER_AB} Träger sitzen!`, ['Neu neben den Händlern: Am dritten Stand stellst du Arbeiter ein. Jeder macht eine Maschine schneller, zum Beispiel ein Schmelzer den Ofen.', `Alle paar Minuten stehen andere zur Wahl. Mit etwas Glück ist jemand richtig Gutes dabei. Der erste in jedem Beruf kostet nur ${MARKT.erster}.`, 'In der Nähe ist auch die Ausbildung. Dort lernen sie dazu.'], 'gold');
+      anzeige.melde(L`${ARBEITER_AB} Träger sitzen!`, [L('Neu neben den Händlern: Am dritten Stand stellst du Arbeiter ein. Jeder macht eine Maschine schneller, zum Beispiel ein Schmelzer den Ofen.'), L`Alle paar Minuten stehen andere zur Wahl. Mit etwas Glück ist jemand richtig Gutes dabei. Der erste in jedem Beruf kostet nur ${MARKT.erster}.`, L('In der Nähe ist auch die Ausbildung. Dort lernen sie dazu.')], 'gold');
       speichereStand(s);
     }
     if (x.typ === 'pfeiler-fertig') {
       klang.spiele('glocke');
       if (x.pfeiler < 2) klang.spiele('hinstellen', { hoehe: 0.6 }); // der Zaun fällt
-      anzeige.melde(`Der ${['erste', 'zweite', 'dritte', 'vierte'][x.pfeiler]} Pfeiler steht!`, pfeilerText(x.pfeiler), 'gold');
+      anzeige.melde(L`Der ${[L('erste'), L('zweite'), L('dritte'), L('vierte')][x.pfeiler]} Pfeiler steht!`, pfeilerText(x.pfeiler), 'gold');
     }
     if (x.typ === 'schritt-fertig') {
       klang.spiele('glocke', { hoehe: 0.8 });
-      anzeige.melde(...(x.nr === 1 ? ['Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen. Auch in der Mitte liegt jetzt Boden.', ...WEITER_HINAUF, AUFZUG_NEU]]
-        : x.nr === 2 ? ['Jetzt kommt die zweite Etage!', ZWEITE_BEGINNT]
-          : x.nr === 3 ? ['Die zweite Etage steht!', [...(hatAufzug(s) ? ['Der Aufzug hält jetzt auch hier: Taste 3. Zur Hebebühne kommst du ab jetzt mit Taste 4.'] : []), FERNROHR_NEU, ...schaftBeginnt()]]
-            : x.nr === 4 ? ['Der Schaft steht!', ['Du bist 275 Meter hoch. So hoch hat vor dem Eiffelturm noch niemand gebaut.', ...SPITZE_BEGINNT]]
-              : x.nr === 5 ? ['Nur noch der Fahnenmast!', ['Sechs Stücke, dann ist es geschafft. Eine Leiter führt auf das Dach der Laterne.']]
-                : ['Der Turm steht!', [`Alle ${TURMTEILE.length.toLocaleString('de-DE')} Träger sitzen. Schau hinauf, da steigt die Fahne.`, 'Am 31. März 1889 hat Gustave Eiffel sie hier oben selbst gehisst. Er ist dafür die Treppe gelaufen.']]), 'gold');
+      anzeige.melde(...(x.nr === 1 ? [L('Die erste Etage steht!'), [L('Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen. Auch in der Mitte liegt jetzt Boden.'), ...WEITER_HINAUF, AUFZUG_NEU]]
+        : x.nr === 2 ? [L('Jetzt kommt die zweite Etage!'), ZWEITE_BEGINNT]
+          : x.nr === 3 ? [L('Die zweite Etage steht!'), [...(hatAufzug(s) ? [L('Der Aufzug hält jetzt auch hier: Taste 3. Zur Hebebühne kommst du ab jetzt mit Taste 4.')] : []), FERNROHR_NEU, ...schaftBeginnt()]]
+            : x.nr === 4 ? [L('Der Schaft steht!'), [L('Du bist 275 Meter hoch. So hoch hat vorher noch niemand gebaut.'), ...SPITZE_BEGINNT]]
+              : x.nr === 5 ? [L('Nur noch der Fahnenmast!'), [L('Sechs Stücke, dann ist es geschafft. Eine Leiter führt auf das Dach der Laterne.')]]
+                : [L('Der Turm steht!'), [L`Alle ${TURMTEILE.length.toLocaleString(LAND)} Träger sitzen. Schau hinauf, da steigt die Fahne.`, L('Am 31. März 1889 hat Gustave Eiffel sie hier oben selbst gehisst. Er ist dafür die Treppe gelaufen.')]]), 'gold');
       if (x.nr === 6) endeIn = ENDE_NACH;
       speichereStand(s);
     }
-    if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', [ETAGE_BEGINNT, WEITER_HINAUF, ZWEITE_BEGINNT, schaftBeginnt(), SPITZE_BEGINNT][x.nr - 1], 'gold'); }
-    if (x.typ === 'dritte-etage') { klang.spiele('glocke', { hoehe: 0.8 }); klang.spiele('hinstellen', { hoehe: 0.6 }); if (x.geld) anzeige.geldPlus(x.geld); anzeige.melde('Die dritte Etage steht!', [`Hier ist jetzt Schluss für die Hebebühne. ${x.stationen ? `Was darauf stand, liegt in deinem Lager, und alle Träger daraus im Trog am Wasserrad.` : 'Träger holst du ab jetzt aus dem Trog am Wasserrad.'}`, `${x.leute ? 'Deine Monteure haben Feierabend: ' : ''}Die Spitze baust du ganz allein. Der Aufzug hält hier oben mit Taste 4.`], 'gold'); speichereStand(s); }
-    if (x.typ === 'abschnitt' && x.abschnitt.name === 'Kuppel, unterer Teil' && stockBis(s) === 1) anzeige.melde('Links führt jetzt eine Treppe hinauf', ['Einen Zaun hat sie nicht. Wer hinunterfällt, landet meistens auf der Etage. Meistens.']);
-    if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der ersten Etage', ['In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.', AUFZUG_NEU], 'gold'); }
-    if (x.typ === 'monteure-weg') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Vier Monteure reichen jetzt', [[`+${x.geld}`, `für ${x.zahl === 1 ? 'einen Monteur, der' : `${x.zahl} Monteure, die`} jetzt woanders arbeitet${x.zahl === 1 ? '' : 'en'}. Deine besten vier sind geblieben.`], 'Jeder baut an seinem eigenen Pfeiler.'], 'gold'); speichereStand(s); }
-    if (x.typ === 'training-neu') { klang.spiele('glocke'); anzeige.melde('Im Trainingspark geht es weiter', [`Stärke bis ${hoechstens('staerke')}, Tempo und Sprungkraft bis ${hoechstens('tempo')}.`, 'An der Hantel bringt eine lange Serie jetzt bis zu 12 XP je Treffer. Dafür wird der Zeiger immer schneller.'], 'gold'); }
-    if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde('Neu: die Poliermaschine', ['Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.', 'Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.'], 'gold'); }
-    if (x.typ === 'blank-neu') { klang.spiele('glocke'); anzeige.melde('Polierte Träger siehst du jetzt am Turm', ['Alles, was du oder deine Monteure ab jetzt poliert einsetzen, bleibt dort blanker Stahl.', 'Was schon sitzt, bleibt braun.'], 'gold'); }
-    if (x.typ === 'glueck-neu') { klang.spiele('glocke'); anzeige.melde('Neu: Glück', [`Mit etwas Glück wird ein Träger beim Polieren zum Glanzstück. Er ist golden und bringt beim Einsetzen ${GELD.glanz} Geld.`, 'Glück gibt es beim Händler für Upgrades auf einer eigenen Seite.'], 'gold'); }
+    if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde(L('Am Turm geht es weiter!'), [ETAGE_BEGINNT, WEITER_HINAUF, ZWEITE_BEGINNT, schaftBeginnt(), SPITZE_BEGINNT][x.nr - 1], 'gold'); }
+    if (x.typ === 'dritte-etage') { klang.spiele('glocke', { hoehe: 0.8 }); klang.spiele('hinstellen', { hoehe: 0.6 }); if (x.geld) anzeige.geldPlus(x.geld); anzeige.melde(L('Die dritte Etage steht!'), [L`Hier ist jetzt Schluss für die Hebebühne. ${x.stationen ? L`Was darauf stand, liegt in deinem Lager, und alle Träger daraus im Trog am Wasserrad.` : L('Träger holst du ab jetzt aus dem Trog am Wasserrad.')}`, L`${x.leute ? L('Deine Monteure haben Feierabend: ') : ''}Die Spitze baust du ganz allein. Der Aufzug hält hier oben mit Taste 4.`], 'gold'); speichereStand(s); }
+    if (x.typ === 'abschnitt' && x.abschnitt.name === L('Kuppel, unterer Teil') && stockBis(s) === 1) anzeige.melde(L('Links führt jetzt eine Treppe hinauf'), [L('Einen Zaun hat sie nicht. Wer hinunterfällt, landet meistens auf der Etage. Meistens.')]);
+    if (x.typ === 'aufzug-neu') { klang.spiele('glocke'); anzeige.melde(L('Neu auf der ersten Etage'), [L('In der Mitte liegt jetzt Boden, und um den Schacht läuft ein Geländer.'), AUFZUG_NEU], 'gold'); }
+    if (x.typ === 'monteure-weg') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde(L('Vier Monteure reichen jetzt'), [[`+${x.geld}`, L`für ${x.zahl === 1 ? L('einen Monteur, der') : L`${x.zahl} Monteure, die`} jetzt woanders arbeitet${x.zahl === 1 ? '' : 'en'}. Deine besten vier sind geblieben.`], L('Jeder baut an seinem eigenen Pfeiler.')], 'gold'); speichereStand(s); }
+    if (x.typ === 'training-neu') { klang.spiele('glocke'); anzeige.melde(L('Im Trainingspark geht es weiter'), [L`Stärke bis ${hoechstens('staerke')}, Tempo und Sprungkraft bis ${hoechstens('tempo')}.`, L('An der Hantel bringt eine lange Serie jetzt bis zu 12 XP je Treffer. Dafür wird der Zeiger immer schneller.')], 'gold'); }
+    if (x.typ === 'polier-neu') { klang.spiele('glocke'); anzeige.melde(L('Neu: die Poliermaschine'), [L('Sie sitzt am Walzwerk und poliert jeden Träger. Eingesetzt bringt er dann 2 Geld statt 1.'), L('Du bekommst sie beim Händler für Werkzeuge, eine je Walzwerk.')], 'gold'); }
+    if (x.typ === 'blank-neu') { klang.spiele('glocke'); anzeige.melde(L('Polierte Träger siehst du jetzt am Turm'), [L('Alles, was du oder deine Monteure ab jetzt poliert einsetzen, bleibt dort blanker Stahl.'), L('Was schon sitzt, bleibt braun.')], 'gold'); }
+    if (x.typ === 'glueck-neu') { klang.spiele('glocke'); anzeige.melde(L('Neu: Glück'), [L`Mit etwas Glück wird ein Träger beim Polieren zum Glanzstück. Er ist golden und bringt beim Einsetzen ${GELD.glanz} Geld.`, L('Glück gibt es beim Händler für Upgrades auf einer eigenen Seite.')], 'gold'); }
     // Zwei helle Glöckchen, weiter weg leiser, aber auch oben am Turm noch zu hören
     if (x.typ === 'glanzstueck' && x.funkelt) { const leiser = Math.max(0.22, 0.8 / (1 + entfernt(x.werk) / 8)); klang.spiele('glocke', { hoehe: 2.1, leiser }); setTimeout(() => klang.spiele('glocke', { hoehe: 2.8, leiser: leiser * 0.8 }), 110); }
-    if (x.typ === 'glanzstueck' && x.erstes) { anzeige.melde('Dein erstes Glanzstück!', [[`+${GELD.glanz}`, 'Geld, sobald es am Turm sitzt.'], 'Es kommt golden aus dem Walzwerk. Genommen und eingesetzt werden Glanzstücke immer zuerst.'], 'gold'); speichereStand(s); }
-    if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde('Neu in deinem Aufzug', [RAD_NEU, 'Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.'], 'gold'); }
+    if (x.typ === 'glanzstueck' && x.erstes) { anzeige.melde(L('Dein erstes Glanzstück!'), [[`+${GELD.glanz}`, L('Geld, sobald es am Turm sitzt.')], L('Es kommt golden aus dem Walzwerk. Genommen und eingesetzt werden Glanzstücke immer zuerst.')], 'gold'); speichereStand(s); }
+    if (x.typ === 'rad-neu') { klang.spiele('glocke'); anzeige.melde(L('Neu in deinem Aufzug'), [RAD_NEU, L('Oben auf der Hebebühne geht es genauso weiter: vom Wasserrad zu Sammelstationen, die du dort hinstellst.')], 'gold'); }
     meldeAufzug(x);
     if (x.typ === 'gegossen') klang.spiele('werfen', { hoehe: 0.8, leiser: 0.3 / (1 + Math.hypot(x.baute.x - s.figur.x, x.baute.z - s.figur.z) / 5) });
     // Was die Bänder bringen, klingt leiser als das, was man selbst abgibt
@@ -536,7 +538,7 @@ function meldeEreignisse() {
     // Der Kran: Träger klirren, wenn er sie anhängt und oben ablegt
     if (x.typ === 'gehoben' || x.typ === 'angehaengt') klang.spiele('blech', { hoehe: x.typ === 'gehoben' ? 0.8 : 1.1, leiser: 0.6 / (1 + Math.hypot(x.station.x - s.figur.x, (x.station.y ?? 0) - s.figur.y, x.station.z - s.figur.z) / 5) });
     if (x.typ === 'platziert' && !x.von && !x.mit) { klang.spiele('geld', { leiser: 0.8, hoehe: x.guete === 2 ? 1.35 : 1 }); speichereStand(s); }
-    if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde('Du bekommst Geld zurück', [[`+${x.geld}`, 'für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.'], `Dafür kommen Arbeiter, sobald ${ARBEITER_AB} Träger am Turm sitzen. Sie machen jede Maschine schneller.`], 'gold'); speichereStand(s); }
+    if (x.typ === 'erstattet') { klang.spiele('kauf'); anzeige.geldPlus(x.geld); anzeige.melde(L('Du bekommst Geld zurück'), [[`+${x.geld}`, L('für die Verbesserungen, die Ofen, Formen, Walze, Greifarme und Kran schneller gemacht haben. Es gibt sie nicht mehr.')], L`Dafür kommen Arbeiter, sobald ${ARBEITER_AB} Träger am Turm sitzen. Sie machen jede Maschine schneller.`], 'gold'); speichereStand(s); }
     meldeArbeiter(x);
     meldeStreik(x);
     if (x.typ === 'gesprungen') klang.spiele(aufHolz() ? 'schrittHolz' : 'schritt', { hoehe: 1.25 });
@@ -548,13 +550,13 @@ function meldeEreignisse() {
     }
     if (x.typ === 'ebene') {
       klang.spiele('hinstellen');
-      if (x.pfeiler && x.stufe === 1) anzeige.melde('Auch hier steht die erste Treppe!', [`Sammelstationen und Kräne hängst du an diesem Pfeiler ${haengeSeiten(x.pfeiler)} an den Steg.`]);
-      else if (x.stufe === 1) anzeige.melde('Die erste Treppe steht!', ['Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.', 'Mit der Leertaste springst du, auch über das Seil.', 'Im Trainingspark lernst du, schneller zu laufen und höher zu springen.']);
-      else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(leiterAuf(GERUEST[ebeneNr(x.pfeiler, x.stufe)], buehneRuht(s)) && !buehneWill(s) ? ['Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.'] : [])]);
+      if (x.pfeiler && x.stufe === 1) anzeige.melde(L('Auch hier steht die erste Treppe!'), [L`Sammelstationen und Kräne hängst du an diesem Pfeiler ${haengeSeiten(x.pfeiler)} an den Steg.`]);
+      else if (x.stufe === 1) anzeige.melde(L('Die erste Treppe steht!'), [L('Sie wächst mit dem Turm. Von jedem Steg erreichst du das Stück darüber.'), L('Mit der Leertaste springst du, auch über das Seil.'), L('Im Trainingspark lernst du, schneller zu laufen und höher zu springen.')]);
+      else anzeige.melde(L('Treppe und Steg reichen jetzt höher'), [L`Du kommst ${x.pfeiler > 1 ? L`an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(leiterAuf(GERUEST[ebeneNr(x.pfeiler, x.stufe)], buehneRuht(s)) && !buehneWill(s) ? [L('Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.')] : [])]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
     if (x.typ === 'fernrohr') schaueDurch(x.nr);
-    if (x.typ === 'fernrohr-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der zweiten Etage', [FERNROHR_NEU], 'gold'); }
+    if (x.typ === 'fernrohr-neu') { klang.spiele('glocke'); anzeige.melde(L('Neu auf der zweiten Etage'), [FERNROHR_NEU], 'gold'); }
     if (x.typ === 'entdeckt') {
       klang.spiele('glocke', { hoehe: 1.9, leiser: 0.6 }); klang.spiele('geld', { hoehe: 1.3, leiser: 0.6 });
       speichereStand(s);
@@ -566,13 +568,13 @@ function meldeEreignisse() {
 
 // Neues von den Arbeitern. Beim Einsetzen steht nur beim ersten Mal je Beruf eine Meldung da
 const eingearbeitet = new Set();
-const ETAGE_BEGINNT = ['Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.', 'Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.'];
-const WEITER_HINAUF = ['Alle vier Pfeiler wachsen jetzt gleichzeitig weiter, bis zur zweiten Etage. Die Treppen gehen von der ersten Etage aus hinauf.', 'Kräne darfst du jetzt bis zu 16 haben. Häng sie auf Höhe der Etage außen an den Steg, dort heben sie weiter.'];
-const ZWEITE_BEGINNT = ['Alle vier Pfeiler sind gleich hoch. Jeder streckt sich jetzt oben zu seinen beiden Nachbarn.', 'Es sind nur zwei Felder je Pfeiler, und nach jedem wächst der Boden mit.'];
-const schaftBeginnt = () => [`Ab hier ist der Turm ein einziger Schaft, und du baust an seinen vier Ecken. Mit jedem Träger wächst er gleich um ein ganzes Stück aus ${STUECK} Teilen.`, hatAufzug(s) ? 'Träger holst du auf der Hebebühne, gebaut wird eine Ebene tiefer. Sind alle vier Ecken so weit, steigt sie weiter.' : 'Dafür brauchst du den Aufzug mit der Hebebühne: Den Bauplan gibt es bei den Upgrades.'];
-const SPITZE_BEGINNT = ['Jetzt kommt die Spitze. Zuerst die dritte Etage: Die baust du noch vom Rundgang aus, und deine Monteure helfen mit.'];
-const RAD_NEU = 'In der Mitte dreht sich ein Wasserrad und hebt Träger hinauf. Zieh auf der ersten Etage Förderbänder von den Sammelstationen am Steg dorthin: Taste B.';
-const AUFZUG_NEU = 'Bei den Upgrades gibt es dafür einen neuen Bauplan.';
+const ETAGE_BEGINNT = [L('Jetzt baust du oben an allen vier zugleich weiter. Jeder Pfeiler streckt sich bis zur Mitte zu seinen Nachbarn: Das wird die erste Etage.'), L('Nach jedem Feld wächst der Boden mit, von dort erreichst du das nächste.')];
+const WEITER_HINAUF = [L('Alle vier Pfeiler wachsen jetzt gleichzeitig weiter, bis zur zweiten Etage. Die Treppen gehen von der ersten Etage aus hinauf.'), L('Kräne darfst du jetzt bis zu 16 haben. Häng sie auf Höhe der Etage außen an den Steg, dort heben sie weiter.')];
+const ZWEITE_BEGINNT = [L('Alle vier Pfeiler sind gleich hoch. Jeder streckt sich jetzt oben zu seinen beiden Nachbarn.'), L('Es sind nur zwei Felder je Pfeiler, und nach jedem wächst der Boden mit.')];
+const schaftBeginnt = () => [L`Ab hier ist der Turm ein einziger Schaft, und du baust an seinen vier Ecken. Mit jedem Träger wächst er gleich um ein ganzes Stück aus ${STUECK} Teilen.`, hatAufzug(s) ? L('Träger holst du auf der Hebebühne, gebaut wird eine Ebene tiefer. Sind alle vier Ecken so weit, steigt sie weiter.') : L('Dafür brauchst du den Aufzug mit der Hebebühne: Den Bauplan gibt es bei den Upgrades.')];
+const SPITZE_BEGINNT = [L('Jetzt kommt die Spitze. Zuerst die dritte Etage: Die baust du noch vom Rundgang aus, und deine Monteure helfen mit.')];
+const RAD_NEU = L('In der Mitte dreht sich ein Wasserrad und hebt Träger hinauf. Zieh auf der ersten Etage Förderbänder von den Sammelstationen am Steg dorthin: Taste B.');
+const AUFZUG_NEU = L('Bei den Upgrades gibt es dafür einen neuen Bauplan.');
 // Kabine und Hebebühne
 function meldeAufzug(x) {
   if (x.typ === 'kabine-los') { klang.spiele('klick'); klang.spiele('blech', { hoehe: 0.6, leiser: 0.5 }); }
@@ -581,18 +583,18 @@ function meldeAufzug(x) {
     klang.spiele('blech', { hoehe: 0.5, leiser: 0.8 });
     klang.spiele('glocke', { hoehe: 0.9, leiser: 0.7 });
     // Im Schaft kommt das alle paar Minuten. Nur beim ersten Mal ist etwas neu
-    if (x.stufe > UEBER && !x.zuerst) { if (x.stufe === UEBER + 1) anzeige.melde('Die Hebebühne steigt', ['Darunter hängt jetzt ein Rundgang um den Turm. Er steigt immer mit.', 'Leitern führen hinunter. Mit genug Sprungkraft kommst du daneben auch mit einem Sprung hinauf.', ...(s.arbeiter.some((a) => a.beruf === 'monteur' && s.bauten.some((b) => b.art === 'sammel' && !b.boden && `baute-${b.id}` === a.platz)) ? ['Ab jetzt kommen nur noch Monteure mit, deren Sammelstation auf der Hebebühne steht.'] : [])], 'gold'); else anzeige.melde(`Die Hebebühne steigt: noch ${SCHAFT.ebenen - (x.stufe - UEBER)} Stück${SCHAFT.ebenen - (x.stufe - UEBER) === 1 ? '' : 'e'}`, ['Alle vier Ecken sind so weit.']); }
-    else if (x.stufe === UEBER && !x.zuerst) anzeige.melde('Die Hebebühne macht Platz', ['Sie fährt eine Ebene über die zweite Etage und nimmt alles mit. Gebaut wird jetzt darunter.', 'An jedem Pfeiler führt eine Leiter hinunter, an der Ecke zur Mitte.'], 'gold');
-    else anzeige.melde(x.zuerst ? 'Die Hebebühne fährt aus!' : `Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? ['Sie steigt von selbst mit, sobald alle vier Pfeiler den nächsten Steg haben. Was darauf steht, fährt mit. Im Aufzug bringt dich Taste ' + haltestellen(s).length + ' hinauf.', 'Das Wasserrad dreht sich jetzt und hebt Träger hinauf. Zieh oben Bänder von dort zu Sammelstationen, die du auf die Bühne stellst: Taste B.'] : ['Alle vier Pfeiler sind so weit.'], 'gold');
+    if (x.stufe > UEBER && !x.zuerst) { if (x.stufe === UEBER + 1) anzeige.melde(L('Die Hebebühne steigt'), [L('Darunter hängt jetzt ein Rundgang um den Turm. Er steigt immer mit.'), L('Leitern führen hinunter. Mit genug Sprungkraft kommst du daneben auch mit einem Sprung hinauf.'), ...(s.arbeiter.some((a) => a.beruf === 'monteur' && s.bauten.some((b) => b.art === 'sammel' && !b.boden && `baute-${b.id}` === a.platz)) ? [L('Ab jetzt kommen nur noch Monteure mit, deren Sammelstation auf der Hebebühne steht.')] : [])], 'gold'); else anzeige.melde(L`Die Hebebühne steigt: noch ${SCHAFT.ebenen - (x.stufe - UEBER)} Stück${SCHAFT.ebenen - (x.stufe - UEBER) === 1 ? '' : 'e'}`, [L('Alle vier Ecken sind so weit.')]); }
+    else if (x.stufe === UEBER && !x.zuerst) anzeige.melde(L('Die Hebebühne macht Platz'), [L('Sie fährt eine Ebene über die zweite Etage und nimmt alles mit. Gebaut wird jetzt darunter.'), L('An jedem Pfeiler führt eine Leiter hinunter, an der Ecke zur Mitte.')], 'gold');
+    else anzeige.melde(x.zuerst ? L('Die Hebebühne fährt aus!') : L`Die Hebebühne steigt auf Ebene ${x.stufe}`, x.zuerst ? [L('Sie steigt von selbst mit, sobald alle vier Pfeiler den nächsten Steg haben. Was darauf steht, fährt mit. Im Aufzug bringt dich Taste ') + haltestellen(s).length + L(' hinauf.'), L('Das Wasserrad dreht sich jetzt und hebt Träger hinauf. Zieh oben Bänder von dort zu Sammelstationen, die du auf die Bühne stellst: Taste B.')] : [L('Alle vier Pfeiler sind so weit.')], 'gold');
     speichereStand(s);
   }
   if (x.typ === 'buehne-da') { klang.spiele('hinstellen', { hoehe: 0.7 }); speichereStand(s); }
 }
 // Was sich öffnet, wenn dieser Pfeiler steht
 function pfeilerText(p) {
-  if (!p) return ['Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.', 'Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.', 'Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.'];
-  if (p === 1) return ['Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.', 'Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.', 'Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben, Öfen und Walzwerke je vier.'];
-  return Math.min(...jePfeiler(s)) >= JE_PFEILER ? ETAGE_BEGINNT : [`Jetzt fehlt nur noch der ${p === 2 ? 'vierte' : 'dritte'}.`];
+  if (!p) return [L('Rechts ist der Zaun weg. Der Weg führt hinüber zum zweiten Pfeiler, und bauen kannst du jetzt überall. Nur Öfen und Haufen bleiben auf dieser Seite.'), L('Beim Händler für Maschinen gibt es jetzt einen vierten Kran, einen zweiten Ofen und ein zweites Walzwerk.'), L('Beide Pfeiler beliefern: Taste B, dann mitten auf ein Förderband klicken, das schon liegt. Dort zweigt ein neues ab.')];
+  if (p === 1) return [L('Der Zaun hinten ist weg, und der Bauplatz reicht jetzt bis kurz vor die Seine.'), L('Dort warten die letzten zwei Pfeiler. Du baust an dem, bei dem du gerade stehst, und darfst jederzeit wechseln.'), L('Monteure bauen an dem Pfeiler, an dem ihre Sammelstation steht. Kräne darfst du jetzt bis zu acht haben, Öfen und Walzwerke je vier.')];
+  return Math.min(...jePfeiler(s)) >= JE_PFEILER ? ETAGE_BEGINNT : [L`Jetzt fehlt nur noch der ${p === 2 ? L('vierte') : L('dritte')}.`];
 }
 function meldeArbeiter(x) {
   const a = x.wer ? arbeiterNr(s, x.wer) : null, b = a && BERUFE[a.beruf];
@@ -600,14 +602,14 @@ function meldeArbeiter(x) {
   if (x.typ === 'eingeteilt') {
     klang.spiele('hinstellen', { hoehe: 1.3 });
     speichereStand(s);
-    if (!eingearbeitet.has(a.beruf)) anzeige.melde(`${a.name} legt los!`, [a.beruf === 'monteur' ? 'Holt Träger aus dieser Sammelstation und setzt sie am Turm ein.' : `${b.bringt} geht hier ${prozent(schubVon(a)).slice(1)} schneller.`, 'Schau genau hin und drück E: Dann kannst du ausbilden, mitnehmen oder entlassen.']);
+    if (!eingearbeitet.has(a.beruf)) anzeige.melde(L`${a.name} legt los!`, [a.beruf === 'monteur' ? L('Holt Träger aus dieser Sammelstation und setzt sie am Turm ein.') : L`${b.bringt} geht hier ${prozent(schubVon(a)).slice(1)} schneller.`, L('Schau genau hin und drück E: Dann kannst du ausbilden, mitnehmen oder entlassen.')]);
     eingearbeitet.add(a.beruf);
   }
-  if (x.typ === 'lernt' && !handel.offen) { klang.spiele('klick'); speichereStand(s); anzeige.melde(`${a.name} lernt jetzt`, [`Stufe ${a.stufe + 1} in ${Math.round(a.lernt / 60)} min.`]); }
+  if (x.typ === 'lernt' && !handel.offen) { klang.spiele('klick'); speichereStand(s); anzeige.melde(L`${a.name} lernt jetzt`, [L`Stufe ${a.stufe + 1} in ${Math.round(a.lernt / 60)} min.`]); }
   if (x.typ === 'ausgelernt') {
     klang.spiele('glocke', { hoehe: 1.25, leiser: 0.7 });
     speichereStand(s);
-    anzeige.melde(`${a.name} ist jetzt Stufe ${a.stufe}!`, [`${b.name}: ${b.bringt} ${prozent(schubVon(a))}. ${lageVon(s, a) === 'arbeit' ? 'Arbeitet schon wieder.' : 'Wartet auf der Bank neben der Ausbildung.'}`], 'gold');
+    anzeige.melde(L`${a.name} ist jetzt Stufe ${a.stufe}!`, [`${b.name}: ${b.bringt} ${prozent(schubVon(a))}. ${lageVon(s, a) === 'arbeit' ? L('Arbeitet schon wieder.') : L('Wartet auf der Bank neben der Ausbildung.')}`], 'gold');
   }
 }
 
@@ -619,7 +621,7 @@ function meldeStreik(x) {
   if (x.typ === 'streik') {
     klang.spiele('glocke', { hoehe: 1.5, leiser: 0.8 });
     klang.spiele('nein', { leiser: 0.8 });
-    anzeige.melde(`${a.name}: „${GREVE[streiks % GREVE.length]}“`, streiks++ ? ['Streik! Am Eingang steht wieder der Löschwagen.'] : ['Streik! Wer mitmacht, macht seine Maschine nicht mehr schneller, und alle 20 Sekunden kommt einer dazu.', 'Am Eingang steht ein Löschwagen der Polizei. Hol den Schlauch, halt E und spritz sie nass.']);
+    anzeige.melde(`${a.name}: ${zitat(GREVE[streiks % GREVE.length])}`, streiks++ ? [L('Streik! Am Eingang steht wieder der Löschwagen.')] : [L('Streik! Wer mitmacht, macht seine Maschine nicht mehr schneller, und alle 20 Sekunden kommt einer dazu.'), L('Am Eingang steht ein Löschwagen der Polizei. Hol den Schlauch, halt E und spritz sie nass.')]);
     speichereStand(s);
   }
   if (x.typ === 'streikt' && x.viele > 1) klang.spiele('nein', { leiser: 0.35 });
@@ -627,7 +629,7 @@ function meldeStreik(x) {
   if (x.typ === 'streik-ende') {
     klang.spiele('glocke', { hoehe: 1.25, leiser: 0.8 });
     klang.spiele('kauf', { leiser: 0.7 });
-    anzeige.melde('Der Streik ist vorbei!', ['Wer nass geworden ist, arbeitet eine halbe Minute lang besonders schnell.'], 'gold');
+    anzeige.melde(L('Der Streik ist vorbei!'), [L('Wer nass geworden ist, arbeitet eine halbe Minute lang besonders schnell.')], 'gold');
     speichereStand(s);
   }
 }

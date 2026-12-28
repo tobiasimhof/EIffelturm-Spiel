@@ -7,6 +7,7 @@
 // nass: wie nass er schon ist (0 bis 1), eifer: so viele Sekunden arbeitet er noch besonders schnell.
 // Den Schlauch hat man in der Hand: { art: 'schlauch', menge: 1 }
 
+import { L } from '../daten/sprache.js';
 import { LOESCHWAGEN, SCHLAUCH, STREIK } from '../daten/streik.js';
 import { GROSS, alleOrte, arbeiterNr, streikt, stehBleiben } from './arbeiter.js';
 import { koennen } from './ausbau.js';
@@ -97,8 +98,8 @@ export function spritze(s, dt, { wer }) {
 export function gegenStreik(s) {
   const da = s.streik.an ? orte(s) : [], n = da.length;
   if (!n || (s.hand && !hatSchlauch(s))) return null;
-  if (!s.hand) return { ziel: LOESCHWAGEN.schluessel, text: `Streik! ${n > 1 ? `${n} Arbeiter machen` : `${da[0].a.name} macht`} nicht mehr mit. Hol den Schlauch am Eingang` };
+  if (!s.hand) return { ziel: LOESCHWAGEN.schluessel, text: L`Streik! ${n > 1 ? L`${n} Arbeiter machen` : L`${da[0].a.name} macht`} nicht mehr mit. Hol den Schlauch am Eingang` };
   const { x, y, z } = s.figur, weit = ({ ort: o }) => Math.hypot(o.x - x, 3 * (o.y - y), o.z - z), { a, ort, st } = da.sort((p, q) => weit(p) - weit(q))[0];
   const hin = st.ebene && Math.abs(ort.y - y) > 1.2 ? wegZu(s, st.baute) : { teil: null, punkt: { x: ort.x, y: ort.y + GROSS + 0.72, z: ort.z } };
-  return { ziel: st.schluessel, text: `Spritz ${a.name} nass${n > 1 ? `. Noch ${n} streiken` : ''}`, am: hin };
+  return { ziel: st.schluessel, text: L`Spritz ${a.name} nass${n > 1 ? L`. Noch ${n} streiken` : ''}`, am: hin };
 }

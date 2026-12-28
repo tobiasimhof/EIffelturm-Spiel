@@ -1,5 +1,6 @@
 // Formen, Maschinen und ganze Anlagen hinstellen, umstellen und wieder ins Lager legen. Oben am Turm: aufhaengen.js
 
+import { L } from '../daten/sprache.js';
 import { BAUARTEN, GRENZE, SOCKEL, STATIONEN, aufgestellt, gedreht, mitSeiten } from '../daten/baustelle.js';
 import { FREIHALTEN, GERUEST, STEGE_JE, haengeSeiten } from '../daten/geruest.js';
 import { AUFZUG_PLATZ } from '../daten/aufzug.js';
@@ -86,33 +87,33 @@ export const quellenBei = (s, x, z) => alleStationen(s).filter((st) => GIBT[st.a
   .map((st) => ({ st, d: zurQuelle(st, x, z) })).filter((e) => e.d <= GREIFARM.weit).sort((a, b) => a.d - b.d).map((e) => e.st);
 
 // Aus jedem Walzwerk nimmt nur ein Greifarm. Steht dort schon ein anderer?
-export const EIN_ARM = 'Je Walzwerk nur ein Greifarm';
+export const EIN_ARM = L('Je Walzwerk nur ein Greifarm');
 export const armSchonDa = (s, st, baute = null) => st.art === 'walzwerk' && s.bauten.some((b) => b.art === 'greifarm' && b.id !== baute?.id && zurQuelle(st, b.x, b.z) <= GREIFARM.weit);
 
 // Warum passt es hier nicht? null, wenn es passt. ebene: oben an diesem Steg. boden: auf der Hebebühne
 export function warumNicht(s, baute, x, z, dreh, ebene = 0, boden = null) {
   if (boden) return warumNichtAufBuehne(s, alsStation({ ...baute, x, z, dreh }));
   if (ebene) return warumNichtOben(s, alsStation({ ...baute, x, z, dreh, ebene }), stationenUeberall(s));
-  const a = alsStation({ ...baute, x, z, dreh }), { an, drin } = BAUARTEN[baute.art] ?? {}, nein = 'Hier passt es nicht';
+  const a = alsStation({ ...baute, x, z, dreh }), { an, drin } = BAUARTEN[baute.art] ?? {}, nein = L('Hier passt es nicht');
   if (an && !plaetzeAn(s, baute.art).some((p) => Math.hypot(p.x - x, p.z - z) < 0.02)) return nein;
   if (drin) return null; // steht mit auf der Anlage
   // Zieht eine Anlage um, brauchen auch ihre Maschinen Platz
   const teile = baute.anlage ? [a, ...s.bauten.filter((b) => BAUARTEN[b.art].an === baute.anlage && !BAUARTEN[b.art].drin).map((b) => alsStation(angebaut(b, a)))] : [a];
   if (teile.some((o) => draussen(o, bauplatz(s)))) return nein;
   const gross = STATIONEN[baute.art]; // eine Anlage, oder ein weiterer Ofen oder ein weiteres Walzwerk
-  if (gross?.bleibt && draussen(a, GRENZE)) return `${gross.name}: nur auf dem ersten Bauplatz`;
-  if (gross && teile.some(unterTurm)) return 'Unter dem Turm ist dafür kein Platz';
-  if (teile.some((o) => aufBand(s, o, 0))) return 'Hier liegt ein Förderband';
-  if (teile.some((o) => imAufzug(s, o))) return 'Hier ist der Platz für den Aufzug';
-  if (baute.art === 'kran' && !mastGeht(x, z, stationenOben(s))) return 'Der Mast braucht nach oben freien Platz';
+  if (gross?.bleibt && draussen(a, GRENZE)) return L`${gross.name}: nur auf dem ersten Bauplatz`;
+  if (gross && teile.some(unterTurm)) return L('Unter dem Turm ist dafür kein Platz');
+  if (teile.some((o) => aufBand(s, o, 0))) return L('Hier liegt ein Förderband');
+  if (teile.some((o) => imAufzug(s, o))) return L('Hier ist der Platz für den Aufzug');
+  if (baute.art === 'kran' && !mastGeht(x, z, stationenOben(s))) return L('Der Mast braucht nach oben freien Platz');
   const andere = alleHindernisse(s);
   if (teile.some((t) => andere.some((o) => ueberlappt(t, o)) || FREIHALTEN.some((o) => ueberlappt(t, o, 0)))) return nein;
   if (baute.art === 'greifarm') {
     const quellen = quellenBei(s, x, z);
-    if (!quellen.length) return anOfen(s, x, z, 0.9) ? ohneRinne(s) : 'Hier gibt es nichts zu holen';
+    if (!quellen.length) return anOfen(s, x, z, 0.9) ? ohneRinne(s) : L('Hier gibt es nichts zu holen');
     if (quellen.every((st) => armSchonDa(s, st, baute))) return EIN_ARM;
   }
-  if (teile.some((o) => ueberlappt(o, { x: s.figur.x, z: s.figur.z, r: FIGUR.radius - LUECKE }))) return 'Hier stehst du selbst';
+  if (teile.some((o) => ueberlappt(o, { x: s.figur.x, z: s.figur.z, r: FIGUR.radius - LUECKE }))) return L('Hier stehst du selbst');
   return null;
 }
 export const passt = (s, baute, x, z, dreh, ebene = 0, boden = null) => !warumNicht(s, baute, x, z, dreh, ebene, boden);
@@ -185,32 +186,32 @@ export function zielOrt(s, x, z) {
 }
 
 // Was an dieser Stelle passiert, wenn man es hier hinstellt. Oder warum es nicht geht
-const NIMMT_ARM = { erz: 'Erz', kohle: 'Kohle', form: 'Blöcke', walzwerk: 'Träger', sammel: 'Träger' };
+const NIMMT_ARM = { erz: L('Erz'), kohle: L('Kohle'), form: L('Blöcke'), walzwerk: L('Träger'), sammel: L('Träger') };
 // „Erz und Blöcke aus 3 Formen“
 export function nimmtWas(arten) {
   const formen = arten.filter((art) => art === 'form').length;
-  return [...new Set(arten.map((art) => (art === 'form' && formen > 1 ? `Blöcke aus ${formen} Formen` : NIMMT_ARM[art])))].join(' und ');
+  return [...new Set(arten.map((art) => (art === 'form' && formen > 1 ? L`Blöcke aus ${formen} Formen` : NIMMT_ARM[art])))].join(L(' und '));
 }
 // Flüssiges Eisen kommt weder auf ein Band noch an einen Greifarm. Dann sagen, was stattdessen geht
-export const ohneRinne = (s) => (darfRinne(s) ? 'Für flüssiges Eisen nimm die Gießrinne: Taste B' : 'Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)');
+export const ohneRinne = (s) => (darfRinne(s) ? L('Für flüssiges Eisen nimm die Gießrinne: Taste B') : L('Für flüssiges Eisen brauchst du die Gießrinne (Upgrades)'));
 export const anOfen = (s, x, z, weit) => alleVon(s, 'ofen').some((st) => abstandZu(st, x, z).d < weit);
 export function bauText(s, ort) {
   if (!ort.passt) return ort.warum;
-  return s.bau.baute.art === 'greifarm' ? `Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).filter((st) => !armSchonDa(s, st, s.bau.baute)).map((st) => st.art))})` : 'Hier hinstellen';
+  return s.bau.baute.art === 'greifarm' ? L`Hier hinstellen (nimmt ${nimmtWas(quellenBei(s, ort.x, ort.z).filter((st) => !armSchonDa(s, st, s.bau.baute)).map((st) => st.art))})` : L('Hier hinstellen');
 }
 // Auf dem Rundgang und an der Spitze kann man gar nichts hinstellen
 export const nichtsHinstellen = (s) => GERUEST[ebeneVon(s).nr].schwebt && bodenHier(s) !== 'buehne';
 // Oben am Turm: die nächste freie Stelle außen an dem Steg, auf dem man steht. Eine Sammelstation passt auch auf die Hebebühne
 export function zielOrtOben(s, x, z) {
   const { baute } = s.bau, ebene = stegHier(s), nein = (warum) => ({ x, z, dreh: 0, y: s.figur.y, linien: [], passt: false, warum });
-  if (!kannHaengen(baute.art)) return nein('Das geht nur unten am Boden');
-  if (GERUEST[ebene ?? 0].schwebt && bodenHier(s) !== 'buehne') return nein(s.aufzug.abgebaut ? 'Hier oben stellt man nichts mehr hin' : 'Hier ist kein Platz: Stell es auf die Hebebühne');
-  if (!ebene) return nein(bodenHier(s) === 'buehne' ? 'Warte, bis die Hebebühne steht' : 'Stell dich dafür auf einen Steg');
+  if (!kannHaengen(baute.art)) return nein(L('Das geht nur unten am Boden'));
+  if (GERUEST[ebene ?? 0].schwebt && bodenHier(s) !== 'buehne') return nein(s.aufzug.abgebaut ? L('Hier oben stellt man nichts mehr hin') : L('Hier ist kein Platz: Stell es auf die Hebebühne'));
+  if (!ebene) return nein(bodenHier(s) === 'buehne' ? L('Warte, bis die Hebebühne steht') : L('Stell dich dafür auf einen Steg'));
   const frei = stelleAmSteg(ebene, baute.art, x, z, (p) => passt(s, baute, p.x, p.z, p.dreh, ebene));
   const auf = baute.art === 'sammel' && bodenHier(s) === 'buehne' ? stelleAufBuehne(s, baute, x, z, s.bau.dreh) : null;
   if (auf && auf.d < Math.min(2.5, frei?.d ?? Infinity)) return { ...auf, linien: [], warum: auf.passt ? null : warumNicht(s, baute, auf.x, auf.z, auf.dreh, 0, 'buehne') };
   if (frei?.d < 2.5) return { ...frei, y: GERUEST[ebene].y, linien: [], passt: true, warum: null };
-  return nein(baute.art === 'kran' && GERUEST[ebene].stufe >= STEGE_JE ? 'Höher geht es nicht mehr' : `Aufhängen kannst du ${haengeSeiten(GERUEST[ebene].pfeiler)}, außen am Steg`);
+  return nein(baute.art === 'kran' && GERUEST[ebene].stufe >= STEGE_JE ? L('Höher geht es nicht mehr') : L`Aufhängen kannst du ${haengeSeiten(GERUEST[ebene].pfeiler)}, außen am Steg`);
 }
 
 // Formen kann man quer stellen, Anlagen und Sammelstationen in alle vier Richtungen drehen. Der Rest hat feste Plätze

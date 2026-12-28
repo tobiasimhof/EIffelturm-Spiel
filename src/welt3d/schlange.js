@@ -1,6 +1,7 @@
 // Die falsche Schlange vor der Baustelle: der Tisch vom Vorarbeiter mit seiner Kreidetafel und daneben das Kassenhäuschen der Weltausstellung, an dem niemand steht.
 // Zu sehen nur in den Filmen am Anfang und am Ende (film.js), sonst ist hier nichts.
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { kasten, modell, rolle } from './formen.js';
 import { schreibeZahl } from './kreide.js';
@@ -38,7 +39,7 @@ function tisch() {
   teile.push({ g: kasten(0.36, 0.035, 0.25), f: '#7a3b30', p: [x - 0.14, 0.51, z - 0.03], r: [0, 0.08, 0] }, { g: kasten(0.165, 0.02, 0.225), f: '#fff6e0', p: [x - 0.228, 0.533, z - 0.022], r: [0, 0.08, 0.05] }, { g: kasten(0.165, 0.02, 0.225), f: '#f4ead5', p: [x - 0.055, 0.533, z - 0.036], r: [0, 0.08, -0.05] });
   teile.push({ g: rolle(0.034, 0.055, 9), f: EISEN2, p: [x + 0.4, 0.52, z - 0.06] }, { g: kasten(0.008, 0.15, 0.022), f: '#fff6e0', p: [x + 0.425, 0.6, z - 0.06], r: [0, 0.4, -0.5] });
   g.add(modell(teile), standschatten([[x, z, 1.05, 0.46]]));
-  const { o } = tafel(0.72, 0.19, [['ARBEITER', 0.125]]);
+  const { o } = tafel(0.72, 0.19, [[L('ARBEITER'), 0.125]]);
   o.position.set(x, 0.3, z + 0.187);
   g.add(o);
   return g;
@@ -62,7 +63,7 @@ function nummernTafel() {
       const { width: b, height: h } = c.canvas;
       c.fillStyle = '#2f3a36'; c.fillRect(0, 0, b, h);
       for (let i = 0; i < 26; i++) { c.fillStyle = 'rgba(235, 235, 225, .035)'; c.beginPath(); c.ellipse((i * 173) % b, (i * 97) % h, 90, 22, i * 0.4, 0, 7); c.fill(); } // verwischte Reste
-      c.fillStyle = 'rgba(244, 240, 228, .88)'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `italic 700 ${h * 0.36}px "Zilla Slab", Georgia, serif`; c.fillText('Nr.', b * 0.07, h * 0.7);
+      c.fillStyle = 'rgba(244, 240, 228, .88)'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = `italic 700 ${h * 0.36}px "Zilla Slab", Georgia, serif`; c.fillText(L('Nr.'), b * 0.07, h * 0.7);
       schreibeZahl(c, zahl, [b * 0.44, h * 0.2, b * 0.205, h * 0.56], anteil);
       t.needsUpdate = true;
     },
@@ -79,9 +80,9 @@ function kasse() {
   const pfosten = [];
   for (const s of [-0.52, 0.52]) for (let i = 0; i < 4; i++) { const px = x + s, pz = z + 1.35 + i * 1.25; pfosten.push([px, pz]); teile.push({ g: rolle(0.022, 0.56, 8), f: MESSING, p: [px, 0.28, pz] }, { g: rolle(0.09, 0.03, 12), f: MESSING, p: [px, 0.015, pz] }, { g: new THREE.SphereGeometry(0.036, 8, 6), f: MESSING, p: [px, 0.585, pz] }); if (i) for (const h of [0, 1]) teile.push({ g: rolle(0.018, 0.645, 6), f: '#a63a30', m: 'glatt', p: [px, 0.465, pz - 1.25 + 0.3125 + h * 0.625], r: [Math.PI / 2 + (h ? -0.2 : 0.2), 0, 0] }); }
   g.add(modell(teile), standschatten([[x, z, 1.5, 1], ...pfosten.map(([a, b]) => [a, b, 0.12, 0.12])]));
-  const brett = tafel(1.9, 0.5, [['WELTAUSSTELLUNG', 0.19], ['1889', 0.17, '#a63a30']], { px: 360 });
+  const brett = tafel(1.9, 0.5, [[L('WELTAUSSTELLUNG'), 0.19], ['1889', 0.17, '#a63a30']], { px: 360 });
   brett.o.position.set(x, 1.93, z + 0.62);
-  const zettel = tafel(0.98, 0.5, [['Geschlossen', 0.15, '#a63a30'], ['bis 1889', 0.13]]);
+  const zettel = tafel(0.98, 0.5, [[L('Geschlossen'), 0.15, '#a63a30'], [L('bis 1889'), 0.13]]);
   zettel.o.position.set(x, 0.98, z + 0.36);
   g.add(brett.o, modell([{ g: kasten(1.98, 0.58, 0.04), f: HOLZ2, p: [x, 1.93, z + 0.59] }, { g: kasten(0.06, 0.4, 0.06), f: HOLZ2, p: [x - 0.7, 1.7, z + 0.52] }, { g: kasten(0.06, 0.4, 0.06), f: HOLZ2, p: [x + 0.7, 1.7, z + 0.52] }, { g: kasten(1.36, 0.72, 0.03), f: '#7d9db3', m: 'holz', p: [x, 0.99, z + 0.335] }]), zettel.o);
   return { g, zettel };
@@ -94,7 +95,7 @@ export function baueSchlange() {
   return {
     gruppe, nummer: nummer.schreibe,
     // Ist die Weltausstellung schon offen?
-    offen(ja) { if (ja === alt) return; alt = ja; k.zettel.male(ja ? [['Eintritt', 0.17, '#4f7a3a'], ['hier anstellen', 0.12]] : [['Geschlossen', 0.16, '#a63a30'], ['bis 1889', 0.13]]); },
+    offen(ja) { if (ja === alt) return; alt = ja; k.zettel.male(ja ? [[L('Eintritt'), 0.17, '#4f7a3a'], [L('hier anstellen'), 0.12]] : [[L('Geschlossen'), 0.16, '#a63a30'], [L('bis 1889'), 0.13]]); },
   };
 }
 

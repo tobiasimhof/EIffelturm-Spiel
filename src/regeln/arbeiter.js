@@ -6,6 +6,7 @@
 // gang: nur bei Monteuren, solange sie unterwegs sind (monteur.js). streik, nass, eifer: siehe streik.js
 // Trägt man Arbeiter, stehen sie in s.hand: { art: 'arbeiter', menge, wer: [id, …] }
 
+import { L, PROZENT } from '../daten/sprache.js';
 import { BERUFE, LEHRE, MARKT, MONTEUR, NAMEN, SCHULE, SELTEN } from '../daten/arbeiter.js';
 import { ARBEITER_AB, gedreht } from '../daten/baustelle.js';
 import { STREIK } from '../daten/streik.js';
@@ -24,7 +25,7 @@ export const schubVon = (a, stufe = a.stufe) => SELTEN[a.selten].schub[stufe - 1
 export const vollerPreis = ({ beruf, selten }) => SELTEN[selten].preis / (BERUFE[beruf].drittel ? 3 : 1);
 // Der erste in jedem Beruf ist billig, aber nur einmal: Wer ihn entlässt, zahlt beim nächsten den vollen Preis
 export const preisFuer = (s, l) => (s.schonEingestellt.includes(l.beruf) ? vollerPreis(l) : Math.min(MARKT.erster, vollerPreis(l)));
-export const prozent = (w) => `+${Math.round(w * 100)} %`;
+export const prozent = (w) => `+${Math.round(w * 100)}${PROZENT}`;
 
 export const streikt = (a) => a?.streik === 'an' && !!a.platz;
 
@@ -156,11 +157,11 @@ export function entlasse(s, id) {
 export const lehrplaetze = (s) => koennen(s).lehre;
 // Warum geht es nicht? null, wenn es geht
 export function warumNichtLernen(s, a) {
-  if (a.stufe >= HOECHSTE) return 'Mehr gibt es nicht zu lernen';
-  if (a.lernt !== null) return 'Lernt gerade';
-  if (streikt(a)) return 'Streikt gerade';
+  if (a.stufe >= HOECHSTE) return L('Mehr gibt es nicht zu lernen');
+  if (a.lernt !== null) return L('Lernt gerade');
+  if (streikt(a)) return L('Streikt gerade');
   const n = lehrplaetze(s);
-  return inLehre(s).length >= n ? (n > 1 ? `Alle ${n} Lehrplätze sind besetzt` : 'Der Lehrplatz ist besetzt') : null;
+  return inLehre(s).length >= n ? (n > 1 ? L`Alle ${n} Lehrplätze sind besetzt` : L('Der Lehrplatz ist besetzt')) : null;
 }
 export const lehrzeit = (a) => LEHRE.dauer[a.stufe - 1];
 export function bildeAus(s, id) {

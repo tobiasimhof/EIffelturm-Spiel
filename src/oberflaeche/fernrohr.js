@@ -1,5 +1,6 @@
 // Was man sieht, während man durch ein Fernrohr schaut: runder Ausschnitt, wie viel schon entdeckt ist und die Erklärung zum Fund
 
+import { L } from '../daten/sprache.js';
 import { FUNDE } from '../daten/fernrohr.js';
 import { offenVon } from '../regeln/fernrohr.js';
 
@@ -14,8 +15,8 @@ export function baueFernrohrBild({ zurueck, zoome }) {
     zeige(s, nr, fund) {
       el('fernrohr').hidden = false;
       const rest = offenVon(s, nr).length;
-      setze('rohr-gefunden', `${s.entdeckt.length} von ${FUNDE.length} entdeckt`);
-      setze('rohr-rest', rest ? `Von hier aus fehlt dir noch ${rest === 1 ? 'eins' : rest}` : 'Von hier aus hast du alles gesehen');
+      setze('rohr-gefunden', L`${s.entdeckt.length} von ${FUNDE.length} entdeckt`);
+      setze('rohr-rest', rest ? L`Von hier aus fehlt dir noch ${rest === 1 ? L('eins') : rest}` : L('Von hier aus hast du alles gesehen'));
       if (fund === da) return;
       da = fund;
       el('fund').hidden = !fund;

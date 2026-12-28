@@ -54,7 +54,7 @@ const KEY = 'eiffelturm-spielstand';
     await a.s(() => { window.__abbruch = false; }); await tablet.seite.tap('#verschicken');
     await a.bis(() => !!window.__datei && !document.getElementById('mitnehmen-meldung').hidden);
     const datei = await a.s(() => window.__datei), hier = await stand(a);
-    assert.match(datei.name, /^eiffelturm-spielstand-\d{4}-\d\d-\d\d-\d{4}\.txt$/);
+    assert.match(datei.name, /^french-tower-\d{4}-\d\d-\d\d-\d{4}\.txt$/);
     const [laedt] = await Promise.all([tablet.seite.waitForEvent('download'), tablet.seite.tap('#als-datei')]);
     const ort = path.join(AUSGABE, laedt.suggestedFilename());
     await laedt.saveAs(ort);
@@ -84,7 +84,7 @@ const KEY = 'eiffelturm-spielstand';
     await pc.foto('mitnehmen-frage-pc');
     // Doch nicht: nichts hat sich geändert
     await pc.seite.click('#doch-nicht'); assert.equal(await b.s((k) => localStorage.getItem(k), KEY), null);
-    await waehle(datei.text, datei.name); await b.bis(() => !document.getElementById('umzug-frage').hidden);
+    await waehle(datei.text, 'eiffelturm-spielstand-2026-12-28-1200.txt'); await b.bis(() => !document.getElementById('umzug-frage').hidden); // so hießen die Dateien bis v0.63.0
     const geladen = () => Promise.all([pc.seite.waitForEvent('load'), pc.seite.click('#stand-laden')]).then(() => pc.seite.waitForSelector('#spielen:not([hidden])', { timeout: 60000 })).then(() => b.s(() => { window.__spiel.zeichnen = false; }));
     await geladen();
     assert.equal(await b.lies('spielen'), 'Weiterspielen');

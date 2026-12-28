@@ -5,6 +5,7 @@
 // Oben im Turm fängt ein Band ohne Greifarm an, direkt an einer Sammelstation oder am Wasserrad (oben.js).
 // An so einer Weiche verteilt transport.js die Waren. „zu“ sind alle Stationen, zu denen es auf einem Weg geht.
 
+import { L } from '../daten/sprache.js';
 import { BAND, GREIFARM } from '../daten/werte.js';
 import { EIN_ARM, GIBT, alleStationen, quellenBei } from './bauen.js';
 import { teil } from './bruecke.js';
@@ -13,7 +14,7 @@ import { RICHTUNGEN, bodenVon, gleich, neben, nr, weit } from './raster.js';
 import { verbinde } from './rinne.js';
 
 export const NIMMT = { ofen: ['erz', 'kohle'], walzwerk: ['block'], sammel: ['traeger'], radunten: ['traeger'] };
-export const ZUM = { ofen: 'zum Ofen', walzwerk: 'zum Walzwerk', sammel: 'zur Sammelstation', radunten: 'zum Wasserrad' };
+export const ZUM = { ofen: L('zum Ofen'), walzwerk: L('zum Walzwerk'), sammel: L('zur Sammelstation'), radunten: L('zum Wasserrad') };
 export const zumZiel = (art) => ZUM[Object.keys(NIMMT).find((st) => NIMMT[st].includes(art))];
 
 // Alle Stationen, zu denen ein Band führen kann, unten und oben
@@ -164,10 +165,10 @@ function vorDerWeiche(n, nah) {
 function hinweiseFuer(s, n) {
   const aus = [], sage = ([x, z, boden], text) => aus.push({ x, z, text, ...(boden ? { boden } : {}) });
   for (const { band, am, vor, wege } of n.rinnen) {
-    if (!am && !vor) sage(band.zellen[0], 'Diese Gießrinne ist nicht mit dem Ofen verbunden');
-    else if (!wege.length) sage(band.zellen.at(-1), 'Neben der Rinne steht noch keine Form');
+    if (!am && !vor) sage(band.zellen[0], L('Diese Gießrinne ist nicht mit dem Ofen verbunden'));
+    else if (!wege.length) sage(band.zellen.at(-1), L('Neben der Rinne steht noch keine Form'));
   }
-  for (const { baute, wege, zuviel } of n.arme) if (zuviel && !wege.length) sage([baute.x, baute.z], `${EIN_ARM}. Zweig sein Band ab`);
+  for (const { baute, wege, zuviel } of n.arme) if (zuviel && !wege.length) sage([baute.x, baute.z], L`${EIN_ARM}. Zweig sein Band ab`);
   // Wo überall etwas ankommt, und was. Hört dort ein Band im Freien auf, fährt auf diesen Ast noch nichts
   const { faehrt } = n, dran = n.arme.flatMap((a) => a.wege.flatMap((w) => w.ziele.filter((z) => z.band).map((z) => [z.band, w.art])));
   dran.push(...n.quellen.flatMap((q) => q.wege.map(({ band }) => [band, 'traeger'])));
@@ -178,18 +179,18 @@ function hinweiseFuer(s, n) {
     if (weiter) dran.push([weiter.band, art]);
     for (const w of n.weichen.get(band) ?? []) for (const ast of w.aeste) dran.push([ast, art]);
   }
-  const muss = (band, art) => sage(band.zellen.at(-1), `Das Band muss bis ${bodenVon(band) === 'etage' ? ZUM.radunten : zumZiel(art)} führen`);
+  const muss = (band, art) => sage(band.zellen.at(-1), L`Das Band muss bis ${bodenVon(band) === 'etage' ? ZUM.radunten : zumZiel(art)} führen`);
   const lose = (band) => { const { rein, weiter } = n.enden.get(band); return !rein && !weiter && n.weichen.get(band)?.at(-1).i !== band.zellen.length - 1; };
   const gespeist = new Set([...n.vor.keys(), ...[...n.enden.values()].map((e) => e.weiter?.band)]);
   for (const b of s.baender) {
     if (b.rinne) continue;
     if (faehrt.has(b)) { if (lose(b)) muss(b, faehrt.get(b)); continue; }
     if (gespeist.has(b)) continue;
-    if (bodenVon(b)) { sage(b.zellen[0], b.ab ? 'Hier fehlt das Band davor' : bodenVon(b) === 'buehne' ? 'Das Band muss am Wasserrad anfangen' : 'Das Band muss an einer Sammelstation am Steg anfangen'); continue; }
+    if (bodenVon(b)) { sage(b.zellen[0], b.ab ? L('Hier fehlt das Band davor') : bodenVon(b) === 'buehne' ? L('Das Band muss am Wasserrad anfangen') : L('Das Band muss an einer Sammelstation am Steg anfangen')); continue; }
     const arm = n.arme.find((a) => !a.wege.length && b.zellen.some((c) => weit(c, [a.baute.x, a.baute.z]) <= GREIFARM.weit));
     if (arm?.zuviel) continue; // der sagt schon, was los ist
     const art = arm && GIBT[quellenBei(s, arm.baute.x, arm.baute.z)[0]?.art];
-    if (!art) { sage(b.zellen[0], b.ab ? 'Hier fehlt das Band davor' : 'Hier fehlt ein Greifarm'); continue; }
+    if (!art) { sage(b.zellen[0], b.ab ? L('Hier fehlt das Band davor') : L('Hier fehlt ein Greifarm')); continue; }
     let ende = b;
     for (let i = 0; i < 12 && n.enden.get(ende).weiter; i++) ende = n.enden.get(ende).weiter.band;
     muss(ende, art);
@@ -202,7 +203,7 @@ function ofenHinweise(stationen, n) {
   const oefen = stationen.filter((st) => st.art === 'ofen');
   return oefen.length < 2 ? [] : oefen.flatMap((st) => {
     const fehlt = NIMMT.ofen.filter((art) => !n.allein.versorgt.has(`${art}|${st.schluessel}`)), [x, z] = st.rein[0].zelle;
-    return fehlt.length ? [{ x, z, vorn: true, text: fehlt.length > 1 ? 'Hier fehlen Erz und Kohle' : `Hier fehlt noch ${fehlt[0] === 'erz' ? 'Erz' : 'Kohle'}` }] : [];
+    return fehlt.length ? [{ x, z, vorn: true, text: fehlt.length > 1 ? L('Hier fehlen Erz und Kohle') : L`Hier fehlt noch ${fehlt[0] === 'erz' ? L('Erz') : L('Kohle')}` }] : [];
   });
 }
 

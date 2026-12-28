@@ -1,13 +1,14 @@
 // Was bei einem Film über dem Bild liegt: Balken, Untertitel, Ortsnamen, schwarze Blenden und der Abspann. Dazu läuft hier die Uhr.
 // Welche Bilder es gibt und was gesagt wird, steht in daten/geschichte.js.
 
+import { L, LAND, zitat } from '../daten/sprache.js';
 import { FILME, WIDMUNG } from '../daten/geschichte.js';
 import { bilanz } from '../regeln/bilanz.js';
 import { dankListe } from './dank.js';
 import { dauer } from './menue.js';
 
 const el = (id) => document.getElementById(id);
-const ZAHL = (n) => n.toLocaleString('de-DE');
+const ZAHL = (n) => n.toLocaleString(LAND);
 const AUF = 0.45, ZU = 0.35; // Sekunden, bis es nach einem Schnitt hell ist und davor dunkel wird
 const TEMPO = 30; // so schnell läuft der Abspann, Bildpunkte je Sekunde
 // Geht ohne schwarze Blende weiter: vom Vorarbeiter zum Erzhaufen und von dort ins Spiel
@@ -33,13 +34,13 @@ export function baueFilmBild({ fertig, spiele }) {
   function baueAbspann(s) {
     const b = bilanz(s), { alle, poliert, glanz } = b.traeger, liste = el('abspann-inhalt');
     const zahlen = teil('dl', 'zahlen');
-    const davon = [poliert && `${ZAHL(poliert)} poliert`, glanz && `${ZAHL(glanz)} golden`].filter(Boolean).join(' und ');
+    const davon = [poliert && L`${ZAHL(poliert)} poliert`, glanz && L`${ZAHL(glanz)} golden`].filter(Boolean).join(L(' und '));
     for (const [wert, was, klein] of [
-      [dauer(b.spielzeit), 'gespielt'], [ZAHL(alle), 'Träger eingesetzt', davon && `davon ${davon}`],
-      [ZAHL(b.stuerze), b.stuerze === 1 ? 'Sturz' : 'Stürze', b.spaeter && 'gezählt seit Version 0.61'], [ZAHL(b.arbeiter.length), b.arbeiter.length === 1 ? 'Arbeiter' : 'Arbeiter und Arbeiterinnen'],
+      [dauer(b.spielzeit), L('gespielt')], [ZAHL(alle), L('Träger eingesetzt'), davon && L`davon ${davon}`],
+      [ZAHL(b.stuerze), b.stuerze === 1 ? L('Sturz') : L('Stürze'), b.spaeter && L('gezählt seit Version 0.61')], [ZAHL(b.arbeiter.length), b.arbeiter.length === 1 ? L('Arbeiter') : L('Arbeiter und Arbeiterinnen')],
     ]) { const o = teil('div'); o.append(teil('dt', '', was), teil('dd', '', wert)); if (klein) o.append(teil('small', '', klein)); zahlen.append(o); }
-    const aus = [teil('h2', '', 'Dein Turm steht'), zahlen];
-    if (b.arbeiter.length) { const o = teil('ul', 'namen'); for (const a of b.arbeiter) { const li = teil('li'); li.append(teil('b', '', a.name), ` ${a.beruf}`); o.append(li); } aus.push(teil('h3', '', 'Mitgebaut haben'), o); }
+    const aus = [teil('h2', '', L('Dein Turm steht')), zahlen];
+    if (b.arbeiter.length) { const o = teil('ul', 'namen'); for (const a of b.arbeiter) { const li = teil('li'); li.append(teil('b', '', a.name), ` ${a.beruf}`); o.append(li); } aus.push(teil('h3', '', L('Mitgebaut haben')), o); }
     aus.push(...dankListe(), teil('p', 'widmung', WIDMUNG));
     liste.replaceChildren(...aus);
     rolle = ruhig = 0;
@@ -53,7 +54,7 @@ export function baueFilmBild({ fertig, spiele }) {
     if (!zeile) return;
     const [, , text, wer] = zeile;
     el('film-wer').textContent = wer ?? ''; el('film-wer').hidden = !wer;
-    el('film-satz').textContent = wer ? `„${text}“` : text;
+    el('film-satz').textContent = wer ? zitat(text) : text;
     o.classList.toggle('sagt', !!wer);
     o.classList.remove('da'); void o.offsetWidth; o.classList.add('da');
   }
@@ -64,7 +65,7 @@ export function baueFilmBild({ fertig, spiele }) {
     ort.classList.remove('da'); void ort.offsetWidth; ort.classList.add('da');
     el('abspann').hidden = !ab;
     el('film').classList.toggle('am-ende', ab);
-    el('film-weiter').textContent = ab ? 'Weiterspielen' : 'Überspringen';
+    el('film-weiter').textContent = ab ? L('Weiterspielen') : L('Überspringen');
     el('film-weiter').classList.toggle('haupt', ab);
   }
   function schluss() { const n = name; film = null; name = ''; schreibe(null); el('film').hidden = true; document.body.classList.remove('filmt'); fertig(n); }

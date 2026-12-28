@@ -3,6 +3,7 @@
 // Alle zusammen sind nur ein paar Körperteile (leute.js), die für jeden einmal hingestellt werden. So kosten auch dreißig wenig.
 // Wer weiter weg ist, wird einfacher gezeichnet. Hemd und Helm haben bei jedem eine eigene Farbe.
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { BERUFE, SCHULE, SELTEN } from '../daten/arbeiter.js';
 import { ANFANG } from '../daten/werte.js';
@@ -185,7 +186,7 @@ export function baueSchule() {
     { g: kasten(1.06, 0.04, 0.24), f: '#b98a55', p: [bx, 0.26, 0.1] }, { g: kasten(1.06, 0.04, 0.26), f: '#b98a55', p: [bx, 0.44, -0.42] }, { g: kasten(1.06, 0.36, 0.05), f: HOLZ2, p: [bx, 0.26, -0.3] },
     ...[-0.46, 0.46].map((x) => ({ g: kasten(0.05, 0.18, 0.2), f: HOLZ2, p: [bx + x, 0.17, 0.1] })),
   ];
-  const brett = schild('Ausbildung');
+  const brett = schild(L('Ausbildung'));
   brett.position.set(-0.55, 1.06, -0.6);
   gruppe.add(modell(teile), modell([{ g: kasten(1.8, 0.44, 0.05), f: HOLZ2, p: [-0.55, 1.06, -0.64] }]), brett, standschatten([[0, 0, 3.4, 1.4]]));
   // Ein Amboss je Lehrplatz. Die übrigen Plätze sind noch mit Kisten zugestellt
@@ -199,7 +200,7 @@ export function baueSchule() {
     return { amboss, kiste };
   });
   // Die Kantine: ein Brett über der Bank mit Suppentopf, Brot und Flaschen
-  const kx = 0.92, kantine = new THREE.Group(), essen = schild('Kantine');
+  const kx = 0.92, kantine = new THREE.Group(), essen = schild(L('Kantine'));
   essen.scale.setScalar(0.7); essen.position.set(kx + 0.06, 1.24, -0.6);
   kantine.add(essen, modell([
     { g: kasten(1.27, 0.31, 0.04), f: HOLZ2, p: [kx + 0.06, 1.24, -0.635] }, { g: kasten(1.42, 0.05, 0.34), f: '#c39a66', p: [kx, 0.755, -0.58] },

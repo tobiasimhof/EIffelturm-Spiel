@@ -1,5 +1,6 @@
 // Welcher Träger kommt wohin? Man schaut auf die weiße Struktur, und er rastet an der nächsten passenden Stelle ein.
 
+import { L } from '../daten/sprache.js';
 import { SCHAFT, SCHAFT_TEILE, SCHRITTE, TURMTEILE, pfeilerVon } from '../daten/turm.js';
 import { STOCK } from '../daten/spitze.js';
 import { RUNDGANG, TUER, UM_DEN_TURM } from '../daten/aufzug.js';
@@ -312,15 +313,15 @@ function durchDieMitte(s, f, hier) {
     return gut;
   };
 }
-export const ZUM = ['ersten', 'zweiten', 'dritten', 'vierten'];
+export const ZUM = [L('ersten'), L('zweiten'), L('dritten'), L('vierten')];
 // Der Pfeil dafür, und was im Hinweis steht. zeige: der Pfeil auf den Stegen
 function zeigeMitte(s, hier, m, zeige) {
   const quer = m.von === m.nach, y = GERUEST[ebeneNr(0, m.ab)].y, rest = { hinauf: 0, drueben: true, etage: false };
   if (inKabine(s)) {
     const halte = haltestellen(s), i = halte.findIndex((h) => h.id === m.nach);
-    return { ...rest, kabine: true, punkt: { x: TURM_MITTE.x, y: s.aufzug.y + 1.35, z: TURM_MITTE.z + 0.25 }, text: istOffen(s, m.nach) ? 'Du bist da: Steig aus' : !kabineSteht(s) && s.aufzug.nach === m.nach ? 'Gleich bist du da' : `Fahr ${halte[i].nach}: Taste ${i + 1}` };
+    return { ...rest, kabine: true, punkt: { x: TURM_MITTE.x, y: s.aufzug.y + 1.35, z: TURM_MITTE.z + 0.25 }, text: istOffen(s, m.nach) ? L('Du bist da: Steig aus') : !kabineSteht(s) && s.aufzug.nach === m.nach ? L('Gleich bist du da') : L`Fahr ${halte[i].nach}: Taste ${i + 1}` };
   }
-  const text = !quer ? 'Geh zum Aufzug in der Mitte' : m.stufe === UEBER && !m.hin ? `Steig die Leiter hinunter zum ${ZUM[m.pfeiler]} Pfeiler` : `Geh über die ${{ etage: 'Etage', zwei: 'zweite Etage', buehne: 'Hebebühne', drei: 'dritte Etage' }[m.von]} hinüber zum ${ZUM[m.pfeiler]} Pfeiler`;
+  const text = !quer ? L('Geh zum Aufzug in der Mitte') : m.stufe === UEBER && !m.hin ? L`Steig die Leiter hinunter zum ${ZUM[m.pfeiler]} Pfeiler` : L`Geh über die ${{ etage: L('Etage'), zwei: L('zweite Etage'), buehne: L('Hebebühne'), drei: L('dritte Etage') }[m.von]} hinüber zum ${ZUM[m.pfeiler]} Pfeiler`;
   if (m.hin) return { ...zeige(m.hin, { x: m.hin.x, y: GERUEST[m.hin.ebene].y + 1.2, z: m.hin.z }), text };
   const o = quer ? m.hinaus : TUER;
   return { ...rest, punkt: { x: o.x, y: y + 1.3, z: o.z }, text };

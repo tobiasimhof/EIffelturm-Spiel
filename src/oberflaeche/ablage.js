@@ -40,6 +40,7 @@ export function ladeEinstellungen() {
   try { e = JSON.parse(lies(EINSTELLUNGEN)); } catch { /* unlesbar: Vorgabe */ }
   const zahl = (w, min, max, ersatz) => (typeof w === 'number' && w >= min && w <= max ? w : ersatz);
   return {
+    sprache: ['de', 'en'].includes(e?.sprache) ? e.sprache : null, // null: die vom Browser. Gelesen wird sie schon oben in index.html
     laut: zahl(e?.laut, 0, 1, VORGABE.laut),
     musik: zahl(e?.musik, 0, 1, VORGABE.musik),
     umsehen: zahl(e?.umsehen, 0.2, 3, VORGABE.umsehen),

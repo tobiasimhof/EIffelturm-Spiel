@@ -1,5 +1,6 @@
 // Die Anzeigen über dem 3D-Bild: Geld, Träger, Hinweis, Hand, Fortschrittsbalken
 
+import { L, LAND } from '../daten/sprache.js';
 import { ALLE_PFEILER, GANZ, JE_PFEILER, SCHAFT_AB, SPITZE_AB, TURMTEILE, STUECK } from '../daten/turm.js';
 import { kannDrehen, kannEinrasten } from '../regeln/bauen.js';
 import { anderesImLager, erloes, kannEinlagern } from '../regeln/abgeben.js';
@@ -16,21 +17,21 @@ import { KOENNEN, brauchtXp, fussspuren, tragkraft, wertVon, zeigerOrt } from '.
 import { abschnittVon, alleOffen, brauchtAufzug, drinIn, jePfeiler, fertig, machtPlatz, offenBis, schaftDran, spitzeBis, wirdGebaut } from '../regeln/turmbau.js';
 
 const el = (id) => document.getElementById(id);
-const kilo = (m, k) => (k.hol > 1 ? `${m} von ${k.hol} kg` : `${m} kg`);
+const kilo = (m, k) => (k.hol > 1 ? L`${m} von ${k.hol} kg` : L`${m} kg`);
 const TRAEGT = {
-  erz: (m, k) => `Erz, ${kilo(m, k)}`, kohle: (m, k) => `Kohle, ${kilo(m, k)}`,
-  kelle: (m) => (m > 1 ? `Volle Kelle für ${m} Formen` : 'Volle Kelle'),
-  block: (m, k, kann) => (kann > 1 ? `${m} von ${kann} Blöcken` : '1 Block'), traeger: (m, k, kann, s) => `${kann > 1 ? `${m} von ${kann} Trägern` : '1 Träger'}${darunter(s.hand, m)}`,
-  arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? `${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
-  schlauch: () => 'Wasserschlauch',
+  erz: (m, k) => L`Erz, ${kilo(m, k)}`, kohle: (m, k) => L`Kohle, ${kilo(m, k)}`,
+  kelle: (m) => (m > 1 ? L`Volle Kelle für ${m} Formen` : L('Volle Kelle')),
+  block: (m, k, kann) => (kann > 1 ? L`${m} von ${kann} Blöcken` : L('1 Block')), traeger: (m, k, kann, s) => `${kann > 1 ? L`${m} von ${kann} Trägern` : L('1 Träger')}${darunter(s.hand, m)}`,
+  arbeiter: (m, k, kann, s) => { const a = arbeiterNr(s, s.hand.wer[0]); return m > 1 ? L`${m} Arbeiter` : `${a.name}, ${BERUFE[a.beruf].name}`; },
+  schlauch: () => L('Wasserschlauch'),
 };
 // „, 2 Glanzstücke, 5 poliert“. Sind alle gleich, steht keine Zahl dabei
 function darunter({ poliert = 0, glanz = 0 }, m) {
-  if (glanz === m) return m > 1 ? ', alle golden' : ', ein Glanzstück';
-  return `${glanz ? `, ${glanz > 1 ? `${glanz} Glanzstücke` : '1 Glanzstück'}` : ''}${poliert ? (poliert < m ? `, ${poliert} poliert` : ', poliert') : ''}`;
+  if (glanz === m) return m > 1 ? L(', alle golden') : L(', ein Glanzstück');
+  return `${glanz ? `, ${glanz > 1 ? L`${glanz} Glanzstücke` : L('1 Glanzstück')}` : ''}${poliert ? (poliert < m ? L`, ${poliert} poliert` : L(', poliert')) : ''}`;
 }
 const prozent = (w) => `${(w * 100).toFixed(1)}%`;
-const ZAHL = (n) => n.toLocaleString('de-DE');
+const ZAHL = (n) => n.toLocaleString(LAND);
 
 export function baueAnzeige() {
   const alt = {};
@@ -92,7 +93,7 @@ export function baueAnzeige() {
     // Getroffen: „+3 XP“ steigt kurz über dem grünen Bereich auf
     xpPlus(xp) {
       const o = document.createElement('span');
-      o.className = 'xp-plus'; o.textContent = `+${xp} XP`; o.style.left = alt.uebt === 'tempo' ? prozent(LAUFBAND.ziel) : el('skala-zeiger').style.left;
+      o.className = 'xp-plus'; o.textContent = L`+${xp} XP`; o.style.left = alt.uebt === 'tempo' ? prozent(LAUFBAND.ziel) : el('skala-zeiger').style.left;
       el('tun-uebung').append(o);
       setTimeout(() => o.remove(), 800);
     },
@@ -123,14 +124,14 @@ export function baueAnzeige() {
     },
     // umstellen: { text } für die Taste Q. bau: beim Hinstellen, mit { passt }. zug: beim Bandverlegen, mit { text, geht }
     zeige(s, { schritt, station, aktion, hinweis, haelt, klick, umstellen, bau, zug }) {
-      setze('geld', s.geld.toLocaleString('de-DE'));
+      setze('geld', s.geld.toLocaleString(LAND));
       const a = abschnittVon(s), je = jePfeiler(s), p = a?.pfeiler ?? pfeilerBei(s.figur.x, s.figur.z), alle = a ? a.voll - a.davor : 1, drin = a ? drinIn(s, a) : 1;
       // Im Schaft und an der Spitze zählen die vier Ecken, jede für sich. Am Ende zählt der ganze Turm
-      const schaft = schaftDran(s), spitze = Math.min(...je) >= SPITZE_AB, ganz = fertig(s), wo = schaft ? 'Ecke' : 'Pfeiler', ab = spitze ? SPITZE_AB : schaft ? SCHAFT_AB : 0, gleich = machtPlatz(s);
-      setze('pfeiler', ganz ? 'Der ganze Turm:' : `${wo} ${p + 1}:`);
+      const schaft = schaftDran(s), spitze = Math.min(...je) >= SPITZE_AB, ganz = fertig(s), wo = schaft ? L('Ecke') : L('Pfeiler'), ab = spitze ? SPITZE_AB : schaft ? SCHAFT_AB : 0, gleich = machtPlatz(s);
+      setze('pfeiler', ganz ? L('Der ganze Turm:') : `${wo} ${p + 1}:`);
       setze('traeger', ganz ? `${ZAHL(s.platziert)} / ${ZAHL(TURMTEILE.length)}` : `${ZAHL(je[p] - ab)} / ${ZAHL((spitzeBis(s) === 4 ? GANZ[p] : spitze ? Math.min(...GANZ) : schaft ? SPITZE_AB : offenBis(s, p)) - ab)}`);
-      setze('abschnitt', a ? a.name : brauchtAufzug(s) ? 'Schaft: Aufzug fehlt' : gleich ? (schaft ? 'Gleich: nächstes Stück' : 'Gleich: zweite Etage') : 'Alle Abschnitte');
-      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : gleich || brauchtAufzug(s) ? '' : 'fertig');
+      setze('abschnitt', a ? a.name : brauchtAufzug(s) ? L('Schaft: Aufzug fehlt') : gleich ? (schaft ? L('Gleich: nächstes Stück') : L('Gleich: zweite Etage')) : L('Alle Abschnitte'));
+      setze('abschnitt-zahl', a ? `${drin} / ${alle}` : gleich || brauchtAufzug(s) ? '' : L('fertig'));
       setze('praemie-zahl', a ? String(a.praemie) : '');
       zeige('praemie', !!a);
       // Man baut an mehreren Pfeilern zugleich: darunter klein, wie weit die anderen sind
@@ -138,16 +139,16 @@ export function baueAnzeige() {
       for (let i = 0; i < 3; i++) {
         const q = andere[i], b = q === undefined ? null : abschnittVon(s, q);
         zeige(`anderer-${i}`, q !== undefined);
-        if (q !== undefined) { setze(`anderer-rest-${i}`, b ? `Noch ${b.voll - je[q]} zur Prämie` : 'Fertig'); setze(`anderer-zahl-${i}`, `${wo} ${q + 1}: ${ZAHL(je[q] - ab)}`); }
+        if (q !== undefined) { setze(`anderer-rest-${i}`, b ? L`Noch ${b.voll - je[q]} zur Prämie` : L('Fertig')); setze(`anderer-zahl-${i}`, `${wo} ${q + 1}: ${ZAHL(je[q] - ab)}`); }
       }
       // Wann kommt oder steigt die Hebebühne? Darunter, welche Pfeiler dafür noch fehlen
       const hebt = buehneWartet(s), fehlen = hebt?.fehlen.length;
       for (const id of ['buehne-wann', 'buehne-fehlt']) zeige(id, !!hebt);
-      if (hebt) { setze('buehne-bereit', `${je.length - fehlen} von ${je.length}`); setze('buehne-was', `${wo === 'Ecke' ? 'Ecken' : wo} bereit:`); setze('buehne-stufe', schaft ? `Bis sie steigt, ${fehlen > 1 ? 'fehlen' : 'fehlt'}` : `Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? 'fehlen' : 'fehlt'}`); setze('buehne-pfeiler', fehlen === je.length ? (schaft ? 'alle Ecken' : 'alle Pfeiler') : `${wo} ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
+      if (hebt) { setze('buehne-bereit', L`${je.length - fehlen} von ${je.length}`); setze('buehne-was', schaft ? L('Ecken bereit:') : L('Pfeiler bereit:')); setze('buehne-stufe', schaft ? L`Bis sie steigt, ${fehlen > 1 ? L('fehlen') : L('fehlt')}` : L`Bis Ebene\u00a0${hebt.stufe} ${fehlen > 1 ? L('fehlen') : L('fehlt')}`); setze('buehne-pfeiler', fehlen === je.length ? (schaft ? L('alle Ecken') : L('alle Pfeiler')) : `${wo} ${hebt.fehlen.map((q) => q + 1).join(', ')}`); }
       // An der Spitze gibt es keine Hebebühne mehr, und die Monteure haben Feierabend. Das steht hier, bis die Fahne weht
       const selbst = !!s.aufzug.abgebaut && !ganz;
       for (const id of ['spitze-rest', 'spitze-woher']) zeige(id, selbst);
-      if (selbst) { const n = (TURMTEILE.length - s.platziert) / STUECK; setze('spitze-zahl', n > 1 ? `noch ${n} Stücke` : 'das letzte Stück'); }
+      if (selbst) { const n = (TURMTEILE.length - s.platziert) / STUECK; setze('spitze-zahl', n > 1 ? L`noch ${n} Stücke` : L('das letzte Stück')); }
       const b = `${(drin / alle) * 100}%`;
       if (alt.balken !== b) { alt.balken = b; el('turmbalken').style.width = b; }
       const k = koennen(s);
@@ -159,7 +160,7 @@ export function baueAnzeige() {
       zeige('tun', !!aktion || !!bau || !!zug);
       const rinne = darfRinne(s) && !bodenHier(s); // oben im Turm gibt es nur Förderbänder
       zeige('band', darfBand(s) && kannBand(s) && !bau && !zug);
-      setze('band-text', rinne ? 'Band oder Rinne' : 'Förderband');
+      setze('band-text', rinne ? L('Band oder Rinne') : L('Förderband'));
       zeige('bauen', !!zug);
       if (zug) {
         zeige('wahl', rinne);
@@ -167,7 +168,7 @@ export function baueAnzeige() {
       }
       zeige('drehen', kannDrehen(s));
       zeige('frei', kannEinrasten(s));
-      setze('frei-text', s.freiBauen ? 'Einrasten' : 'Frei bauen');
+      setze('frei-text', s.freiBauen ? L('Einrasten') : L('Frei bauen'));
       zeige('umstellen', !!umstellen);
       if (umstellen) setze('umstellen-text', umstellen.text);
       const fuer = bau ? erloes(s) : null, anderes = bau ? anderesImLager(s) : null, leute = !bau && !zug && ['arbeiter', 'schlauch'].includes(s.hand?.art), weg = leute || (!!bau && kannEinlagern(s));
@@ -175,9 +176,9 @@ export function baueAnzeige() {
       zeige('verkaufen', fuer !== null);
       if (fuer !== null) setze('verkaufen-preis', `+${fuer}`);
       zeige('einlagern', weg);
-      setze('einlagern-text', !leute ? 'Ins Lager' : s.hand.art === 'schlauch' ? 'Schlauch loslassen' : 'Auf die Bank');
+      setze('einlagern-text', !leute ? L('Ins Lager') : s.hand.art === 'schlauch' ? L('Schlauch loslassen') : L('Auf die Bank'));
       zeige('anderes', !!anderes);
-      if (anderes) setze('anderes-text', `Lieber: ${BAUARTEN[anderes.art].name}`);
+      if (anderes) setze('anderes-text', L`Lieber: ${BAUARTEN[anderes.art].name}`);
       if (bau) {
         setze('tun-text', bau.text);
         zeige('tun-halten', false);
@@ -209,9 +210,9 @@ export function baueAnzeige() {
         }
         const { stufe, xp } = s[u.uebt], name = KOENNEN[u.uebt], noetig = brauchtXp(s, u.uebt), teil = prozent(xp / noetig);
         setze('uebung-stufe', `${name} ${stufe}`);
-        setze('uebung-xp', `${xp} von ${noetig} XP bis ${name} ${stufe + 1}`);
+        setze('uebung-xp', L`${xp} von ${noetig} XP bis ${name} ${stufe + 1}`);
         if (alt.xp !== teil) { alt.xp = teil; el('uebung-balken').style.width = teil; }
-        if (lage === 'daneben') aktion = { ...aktion, text: u.uebt === 'sprung' ? (u.zuviel ? 'Zu lang gehalten' : 'Zu kurz gehalten') : u.uebt === 'tempo' ? 'Aus dem Takt' : 'Daneben' };
+        if (lage === 'daneben') aktion = { ...aktion, text: u.uebt === 'sprung' ? (u.zuviel ? L('Zu lang gehalten') : L('Zu kurz gehalten')) : u.uebt === 'tempo' ? L('Aus dem Takt') : L('Daneben') };
       }
       // In der Kabine: die Haltestellen, zum Drücken und Antippen. Die vierte gibt es erst mit der zweiten Etage
       const faehrt = inKabine(s);

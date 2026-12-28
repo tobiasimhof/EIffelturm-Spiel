@@ -1,6 +1,6 @@
 # Eiffelturm-Spiel
 
-> Arbeitstitel. Diese Datei wird in jedem neuen Chat zuerst gelesen und bleibt kurz. Einzelheiten stehen in `docs/`.
+> Das Spiel heißt „Build a French Tower“, nur das Repo trägt noch den alten Namen. Diese Datei wird in jedem neuen Chat zuerst gelesen und bleibt kurz. Einzelheiten stehen in `docs/`.
 
 **Spielidee:** Ein 3D-Aufbauspiel, in dem man den Eiffelturm baut. Man läuft mit einer eigenen Figur über die Baustelle und macht am Anfang alles von Hand: Erz und Kohle holen, Eisen schmelzen, gießen, abkühlen lassen, walzen und zum Turm tragen. Mit dem verdienten Geld kommen nach und nach Maschinen, Arbeiter und Förderbänder dazu. Gespielt wird am PC im Browser. Es soll kostenlos auf Seiten wie itch.io erscheinen.
 
@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.63.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.63.0: Fernrohre auf der zweiten Etage und zehn Easter Eggs. Davor v0.62.0 mit Musik und v0.61.0 mit Anfang und Ende. |
-| **Nächster Schritt** | **v0.64.0 bauen: Name und Englisch,** danach v0.65.0. Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
+| **Aktuelle Version** | v0.64.0 vom 28.12.2026 |
+| **Letzter Schritt** | v0.64.0: Das Spiel heißt „Build a French Tower“ und spricht Deutsch und Englisch. Davor v0.63.0 mit Fernrohren und zehn Easter Eggs. |
+| **Nächster Schritt** | **v0.65.0 bauen: Paket für itch.io.** Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, W und S im Fernrohr näher und weiter, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -35,9 +35,10 @@
 16. **Anfang und Ende (v0.61.0):** Kommen die Witze an? Ist etwas zu lang oder zu kurz? Läuft es am Tablet flüssig?
 17. **Musik (v0.62.0):** Ist sie leise genug, und passen die Pausen? Nervt der Can-Can beim Streik? „Clair de Lune“ für die Spitze fehlt noch, Wikimedia hat den Download am 28.12. gesperrt. Claude reicht es nach (Nr. 419).
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
-19. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
-20. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
-21. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
+19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
+20. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
+21. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
+22. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
 
 ## Wegweiser
 

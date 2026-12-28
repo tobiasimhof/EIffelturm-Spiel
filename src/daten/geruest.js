@@ -13,6 +13,7 @@
 // aber an jedem Pfeiler Leitern von der Etage hinauf. So geht es im Schaft bis unter die Spitze (OBERSTE). Statt der Etage hängt dort
 // unter der Bühne ein Rundgang um den Turm. Er steigt mit ihr und liegt immer eine Ebene tiefer (RUNDGANG in aufzug.js).
 
+import { L } from './sprache.js';
 import { PFEILERZAHL, TURM_MITTE, amPfeiler, istHinten, istRechts, pfeilerBei } from './baustelle.js';
 import { ETAGE, ETAGE_ZWEI, SCHAFT, SCHRITTE, STUECK_AB, amArm, schnitt, stueckOben } from './turm.js';
 
@@ -217,7 +218,7 @@ export const stufeVon = (baute) => GERUEST[baute.ebene ?? 0].stufe; // auf dem w
 // Eine Stelle außen am Steg, siehe haengt
 export function amSteg(h, n, d) { return amPfeiler(h.pfeiler, ...ort(h.i, n, d)); }
 // An welchen beiden Seiten kann man dort aufhängen? Hinten sagt man besser „zur Seine“, sonst weiß niemand, wo hinten ist
-export const haengeSeiten = (p) => `${istHinten(p) ? 'zur Seine hin' : 'vorn'} und ${istRechts(p) ? 'rechts' : 'links'}`;
+export const haengeSeiten = (p) => L`${istHinten(p) ? L('zur Seine hin') : L('vorn')} und ${istRechts(p) ? L('rechts') : L('links')}`;
 
 // Hier landet man weich: links, vorn rechts und unter der höchsten Ebene, an den anderen Pfeilern gespiegelt
 const HEU = [{ x: -3.9, z: -8.6 }, { x: 8.9, z: -4.7 }, { x: 13.5, z: -14.8 }];
