@@ -2,15 +2,15 @@
 
 > Arbeitstitel. Diese Datei wird in jedem neuen Chat zuerst gelesen und bleibt kurz. Einzelheiten stehen in `docs/`.
 
-**Spielidee:** Ein 3D-Aufbauspiel, in dem man den Eiffelturm baut. Man läuft mit einer eigenen Figur über die Baustelle und macht am Anfang alles von Hand: Erz und Kohle holen, Eisen schmelzen, gießen, abkühlen lassen, walzen und zum Turm tragen. Mit dem verdienten Geld kommen nach und nach Maschinen, Arbeiter und Förderbänder dazu. Gespielt wird am PC im Browser, später auf Steam.
+**Spielidee:** Ein 3D-Aufbauspiel, in dem man den Eiffelturm baut. Man läuft mit einer eigenen Figur über die Baustelle und macht am Anfang alles von Hand: Erz und Kohle holen, Eisen schmelzen, gießen, abkühlen lassen, walzen und zum Turm tragen. Mit dem verdienten Geld kommen nach und nach Maschinen, Arbeiter und Förderbänder dazu. Gespielt wird am PC im Browser. Es soll kostenlos auf Seiten wie itch.io erscheinen.
 
 ## Stand
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.56.1 vom 28.12.2026 |
-| **Letzter Schritt** | v0.56.1: Plan für das runde Grafikupdate (nur Doku). Davor der Grafik-Block v0.52.0 bis v0.56.0, er gefällt Tobias sehr. |
-| **Nächster Schritt** | Tobias gibt sein OK für **Bäume, Wolken, Häuser und Figuren** (v0.57.0 bis v0.60.0). Danach **das Ende** mit Kabinenfahrt und Abspann (v0.61.0), vorher eine Fragerunde, sobald er oben war. Plan und Ausblick stehen oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.56.2 vom 28.12.2026 |
+| **Letzter Schritt** | v0.56.2: Kein Steam mehr, das Spiel erscheint kostenlos im Browser (nur Doku). Davor der Grafik-Block v0.52.0 bis v0.56.0, er gefällt Tobias sehr. |
+| **Nächster Schritt** | **Bäume, Wolken, Häuser und Figuren** (v0.57.0 bis v0.60.0), das OK ist da. Danach **das Ende** mit Kabinenfahrt und Abspann (v0.61.0), vorher eine Fragerunde, sobald er oben war. Plan und Ausblick stehen oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -24,7 +24,7 @@
 5. **Aufzug und Wasserrad (v0.35.0, v0.36.0):** Aufzug und Hebebühne passen. Noch offen: Ist klar, welche Bänder man oben ziehen muss? Reicht der Platz auf der Bühne? Läuft es am Tablet flüssig?
 6. **Kran:** Sind 4, dann 8 und über der Etage 16 Kräne genug?
 7. **Arbeiter und Streik:** Stimmen Tempo und Ausbildungszeit? Kommt der Streik zu oft oder zu selten?
-8. **Grafik (ab v0.52.0):** Gefällt sehr, am Tablet ruckelt es etwas (nicht schlimm). Noch offen: Läuft es am PC flüssig, wenn im Menü alles an ist? Bleiben die Figuren klein mit großem Kopf, oder sollen sie echte Körpermaße bekommen?
+8. **Grafik (ab v0.52.0):** Gefällt sehr, am Tablet ruckelt es etwas (nicht schlimm). Noch offen: Läuft es am PC flüssig, wenn im Menü alles an ist?
 9. **Hebebühne (v0.39.0, v0.42.0):** Die Monteure passen, die Leitern findet man gut. Geht der Abschnitt schnell genug?
 10. **Zeitungsanzeigen (v0.40.0):** Lohnen sich 1.500 und 4.000 Geld? Kommen jetzt genug gute Leute?
 11. **Poliermaschine und Glück (v0.41.0, v0.45.0):** Stahl und Gold am Turm gefallen. Noch offen: Lohnen sich 1.000 Geld und die sechs Stufen? Funkelt und klingelt es oft genug, oder zu oft?
@@ -33,7 +33,8 @@
 14. **Paris (v0.49.0):** Gefällt und bleibt so. Noch offen: Läuft es am Tablet flüssig?
 15. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
 16. **Name** des Spiels
-17. **Vor Steam:** Soll der Code öffentlich auf GitHub bleiben?
+17. **Vor der Veröffentlichung:** Soll der Code öffentlich auf GitHub bleiben? Im Browser kann ihn ohnehin jeder ansehen, der danach sucht.
+18. **Bestenliste:** Ohne Steam bräuchte eine weltweite einen eigenen Server. Reicht die eigene Bestzeit?
 
 ## Wegweiser
 

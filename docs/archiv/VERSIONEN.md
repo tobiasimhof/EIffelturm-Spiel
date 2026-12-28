@@ -4,11 +4,11 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.56.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und der Grafik-Block ist drin.** Einzelheiten: Entscheidungen Nr. 167 bis 387.
+**Stand: v0.8.0 bis v0.56.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und der Grafik-Block ist drin.** Einzelheiten: Entscheidungen Nr. 167 bis 391.
 
-### Als Nächstes: das runde Grafikupdate (Plan, OK steht aus)
+### Als Nächstes: das runde Grafikupdate (OK ist da)
 
-Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen. Das Kleine kommt zuerst, die Figuren zuletzt, weil dort noch der Stil offen ist.
+Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen. Das Kleine kommt zuerst, die Figuren zuletzt.
 
 | Version | Was | Heute |
 |---|---|---|
@@ -17,7 +17,7 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 | **v0.59.0** | **Häuser:** rund um die Baustelle echte Tiefe mit Fensterläden, Balkongittern, Simsen, Dachgauben und Läden im Erdgeschoss, mehrere Fassaden im Wechsel. Die Stadt dahinter bekommt die neuen Fassaden als Bild und in den vorderen Ringen Gauben. | Alle Häuser haben dieselbe glatte, gemalte Wand. |
 | **v0.60.0** | **Figuren:** Arbeiter, Händler, Polizist, die eigene Figur und die Handschuhe in einem Stil, rundlicher, mit Gesicht und Kleidung um 1889. | Händler, Polizist und eigene Figur sind Kenney-Modelle, die Arbeiter sind aus Kästen gebaut. Beides wirkt eckig neben Ziegeln und Holz. |
 
-**Offene Frage:** Bleiben die Figuren klein mit großem Kopf (Vorschlag), oder sollen sie echte Körpermaße bekommen? Die Helmfarben bleiben in jedem Fall, denn sie zeigen, wie selten jemand ist (Nr. 172, 175).
+**Entschieden:** Die Figuren bleiben klein mit großem Kopf, verlieren aber alles Kantige (Nr. 391). Die Helmfarben bleiben, denn sie zeigen, wie selten jemand ist (Nr. 172, 175).
 
 **Grenze:** höchstens rund 690.000 Dreiecke in der teuersten Szene der Messlatte, wie bisher. Neues, das viel kostet, lässt sich im Menü abschalten.
 
@@ -31,6 +31,7 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 |---|---|
 | **v0.61.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
 | danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
+| vor der Veröffentlichung | ZIP-Datei für itch.io packen und dort ausprobieren (Nr. 388, `SPIEL.md` unter „Veröffentlichung“). |
 
 **Technik zu Paris**
 - `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
@@ -57,6 +58,12 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.56.2 – Kostenloses Browserspiel statt Steam, nur Doku (28.12.2026)
+
+**Was:** Das Spiel kommt nicht mehr auf Steam, sondern kostenlos auf Seiten wie itch.io (Nr. 388). Was itch.io verlangt, steht jetzt in `SPIEL.md` unter „Veröffentlichung“. Electron entfällt, die weltweite Bestenliste ist wieder offen (Nr. 389). Das OK für v0.57.0 bis v0.60.0 ist festgehalten.
+
+**Geprüft:** Anleitung von itch.io gelesen und mit dem Repo verglichen, unser Spiel passt schon hinein. 287 Regel-Tests.
 
 ## v0.56.1 – Plan für das runde Grafikupdate, nur Doku (28.12.2026)
 

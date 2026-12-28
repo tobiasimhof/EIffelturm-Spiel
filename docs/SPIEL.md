@@ -6,7 +6,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 
 - 3D-Incremental-Game mit Factory-Elementen: Man baut den Eiffelturm.
 - Es lebt davon, dass es sehr einfach ist. Man muss nichts ausrechnen.
-- PC im Querformat, Maus und Tastatur. Erst im Browser, später auf Steam. Es läuft auch auf dem Tablet mit Tastatur und Stift.
+- PC im Querformat, Maus und Tastatur. Es bleibt ein Browserspiel und ist kostenlos. Es läuft auch auf dem Tablet mit Tastatur und Stift.
 - Ich-Perspektive (First Person): Man läuft selbst über die Baustelle und sieht seine Hände, das Werkzeug und was man trägt.
 - Solange das Spiel geschlossen ist, wird nicht weitergebaut.
 
@@ -490,9 +490,20 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 ## Rangliste
 
-Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mit Steam.
+Zuerst wird nur die eigene Bestzeit gespeichert. Eine weltweite Bestenliste bräuchte einen eigenen Server. Ob sie kommt, ist offen.
 
 **Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
+
+## Veröffentlichung
+
+Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht auf Steam (Nr. 388). Der Live-Link bleibt zum Testen.
+
+**Was itch.io verlangt** ([Anleitung](https://itch.io/docs/creators/html5), Stand Dezember 2026):
+- Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben ohne `lager/`, `docs/` und `tests/` rund 160 Dateien mit gut 5 MB.
+- Nur Pfade ohne `/` am Anfang, Groß- und Kleinschreibung zählt. Beides ist bei uns schon so.
+- Das Spiel läuft dort in einem Rahmen auf der Projektseite oder startet auf Klick im Vollbild. Geld gibt es nur als freiwillige Spende.
+
+**Vorher zu tun:** ein Hilfsprogramm, das die ZIP-Datei packt, dazu Titelbild, Beschreibung, Bilder und ein Name. Im Rahmen prüfen, ob gefangene Maus, Vollbild und Speichern klappen. Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
 
 ## Aussehen
 
@@ -518,7 +529,7 @@ Zuerst wird nur die eigene Bestzeit gespeichert. Eine echte Bestenliste kommt mi
 
 1. **Ohne etwas zu besorgen:** Häuser und Figuren an den neuen Stil anpassen, bessere Arbeitsbewegungen, überarbeitete Symbole.
 2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
-3. **Vor Steam:** Titelbild und Logo von einem Menschen zeichnen lassen.
+3. **Vor der Veröffentlichung:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
 ### Grafik für die fertige Fassung (v0.52.0 bis v0.56.0, fertig)
 

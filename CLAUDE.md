@@ -36,7 +36,7 @@
 
 ## Technische Regeln
 
-- **Technik:** Browser mit three.js, später Electron für Steam. PC im Querformat mit Maus und Tastatur, keine Mobile-Version. Tobias spielt auch am Tablet (Galaxy Tab S9) mit Tastatur und S Pen: Alles muss auch mit dem Stift bedienbar sein.
+- **Technik:** Browser mit three.js. Veröffentlicht wird kostenlos als Browserspiel, zum Beispiel auf itch.io (Einzelheiten in `docs/SPIEL.md`), nicht auf Steam. PC im Querformat mit Maus und Tastatur, keine Mobile-Version. Tobias spielt auch am Tablet (Galaxy Tab S9) mit Tastatur und S Pen: Alles muss auch mit dem Stift bedienbar sein.
 - **three.js** liegt fest in `vendor/`, es gibt keinen Build-Schritt.
 - **Versionsnummer** immer mit `node werkzeuge/version.mjs 0.3.0` setzen, auch nach jeder neuen Datei in `src/` aufrufen (dann ohne Nummer). Sonst mischt der Browser alte und neue Dateien.
 - **Tests:** `npm test` (Regeln, Sekunden) und `npm run test:browser` (echter Browser, etwa eine Minute). `node tests/browser/bilder.cjs` macht Bilder aller Arbeitsschritte nach `test-output/`.
