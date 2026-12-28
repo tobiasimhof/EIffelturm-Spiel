@@ -75,7 +75,8 @@ function sacreCoeur() {
 }
 
 // Die Freiheitsstatue. Dieselbe steht am Ende auch in New York, dort viel größer (orte.js)
-export function freiheitsstatue(teil) {
+// fackel: false lässt sie weg, dann ist die Hand leer (FACKEL)
+export function freiheitsstatue(teil, fackel = true) {
   const GRUEN = '#86b7a2', DUNKEL = '#74a591';
   teil(kasten(3, 0.8, 3), '#e6dcc6', [0, 0.4, 0]); teil(kasten(2.1, 3, 2.1), '#efe5cf', [0, 2.2, 0]); teil(kasten(2.5, 0.4, 2.5), '#e6dcc6', [0, 3.8, 0]);
   const y = 4;
@@ -85,15 +86,19 @@ export function freiheitsstatue(teil) {
   teil(kugel(0.42), GRUEN, [0, y + 4.9, 0], [0, 0, 0], [0.95, 1.15, 0.95]);
   for (let i = 0; i < 7; i++) { const w = ((i - 3) / 6) * 2.5; teil(rolle(0.07, 0.75, 4, 0.01), DUNKEL, [0, y + 5.35 + Math.cos(w) * 0.3, Math.sin(w) * 0.6], [w, 0, 0]); }
   // Rechts die Fackel, links die Tafel
-  teil(rolle(0.24, 2.2, 7, 0.17), GRUEN, [0, y + 5.05, 0.95], [0.32, 0, 0]); teil(rolle(0.12, 0.6, 8, 0.3), DUNKEL, [0, y + 6.35, 1.3]); teil(rolle(0.24, 0.6, 7, 0.02), '#f0c25a', [0, y + 6.9, 1.3]);
+  teil(rolle(0.24, 2.2, 7, 0.17), GRUEN, [0, y + 5.05, 0.95], [0.32, 0, 0]); if (fackel) baueFackel(teil);
   teil(rolle(0.22, 1.4, 7), GRUEN, [0.35, y + 3.6, -0.75], [0, 0, -0.9]); teil(kasten(0.22, 1.2, 0.8), DUNKEL, [0.8, y + 3.4, -0.75], [0, 0, 0.2]);
 }
-// Sie schaut zum Turm, so wie bis 1937
+const baueFackel = (teil) => { const y = 4; teil(rolle(0.12, 0.6, 8, 0.3), '#74a591', [0, y + 6.35, 1.3]); teil(rolle(0.24, 0.6, 7, 0.02), '#f0c25a', [0, y + 6.9, 1.3]); };
+// Sie schaut zum Turm, so wie bis 1937. Ihre Fackel ist ein eigenes Teil: Durch das Fernrohr hält sie etwas anderes (funde.js)
 function statue() {
-  const insel = baukasten(), { teil, fertig } = baukasten();
+  const insel = baukasten(), { teil, fertig } = baukasten(), licht = baukasten();
   insel.kiste(46, 0.9, 5, '#d9cdb4', -18, -0.15, 0); insel.kiste(45, 0.16, 4, '#93b45f', -18.4, 0.72, 0); insel.rund(2.5, 0.9, '#d9cdb4', 5, -0.15, 0, 2.5, 14);
-  freiheitsstatue(teil);
+  freiheitsstatue(teil, false);
+  baueFackel(licht.teil);
   const o = fertig({ x: STATUE.x + 4, y: 0.75, z: STATUE.z });
+  const f = licht.fertig({ x: 0, z: 0 });
+  f.name = 'fackel'; o.add(f);
   o.scale.setScalar(1.3); // etwas größer als in echt, sonst übersieht man sie
   return [insel.fertig(STATUE), o];
 }

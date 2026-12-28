@@ -37,7 +37,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 31; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück, seit 28 die zweite Etage, seit 29 den Schaft, seit 30 die Spitze, seit 31 werden Stürze gezählt und es gibt ein Ende
+export const FASSUNG = 32; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück, seit 28 die zweite Etage, seit 29 den Schaft, seit 30 die Spitze, seit 31 werden Stürze gezählt und es gibt ein Ende, seit 32 Fernrohre
 
 export function neuesSpiel() {
   return {
@@ -82,6 +82,7 @@ export function neuesSpiel() {
     figur: { ...START },
     stuerze: 0, // so oft ist man so tief gefallen, dass man liegen blieb
     stuerzeAb: 0, // so lange war schon gespielt, als das Zählen anfing. Nur in alten Spielständen mehr als 0
+    entdeckt: [], // was man durch die Fernrohre schon gefunden hat (daten/fernrohr.js)
     ende: false, // hat man das Ende schon gesehen? (daten/geschichte.js)
     liegt: 0, // Sekunden, bis man sich nach einem tiefen Sturz aufgerappelt hat
     arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
@@ -226,6 +227,7 @@ const AKTIONEN = [
     tu: (s, st) => { const h = { ...s.hand }, guete = nimmEinen(h, 'menge'); if (setzeStueck(s, st.teil, null, guete)) s.hand = h.menge > 0 ? h : null; },
   },
   { id: 'fahren', art: 'knopf', text: (s, k, st) => `Fahr ${haltNr(st.halt).nach}`, geht: (s, st) => kannFahren(s, st.halt), tu: (s, st) => fahre(s, st.halt) },
+  { id: 'durchschauen', art: 'fernrohr', text: 'Durch das Fernrohr schauen', geht: () => true, tu: (s, st) => s.ereignisse.push({ typ: 'fernrohr', nr: st.nr }) },
   { id: 'schlauch-holen', art: 'loeschwagen', text: 'Schlauch holen', geht: (s) => !s.hand, tu: (s) => holeSchlauch(s) },
   { id: 'schlauch-weg', art: 'loeschwagen', text: 'Schlauch zurückhängen', geht: (s) => hatSchlauch(s), tu: (s) => lasseSchlauch(s) },
   { id: 'spritzen', art: 'schlauch', strahl: true, text: (s, k, st) => (st.wer.length ? `${arbeiterNr(s, st.wer[0]).name} nass spritzen` : 'Wasser marsch!'), geht: () => true },

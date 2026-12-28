@@ -14,6 +14,7 @@ import { aufzugAmBoden, aufzugStationen, hatAufzug, inKabine, kenntAufzug } from
 import { bauplatz } from './turmbau.js';
 import { bodenHier, obenPruefer, rueckeMit, stelleAufBuehne, warumNichtAufBuehne } from './oben.js';
 import { radStationen } from './rad.js';
+import { fernrohre } from './fernrohr.js';
 import { aufZelle, bodenVon } from './raster.js';
 import { legeEinen, nimmEinen } from './sorten.js';
 import { NEUES_WERK } from './werke.js';
@@ -44,9 +45,9 @@ export const alleVon = (s, art) => [anlage(s, art), ...s.bauten.filter((b) => b.
 export const alleHindernisse = (s) => [...alleStationen(s), ...SOCKEL, ...aufzugAmBoden(s)];
 // Was oben an einem Steg hängt oder auf der Hebebühne steht (mit ebene und y), und alles zusammen. Beim Streik steht der Löschwagen vor dem Tor
 export const stationenOben = (s) => s.bauten.filter((b) => b.ebene).map(alsStation);
-export const stationenUeberall = (s) => [...alleStationen(s), ...stationenOben(s), ...(s.streik.an ? [LOESCHWAGEN] : []), ...(inKabine(s) ? [] : radStationen(s)), ...aufzugStationen(s)];
+export const stationenUeberall = (s) => [...alleStationen(s), ...stationenOben(s), ...(s.streik.an ? [LOESCHWAGEN] : []), ...(inKabine(s) ? [] : radStationen(s)), ...aufzugStationen(s), ...fernrohre(s)];
 // Woran die Figur stößt. In den Aufzug geht sie hinein, seine Wände stehen in aufzug.js
-export const hindernisseUeberall = (s) => [...alleStationen(s), ...SOCKEL, ...stationenOben(s)];
+export const hindernisseUeberall = (s) => [...alleStationen(s), ...SOCKEL, ...stationenOben(s), ...fernrohre(s)];
 
 function ueberlappt(a, o, luecke = LUECKE) {
   if (a.r && !o.r) return ueberlappt(o, a, luecke);

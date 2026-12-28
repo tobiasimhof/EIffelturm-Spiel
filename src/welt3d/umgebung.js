@@ -305,10 +305,11 @@ export function baueUmgebung(szene, modelle) {
     get zaun() { return schritte.map((x) => x.da === 1).join(); }, // welcher Zaun ist ganz weg?
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
-    zeige(dt, s, auge) {
+    // laubBei: Dort sollen die Bäume fein sein, wenn man durch ein Fernrohr schaut
+    zeige(dt, s, auge, laubBei = auge) {
       wolken.rotation.y += dt * 0.002; wolkenZiehen(dt);
       paris.zeige(auge.y); reihen.zeige(auge.y);
-      fluss.zeige(dt); windWeht(dt); gruen.naehe(auge);
+      fluss.zeige(dt); windWeht(dt); gruen.naehe(laubBei);
       const neu = stand !== s; // gerade geladen: ohne Bewegung
       stand = s;
       let anders = neu;

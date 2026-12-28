@@ -8,12 +8,12 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.62.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.62.0: Musik mit eigenem Regler. Davor v0.61.0 mit Anfang, Ende, Abspann und den 72 Namen am Turm. |
-| **Nächster Schritt** | **v0.63.0 bauen: Fernrohre und Easter Eggs,** danach der Reihe nach bis v0.65.0. Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
+| **Aktuelle Version** | v0.63.0 vom 28.12.2026 |
+| **Letzter Schritt** | v0.63.0: Fernrohre auf der zweiten Etage und zehn Easter Eggs. Davor v0.62.0 mit Musik und v0.61.0 mit Anfang und Ende. |
+| **Nächster Schritt** | **v0.64.0 bauen: Name und Englisch,** danach v0.65.0. Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
-**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
+**Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, W und S im Fernrohr näher und weiter, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
 
 ## Offene Fragen
 
@@ -34,9 +34,10 @@
 15. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
 16. **Anfang und Ende (v0.61.0):** Kommen die Witze an? Ist etwas zu lang oder zu kurz? Läuft es am Tablet flüssig?
 17. **Musik (v0.62.0):** Ist sie leise genug, und passen die Pausen? Nervt der Can-Can beim Streik? „Clair de Lune“ für die Spitze fehlt noch, Wikimedia hat den Download am 28.12. gesperrt. Claude reicht es nach (Nr. 419).
-18. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
-19. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
-20. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
+18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
+19. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
+20. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
+21. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
 
 ## Wegweiser
 

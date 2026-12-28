@@ -155,7 +155,7 @@ test('Leerer Trog: Der Hinweis sagt, dass man warten muss, und unten läuft die 
 test('Spielstände: Aus v0.47 geht es weiter, mitten an der Spitze bleibt alles, und eine vergessene Bühne wird beim Laden abgebaut', () => {
   const v47 = ganzeAnlage(16, 2); setze(v47, ALLE_PFEILER.map(() => SPITZE_AB)); v47.aufzug.buehne = Y; laufenLassen(v47, DT);
   const alt = entpacke(JSON.stringify({ ...JSON.parse(packe(v47)), fassung: 29 }));
-  assert.deepEqual([alt.ereignisse, imBau(alt), lagerAufBuehne(alt).length, !!alt.aufzug.abgebaut], [[{ typ: 'neu-oben', nr: 5 }], [0, 1, 2, 3], 4, false]);
+  assert.deepEqual([alt.ereignisse, imBau(alt), lagerAufBuehne(alt).length, !!alt.aufzug.abgebaut], [[{ typ: 'neu-oben', nr: 5 }, { typ: 'fernrohr-neu' }], [0, 1, 2, 3], 4, false]);
   const s = amBau(3, [5, 0, 10, 0], { hand: null }); s.aufzug.oben.traeger = 77; stelle(s, 1.3, 1.3, Y + STOCK[2].h); offeneTeile(s);
   const t = entpacke(packe(s));
   assert.deepEqual([jePfeiler(t), t.gesetzt.toSorted(), t.figur.y, t.aufzug.abgebaut, t.aufzug.oben.traeger, stockHier(t)], [jePfeiler(s), s.gesetzt.toSorted(), Y + STOCK[2].h, true, 77, 2]);

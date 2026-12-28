@@ -144,6 +144,7 @@ const { starte } = require('./hilfe.cjs');
     // Mit der Gießrinne tippt man an, was man legen will
     await seite.evaluate(() => { const { stand } = window.__spiel; stand.gekauft.push('rinne'); stand.geld = 60; Object.assign(stand.figur, { x: -1.4, z: 3 }); });
     await t.blicke([-3, 0, 0.8]);
+    await bis(() => document.getElementById('band-text').textContent === 'Band oder Rinne'); // vorher rutscht der Knopf noch, wenn der Text wechselt
     await tippe('#band');
     const gewaehlt = (w) => bis((x) => document.querySelector('#wahl .an')?.textContent === x && window.__spiel.stand.bandbau?.rinne === (x === 'Gießrinne'), w);
     await gewaehlt('Gießrinne');

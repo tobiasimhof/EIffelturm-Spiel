@@ -240,7 +240,7 @@ test('Wasserrad: Es hebt auch bis unter die Spitze', () => {
 test('Spielstände: Aus v0.46.0 geht es gleich weiter, mitten im Schaft bleibt alles, wie es war, und Unsinn wird geradegerückt', () => {
   const s = ganzeAnlage(16, 1); setze(s, alle(SCHAFT_AB)); for (const b of s.bauten) if (b.boden) b.traeger = 0; s.baender = []; s.umbau++; lass(s, 36); setze(s, alle(SCHAFT_AB));
   const alt = entpacke(JSON.stringify({ ...JSON.parse(packe(s)), fassung: 28 }));
-  assert.deepEqual([alt.ereignisse, imBau(alt), etageFertig(alt, 1), amSchaft(alt)], [[{ typ: 'neu-oben', nr: 4 }], [0, 1, 2, 3], true, true]);
+  assert.deepEqual([alt.ereignisse, imBau(alt), etageFertig(alt, 1), amSchaft(alt)], [[{ typ: 'neu-oben', nr: 4 }, { typ: 'fernrohr-neu' }], [0, 1, 2, 3], true, true]);
   assert.deepEqual(entpacke(JSON.stringify({ ...JSON.parse(packe(s)), fassung: FASSUNG })).ereignisse, []);
   const t = amBau(7), b = stelleAuf(t, 1.2, 6.4, 0, 9); for (const p of [0, 0, 1, 3]) setzeStueck(t, offeneTeile(t, p).at(-1), null, p ? 1 : 2);
   stelle(t, -RUNDGANG[7].innen - 0.6, 0, SCHAFT.y(7));

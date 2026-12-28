@@ -25,6 +25,7 @@ import { ALLE_PFEILER, GANZ, SCHAFT_TEILE, SCHRITTE, STUECK, TURMTEILE, imStueck
 import { WARE, WEGGEFALLEN } from '../daten/angebot.js';
 import { BERUFE, LEHRE, MARKT, MONTEUR, SELTEN } from '../daten/arbeiter.js';
 import { STREIK } from '../daten/streik.js';
+import { FUNDE } from '../daten/fernrohr.js';
 import { BAND } from '../daten/werte.js';
 import { BAUARTEN, HINTER_DEM_ZAUN } from '../daten/baustelle.js';
 
@@ -191,6 +192,7 @@ export function entpacke(text) {
   s.stuerze = ganz(roh.stuerze);
   s.stuerzeAb = roh.fassung >= 31 ? zahl(roh.stuerzeAb, 0, 1e9, 0) : s.spielzeit;
   s.ende = roh.ende === true;
+  s.entdeckt = FUNDE.map((f) => f.id).filter((id) => liste(roh.entdeckt).includes(id));
   s.ofen = lesOfen(roh.ofen);
   s.walzwerk = lesWalzwerk(roh.walzwerk);
   let id = 1;
@@ -242,6 +244,7 @@ export function entpacke(text) {
   if (roh.fassung < 25 && (s.staerke.stufe >= 8 || s.tempo.stufe >= 5 || s.sprung.stufe >= 5)) s.ereignisse.push({ typ: 'training-neu' });
   if (roh.fassung < 26 && s.polierer) s.ereignisse.push({ typ: 'blank-neu' }); // bis dahin war am Turm alles braun
   if (roh.fassung < 27 && s.polierer) s.ereignisse.push({ typ: 'glueck-neu' });
+  if (roh.fassung < 32 && etageFertig(s, 1)) s.ereignisse.push({ typ: 'fernrohr-neu' });
   for (const b of s.lager) leereGreifer(s, b);
   s.figur = {
     x: zahl(roh.figur?.x, platz.x1, platz.x2, s.figur.x),

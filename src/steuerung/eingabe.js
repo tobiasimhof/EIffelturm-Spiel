@@ -17,7 +17,7 @@ const TIPP_WEG = 9, TIPP_ZEIT = 350, HALTEN_AB = 230; // Pixel und Millisekunden
 // aufEsc: Esc beendet erst das Bauen und öffnet sonst das Menü. aufMenue: gleich ins Menü
 export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
   const gedrueckt = new Set(), geklickt = new Set();
-  let dx = 0, dy = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', escSeit = -1e9, fehlversuche = 0, nochmal = 0;
+  let dx = 0, dy = 0, rad = 0, aktiv = false, zieht = null, zeigerArt = 'mouse', escSeit = -1e9, fehlversuche = 0, nochmal = 0;
   let malt = false, punkt = null, punktWeg = false, ansatz = null; // wohin der Stift zeigt und wo er aufgesetzt hat, in Pixeln
   let tipp = null; // was der Stift zuletzt angetippt hat, in Pixeln, und wann er aufgesetzt hat (seit)
   const gefangen = () => document.pointerLockElement === leinwand;
@@ -93,7 +93,7 @@ export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
   leinwand.addEventListener('pointercancel', los);
   leinwand.addEventListener('pointerleave', () => { if (!zieht) punkt = null; });
   leinwand.addEventListener('contextmenu', (e) => e.preventDefault());
-  leinwand.addEventListener('wheel', (e) => e.preventDefault(), { passive: false });
+  leinwand.addEventListener('wheel', (e) => { e.preventDefault(); rad += Math.sign(e.deltaY); }, { passive: false });
 
   // Die Hinweise unten im Bild sind auch Knöpfe
   for (const [t, o] of Object.entries(knoepfe)) {
@@ -124,7 +124,7 @@ export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
       aktiv = an;
       gedrueckt.clear(); geklickt.clear();
       if (zieht) clearTimeout(zieht.warte);
-      zieht = null; punkt = ansatz = tipp = null; dx = dy = 0;
+      zieht = null; punkt = ansatz = tipp = null; dx = dy = rad = 0;
       if (!an && gefangen()) document.exitPointerLock();
     },
     // Kann der Browser den Zeiger nicht fangen (manche Tablets), bleibt das Ziehen
@@ -134,8 +134,8 @@ export function baueEingabe(leinwand, { aufMenue, aufEsc, knoepfe = {} }) {
     malen(an) { if (malt !== an) { malt = an; punkt = null; } },
     // Bewegung und Klicks seit dem letzten Bild. tipp: diese Stelle hat der Stift angetippt. halt: Hier drückt er gerade. ansatz: Hier hat er gerade aufgesetzt, um zu zeichnen
     hole() {
-      const r = { dx, dy, klicks: new Set(geklickt), punkt, tipp, halt: zieht?.haelt ? { x: zieht.x, y: zieht.y } : null, ansatz };
-      dx = dy = 0; tipp = ansatz = null; geklickt.clear();
+      const r = { dx, dy, rad, klicks: new Set(geklickt), punkt, tipp, halt: zieht?.haelt ? { x: zieht.x, y: zieht.y } : null, ansatz };
+      dx = dy = rad = 0; tipp = ansatz = null; geklickt.clear();
       if (punktWeg) { punkt = null; punktWeg = false; }
       return r;
     },

@@ -28,6 +28,7 @@ import { baueAufzug } from './aufzug.js';
 import { baueSpitze } from './spitze.js';
 import { baueNamen } from './namen.js';
 import { baueFilm } from './film.js';
+import { baueFernrohre, baueFunde, schaueHindurch } from './funde.js';
 import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
@@ -95,7 +96,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
   const loeschwagen = baueLoeschwagen();
   const park = baueTrainingspark();
-  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze(), namen = baueNamen();
+  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze(), namen = baueNamen(), fernrohre = baueFernrohre(), funde = baueFunde(umgebung.gruppe.getObjectByName('fackel'));
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
   const figur = baueFigur(trageDinge(traegerGeo));
@@ -105,7 +106,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte(SONNE_VON);
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, namen.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, namen.gruppe, fernrohre.gruppe, funde.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -186,6 +187,12 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       this.zeige(s, dt, { laeuft: false, arbeitet: false, ziel: null, ich: true, kamera, film: true, gang: { schwung: 0, takt: 0 } });
     },
     filmEnde() { film?.ende(); },
+    // Durch ein Fernrohr. blick: { dreh, neig, feld }. bei: [x, y, z], dorthin schaut man ungefähr. Dort sind Schatten und Bäume dann fein
+    fernrohr(s, dt, kamera, nr, blick, bei) {
+      schaueHindurch(kamera, nr, blick);
+      this.zeige(s, dt, { laeuft: false, arbeitet: false, ziel: null, ich: true, kamera, gang: { schwung: 0, takt: 0 }, rohr: { nr, bei } });
+    },
+    fundOrt: funde.wo,
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {
       turm.ereignis(e, kamera);
@@ -224,12 +231,14 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
     // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt. ich: Man sieht durch die Augen der Figur.
     // spritzt: Aus dem Schlauch kommt gerade Wasser. station: was man gerade anschaut. gang: wie der Kopf wippt. am: die nächste freie Stelle am Turm (zielAmTurm)
-    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false, film: imFilm = false }) {
+    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false, film: imFilm = false, rohr = null }) {
       zeit += dt; stand = s;
-      mitHaenden = ich && !s.bau && !s.bandbau && !imFilm;
-      umgebung.zeige(dt, s, kamera.position);
+      mitHaenden = ich && !s.bau && !s.bandbau && !imFilm && !rohr;
+      umgebung.zeige(dt, s, kamera.position, rohr ? { x: rohr.bei[0], y: rohr.bei[1] + 2, z: rohr.bei[2] } : undefined);
       szene.fog.far = dunstBis(kamera.position.y);
       schattenBei(s);
+      if (rohr) { sonne.target.position.set(rohr.bei[0], 0, rohr.bei[2]); sonne.position.copy(sonne.target.position).add(sonneVon); }
+      fernrohre.zeige(s, rohr?.nr); funde.zeige(!!rohr, dt);
       anlagen.zeige(s, ort);
       stationen.zeige(s, dt, arbeitet);
       bauten.zeige(s, dt, {
@@ -263,8 +272,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         },
       });
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: this.hoehe(s), haufen: haufen && anlage(s, haufen) });
-      figur.gruppe.visible = figur.boden.visible = !imFilm;
-      if (ich && !imFilm) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln, spritzt });
+      figur.gruppe.visible = figur.boden.visible = !imFilm && !rohr;
+      if (ich && !imFilm && !rohr) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln, spritzt });
       gruppen.ofen.localToWorld(ofenBalken.gruppe.position.set(0, 1.15, 0.95));
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;

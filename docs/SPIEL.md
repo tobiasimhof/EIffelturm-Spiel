@@ -330,7 +330,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Klein und schnell:** Jeder Pfeiler streckt sich zu seinen beiden Nachbarn, gebaut wie die erste Etage, nur kleiner. Das sind 2 Felder mit 50 und 52 Trägern. Nach jedem wächst der Boden mit, ein Seil hält vor dem Abgrund.
 - **Leitern:** An jedem Pfeiler führt eine von der Hebebühne hinunter, an der Ecke zur Turmmitte. Auch die Monteure nehmen sie. Am Rand der Bühne hängt hier überall ein Seil, nur an den Leitern ist es offen.
 - **Fertig** liegt überall Boden, auch in den Pfeilern und rund um den Aufzug. Das Geländer steht nur außen, offen ist es an den Treppen und den Brettern vorn. Der Aufzug hält jetzt auch hier.
-- **Sie bleibt frei:** Bänder und Sammelstationen stellt man hier nicht auf, sie stehen auf der Hebebühne. Die Etage ist zum Schauen da, später mit Fernrohren.
+- **Sie bleibt frei:** Bänder und Sammelstationen stellt man hier nicht auf, sie stehen auf der Hebebühne. Die Etage ist zum Schauen da, an jeder Seite steht ein Fernrohr.
 - **Wie lange es dauert:** Vier ausgelernte Monteure mit vollen Stationen brauchen dafür 6 bis 10 Minuten, vier Anfänger 16.
 - Danach geht es gleich mit dem Schaft weiter.
 
@@ -456,24 +456,32 @@ Sechs Stücke, alle französisch oder französisch angehaucht, zusammen rund 8 M
 - **Lizenzen:** stehen mit Link im Abspann und im Menü unter „Mitwirkende, Musik und Lizenzen“, dazu als `License.txt` neben den Dateien.
 - Alle Stücke sind auf dieselbe Lautstärke gebracht, vom Can-Can fehlen die ersten neun Sekunden, weil sie fast unhörbar leise sind.
 
+## Fernrohre und Easter Eggs
+
+An jeder der vier Seiten der zweiten Etage steht ein Fernrohr am Geländer, sobald die Etage fertig ist (Nr. 336). Hingehen, hinschauen, E drücken oder antippen. Umsehen geht wie sonst, W und S oder das Mausrad holen näher heran, E oder Esc hört auf.
+
+Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschichte jeder versteht. Das Spiel zählt mit und sagt, wie viele von diesem Fernrohr aus noch fehlen. Geld gibt es keins.
+
+| Was | Fernrohr | Dahinter steckt |
+|---|---|---|
+| Ein Maler malt Paris und lässt den Turm weg | zur Seine | Künstler [protestierten 1887](https://toureiffel.paris/en/the-monument/history) gegen den Turm |
+| Der Schriftsteller Maupassant sitzt mit dem Rücken zum Turm | zum Marsfeld | Er hat den Protest unterschrieben und aß angeblich später im Turmrestaurant, weil er den Turm nur dort nicht sehen musste |
+| Buffalo Bill reitet im Kreis | zum Marsfeld | Er war 1889 mit seiner Show in Paris und auf dem Turm |
+| Edison führt seinen Phonographen vor | rechts | Er war am 10. September 1889 oben bei Eiffel |
+| Ein Betrüger verkauft den Turm | links | Das gab es 1925 wirklich (Victor Lustig) |
+| Die Freiheitsstatue hält ein Baguette statt der Fackel | links | Quatsch, aber die kleine Statue gibt es |
+| Eine Schlange wartet vor dem Schild „Weltausstellung: noch 2 Jahre“ | zum Marsfeld | gehört zur Geschichte vom Anfang |
+| Ein Frosch flieht vor einem Koch | zum Marsfeld | Quatsch |
+| Streikende angeln auf einem Lastkahn | zur Seine | Der erste Streik am Turm war im September 1888 |
+| Ein Pantomime steckt in seiner unsichtbaren Kiste fest | rechts | Quatsch |
+
+- **Nur im Fernrohr:** Die Szenen gibt es nur, solange man hindurchschaut. Mit bloßem Auge sieht man sie nicht, und sie kosten sonst keine Leistung.
+- **Etwas größer als in echt,** sonst wäre auf die Entfernung nichts zu erkennen (Nr. 420).
+- Wer etwas gefunden hat, sieht es beim nächsten Mal wieder, samt Erklärung.
+
 ## Geplant bis zum Launch
 
 Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
-
-### Fernrohre und Easter Eggs
-
-Fernrohre stehen am Geländer der zweiten Etage (Nr. 336). Das Spiel zählt mit, Geld gibt es keins. Zu jedem Fund zeigt das Fernrohr ein, zwei Sätze, damit auch die echte Geschichte jeder versteht.
-
-1. Ein Maler malt Paris und lässt den Turm weg. Künstler [protestierten 1887](https://toureiffel.paris/en/the-monument/history) gegen ihn.
-2. Der Schriftsteller Maupassant sitzt mit dem Rücken zum Turm. Er hat den Protest unterschrieben und aß angeblich später im Turmrestaurant, weil er den Turm nur dort nicht sehen musste.
-3. Buffalo Bill reitet vorbei. Er gehörte 1889 zu den ersten Besuchern.
-4. Edison steht mit seinem Phonographen da. Er war im September 1889 auf dem Turm.
-5. Ein Betrüger verkauft den Turm. Das gab es 1925 wirklich (Victor Lustig).
-6. Die Freiheitsstatue hält ein Baguette statt der Fackel.
-7. Eine Schlange wartet vor dem Schild „Weltausstellung: noch 2 Jahre“. Das gehört zur Geschichte vom Anfang.
-8. Ein Frosch flieht vor einem Koch.
-9. Streikende angeln auf einem Lastkahn.
-10. Ein Pantomime steckt in seiner unsichtbaren Kiste fest.
 
 ### Name und Sprache
 
