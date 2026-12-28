@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.63.0 sind fertig. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs, und das Spiel hat Anfang, Ende und Musik.** Einzelheiten: Entscheidungen Nr. 167 bis 421.
+**Stand: v0.8.0 bis v0.64.0 sind fertig. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 425.
 
 ### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
 
@@ -12,15 +12,19 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.64.0** | **Name und Englisch:** „Build a French Tower“, niemand sagt mehr „Eiffelturm“ | groß |
 | **v0.65.0** | **Paket für itch.io:** Titelbild, Text der Seite, Hilfsprogramm für die ZIP-Datei | klein |
 | Probelauf | auf itch.io als „Draft“ oder mit Passwort | Tobias |
 | **v1.0.0** | **Launch:** erst Repo privat, dann Seite öffentlich | |
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
 
 **Hinweise zum Bauen**
-- **v0.64.0:** Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nicht ändern, sonst sind alte Spielstände weg. Auch alte Dateien müssen sich noch laden lassen.
+- Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
 - **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
+
+**Technik zur Sprache**
+- Im Code steht immer der deutsche Text, eingepackt in `L('…')` oder ``L`Noch ${n} Träger` `` (`src/daten/sprache.js`). Der englische steht in `src/daten/englisch.js`, mit `{0}` statt `${n}`. `{0~}` schreibt den ersten Buchstaben klein. Texte in `index.html` übersetzt `src/oberflaeche/seite.js`.
+- **Jeder neue oder geänderte Text braucht seinen englischen,** sonst schlägt `tests/sprache.test.js` an. Er meldet auch Einträge, die niemand mehr benutzt.
+- Bilder auf Englisch: `SPRACHE=en node tests/browser/bilder.cjs werkzeuge`, genauso `filmbilder.cjs` und `rohrbilder.cjs`.
 
 **Technik zu den Fernrohren**
 - `src/daten/fernrohr.js`: wo sie stehen, was man findet und die Texte. `src/regeln/fernrohr.js`: Blick, Trefferprüfung, `entdecke()`. `src/welt3d/funde.js`: die zehn Szenen. `src/oberflaeche/fernrohr.js`: runder Ausschnitt und Erklärung. Beim Durchschauen ist `zustand` `fernrohr`, das Spiel läuft weiter.
@@ -61,6 +65,17 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.64.0 – Name und Englisch (28.12.2026)
+
+**Plan:** Nr. 404 und 406. Auf itch.io lesen die meisten Englisch, und „Eiffelturm“ ist als Marke heikel.
+
+**Was** ([sechs Bilder auf Englisch](entwuerfe/v0.64.0-englisch.jpg))
+- **Neuer Name:** „Build a French Tower“ auf dem Startbild und im Browser-Tab. „Eiffelturm“ kommt im Spiel nirgends mehr vor.
+- **Englisch:** alle rund 1.200 Texte, auch die Schilder auf der Baustelle, die Filme und die Easter Eggs. Dazu Zahlen, Prozent und Datum so, wie man sie dort schreibt.
+- **Umschalten** auf dem Startbild und im Menü unter „Sprache“.
+
+**Geprüft:** 308 Regel-Tests, 40 Durchläufe im Browser. Neu sind `sprache.test.js` (jeder Text ist übersetzt, Platzhalter stimmen, nirgends „Eiffelturm“) und `englisch.cjs` (jedes Fenster und jede Ware öffnen und nach deutschen Wörtern suchen, Sprache wechseln, Spielstand bleibt). Bilder von Startbild, Ständen, Menü, Filmen und Fernrohren auf Englisch angesehen.
 
 ## v0.63.0 – Fernrohre und Easter Eggs (28.12.2026)
 

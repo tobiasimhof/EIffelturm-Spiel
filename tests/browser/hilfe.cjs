@@ -31,13 +31,13 @@ function mausNachgebaut() {
   Document.prototype.exitPointerLock = () => setze(null);
 }
 
-// film: mit Anfang und Ende, sonst geht es gleich los. musik: mit Musik. frisch: bei jedem Laden ohne Spielstand beginnen. mausEcht: die Maus wirklich fangen
-async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, mausEcht = false, film = false, musik = false, ...mehr } = {}) {
+// film: mit Anfang und Ende, sonst geht es gleich los. musik: mit Musik. frisch: bei jedem Laden ohne Spielstand beginnen. mausEcht: die Maus wirklich fangen. sprache: die vom Browser, auch über SPRACHE=en vor dem Aufruf
+async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, mausEcht = false, film = false, musik = false, sprache = process.env.SPRACHE ?? 'de-DE', ...mehr } = {}) {
   const { chromium } = require('playwright');
   fs.mkdirSync(AUSGABE, { recursive: true });
   const web = await server();
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  const kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: dichte, ...mehr });
+  const kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: dichte, locale: sprache, ...mehr });
   const seite = await kontext.newPage();
   if (!mausEcht) await seite.addInitScript(mausNachgebaut);
   if (!film) await seite.addInitScript(() => { window.__ohneFilm = true; });

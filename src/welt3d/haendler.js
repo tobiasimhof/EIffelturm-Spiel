@@ -1,5 +1,6 @@
 // Die Stände auf der Baustelle mit ihren Händlern. Den dritten gibt es erst, wenn 500 Träger sitzen
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { kasten, rolle, modell } from './formen.js';
 import { standschatten } from './stoffe.js';
@@ -65,9 +66,9 @@ const GENAU = 11; // so nah sieht man die Händler fein
 export function baueHaendler() {
   const gruppe = new THREE.Group();
   const staende = {
-    werkzeuge: stand('Werkzeuge', '#b5532f', 'werkzeuge'),
-    upgrades: stand('Upgrades', '#4f7690', 'ingenieurin'),
-    arbeiter: stand('Arbeiter', '#5d8a3c', 'werber'),
+    werkzeuge: stand(L('Werkzeuge'), '#b5532f', 'werkzeuge'),
+    upgrades: stand(L('Upgrades'), '#4f7690', 'ingenieurin'),
+    arbeiter: stand(L('Arbeiter'), '#5d8a3c', 'werber'),
   };
   // Ausgestellt: Spitzhacke und Eimer auf der Theke, die Schubkarre daneben
   const s1 = werkzeug(3), s2 = behaelter(3), karre = behaelter(5);

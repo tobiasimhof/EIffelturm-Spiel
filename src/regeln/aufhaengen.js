@@ -2,6 +2,7 @@
 //
 // Was oben hängt, hat eine Ebene (ebene, siehe geruest.js). Fehlt sie, steht es am Boden. Die freien Strecken stehen in geruest.js.
 
+import { L } from '../daten/sprache.js';
 import { AM_STEG, BAUARTEN } from '../daten/baustelle.js';
 import { ETAGENBODEN, GERUEST, STEGE_JE, amSteg } from '../daten/geruest.js';
 import { ebeneVon, holz, stehtEbene } from './klettern.js';
@@ -29,16 +30,16 @@ const imKasten = (a, o, luecke) => Math.abs(a.x - o.x) < (a.b + o.b) / 2 + lueck
 const MAST = { b: 0.5, t: 0.5 };
 // Warum geht es an dieser Stelle nicht? a: das Neue, andere: alles, was steht oder hängt, beides als Station
 export function warumNichtOben(s, a, andere) {
-  if (!kannHaengen(a.art)) return 'Das geht nur unten am Boden';
-  if (!stehtEbene(s, a.ebene)) return 'So hoch reicht der Turm noch nicht';
-  if (a.art === 'kran' && GERUEST[a.ebene].stufe >= STEGE_JE) return 'Höher geht es nicht mehr';
+  if (!kannHaengen(a.art)) return L('Das geht nur unten am Boden');
+  if (!stehtEbene(s, a.ebene)) return L('So hoch reicht der Turm noch nicht');
+  if (a.art === 'kran' && GERUEST[a.ebene].stufe >= STEGE_JE) return L('Höher geht es nicht mehr');
   const platz = stelleAmSteg(a.ebene, a.art, a.x, a.z);
-  if (!platz || platz.d > 0.02) return 'Hier passt es nicht';
+  if (!platz || platz.d > 0.02) return L('Hier passt es nicht');
   for (const o of andere) {
-    if ((o.ebene ?? 0) === a.ebene) { if (imKasten(a, o, LUECKE)) return 'Hier passt es nicht'; continue; }
+    if ((o.ebene ?? 0) === a.ebene) { if (imKasten(a, o, LUECKE)) return L('Hier passt es nicht'); continue; }
     // Der Mast eines Krans geht weit nach oben
     const [unten, oben] = (o.ebene ?? 0) < a.ebene ? [o, a] : [a, o];
-    if (unten.art === 'kran' && imKasten({ ...unten, ...MAST }, oben, 0)) return 'Hier ist ein Kran im Weg';
+    if (unten.art === 'kran' && imKasten({ ...unten, ...MAST }, oben, 0)) return L('Hier ist ein Kran im Weg');
   }
   return null;
 }

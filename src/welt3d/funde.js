@@ -1,6 +1,7 @@
 // Was man durch die Fernrohre in Paris entdecken kann: zehn kleine Szenen. Wo sie stehen und was dazu gesagt wird, steht in daten/fernrohr.js.
 // Gebaut werden sie erst beim ersten Blick durch ein Fernrohr, und zu sehen sind sie nur dann.
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { BLICK, FERNROHRE, FUNDE } from '../daten/fernrohr.js';
 import { fernrohre } from '../regeln/fernrohr.js';
@@ -66,7 +67,7 @@ const SZENEN = {
       { g: rolle(0.13, 0.015, 18), f: '#fffaf0', p: [0, 0.497, -0.42] }, { g: rolle(0.045, 0.2, 10), f: '#3f5a38', p: [0.22, 0.585, -0.62] }, { g: rolle(0.017, 0.1, 8), f: '#3f5a38', p: [0.22, 0.73, -0.62] }, { g: rolle(0.034, 0.08, 10, 0.045), f: '#8a2f3a', p: [-0.2, 0.55, -0.58] },
       { g: kasten(0.36, 0.035, 0.34), f: HOLZ, m: 'holz', p: [0, 0.29, 0.04] }, { g: kasten(0.36, 0.1, 0.03), f: HOLZ, m: 'holz', p: [0, 0.52, 0.225], r: [0.08, 0, 0] }, ...[-1, 1].map((s) => ({ g: kasten(0.03, 0.3, 0.03), f: HOLZ2, m: 'holz', p: [s * 0.15, 0.42, 0.215], r: [0.08, 0, 0] })), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ({ g: kasten(0.03, 0.28, 0.03), f: HOLZ2, m: 'holz', p: [a * 0.15, 0.14, 0.04 + b * 0.14] }))]), standschatten([[0, -0.5, 0.7, 0.7], [0, 0.04, 0.4, 0.4]]));
     // Damit sich auch wirklich nichts in den Weg stellt
-    const { o } = tafel(0.62, 0.3, [['Bitte nicht', 0.09], ['davorstellen', 0.09]], { px: 520 }); o.position.set(0.72, 0.42, 0.3); o.rotation.set(-0.12, -0.2, 0); g.add(o, modell([{ g: kasten(0.68, 0.36, 0.02), f: HOLZ2, m: 'holz', p: [0.722, 0.418, 0.286], r: [-0.12, -0.2, 0] }, { g: kasten(0.045, 0.5, 0.045), f: HOLZ, m: 'holz', p: [0.72, 0.24, 0.255], r: [0, -0.2, 0] }]));
+    const { o } = tafel(0.62, 0.3, [[L('Bitte nicht'), 0.09], [L('davorstellen'), 0.09]], { px: 520 }); o.position.set(0.72, 0.42, 0.3); o.rotation.set(-0.12, -0.2, 0); g.add(o, modell([{ g: kasten(0.68, 0.36, 0.02), f: HOLZ2, m: 'holz', p: [0.722, 0.418, 0.286], r: [-0.12, -0.2, 0] }, { g: kasten(0.045, 0.5, 0.045), f: HOLZ, m: 'holz', p: [0.72, 0.24, 0.255], r: [0, -0.2, 0] }]));
     const p = person(g, 'schriftsteller', 0, 0.02, Math.PI, 'sitzt', { y: 0.24 });
     return alle(p);
   },
@@ -87,7 +88,7 @@ const SZENEN = {
   },
   betrueger(g) {
     // Ein Schild mit einem Bild vom Turm und dem Preis
-    const o = bild(0.8, 1.0, (c, b, h) => { c.fillStyle = PAPIER; c.fillRect(0, 0, b, h); c.strokeStyle = '#43352e'; c.lineWidth = 12; c.strokeRect(12, 12, b - 24, h - 24); c.fillStyle = '#7a4a3a'; c.beginPath(); c.moveTo(b * 0.5, h * 0.09); c.quadraticCurveTo(b * 0.54, h * 0.38, b * 0.72, h * 0.6); c.lineTo(b * 0.6, h * 0.6); c.quadraticCurveTo(b * 0.5, h * 0.44, b * 0.4, h * 0.6); c.lineTo(b * 0.28, h * 0.6); c.quadraticCurveTo(b * 0.46, h * 0.38, b * 0.5, h * 0.09); c.fill(); c.fillRect(b * 0.39, h * 0.4, b * 0.22, h * 0.022); c.textAlign = 'center'; c.fillStyle = ROT; c.font = `700 ${b * 0.15}px "Zilla Slab", Georgia, serif`; c.fillText('ZU VERKAUFEN', b / 2, h * 0.76, b * 0.86); c.fillStyle = '#38291f'; c.font = `700 ${b * 0.105}px "Zilla Slab", Georgia, serif`; c.fillText('wie neu', b / 2, h * 0.9); }, 420);
+    const o = bild(0.8, 1.0, (c, b, h) => { c.fillStyle = PAPIER; c.fillRect(0, 0, b, h); c.strokeStyle = '#43352e'; c.lineWidth = 12; c.strokeRect(12, 12, b - 24, h - 24); c.fillStyle = '#7a4a3a'; c.beginPath(); c.moveTo(b * 0.5, h * 0.09); c.quadraticCurveTo(b * 0.54, h * 0.38, b * 0.72, h * 0.6); c.lineTo(b * 0.6, h * 0.6); c.quadraticCurveTo(b * 0.5, h * 0.44, b * 0.4, h * 0.6); c.lineTo(b * 0.28, h * 0.6); c.quadraticCurveTo(b * 0.46, h * 0.38, b * 0.5, h * 0.09); c.fill(); c.fillRect(b * 0.39, h * 0.4, b * 0.22, h * 0.022); c.textAlign = 'center'; c.fillStyle = ROT; c.font = `700 ${b * 0.15}px "Zilla Slab", Georgia, serif`; c.fillText(L('ZU VERKAUFEN'), b / 2, h * 0.76, b * 0.86); c.fillStyle = '#38291f'; c.font = `700 ${b * 0.105}px "Zilla Slab", Georgia, serif`; c.fillText(L('wie neu'), b / 2, h * 0.9); }, 420);
     o.position.set(-0.95, 0.78, 0.035);
     g.add(o, modell([{ g: kasten(0.86, 1.06, 0.03), f: HOLZ2, m: 'holz', p: [-0.95, 0.78, 0.01] }, ...[-1, 1].map((s) => ({ g: kasten(0.05, 1.3, 0.05), f: HOLZ, m: 'holz', p: [-0.95 + s * 0.3, 0.64, -0.03] }))]), standschatten([[-0.95, 0, 0.8, 0.2]]));
     const geld = modell([{ g: kasten(0.16, 0.09, 0.05), f: '#8fae7a', m: 'glatt', p: [0, -0.03, 0.03] }, { g: kasten(0.165, 0.095, 0.02), f: PAPIER, p: [0, -0.03, 0.03] }]);
@@ -100,7 +101,7 @@ const SZENEN = {
     return () => {};
   },
   schlange(g) {
-    const { o } = tafel(1.5, 0.62, [['WELTAUSSTELLUNG', 0.15], ['noch 2 Jahre', 0.17, ROT]], { px: 420 }); o.position.set(-1.95, 1.12, 0.03); o.rotation.y = 0.5;
+    const { o } = tafel(1.5, 0.62, [[L('WELTAUSSTELLUNG'), 0.15], [L('noch 2 Jahre'), 0.17, ROT]], { px: 420 }); o.position.set(-1.95, 1.12, 0.03); o.rotation.y = 0.5;
     const rahmen = modell([{ g: kasten(1.58, 0.7, 0.03), f: HOLZ2, m: 'holz', p: [0, 1.12, 0] }, ...[-1, 1].map((s) => ({ g: kasten(0.06, 1.45, 0.06), f: HOLZ, m: 'holz', p: [s * 0.6, 0.72, -0.03] }))]); rahmen.position.set(-1.95, 0, 0); rahmen.rotation.y = 0.5; o.position.set(-1.95 + Math.sin(0.5) * 0.02, 1.12, Math.cos(0.5) * 0.02);
     // Der Erste hat sich eingerichtet: ein Zelt, der Letzte schläft auf seinem Koffer
     const zelt = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.86, 4), new THREE.MeshStandardMaterial({ color: '#d8c49a', roughness: 1, flatShading: true })); zelt.position.set(-0.75, 0.43, -0.75); zelt.rotation.y = Math.PI / 4; zelt.castShadow = true;

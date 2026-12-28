@@ -1,6 +1,7 @@
 // Der Trainingspark: Podest mit Kugelhantel, Regal mit kleinen Hanteln und Schild. Daneben Laufband und Sprungglocke (geraete.js).
 // Man kommt von der Baustelle, deshalb zeigt alles dorthin (-z).
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { tragkraft } from '../regeln/training.js';
@@ -50,7 +51,7 @@ export function baueTrainingspark() {
     ...mitGriff(-0.88, 0.11, 0.3, 0.1), ...mitGriff(0.9, 0.11, 0.12, 0.085),
     { g: kugel(1), f: MESSING, s: 0.05, p: [-0.98, 1.66, -0.54] }, { g: kugel(1), f: MESSING, s: 0.05, p: [0.98, 1.66, -0.54] },
   ];
-  const brett = schild('Training');
+  const brett = schild(L('Training'));
   brett.position.set(0, 1.38, -0.495);
   // Wimpel in Blau, Weiß und Rot unter dem Schild
   const wimpel = Array.from({ length: 9 }, (_, i) => ({ g: rolle(0.075, 0.15, 3, 0).scale(1, 1, 0.12), f: ['#3f6394', '#f4ead5', '#b5432f'][i % 3], p: [-0.8 + i * 0.2, 1.07, -0.5], r: [Math.PI, 0, 0] }));

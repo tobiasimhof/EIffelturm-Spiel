@@ -4,6 +4,7 @@
 // Greifarme gibt es dort nicht: Ein Band fängt direkt an einer Sammelstation an, die außen am Steg der Etage hängt, oder auf der Bühne am Wasserrad.
 // Was auf der Bühne steht (boden: 'buehne'), fährt mit ihr hinauf: y ist ihre Höhe, ebene der Steg des Pfeilers daneben.
 
+import { L } from '../daten/sprache.js';
 import { BANDBODEN, BAUFELD, BUEHNEN, ETAGENTREPPEN, ETAGE_Y, SCHACHT, UM_HERUM, VOR_LEITERN } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, istHinten, istRechts, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, ebeneNr } from '../daten/geruest.js';
@@ -63,15 +64,15 @@ export function obenPruefer(s) {
 // Warum geht es an dieser Stelle nicht? a: das Neue als Station
 export const aufBauflaeche = (a) => !trifft(a, IM_SCHACHT) && ganzImFeld(a, 0.02);
 export function warumNichtAufBuehne(s, a) {
-  if (a.art !== 'sammel') return 'Das geht nur unten am Boden';
-  if (!buehneRuht(s)) return 'Warte, bis die Hebebühne steht';
-  if (!aufBauflaeche(a)) return 'Hier wird die Hebebühne weiter oben zu schmal';
-  if (trifft(a, VOR_DER_TUER)) return 'Vor dem Aufzug muss es frei bleiben';
-  if (VOR_LEITER.some((f) => trifft(a, f))) return 'Hier muss Platz für die Leiter bleiben';
-  if (lagerAufBuehne(s).some((b) => ueberlappt(a, alsStation(b), 0.1))) return 'Hier passt es nicht';
-  if (s.baender.some((b) => bodenVon(b) === 'buehne' && b.zellen.some(([x, z]) => ueberlappt(a, { x, z, b: BAND.zelle, t: BAND.zelle }, 0)))) return 'Hier liegt ein Förderband';
+  if (a.art !== 'sammel') return L('Das geht nur unten am Boden');
+  if (!buehneRuht(s)) return L('Warte, bis die Hebebühne steht');
+  if (!aufBauflaeche(a)) return L('Hier wird die Hebebühne weiter oben zu schmal');
+  if (trifft(a, VOR_DER_TUER)) return L('Vor dem Aufzug muss es frei bleiben');
+  if (VOR_LEITER.some((f) => trifft(a, f))) return L('Hier muss Platz für die Leiter bleiben');
+  if (lagerAufBuehne(s).some((b) => ueberlappt(a, alsStation(b), 0.1))) return L('Hier passt es nicht');
+  if (s.baender.some((b) => bodenVon(b) === 'buehne' && b.zellen.some(([x, z]) => ueberlappt(a, { x, z, b: BAND.zelle, t: BAND.zelle }, 0)))) return L('Hier liegt ein Förderband');
   const f = s.figur;
-  if (Math.abs(f.y - s.aufzug.buehne) < 1 && Math.abs(f.x - a.x) < a.b / 2 + FIGUR.radius - 0.1 && Math.abs(f.z - a.z) < a.t / 2 + FIGUR.radius - 0.1) return 'Hier stehst du selbst';
+  if (Math.abs(f.y - s.aufzug.buehne) < 1 && Math.abs(f.x - a.x) < a.b / 2 + FIGUR.radius - 0.1 && Math.abs(f.z - a.z) < a.t / 2 + FIGUR.radius - 0.1) return L('Hier stehst du selbst');
   return null;
 }
 // Die nächste freie Stelle auf der Bühne zu (x, z), sonst die nächste im Raster. d: so weit weg

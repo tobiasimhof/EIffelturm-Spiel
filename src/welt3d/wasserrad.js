@@ -1,6 +1,7 @@
 // Das Wasserrad im Aufzug in 3D: zwei Räder mit Schaufeln, dazwischen die Kette mit ihren Haken, und unten und oben ein Trog.
 // Alles ist um die Mitte des Turms herum gebaut. Maße: RAD in daten/aufzug.js, der Weg der Träger: regeln/rad.js
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { BUEHNEN, ETAGE_Y, RAD } from '../daten/aufzug.js';
 import { gueteBei } from '../regeln/sorten.js';
@@ -45,8 +46,8 @@ function trogSchilder() {
   c.fillStyle = '#f4ead5'; c.fillRect(0, 0, 512, 208);
   c.strokeStyle = '#43352e'; c.lineWidth = 10; c.strokeRect(5, 5, 502, 198);
   c.fillStyle = '#38291f'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.font = '700 84px "Zilla Slab", Georgia, serif'; c.fillText('Träger', 256, 66);
-  c.font = '600 44px "Zilla Slab", Georgia, serif'; c.fillText('für die Spitze', 256, 132);
+  c.font = '700 84px "Zilla Slab", Georgia, serif'; c.fillText(L('Träger'), 256, 66);
+  c.font = '600 44px "Zilla Slab", Georgia, serif'; c.fillText(L('für die Spitze'), 256, 132);
   c.fillStyle = '#f08a24'; c.beginPath(); c.moveTo(216, 160); c.lineTo(296, 160); c.lineTo(256, 194); c.fill();
   const t = new THREE.CanvasTexture(b);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;

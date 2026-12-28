@@ -2,6 +2,7 @@
 // Beim dritten Händler steht dort die Mannschaft (mannschaft.js).
 // Antippen kauft noch nichts. Gekauft wird erst mit dem Knopf unter der Erklärung.
 
+import { L, LAND, zitat } from '../daten/sprache.js';
 import { ARBEITER_AB } from '../daten/baustelle.js';
 import { GELD, MENGEN } from '../daten/werte.js';
 import { ANGEBOT, HAENDLER, SCHRITTE, SEITEN, WARE, WERTE } from '../daten/angebot.js';
@@ -11,12 +12,12 @@ import { baueMannschaft } from './mannschaft.js';
 import { symbol, HAKEN, SCHLOSS, PFEIL } from './symbole.js';
 
 const el = (id) => document.getElementById(id);
-const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : 'Werkzeuge');
+const beiWem = (w) => (w.bei === 'upgrades' ? 'Upgrades' : L('Werkzeuge'));
 // Die drei Regalbretter beim Händler für Werkzeuge
-const REGALE = [['Losschlagen', (w) => !!w.wirkt?.schlaege], ['Tragen und gießen', (w) => !!w.wirkt?.hol || w.id === 'form'], ['Maschinen', (w) => !!w.spaeter]];
-const abWann = (s) => `Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? ' So viele passen erst mit der Großen Walzstraße darauf.' : ''}`;
-const geld = (n) => n.toLocaleString('de-DE');
-const mitEinheit = (zahl, einheit) => `${zahl.toLocaleString('de-DE')}${einheit ? ` ${einheit}` : ''}`;
+const REGALE = [[L('Losschlagen'), (w) => !!w.wirkt?.schlaege], [L('Tragen und gießen'), (w) => !!w.wirkt?.hol || w.id === 'form'], [L('Maschinen'), (w) => !!w.spaeter]];
+const abWann = (s) => L`Öffnet sich, sobald zum ersten Mal ${MENGEN.meilenstein} fertige Träger auf dem Walztisch liegen.${koennen(s).walze < MENGEN.meilenstein ? L(' So viele passen erst mit der Großen Walzstraße darauf.') : ''}`;
+const geld = (n) => n.toLocaleString(LAND);
+const mitEinheit = (zahl, einheit) => `${zahl.toLocaleString(LAND)}${einheit ? ` ${einheit}` : ''}`;
 
 export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
   let offen = null, stand = null, alt = '', wahl = null;
@@ -83,9 +84,9 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
       // Eine kleinere Ausgabe nachträglich zeigen: Es zählt, was man wirklich kann
       zeile(name, mitEinheit(zeigt(jetzt[k]), einheit), mitEinheit(zeigt(hat ? jetzt[k] : neu), einheit));
     }
-    const deine = { form: 'Deine Formen', greifarm: 'Deine Greifarme', sammel: 'Deine Sammelstationen', kran: 'Deine Kräne', ofen: 'Deine Öfen', walzwerk: 'Deine Walzwerke' }[w.bringt];
-    if (w.zaehlt) { const n = stueckzahl(stand, w); zeile('Deine Poliermaschinen', n, hat ? n : n + 1); zeile('Geld je poliertem Träger', GELD.jeTraeger, GELD.poliert); }
-    if (w.wirkt?.glueck) zeile('Geld je Glanzstück', GELD.glanz, GELD.glanz);
+    const deine = { form: L('Deine Formen'), greifarm: L('Deine Greifarme'), sammel: L('Deine Sammelstationen'), kran: L('Deine Kräne'), ofen: L('Deine Öfen'), walzwerk: L('Deine Walzwerke') }[w.bringt];
+    if (w.zaehlt) { const n = stueckzahl(stand, w); zeile(L('Deine Poliermaschinen'), n, hat ? n : n + 1); zeile(L('Geld je poliertem Träger'), GELD.jeTraeger, GELD.poliert); }
+    if (w.wirkt?.glueck) zeile(L('Geld je Glanzstück'), GELD.glanz, GELD.glanz);
     if (deine) { const n = stueckzahl(stand, w); zeile(deine, n, hat ? n : n + 1); }
     return zeilen.join('');
   }
@@ -99,12 +100,12 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     const lage = lageVon(stand, w), hat = lage === 'gekauft' || lage === 'voll', preis = preisVon(stand, w);
     el('was-bild').innerHTML = symbol(w.id);
     el('was-name').textContent = w.name;
-    el('was-anzahl').textContent = w.hoechstens > 1 ? `Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
+    el('was-anzahl').textContent = w.hoechstens > 1 ? L`Du hast ${stueckzahl(stand, w)} von ${grenzeVon(stand, w)}` : '';
     el('was-text').textContent = w.text;
     el('was-aendert').innerHTML = aenderungen(w, hat);
     el('was-hilft').hidden = !w.hilft.length;
     el('was-hilft').innerHTML = Object.entries(SCHRITTE).map(([id, name]) => `<span${w.hilft.includes(id) ? ' class="an"' : ''}>${name}</span>`).join('');
-    const danach = ANGEBOT.filter((x) => x.braucht?.includes(w.id)).map((x) => (x.bei === w.bei ? x.name : `${x.name} (bei ${beiWem(x)})`));
+    const danach = ANGEBOT.filter((x) => x.braucht?.includes(w.id)).map((x) => (x.bei === w.bei ? x.name : L`${x.name} (bei ${beiWem(x)})`));
     el('was-danach').hidden = !danach.length;
     el('was-danach-text').textContent = danach.join(', ');
     el('was-tipp').hidden = !w.tipp;
@@ -113,13 +114,13 @@ export function baueHandel({ kaufen, zu, leute, angesehen = () => {} }) {
     el('kaufen').hidden = lage !== 'kaufbar';
     el('kaufen-preis').textContent = geld(preis);
     el('kaufen-nicht').hidden = lage === 'kaufbar';
-    el('kaufen-nicht').innerHTML = lage === 'gekauft' ? `${HAKEN}<span>Hast du</span>`
-      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? 'Mehr geht nicht' : w.jeWerk ? 'Jedes Walzwerk hat schon eine' : w.mitPfeiler && (stand.automatik || !w.anfangs) ? `Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? 'die erste Etage fertig ist' : 'der nächste Pfeiler steht'}` : 'Mehr gibt es erst, wenn du automatisieren darfst'}</span>`
+    el('kaufen-nicht').innerHTML = lage === 'gekauft' ? L`${HAKEN}<span>Hast du</span>`
+      : lage === 'voll' ? `${HAKEN}<span>${stueckzahl(stand, w) >= w.hoechstens ? L('Mehr geht nicht') : w.jeWerk ? L('Jedes Walzwerk hat schon eine') : w.mitPfeiler && (stand.automatik || !w.anfangs) ? L`Mehr gibt es, sobald ${pfeilerFertig(stand) > 1 && w.mitPfeiler.length > 4 ? L('die erste Etage fertig ist') : L('der nächste Pfeiler steht')}` : L('Mehr gibt es erst, wenn du automatisieren darfst')}</span>`
         : lage === 'gesperrt' && w.spaeter && !stand.automatik ? `${SCHLOSS}<span>${abWann(stand)}</span>`
-        : lage === 'gesperrt' && zuFrueh(stand, w) ? `${SCHLOSS}<span>Öffnet sich${w.arbeiter ? ` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : w.polieren ? ', sobald an einem Walzwerk eine Poliermaschine sitzt. Die gibt es beim Händler für Werkzeuge' : w.etage ? ', sobald die erste Etage ganz steht' : ', sobald der erste Pfeiler steht'}.</span>`
-        : lage === 'gesperrt' && !fehlt.length && ohnePlatz(stand, w) ? `${SCHLOSS}<span>Sein Platz ist noch belegt. Er ist in der Mitte am Boden rot markiert. Stell weg, was dort steht oder liegt.</span>`
-        : lage === 'gesperrt' ? `${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `„${f.name}“${f.bei !== w.bei ? ` (bei ${beiWem(f)})` : ''}`).join(' und ')}</span>`
-          : `<i class="muenze"></i><span>Kostet ${geld(preis)}. Dir fehlen noch ${geld(preis - stand.geld)}.</span>`;
+        : lage === 'gesperrt' && zuFrueh(stand, w) ? L`${SCHLOSS}<span>Öffnet sich${w.arbeiter ? L` mit den Arbeitern, sobald ${ARBEITER_AB} Träger am Turm sitzen` : w.polieren ? L(', sobald an einem Walzwerk eine Poliermaschine sitzt. Die gibt es beim Händler für Werkzeuge') : w.etage ? L(', sobald die erste Etage ganz steht') : L(', sobald der erste Pfeiler steht')}.</span>`
+        : lage === 'gesperrt' && !fehlt.length && ohnePlatz(stand, w) ? L`${SCHLOSS}<span>Sein Platz ist noch belegt. Er ist in der Mitte am Boden rot markiert. Stell weg, was dort steht oder liegt.</span>`
+        : lage === 'gesperrt' ? L`${SCHLOSS}<span>Vorher nötig: ${fehlt.map((f) => `${zitat(f.name)}${f.bei !== w.bei ? L` (bei ${beiWem(f)})` : ''}`).join(L(' und '))}</span>`
+          : L`<i class="muenze"></i><span>Kostet ${geld(preis)}. Dir fehlen noch ${geld(preis - stand.geld)}.</span>`;
   }
 
   const api = {

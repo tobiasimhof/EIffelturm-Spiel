@@ -6,10 +6,11 @@
 // s.uebung gibt es nur, solange man an einem Gerät steht:
 // { uebt, serie, sperre: so lange zählt noch kein Klick, erfolg: wie der letzte Versuch war, vor „her“ Sekunden, … }
 
+import { L } from '../daten/sprache.js';
 import { FIGUR, HANTEL, LAUFBAND, SPRUNG, TRAINING } from '../daten/werte.js';
 
 export const hoechstens = (was) => TRAINING.xp[was].length + 1; // die letzte Stufe
-export const KOENNEN = { staerke: 'Stärke', tempo: 'Tempo', sprung: 'Sprungkraft' };
+export const KOENNEN = { staerke: L('Stärke'), tempo: L('Tempo'), sprung: L('Sprungkraft') };
 export const ausgelernt = (s, was = 'staerke') => s[was].stufe >= hoechstens(was);
 export const brauchtXp = (s, was = 'staerke') => TRAINING.xp[was][s[was].stufe - 1] ?? 0;
 

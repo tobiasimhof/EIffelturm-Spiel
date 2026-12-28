@@ -479,14 +479,17 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 - **Etwas größer als in echt,** sonst wäre auf die Entfernung nichts zu erkennen (Nr. 420).
 - Wer etwas gefunden hat, sieht es beim nächsten Mal wieder, samt Erklärung.
 
+## Name und Sprache
+
+- **„Build a French Tower“** heißt das Spiel in beiden Sprachen, mit Betonung auf „a“. Ein Running Gag daraus: Im ganzen Spiel sagt niemand „Eiffelturm“, ein Test passt darauf auf. „EIFFEL TOWER“ ist eine eingetragene Marke der Stadt Paris, auch für Klassen, zu denen Spiele gehören. In der Beschreibung auf itch.io darf der Eiffelturm als Vorbild stehen.
+- **Deutsch und Englisch:** Steht der Browser auf Deutsch, ist das Spiel deutsch, sonst englisch. Wechseln kann man auf dem Startbild und im Menü, dann lädt die Seite neu. Der Spielstand gilt in beiden Sprachen.
+- **Französisch bleibt französisch:** die Rufe beim Streik und Schilder wie CAFÉ, POLICE und GRÈVE.
+- **Dateien zum Mitnehmen** heißen jetzt `french-tower-…txt`. Alte mit `eiffelturm-spielstand-…` lassen sich weiter laden.
+- **Wörter im Englischen** (amerikanisch, überall gleich): Träger beam, Block ingot, Form mold, Ofen furnace, Walzwerk rolling mill, Kelle ladle, Gießrinne casting channel, Förderband conveyor belt, Greifarm gripper arm, Sammelstation beam rack, Pfeiler pillar, Steg walkway, Rundgang gallery, Hebebühne lifting platform, Etage floor, Ebene level, Schaft shaft, Spitze top, Monteur fitter, Ausbildung trade school, Glanzstück showpiece, Prämie bonus, Geld coins.
+
 ## Geplant bis zum Launch
 
 Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
-
-### Name und Sprache
-
-- **„Build a French Tower“** heißt das Spiel in beiden Sprachen, mit Betonung auf „a“. Ein Running Gag daraus: Im ganzen Spiel sagt niemand „Eiffelturm“. „EIFFEL TOWER“ ist eine eingetragene Marke der Stadt Paris, auch für Klassen, zu denen Spiele gehören. In der Beschreibung darf der Eiffelturm als Vorbild stehen.
-- **Deutsch und Englisch:** Das Spiel nimmt die Sprache des Browsers, im Menü kann man wechseln. Grob 1.000 Textstellen, deshalb erst, wenn alle Texte stehen.
 
 ### Nach dem Launch: der größere Turm und die Bestenliste
 
@@ -580,7 +583,7 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 **Wie es dort läuft** ([Fragen und Antworten](https://itch.io/docs/creators/faq), [Sichtbarkeit](https://itch.io/docs/creators/access-control), [Suche](https://itch.io/docs/creators/getting-indexed), [Regeln für gute Seiten](https://itch.io/docs/creators/quality-guidelines))
 - **Kosten:** keine, und itch.io zeigt auf den Seiten keine Werbung. Das Spiel gehört weiter Tobias, und er kann es jederzeit wieder entfernen.
 - **Drei Stufen:** „Draft“ ist nur für ihn, „Restricted“ für alle mit Passwort, „Public“ für jeden. Zum Ausprobieren reichen die ersten beiden. Unter „Most Recent“ steht eine Seite nur beim ersten Veröffentlichen ganz oben.
-- **Gefunden werden:** Dafür braucht es ein Titelbild und eine Kategorie mit passenden Stichwörtern. Ein eindeutiger Name hilft, „Eiffelturm-Spiel“ ist sehr allgemein. Von allein kommen wenige Spieler, man muss den Link selbst verbreiten.
+- **Gefunden werden:** Dafür braucht es ein Titelbild und eine Kategorie mit passenden Stichwörtern. Ein eindeutiger Name hilft. Von allein kommen wenige Spieler, man muss den Link selbst verbreiten.
 - **KI angeben:** itch.io fragt, ob ein Spiel mit generativer KI entstanden ist. Bei uns heißt das: ja, mindestens für den Code und die Texte. Das soll auch in der Beschreibung stehen. Die Seite bekommt dann von allein das Schlagwort „AI-Generated“, manche Spieler filtern das heraus.
 - **Text für die Seite:** ehrlich und offen über die Arbeit mit KI (Nr. 411). Der Entwurf stimmt im Inhalt, klingt für Tobias aber noch zu unemotional und wird am Ende überarbeitet:
 

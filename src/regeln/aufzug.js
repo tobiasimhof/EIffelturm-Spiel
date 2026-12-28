@@ -5,6 +5,7 @@
 //
 // Im Schaft hängt unter der Bühne ein Rundgang um den Turm und steigt mit ihr. Leitern führen von dort hinauf.
 
+import { L } from '../daten/sprache.js';
 import { AUFZUG_PLATZ, BUEHNEN, BUEHNE_TEMPO, DRITTE, ETAGE_Y, HALTE, KABINE, RUNDGANG, SCHACHT, TUER, UM_DEN_SCHACHT, ZWEI_Y } from '../daten/aufzug.js';
 import { BAUARTEN, TURM_MITTE, pfeilerBei } from '../daten/baustelle.js';
 import { EBENEN, GERUEST, UEBER, ebeneNr } from '../daten/geruest.js';
@@ -193,9 +194,9 @@ export const faehrtMit = (s) => hatAufzug(s) && (inKabine(s) ? !kabineSteht(s) |
 export const KNOPF = { b: 0.38, h: 0.13, vor: 0.05, y: (i, n) => 0.51 + (i + (4 - n) / 2) * 0.152 };
 export function aufzugStationen(s) {
   const halte = haltestellen(s);
-  if (inKabine(s)) return halte.map(({ id }, i) => ({ schluessel: `knopf-${id}`, art: 'knopf', name: 'Aufzug', halt: id, x: X, z: Z + KNOPF.vor, b: KNOPF.b, t: 0.06, y: s.aufzug.y + KNOPF.y(i, halte.length), h: KNOPF.h }));
+  if (inKabine(s)) return halte.map(({ id }, i) => ({ schluessel: `knopf-${id}`, art: 'knopf', name: L('Aufzug'), halt: id, x: X, z: Z + KNOPF.vor, b: KNOPF.b, t: 0.06, y: s.aufzug.y + KNOPF.y(i, halte.length), h: KNOPF.h }));
   const hier = vorDerTuer(s);
-  return hier ? [{ schluessel: 'aufzug', art: 'aufzug', name: 'Aufzug', halt: hier, x: X, z: Z + S, b: 1.8, t: 0.1, y: haltHoehe(s, hier), h: 2 }] : [];
+  return hier ? [{ schluessel: 'aufzug', art: 'aufzug', name: L('Aufzug'), halt: hier, x: X, z: Z + S, b: 1.8, t: 0.1, y: haltHoehe(s, hier), h: 2 }] : [];
 }
 // Was am Boden im Weg steht, für alle, die daran vorbeigehen
 export const aufzugAmBoden = (s) => (hatAufzug(s) ? [{ ...AUFZUG_PLATZ, z: Z, b: 2 * S, t: 2 * S }] : []);

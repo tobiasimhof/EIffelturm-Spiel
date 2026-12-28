@@ -188,7 +188,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 .blende { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(56, 41, 31, .42); }
 #start { background: linear-gradient(90deg, rgba(56, 41, 31, .5), rgba(56, 41, 31, .08) 70%); place-items: center start; padding-left: 7vw; }
 .karte { width: min(430px, 100%); max-height: 100%; overflow: auto; padding: 26px 30px 22px; }
-h1 { font: 700 38px/1.05 var(--kopf); margin: 0 0 8px; }
+h1 { font: 700 38px/1.05 var(--kopf); margin: 0 0 8px; } h1 em { color: var(--glut); }
+html:not(.uebersetzt) .blende { visibility: hidden; }
+.sprachen button[aria-pressed=true] { background: var(--papier2); color: var(--tinte2); box-shadow: none; transform: translateY(2px); cursor: default; }
+#start .sprachen { display: flex; justify-content: flex-end; gap: 8px; margin: -10px -14px 10px; } #start .sprachen button { padding: 4px 10px; font-size: 14px; box-shadow: none; transform: none; }
 h2 { font: 700 27px/1.1 var(--kopf); margin: 0; }
 h3 { font: 700 17px/1.2 var(--kopf); margin: 0 0 8px; }
 .karte p { margin: 0 0 18px; }

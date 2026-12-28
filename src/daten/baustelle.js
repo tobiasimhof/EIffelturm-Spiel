@@ -1,6 +1,8 @@
 // Wo auf der Baustelle was steht. x = links/rechts, z = vorn/hinten.
 // r = Radius (rund) oder b = Breite (x) und t = Tiefe (z). h = Höhe für die Kamera.
 
+import { L } from './sprache.js';
+
 export const MASSSTAB = 0.32; // 1 Meter = 0,32 Einheiten
 export const PFEILER = { x: 2.6, z: -10.6, halb: 4 }; // Mitte und halbe Breite des ersten Pfeilers am Boden
 export const TURM_MITTE = { x: PFEILER.x + 50 * MASSSTAB, z: PFEILER.z - 50 * MASSSTAB };
@@ -20,19 +22,19 @@ export const pfeilerBei = (x, z) => (x < TURM_MITTE.x ? 0 : 1) + (z < TURM_MITTE
 // Weitere Öfen und Walzwerke kauft man, die stehen unten bei den BAUARTEN
 export const ARBEITER_AB = 500;
 const AM_ANFANG = {
-  erz: { art: 'erz', name: 'Erzhaufen', wen: 'den Erzhaufen', bleibt: true, x: -7, z: 1.3, r: 1.05, h: 0.9 },
-  kohle: { art: 'kohle', name: 'Kohlehaufen', wen: 'den Kohlehaufen', bleibt: true, x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
-  ofen: { art: 'ofen', name: 'Ofen', wen: 'den Ofen', bleibt: true, x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
-  walzwerk: { art: 'walzwerk', name: 'Walzwerk', wen: 'das Walzwerk', x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
-  werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: 'Händler', wen: 'den Stand', x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  upgrades: { art: 'haendler', haendler: 'upgrades', name: 'Ingenieurin', wen: 'den Stand', x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  erz: { art: 'erz', name: L('Erzhaufen'), wen: L('den Erzhaufen'), bleibt: true, x: -7, z: 1.3, r: 1.05, h: 0.9 },
+  kohle: { art: 'kohle', name: L('Kohlehaufen'), wen: L('den Kohlehaufen'), bleibt: true, x: -6.9, z: -3.4, r: 1.05, h: 0.9 },
+  ofen: { art: 'ofen', name: L('Ofen'), wen: L('den Ofen'), bleibt: true, x: -3.25, z: -1.25, b: 1.9, t: 1.6, h: 1.8, rampe: true, rein: [[-1.25, -0.25, -1, 0], [0.25, -1.25, 0, -1]], raus: [[0, 0.8, 0, 1]], rinne: [[0.25, 1.25, 0, 1], [-0.25, 1.25, 0, 1]] },
+  walzwerk: { art: 'walzwerk', name: L('Walzwerk'), wen: L('das Walzwerk'), x: 2.75, z: -1.5, b: 1.7, t: 1.2, h: 1.3, rampe: true, rein: [[-1.25, 0, -1, 0]], raus: [[0.85, 0, 1, 0]] },
+  werkzeuge: { art: 'haendler', haendler: 'werkzeuge', name: L('Händler'), wen: L('den Stand'), x: 6.4, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  upgrades: { art: 'haendler', haendler: 'upgrades', name: L('Ingenieurin'), wen: L('den Stand'), x: 9.2, z: -0.6, b: 2, t: 1.1, h: 1.7 },
   // Arbeiter und ihre Ausbildung. ab: Gibt es erst, wenn so viele Träger am Turm sitzen
-  arbeiter: { art: 'haendler', haendler: 'arbeiter', name: 'Werber', wen: 'den Stand', ab: ARBEITER_AB, x: 12, z: -0.6, b: 2, t: 1.1, h: 1.7 },
-  schule: { art: 'schule', name: 'Ausbildung', wen: 'die Ausbildung', ab: ARBEITER_AB, x: 12.4, z: -4.2, b: 3.4, t: 1.4, h: 1.2 },
+  arbeiter: { art: 'haendler', haendler: 'arbeiter', name: L('Werber'), wen: L('den Stand'), ab: ARBEITER_AB, x: 12, z: -0.6, b: 2, t: 1.1, h: 1.7 },
+  schule: { art: 'schule', name: L('Ausbildung'), wen: L('die Ausbildung'), ab: ARBEITER_AB, x: 12.4, z: -4.2, b: 3.4, t: 1.4, h: 1.2 },
   // Der Trainingspark. uebt: was man dort trainiert
-  hantel: { art: 'geraet', uebt: 'staerke', name: 'Hantel', wen: 'die Hantel', x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
-  laufband: { art: 'geraet', uebt: 'tempo', name: 'Laufband', wen: 'das Laufband', x: 10.7, z: 5.2, b: 1.1, t: 1.9, h: 1 },
-  glocke: { art: 'geraet', uebt: 'sprung', name: 'Sprungglocke', wen: 'die Sprungglocke', x: 12.9, z: 5.2, b: 1.6, t: 1.2, h: 1 },
+  hantel: { art: 'geraet', uebt: 'staerke', name: L('Hantel'), wen: L('die Hantel'), x: 8.2, z: 5.2, b: 2.2, t: 1.2, h: 1.1 },
+  laufband: { art: 'geraet', uebt: 'tempo', name: L('Laufband'), wen: L('das Laufband'), x: 10.7, z: 5.2, b: 1.1, t: 1.9, h: 1 },
+  glocke: { art: 'geraet', uebt: 'sprung', name: L('Sprungglocke'), wen: L('die Sprungglocke'), x: 12.9, z: 5.2, b: 1.6, t: 1.2, h: 1 },
 };
 
 // Um so viele Vierteldrehungen gedreht (gegen den Uhrzeigersinn, von oben gesehen)
@@ -61,12 +63,12 @@ export const SOCKEL = Array.from({ length: PFEILERZAHL }, (_, p) => amPfeiler(p,
 // Was man kauft und selbst hinstellt. an: gehört fest zu dieser Anlage und wandert mit ihr.
 // plaetze: wo es dort stehen kann (von der Mitte aus, die Anlage nicht gedreht). drin: braucht keinen eigenen Platz am Boden
 export const BAUARTEN = {
-  form: { name: 'Form', b: 1.5, t: 0.7, h: 0.3 },
-  ruehrmaschine: { name: 'Rührmaschine', b: 0.42, t: 0.42, h: 1, an: 'ofen', plaetze: [[-1.26, 0.5], [1.26, 0.5]] },
-  walzmotor: { name: 'Walzmotor', b: 0.36, t: 0.36, h: 1, an: 'walzwerk', plaetze: [[0.66, -0.4]], drin: true },
-  greifarm: { name: 'Greifarm', b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
-  sammel: { name: 'Sammelstation', b: 1.3, t: 0.9, h: 0.9, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] }, // von allen vier Seiten. Steht im Raster der Bänder
-  kran: { name: 'Kran', b: 0.9, t: 0.9, h: 1.3 }, // hebt von einer Sammelstation zu einer höheren (kran.js)
+  form: { name: L('Form'), b: 1.5, t: 0.7, h: 0.3 },
+  ruehrmaschine: { name: L('Rührmaschine'), b: 0.42, t: 0.42, h: 1, an: 'ofen', plaetze: [[-1.26, 0.5], [1.26, 0.5]] },
+  walzmotor: { name: L('Walzmotor'), b: 0.36, t: 0.36, h: 1, an: 'walzwerk', plaetze: [[0.66, -0.4]], drin: true },
+  greifarm: { name: L('Greifarm'), b: 0.5, t: 0.5, h: 0.9 }, // rastet neben allem ein, von dem er etwas nehmen kann
+  sammel: { name: L('Sammelstation'), b: 1.3, t: 0.9, h: 0.9, rein: [[-1, -0.25, -1, 0], [1, -0.25, 1, 0], [0, 0.75, 0, 1], [0, -0.75, 0, -1]] }, // von allen vier Seiten. Steht im Raster der Bänder
+  kran: { name: L('Kran'), b: 0.9, t: 0.9, h: 1.3 }, // hebt von einer Sammelstation zu einer höheren (kran.js)
   // Weitere Öfen und Walzwerke, genauso groß und mit denselben Ein- und Ausgängen wie die ersten (werke.js)
   ...Object.fromEntries(['ofen', 'walzwerk'].map((art) => { const { x, z, wen, bleibt, ...m } = AM_ANFANG[art]; return [art, m]; })),
 };

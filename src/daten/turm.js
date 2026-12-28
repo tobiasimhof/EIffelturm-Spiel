@@ -7,6 +7,7 @@
 // Im Schaft sind die vier „Pfeiler“ seine vier Ecken, jede mit der halben Wand nach beiden Seiten.
 // Neue Schritte kommen immer hinten dazu: So behält jedes Teil seine Nummer, auch in alten Spielständen.
 
+import { L, mitZahlen } from './sprache.js';
 import { MASSSTAB, PFEILER, PFEILERZAHL, TURM_MITTE, amPfeiler, istHinten } from './baustelle.js';
 import { GELD } from './werte.js';
 
@@ -334,7 +335,7 @@ function fahnenmast() {
 
 const PLAN = pfeiler();
 export const JE_PFEILER = PLAN.teile.length; // so viele Teile hat ein Pfeiler bis zur ersten Etage
-export const PFEILERNAME = ['Erster Pfeiler', 'Zweiter Pfeiler', 'Dritter Pfeiler', 'Vierter Pfeiler'];
+export const PFEILERNAME = [L('Erster Pfeiler'), L('Zweiter Pfeiler'), L('Dritter Pfeiler'), L('Vierter Pfeiler')];
 export const ALLE_PFEILER = PFEILERNAME.map((_, p) => p);
 // Die Schritte. je: Teile an jedem Pfeiler, davor: so viele sitzen dort, wenn es losgeht, ab: ab dieser Nummer stehen sie in TURMTEILE.
 // an: an diesen Pfeilern gibt es etwas zu tun, beim Fahnenmast nur am ersten. ebenen: Nach so vielen Teilen müssen erst alle vier so weit sein
@@ -361,6 +362,6 @@ export const STUECK_AB = SCHRITTE.filter((x) => x.stuecke).reduce((aus, x, i) =>
 // davor und voll: so viele Teile sitzen an diesem Pfeiler, wenn der Abschnitt anfängt und wenn er fertig ist
 const NUMMER = SCHRITTE.map((_, i) => SCHRITTE.slice(0, i).reduce((n, x) => n + x.abschnitte.length, 0));
 export const ABSCHNITTE = SCHRITTE.flatMap((x, i) => x.an.flatMap((pfeiler) => x.abschnitte.map((a, k) => ({
-  nr: NUMMER[i] + k + 1, name: istHinten(pfeiler) ? andersherum(a.name) : a.name, pfeiler,
+  nr: NUMMER[i] + k + 1, name: mitZahlen(istHinten(pfeiler) ? andersherum(a.name) : a.name), pfeiler,
   von: x.ab + pfeiler * x.je + a.von, bis: x.ab + pfeiler * x.je + a.bis, davor: x.davor + a.von, voll: x.davor + a.bis, praemie: GELD.praemien[NUMMER[i] + k],
 }))));

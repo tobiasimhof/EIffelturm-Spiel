@@ -1,6 +1,7 @@
 // Der Aufzug in 3D: der Boden in der Mitte der beiden Etagen, der Schacht mit der Kabine, die Hebebühne und im Schaft der Rundgang darunter. Maße: daten/aufzug.js.
 // Gebaut wird jedes Teil erst, wenn man es zum ersten Mal braucht
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { AUFZUG_PLATZ, BAUFELD, BUEHNEN, ETAGE_Y, HALTE, KABINE, MITTEN, SCHACHT, UM_DEN_SCHACHT } from '../daten/aufzug.js';
 import { GERUEST, UEBER } from '../daten/geruest.js';
@@ -138,7 +139,7 @@ function haltestelle({ id, name }) {
   if (id === 'boden') teile.push({ g: kasten(2.5, 0.05, 2.5), f: '#bfb199', p: [0, 0.025, 0] }, { g: kasten(1.9, 0.07, 0.4), f: '#cbbd9f', p: [0, 0.035, P + 0.24] });
   else seile({ seile: [-1.12, 1.12].map((x) => ({ y: 0, schraeg: 0, von: [x, 0.08], bis: [x, 1.12] })) }, teile, false);
   g.add(modell(teile));
-  const brett = schild(id === 'boden' ? 'Aufzug' : name), tor = gitter(2 * KABINE.halb, hoch - 0.12);
+  const brett = schild(id === 'boden' ? L('Aufzug') : name), tor = gitter(2 * KABINE.halb, hoch - 0.12);
   brett.scale.setScalar(0.78); brett.position.set(0, flach ? 1.78 : 2.32, z + (flach ? 0.08 : 0.03));
   tor.position.z = P;
   g.add(brett, tor);
@@ -214,7 +215,7 @@ function markierung() {
   c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(0, 0, bild.width, bild.height);
   c.strokeStyle = '#fff'; c.lineWidth = 16; c.setLineDash([46, 26]); c.strokeRect(10, 10, bild.width - 20, bild.height - 20);
   c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  for (const [text, gross, y] of [['Platz für den', 50, -62], ['Aufzug', 98, 26]]) { c.font = `700 ${gross}px "Zilla Slab", Georgia, serif`; c.fillText(text, bild.width / 2, bild.height / 2 + y); }
+  for (const [text, gross, y] of [[L('Platz für den'), 50, -62], [L('Aufzug'), 98, 26]]) { c.font = `700 ${gross}px "Zilla Slab", Georgia, serif`; c.fillText(text, bild.width / 2, bild.height / 2 + y); }
   const karte = new THREE.CanvasTexture(bild);
   karte.colorSpace = THREE.SRGBColorSpace; karte.anisotropy = 8;
   const o = new THREE.Mesh(new THREE.PlaneGeometry(b, t).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: karte, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));

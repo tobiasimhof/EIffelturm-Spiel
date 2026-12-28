@@ -1,9 +1,10 @@
 // Durch ein Fernrohr schauen und etwas entdecken. s.entdeckt merkt sich, was man schon gefunden hat
 
+import { L } from '../daten/sprache.js';
 import { BLICK, FERNROHRE, FUNDE } from '../daten/fernrohr.js';
 import { etageFertig } from './turmbau.js';
 
-const STEHT = FERNROHRE.map(({ nr, x, z, y }) => ({ schluessel: `fernrohr-${nr}`, art: 'fernrohr', name: 'Fernrohr', nr, x, z, y, b: 0.24, t: 0.24, h: 1.15 })), KEINE = [];
+const STEHT = FERNROHRE.map(({ nr, x, z, y }) => ({ schluessel: `fernrohr-${nr}`, art: 'fernrohr', name: L('Fernrohr'), nr, x, z, y, b: 0.24, t: 0.24, h: 1.15 })), KEINE = [];
 // Sie stehen da, sobald die zweite Etage fertig ist
 export const fernrohre = (s) => (etageFertig(s, 1) ? STEHT : KEINE);
 export const auge = ({ x, z, y, w }) => [x - Math.sin(w) * BLICK.vor, y + BLICK.auge, z - Math.cos(w) * BLICK.vor];

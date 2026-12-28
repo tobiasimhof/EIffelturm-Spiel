@@ -3,6 +3,7 @@
 // Alles liegt um die Mitte des Turms herum und ist nach allen vier Seiten gleich. Nur die Kabine nicht: Sie füllt die vordere Hälfte
 // des Schachts, und man steigt vorn ein.
 
+import { L } from './sprache.js';
 import { TURM_MITTE } from './baustelle.js';
 import { BUEHNEN_STUFEN, EBENEN, ETAGEN, ETAGENBODEN, ETAGENSTEG, GERUEST, STEGE_JE, UEBER, ebeneNr, rundgangAussen, rundgangInnen } from './geruest.js';
 import { SCHAFT, SPITZE } from './turm.js';
@@ -21,11 +22,11 @@ export const KABINE = {
 export const BUEHNE_TEMPO = 0.9; // so schnell steigt die Hebebühne
 // Die Haltestellen von unten nach oben, so zählen auch die Tasten. An der zweiten Etage hält er erst, wenn sie fertig ist (haltestellen in regeln/aufzug.js)
 export const HALTE = [
-  { id: 'boden', name: 'Boden', nach: 'zum Boden' },
-  { id: 'etage', name: 'Erste Etage', nach: 'zur ersten Etage' },
-  { id: 'zwei', name: 'Zweite Etage', nach: 'zur zweiten Etage' },
-  { id: 'buehne', name: 'Hebebühne', nach: 'zur Hebebühne' },
-  { id: 'drei', name: 'Dritte Etage', nach: 'zur dritten Etage' }, // statt der Hebebühne, sobald die abgebaut ist (spitze.js)
+  { id: 'boden', name: L('Boden'), nach: L('zum Boden') },
+  { id: 'etage', name: L('Erste Etage'), nach: L('zur ersten Etage') },
+  { id: 'zwei', name: L('Zweite Etage'), nach: L('zur zweiten Etage') },
+  { id: 'buehne', name: L('Hebebühne'), nach: L('zur Hebebühne') },
+  { id: 'drei', name: L('Dritte Etage'), nach: L('zur dritten Etage') }, // statt der Hebebühne, sobald die abgebaut ist (spitze.js)
 ];
 // Das Wasserrad in der hinteren Hälfte des Schachts: eine endlose Kette über zwei Räder. Unten schöpft es Träger aus dem Trog auf der ersten Etage,
 // links steigen sie hinauf, oben über das Rad, und rechts landen sie im Trog auf der Hebebühne. Wie viele je Minute, steht in werte.js (rad)

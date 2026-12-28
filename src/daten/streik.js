@@ -1,5 +1,7 @@
 // Der Streik: Ab und zu legen die Arbeiter die Arbeit nieder, bis man sie mit dem Schlauch nass spritzt (regeln/streik.js)
 
+import { L } from './sprache.js';
+
 export const STREIK = {
   laenger: [0, 3, 5], // Minuten, die zur kürzesten Ruhe dazukommen. Ausgelost: mal 5, mal 8, mal 10 (werte.js, ANFANG.ruhe)
   weiter: 20, // Sekunden, bis der Nächste mitmacht
@@ -14,4 +16,4 @@ export const SCHLAUCH = {
 };
 
 // Steht nur beim Streik da, quer in der Zufahrt. Dort ist der Bauplatz schon zu Ende, also ist er nie im Weg
-export const LOESCHWAGEN = { schluessel: 'loeschwagen', art: 'loeschwagen', name: 'Löschwagen', x: 0, z: 7.45, b: 3.5, t: 1.4, h: 1.5 };
+export const LOESCHWAGEN = { schluessel: 'loeschwagen', art: 'loeschwagen', name: L('Löschwagen'), x: 0, z: 7.45, b: 3.5, t: 1.4, h: 1.5 };

@@ -1,13 +1,15 @@
 // Welches Musikstück wann läuft. Die Dateien liegen in assets/musik/, je Quelle ein Ordner mit License.txt.
 
-const BY4 = ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/deed.de'];
+import { L } from './sprache.js';
+
+const BY4 = ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'];
 export const STUECKE = {
-  parisian: { datei: 'kevin-macleod/parisian', titel: '„Parisian“', wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
-  gymnopedie1: { datei: 'kevin-macleod/gymnopedie-1', titel: 'Satie: Gymnopédie Nr. 1', wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
-  gymnopedie2: { datei: 'kevin-macleod/gymnopedie-2', titel: 'Satie: Gymnopédie Nr. 2', wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
-  gymnopedie3: { datei: 'kevin-macleod/gymnopedie-3', titel: 'Satie: Gymnopédie Nr. 3', wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
-  cancan: { datei: 'musopen/can-can', titel: 'Offenbach: Can-Can aus „Orpheus in der Unterwelt“', wer: 'Musopen', lizenz: ['gemeinfrei', 'https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg'] },
-  aquarium: { datei: 'seattle-youth-symphony/aquarium', titel: 'Saint-Saëns: „Aquarium“', wer: 'Seattle Youth Symphony, Klavier: Neil und Nancy O’Doan', lizenz: ['CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/deed.de'] },
+  parisian: { datei: 'kevin-macleod/parisian', titel: L('„Parisian“'), wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
+  gymnopedie1: { datei: 'kevin-macleod/gymnopedie-1', titel: L('Satie: Gymnopédie Nr. 1'), wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
+  gymnopedie2: { datei: 'kevin-macleod/gymnopedie-2', titel: L('Satie: Gymnopédie Nr. 2'), wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
+  gymnopedie3: { datei: 'kevin-macleod/gymnopedie-3', titel: L('Satie: Gymnopédie Nr. 3'), wer: 'Kevin MacLeod (incompetech.com)', lizenz: BY4 },
+  cancan: { datei: 'musopen/can-can', titel: L('Offenbach: Can-Can aus „Orpheus in der Unterwelt“'), wer: 'Musopen', lizenz: [L('gemeinfrei'), 'https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg'] },
+  aquarium: { datei: 'seattle-youth-symphony/aquarium', titel: L('Saint-Saëns: „Aquarium“'), wer: L('Seattle Youth Symphony, Klavier: Neil und Nancy O’Doan'), lizenz: ['CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/'] },
 };
 
 // stuecke: der Reihe nach, danach wieder von vorn. laut: verglichen mit dem Regler. erst: Sekunden Stille davor, pause: danach, irgendwo dazwischen.

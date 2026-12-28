@@ -7,6 +7,7 @@
 // Ein Greifarm nimmt nur etwas, wenn es auch irgendwo ankommt und dort gebraucht wird. So staut sich nichts.
 // Auch eine Gießrinne ist so ein Band (rinne: true). Sie beginnt am Ofen oder an einer anderen Rinne, darauf fließt nur Eisen (rinne.js).
 
+import { L } from '../daten/sprache.js';
 import { BAND, BRUECKE, GREIFARM, RINNE } from '../daten/werte.js';
 import { tempoAn } from './arbeiter.js';
 import { darfBand, darfRinne, koennen } from './ausbau.js';
@@ -449,27 +450,27 @@ export function bandHier(s, stelle = [s.figur.x, s.figur.z, bodenHier(s)], reich
 export function bandText(s, zelle, weg) {
   const { von, band, rinne } = s.bandbau;
   if (!von) {
-    if (!zelle) return rinne ? 'Fang vorn am Ofen an oder an einer Rinne' : 'Hier ist kein Platz';
+    if (!zelle) return rinne ? L('Fang vorn am Ofen an oder an einer Rinne') : L('Hier ist kein Platz');
     const lose = loseBaender(s).find((b) => !!b.rinne === rinne && gleich(b.zellen.at(-1), zelle));
-    if (lose) return rinne ? 'Hier die Gießrinne verlängern' : 'Hier das Band verlängern';
-    if (stueckAuf(s, zelle, rinne)) return 'Hier abzweigen';
-    if (rinne) return 'Hier die Gießrinne anfangen';
-    if (zelle[2]) { const q = quelleAn(s, zelle); return q ? `Hier ${q.st.art === 'radoben' ? 'am Wasserrad' : 'an der Sammelstation'} anfangen` : `Hier anfangen (noch ohne ${zelle[2] === 'buehne' ? 'Wasserrad' : 'Sammelstation'})`; }
-    if (armBei(s, zelle)) return 'Hier am Greifarm anfangen';
+    if (lose) return rinne ? L('Hier die Gießrinne verlängern') : L('Hier das Band verlängern');
+    if (stueckAuf(s, zelle, rinne)) return L('Hier abzweigen');
+    if (rinne) return L('Hier die Gießrinne anfangen');
+    if (zelle[2]) { const q = quelleAn(s, zelle); return q ? L`Hier ${q.st.art === 'radoben' ? L('am Wasserrad') : L('an der Sammelstation')} anfangen` : L`Hier anfangen (noch ohne ${zelle[2] === 'buehne' ? L('Wasserrad') : L('Sammelstation')})`; }
+    if (armBei(s, zelle)) return L('Hier am Greifarm anfangen');
     if (anOfen(s, ...zelle, 0.8)) return ohneRinne(s);
     // Knapp daneben: Wer hier klickt, wollte vielleicht abzweigen
-    return s.baender.some((b) => !b.rinne && b.zellen.some((c) => weit(c, zelle) < 1.1)) ? 'Hier neu anfangen (Abzweigen: aufs Band klicken)' : 'Hier anfangen (noch ohne Greifarm)';
+    return s.baender.some((b) => !b.rinne && b.zellen.some((c) => weit(c, zelle) < 1.1)) ? L('Hier neu anfangen (Abzweigen: aufs Band klicken)') : L('Hier anfangen (noch ohne Greifarm)');
   }
-  if (weg.neu) return !stueckAuf(s, zelle, rinne) ? 'Hier noch eine Gießrinne anfangen' : loseBaender(s).some((b) => gleich(b.zellen.at(-1), zelle)) && !rinne ? 'Hier das Band verlängern' : 'Hier abzweigen';
-  if (weg.grund === 'kurz') return 'Klick aufs nächste Stück';
-  if (weg.grund === 'weg') return `Hier ist kein Weg frei${weg.darum ? `: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : ''}`;
-  if (weg.grund === 'geld') return `Kostet ${weg.preis}. Dir fehlen noch ${weg.preis - s.geld}`;
+  if (weg.neu) return !stueckAuf(s, zelle, rinne) ? L('Hier noch eine Gießrinne anfangen') : loseBaender(s).some((b) => gleich(b.zellen.at(-1), zelle)) && !rinne ? L('Hier das Band verlängern') : L('Hier abzweigen');
+  if (weg.grund === 'kurz') return L('Klick aufs nächste Stück');
+  if (weg.grund === 'weg') return L`Hier ist kein Weg frei${weg.darum ? `: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : ''}`;
+  if (weg.grund === 'geld') return L`Kostet ${weg.preis}. Dir fehlen noch ${weg.preis - s.geld}`;
   if (rinne) {
     const n = formenAn(s, [...(band?.zellen.slice(0, -1) ?? []), ...weg.zellen]).length;
-    return `Rinne bis hier: kostet ${weg.preis}, ${n ? `füllt ${n === 1 ? 'eine Form' : `${n} Formen`}` : 'noch keine Form daneben'}`;
+    return L`Rinne bis hier: kostet ${weg.preis}, ${n ? L`füllt ${n === 1 ? L('eine Form') : L`${n} Formen`}` : L('noch keine Form daneben')}`;
   }
   const rein = eingangBei(bandZiele(s), zelle), anderes = !rein && s.baender.find((b) => b !== band && !b.rinne && b.zellen.some((c, i) => nebeneinander(c, zelle) && !teil(b, i)));
   // Erz darf auf das Band mit der Kohle und umgekehrt. Das errät man nicht
   const dort = anderes && netz(s).faehrt.get(anderes), hier = artenBeimZiehen(s), gemischt = NIMMT.ofen.includes(dort) && hier?.some((art) => art !== dort && NIMMT.ofen.includes(art));
-  return `Bis ${ZUM[rein?.st.art] ?? (anderes ? 'zum anderen Band' : 'hier')}: kostet ${weg.preis}${gemischt ? '. Erz und Kohle dürfen auf dasselbe Band' : ''}${weg.hoch?.length ? ', mit Brücke' : weg.darum ? `. Außen herum: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : anderes && !gemischt ? '. Zeig dahinter, dann gibt es eine Brücke' : ''}`;
+  return L`Bis ${ZUM[rein?.st.art] ?? (anderes ? L('zum anderen Band') : L('hier'))}: kostet ${weg.preis}${gemischt ? L('. Erz und Kohle dürfen auf dasselbe Band') : ''}${weg.hoch?.length ? L(', mit Brücke') : weg.darum ? L`. Außen herum: ${weg.darum[0].toUpperCase()}${weg.darum.slice(1)}` : anderes && !gemischt ? L('. Zeig dahinter, dann gibt es eine Brücke') : ''}`;
 }

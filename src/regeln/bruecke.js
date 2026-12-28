@@ -6,6 +6,7 @@
 // Auf einer Brücke zweigt nichts ab, und von der Seite kommt nichts dazu. Rinnen führen nie hinüber, nur darunter durch:
 // Liegt dort schon ein Band am Boden, wird es über der Rinne angehoben.
 
+import { L } from '../daten/sprache.js';
 import { BAND, BRUECKE } from '../daten/werte.js';
 import { neben, nr } from './raster.js';
 
@@ -65,17 +66,17 @@ export function uebergaenge(s, n, rinne) {
       for (const [r, lang] of Math.abs(dx) >= Math.abs(dz) ? [x, z] : [z, x]) for (let weg = BAND.zelle; weg <= lang + 1e-6; weg += BAND.zelle) {
         c = neben(c, ...r);
         const hier = alle.get(nr(c));
-        if (!hier) { if (reihe) return amAnfang && !frei(von) ? 'davor fehlt ein freies Stück' : 'dahinter fehlt ein freies Stück'; continue; }
+        if (!hier) { if (reihe) return amAnfang && !frei(von) ? L('davor fehlt ein freies Stück') : L('dahinter fehlt ein freies Stück'); continue; }
         const { band, i } = hier.oben ?? hier.unten;
-        if (hier.oben || teil(band, i)) return 'über eine Brücke führt keine zweite';
-        if (abzweig(band, i)) return 'über einen Abzweig führt keine Brücke';
-        if (!i || i === band.zellen.length - 1) return 'über das Ende eines Bands führt keine Brücke';
-        if (!gerade(band.zellen[i - 1], band.zellen[i], band.zellen[i + 1])) return 'über eine Kurve führt keine Brücke';
-        if (!laeuftQuer(band.zellen, i, r)) return 'das andere Band läuft in dieselbe Richtung';
+        if (hier.oben || teil(band, i)) return L('über eine Brücke führt keine zweite');
+        if (abzweig(band, i)) return L('über einen Abzweig führt keine Brücke');
+        if (!i || i === band.zellen.length - 1) return L('über das Ende eines Bands führt keine Brücke');
+        if (!gerade(band.zellen[i - 1], band.zellen[i], band.zellen[i + 1])) return L('über eine Kurve führt keine Brücke');
+        if (!laeuftQuer(band.zellen, i, r)) return L('das andere Band läuft in dieselbe Richtung');
         if (!reihe && Math.abs(c[0] - von[0]) + Math.abs(c[1] - von[1]) < BAND.zelle + 1e-6) amAnfang = true;
-        if (++reihe > BRUECKE.lang) return `eine Brücke führt über höchstens ${BRUECKE.lang} Bänder`;
+        if (++reihe > BRUECKE.lang) return L`eine Brücke führt über höchstens ${BRUECKE.lang} Bänder`;
       }
-      return reihe ? 'dahinter fehlt ein freies Stück' : null;
+      return reihe ? L('dahinter fehlt ein freies Stück') : null;
     },
   };
 }

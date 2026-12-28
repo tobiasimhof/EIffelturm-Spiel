@@ -1,5 +1,6 @@
 // Fenster „Spielstand mitnehmen“: als Datei verschicken oder speichern, am anderen Gerät laden, den vorherigen Stand zurückholen
 
+import { L, LAND } from '../daten/sprache.js';
 import { liesDatei } from '../regeln/speichern.js';
 import { ersetzeStand, fuerDatei, sicherung } from './ablage.js';
 import { dauer } from './menue.js';
@@ -7,15 +8,15 @@ import { dauer } from './menue.js';
 const el = (id) => document.getElementById(id);
 const ZU_GROSS = 5e6; // Zeichen. Ein großer Spielstand hat etwa 60.000
 const FEHLER = {
-  fremd: 'Das ist kein Spielstand aus dem Eiffelturm-Spiel. Er heißt „eiffelturm-spielstand“ und endet auf „.txt“.',
-  alt: 'Dieser Spielstand ist zu alt, er passt nicht mehr zum Spiel.',
-  neu: 'Dieser Spielstand kommt aus einer neueren Version. Lade die Seite hier neu und versuch es dann noch einmal.',
+  fremd: L('Das ist kein Spielstand aus diesem Spiel. Such nach einer Datei, die mit „french-tower“ anfängt und auf „.txt“ endet.'),
+  alt: L('Dieser Spielstand ist zu alt, er passt nicht mehr zum Spiel.'),
+  neu: L('Dieser Spielstand kommt aus einer neueren Version. Lade die Seite hier neu und versuch es dann noch einmal.'),
 };
 const zwei = (n) => String(n).padStart(2, '0');
 // Der Tag und die Uhrzeit, wie sie am Gerät stehen
-const wann = (d) => d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-const dateiname = (d) => `eiffelturm-spielstand-${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}-${zwei(d.getHours())}${zwei(d.getMinutes())}.txt`;
-export const kurz = (s) => `${s.platziert.toLocaleString('de-DE')} Träger, ${s.geld.toLocaleString('de-DE')} Geld, ${dauer(s.spielzeit)} gespielt`;
+const wann = (d) => d.toLocaleString(LAND, { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const dateiname = (d) => `french-tower-${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}-${zwei(d.getHours())}${zwei(d.getMinutes())}.txt`;
+export const kurz = (s) => L`${s.platziert.toLocaleString(LAND)} Träger, ${s.geld.toLocaleString(LAND)} Geld, ${dauer(s.spielzeit)} gespielt`;
 
 // stand: der Spielstand von jetzt. neuLaden: Er wurde ersetzt, das Spiel fängt damit neu an
 export function baueMitnehmen({ stand, klick, neuLaden }) {
@@ -30,11 +31,11 @@ export function baueMitnehmen({ stand, klick, neuLaden }) {
     a.href = URL.createObjectURL(d); a.download = d.name;
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    melde('mitnehmen-meldung', `Gespeichert als „${d.name}“ im Ordner „Downloads“.`);
+    melde('mitnehmen-meldung', L`Gespeichert als „${d.name}“ im Ordner „Downloads“.`);
   }
   async function verschicke() {
     const d = datei();
-    try { await navigator.share({ files: [d], title: 'Eiffelturm-Spielstand' }); melde('mitnehmen-meldung', 'Verschickt. Öffne jetzt das Spiel am anderen Gerät und lade dort die Datei.'); }
+    try { await navigator.share({ files: [d], title: L('Spielstand: Build a French Tower') }); melde('mitnehmen-meldung', L('Verschickt. Öffne jetzt das Spiel am anderen Gerät und lade dort die Datei.')); }
     catch (e) { if (e.name !== 'AbortError') speichereDatei(d); } // AbortError: Man hat es sich anders überlegt
   }
   function zeige() {
@@ -45,14 +46,14 @@ export function baueMitnehmen({ stand, klick, neuLaden }) {
     el('verschicken').hidden = !kannSchicken();
     el('als-datei').classList.toggle('haupt', !kannSchicken());
     el('sicherung').hidden = !alt;
-    if (alt) el('sicherung-was').textContent = `${kurz(alt.stand)}${alt.am ? `, ersetzt am ${wann(alt.am)}` : ''}`;
+    if (alt) el('sicherung-was').textContent = `${kurz(alt.stand)}${alt.am ? L`, ersetzt am ${wann(alt.am)}` : ''}`;
     if (!wahl) return;
-    const zeilen = [['Träger am Turm', (x) => x.platziert.toLocaleString('de-DE')], ['Geld', (x) => x.geld.toLocaleString('de-DE')], ['Gespielt', (x) => dauer(x.spielzeit)]];
-    el('frage-neu').textContent = wahl.zurueck ? 'Sicherung' : 'Aus der Datei';
+    const zeilen = [[L('Träger am Turm'), (x) => x.platziert.toLocaleString(LAND)], [L('Geld'), (x) => x.geld.toLocaleString(LAND)], [L('Gespielt'), (x) => dauer(x.spielzeit)]];
+    el('frage-neu').textContent = wahl.zurueck ? L('Sicherung') : L('Aus der Datei');
     el('frage-zeilen').replaceChildren(...zeilen.map(([name, wert]) => { const r = document.createElement('tr'); r.append(...[name, wert(wahl.stand), leer ? '–' : wert(s)].map((t, i) => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = t; return c; })); return r; }));
-    melde('frage-wann', wahl.am ? `${wahl.zurueck ? 'Ersetzt' : 'Mitgenommen'} am ${wann(wahl.am)}.` : '');
-    melde('frage-warnung', !leer && wahl.stand.spielzeit < s.spielzeit ? 'Achtung: Auf diesem Gerät hast du schon länger gespielt als in dem Stand, den du laden willst.' : '');
-    melde('frage-bleibt', leer ? '' : 'Der Stand von diesem Gerät bleibt als Sicherung liegen. Du kannst ihn hier wieder zurückholen.');
+    melde('frage-wann', wahl.am ? L`${wahl.zurueck ? L('Ersetzt') : L('Mitgenommen')} am ${wann(wahl.am)}.` : '');
+    melde('frage-warnung', !leer && wahl.stand.spielzeit < s.spielzeit ? L('Achtung: Auf diesem Gerät hast du schon länger gespielt als in dem Stand, den du laden willst.') : '');
+    melde('frage-bleibt', leer ? '' : L('Der Stand von diesem Gerät bleibt als Sicherung liegen. Du kannst ihn hier wieder zurückholen.'));
   }
   async function lies(d) {
     if (!d) return;
@@ -71,7 +72,7 @@ export function baueMitnehmen({ stand, klick, neuLaden }) {
   el('doch-nicht').addEventListener('click', () => { klick(); wahl = null; zeige(); });
   el('stand-laden').addEventListener('click', () => {
     klick();
-    if (ersetzeStand(wahl.text, stand())) neuLaden(); else melde('frage-warnung', 'Speichern ist in diesem Browser nicht möglich. Es hat sich nichts geändert.');
+    if (ersetzeStand(wahl.text, stand())) neuLaden(); else melde('frage-warnung', L('Speichern ist in diesem Browser nicht möglich. Es hat sich nichts geändert.'));
   });
   const api = {
     get offen() { return !el('umzug').hidden; },

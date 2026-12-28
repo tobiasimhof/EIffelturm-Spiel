@@ -1,5 +1,6 @@
 // Laufband und Sprungglocke im Trainingspark. Vorn ist +z, dort steht man davor.
 
+import { L } from '../daten/sprache.js';
 import * as THREE from 'three';
 import { STATIONEN } from '../daten/baustelle.js';
 import { FIGUR, LAUFBAND, SPRUNG } from '../daten/werte.js';
@@ -43,7 +44,7 @@ export function laufband() {
   nadel.position.set(0, 1.19, -t / 2 + 0.212);
   const rad = modell([{ g: zahnrad(0.21, 16, 0.04).rotateY(Math.PI / 2), f: EISEN }], stoffEisen);
   rad.position.set(b / 2 + 0.005, 0.24, -t / 2 + 0.42);
-  g.add(modell(holz), modell(eisen, stoffEisen), modell(uhr), latten, nadel, rad, tafel('Tempo', 0.72, 0.84, -t / 2 + 0.245), standschatten([[0, 0, b, t]]));
+  g.add(modell(holz), modell(eisen, stoffEisen), modell(uhr), latten, nadel, rad, tafel(L('Tempo'), 0.72, 0.84, -t / 2 + 0.245), standschatten([[0, 0, b, t]]));
   let weg = 0, tempo = 0, zeigt = 0;
   return {
     gruppe: g,
@@ -87,7 +88,7 @@ export function sprungglocke() {
   ], stoffEisen);
   haengt.add(seil, glocke);
   haengt.position.set(0, BALKEN, z0);
-  g.add(modell(holz), haengt, tafel('Sprungkraft', 0.94, 0.62, -0.17), standschatten([[0, 0, b, t]]));
+  g.add(modell(holz), haengt, tafel(L('Sprungkraft'), 0.94, 0.62, -0.17), standschatten([[0, 0, b, t]]));
   let hoch = null, schwung = 0, seit = 9;
   return {
     gruppe: g,
