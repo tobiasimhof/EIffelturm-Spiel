@@ -27,6 +27,19 @@ const { starte } = require('./hilfe.cjs');
     assert.deepEqual(lage.falsch, []);
     assert.ok(lage.zahl.haeuser > 60000 && lage.zahl.haeuser < 160000, `${lage.zahl.haeuser} Dreiecke für die Häuser`);
 
+    // Die Häuserreihen rund um die Baustelle: Alle vier Sorten kommen vor, keins steht im Weg, und keins ist zu aufwendig gebaut
+    const reihen = await seite.evaluate(async () => {
+      const { GRENZE_ALLE: G, UFER } = await import('./src/daten/baustelle.js'), { Vector3, Matrix4 } = await import('three'), v = new Vector3(), m = new Matrix4(), aus = { haeuser: 0, formen: new Set(), teuerste: 0, falsch: 0 };
+      window.__spiel.welt.szene.traverse((o) => {
+        if (o.name !== 'haeuser') return;
+        const p = o.geometry.attributes.position;
+        aus.haeuser += o.count; aus.formen.add(o.geometry.uuid); aus.teuerste = Math.max(aus.teuerste, p.count / 3);
+        for (let k = 0; k < o.count; k++) for (let i = 0; i < p.count; i += 7) { o.getMatrixAt(k, m); v.fromBufferAttribute(p, i).applyMatrix4(m); if (!Number.isFinite(v.x + v.y + v.z) || (v.x > G.x1 - 2 && v.x < G.x2 + 2 && v.z > G.z1 && v.z < G.z2 + 2) || Math.abs(v.z - UFER) < 6.5) aus.falsch++; }
+      });
+      return { ...aus, formen: aus.formen.size };
+    });
+    assert.ok(reihen.haeuser > 40 && reihen.formen === 8 && reihen.falsch === 0 && reihen.teuerste < 2000, `Häuserreihen: ${JSON.stringify(reihen)}`);
+
     // Hinauf in kleinen Schritten: Was gerade noch fehlt, muss ganz im Dunst oder hinter den ersten Häusern liegen
     const stufen = await seite.evaluate(() => {
       const { welt: w, kamera: auge, stand: s } = window.__spiel, { kamera } = auge, aus = [];
@@ -46,7 +59,7 @@ const { starte } = require('./hilfe.cjs');
     });
 
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Blick über Paris, ${lage.zahl.haeuser} Dreiecke für die Häuser, ${lage.zahl.baeume} Bäume, Dunst ${stufen[0].dunst} bis ${stufen.at(-1).dunst.toFixed(0)}`);
+    console.log(`ok: Blick über Paris, ${reihen.haeuser} Häuser am Rand mit höchstens ${reihen.teuerste} Dreiecken, ${lage.zahl.haeuser} Dreiecke für die Stadt, ${lage.zahl.baeume} Bäume, Dunst ${stufen[0].dunst} bis ${stufen.at(-1).dunst.toFixed(0)}`);
   } catch (e) { process.exitCode = 1; console.error('Paris:', e.message); await t.foto('fehler-paris'); }
   await t.zu();
 })();
