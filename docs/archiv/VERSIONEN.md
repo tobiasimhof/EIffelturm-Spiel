@@ -44,6 +44,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v0.60.1 – Sprungglocke ab Stufe 7 (28.12.2026)
+
+**Gemeldet von Tobias:** Ab etwa Stufe 7 fing die Übung nach jedem Sprung von vorn an, und jeder Treffer brachte nur 4 XP.
+
+**Ursache:** Während man springt, sucht das Spiel die Glocke nur in einer Höhe von 1,5 Einheiten um die Figur. Ab Sprungkraft 7 springt man 1,7 hoch. Mitten im Sprung galt man als weggegangen, und die Serie war weg.
+
+**Behoben:** Wer an der Glocke abspringt, bleibt dran, egal wie hoch (`nah()` und `gemeint()` in `src/main.js`). Die Serie wächst wieder bis 9 XP je Treffer.
+
+**Dazu:** `SPIEL.md` erklärt unter „Veröffentlichung“ jetzt, wie itch.io funktioniert.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `geraete.cjs` springt neu auf Stufe 7 und 9 je dreimal und prüft Serie und XP. Ohne die Korrektur schlägt der Test fehl.
+
 ## v0.60.0 – Figuren (28.12.2026)
 
 **Plan:** Nr. 390 und 391, der letzte Teil des runden Grafikupdates. Händler, Polizist und eigene Figur waren Kenney-Modelle, die Arbeiter aus Kästen gebaut. Für Tobias sah das nach „Pixel-Game“ aus.

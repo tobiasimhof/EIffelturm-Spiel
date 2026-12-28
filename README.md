@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.60.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.60.0: Alle Figuren sind rund statt eckig, mit Gesicht und Kleidung um 1889. Damit ist das runde Grafikupdate fertig (v0.57.0 bis v0.60.0). |
-| **Nächster Schritt** | Tobias schaut sich die Grafik an, am besten auch am PC. Danach **das Ende** mit Kabinenfahrt und Abspann (v0.61.0), vorher eine Fragerunde, sobald er oben war. Vor der Veröffentlichung auf itch.io fehlt noch die ZIP-Datei. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.60.1 vom 28.12.2026 |
+| **Letzter Schritt** | v0.60.1: An der Sprungglocke bleibt die Serie auch ab Sprungkraft 7 erhalten. Davor das runde Grafikupdate (v0.57.0 bis v0.60.0). |
+| **Nächster Schritt** | Tobias schaut sich die Grafik am PC an und macht sich mit itch.io vertraut (Erklärung in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Veröffentlichung“). Danach entscheidet er, was zuerst kommt: **das Ende** mit Kabinenfahrt und Abspann (vorher eine Fragerunde, sobald er oben war) oder **ein Probelauf auf itch.io**. Der Ausblick steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.

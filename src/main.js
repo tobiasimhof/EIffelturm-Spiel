@@ -173,11 +173,12 @@ let schrittTon = 0, arbeitTon = 0, gesichert = 0, klickRest = 0, sprungRest = 0,
 
 // Bedient wird, worauf man schaut. Mit dem Stift gilt kurz auch das, was man angetippt hat
 let tipp = null; // { x, y, rest }: Stelle im Bild von -1 bis 1
-const nah = () => stationenUeberall(s).filter((st) => Math.abs((st.y ?? 0) - s.figur.y) < 1.5 && abstandZu(st, s.figur.x, s.figur.z).d < 1);
+// hoch: So viel höher oder tiefer als die Station darf man sein
+const nah = (hoch = 1.5) => stationenUeberall(s).filter((st) => Math.abs((st.y ?? 0) - s.figur.y) < hoch && abstandZu(st, s.figur.x, s.figur.z).d < 1);
 function gemeint(haelt) {
-  // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert. Bei der Sprungglocke auch, während man ausholt und springt
+  // Beim Walzen bleibt man an der Station, auch wenn der Blick wandert. Bei der Sprungglocke auch, während man ausholt und springt, egal wie hoch
   const springt = s.uebung?.uebt === 'sprung' && (s.uebung.kraft !== null || s.figur.luft);
-  const st = haelt && s.arbeit ? nah().find((x) => x.schluessel === s.arbeit.schluessel) : springt && nah().find((x) => x.uebt === 'sprung');
+  const st = haelt && s.arbeit ? nah().find((x) => x.schluessel === s.arbeit.schluessel) : springt && nah(Infinity).find((x) => x.uebt === 'sprung');
   return st || (tipp && stationHier(s, kamera.strahl(tipp.x, tipp.y))) || stationHier(s, kamera.strahl());
 }
 

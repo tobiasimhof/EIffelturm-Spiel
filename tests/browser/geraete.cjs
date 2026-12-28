@@ -98,6 +98,28 @@ const { starte } = require('./hilfe.cjs');
     await seite.keyboard.up('e');
     await s(() => { window.__spiel.tempo = 1; });
 
+    // Auch wer hoch springt, bleibt an der Glocke: Die Serie geht weiter, und jeder Treffer bringt mehr. Ab Stufe 7 fing sie früher nach jedem Sprung von vorn an
+    for (const stufe of [7, 9]) {
+      await bis(() => !window.__spiel.stand.figur.luft);
+      await s((n) => { Object.assign(window.__spiel.stand, { sprung: { stufe: n, xp: 0 }, uebung: null }); }, stufe);
+      await zu('glocke', 12.9, 4.1);
+      let hoch = 0;
+      for (const [i, xp] of [4, 8, 13].entries()) {
+        await bis(() => { const x = window.__spiel.stand; return x.uebung?.uebt === 'sprung' && x.uebung.sperre <= 0 && !x.figur.luft; });
+        await s(() => { window.__spiel.tempo = 0.3; });
+        await seite.keyboard.down('e');
+        await kraftDa();
+        await seite.keyboard.up('e');
+        await bis(() => window.__spiel.stand.figur.luft);
+        await s(() => { window.__spiel.tempo = 1; window.oben = 0; const uhr = setInterval(() => { const f = window.__spiel.stand.figur; window.oben = Math.max(window.oben, f.y); if (!f.luft) clearInterval(uhr); }, 5); });
+        await bis(() => !window.__spiel.stand.figur.luft);
+        hoch = Math.max(hoch, await s(() => window.oben));
+        const { serie, da } = await s(() => ({ serie: window.__spiel.stand.uebung?.serie, da: window.__spiel.stand.sprung.xp }));
+        assert.deepEqual([serie, da], [i + 1, xp], `Stufe ${stufe}, Sprung ${i + 1}`);
+      }
+      assert.ok(hoch > 1.6, `Stufe ${stufe} springt nur ${hoch} hoch`);
+    }
+
     // Mit viel Sprungkraft springt man auch sonst höher
     await s(() => { window.__spiel.stand.sprung = { stufe: 10, xp: 0 }; });
     await zu('glocke', 12.9, 4.1);
