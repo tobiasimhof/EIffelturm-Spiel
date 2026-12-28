@@ -30,7 +30,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.fill('#musik', '35');
     // Alle sieben Stücke mit Link zur Lizenz
     await seite.click('#mitwirkende summary');
-    assert.equal(await seite.locator('#mitwirkende a').count(), 7); for (const wer of ['Seattle Youth Symphony', 'Laurens Goedhart']) assert.ok(await seite.isVisible(`#mitwirkende >> text=${wer}`), wer);
+    assert.equal(await seite.locator('#mitwirkende a').count(), 7); for (const wer of ['Tohbsn', 'Seattle Youth Symphony', 'Laurens Goedhart']) assert.ok(await seite.isVisible(`#mitwirkende >> text=${wer}`), wer);
     await seite.locator('#mitwirkende').scrollIntoViewIfNeeded(); await t.foto('musik-menue');
     await s(() => { clearInterval(window.__streik); window.__spiel.stand.streik.an = false; });
     await hoch(0); await menue(false); await seite.waitForTimeout(400); assert.equal(await s(() => window.__spiel.musik.laeuft), null, 'Nach dem Streik ist Ruhe');

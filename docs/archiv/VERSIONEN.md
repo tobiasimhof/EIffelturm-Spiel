@@ -4,21 +4,19 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.66.0 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
+**Stand: v1.0.0 ist fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
 
-### Als Nächstes: der Launch
-
-Alles ist gebaut. Es fehlt noch das Pseudonym, den Rest macht Tobias, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
+### Als Nächstes: nach dem Launch
 
 | Version | Was | Aufwand |
 |---|---|---|
-| Konto | auf itch.io anlegen, als „Draft“ kurz ausprobieren | Tobias |
-| **v1.0.0** | **Launch:** erst Repo privat, dann Pseudonym eintragen, neue ZIP-Datei, dann Seite öffentlich | klein |
-| danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
+| Launch | v1.0.0 auf itch.io hochladen und auf „Public“ stellen | Tobias |
+| v1.0.x | Fehler beheben, die beim Spielen auffallen | klein |
+| danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
-- **Für v1.0.0:** Pseudonym in `MACHER` (`src/daten/geschichte.js`), dazu im Wörterbuch den Eintrag „Nummer 73“ nur löschen, wenn ihn niemand mehr braucht. Dann `node werkzeuge/paket.mjs` und Tobias die ZIP-Datei schicken.
+- **Nach jeder Version** kommt die neue Fassung über den Live-Link von allein an. Für itch.io `node werkzeuge/paket.mjs` aufrufen und Tobias die ZIP-Datei schicken.
 
 **Technik zum Paket**
 - `werkzeuge/paket.mjs`: welche Dateien, Prüfung (`maengel()`), ZIP ohne fremde Programme. `tests/browser/rahmen.cjs` packt es, packt es wieder aus und startet es in einem Rahmen auf einer fremden Seite, so wie itch.io.
@@ -68,6 +66,16 @@ Alles ist gebaut. Es fehlt noch das Pseudonym, den Rest macht Tobias, die Schrit
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v1.0.0 – Launch (28.12.2026)
+
+**Plan:** Nr. 395, der fertige Turm als erste runde Fassung.
+
+**Was**
+- **„Tohbsn“** steht als Macher im Abspann und im Menü unter „Mitwirkende, Musik und Lizenzen“.
+- **Doku:** Das Repo bleibt öffentlich, die Anleitung für itch.io ist deshalb kürzer.
+
+**Geprüft:** 311 Regel-Tests, 42 Durchläufe im Browser. An den Spielregeln und am Spielstand hat sich seit v0.65.1 nichts geändert, angefangene Spiele laufen weiter. `film.cjs` und `musik.cjs` prüfen, dass das Pseudonym im Abspann und im Menü steht.
 
 ## v0.66.0 – Kurzes Ende (28.12.2026)
 

@@ -429,7 +429,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Ende,** 17 Sekunden ganz ohne Worte und dann der Abspann. Es kommt acht Sekunden nach dem letzten Träger von allein:
   1. Die Fahne steigt, die Sonne kommt heraus, und der Turm blitzt golden auf. Immer bei Tag, denn die Nachtbeleuchtung ist geschützt.
   2. Man sieht das Funkeln in London mit Big Ben, neben dem schiefen Turm von Pisa und in New York mit der Freiheitsstatue, je rund drei Sekunden. Die Leute dort drehen sich um. In Pisa lässt einer dafür den Turm los, den er gerade fürs Foto stützt, und der sackt noch ein Stück ab.
-- **Abspann:** vier Zahlen (Spielzeit, Träger mit polierten und goldenen, Stürze, Arbeiter), die Namen der eigenen Leute und der Dank. Er läuft von allein, blättern geht auch. Als Macher steht dort „Nummer 73“, das ist der Platzhalter für das Pseudonym (`MACHER` in `geschichte.js`).
+- **Abspann:** vier Zahlen (Spielzeit, Träger mit polierten und goldenen, Stürze, Arbeiter), die Namen der eigenen Leute und der Dank. Er läuft von allein, blättern geht auch. Als Macher steht dort „Tohbsn“ (`MACHER` in `geschichte.js`).
 - **Danach** spielt man frei weiter. Eine Meldung kündigt den größeren Turm mit weltweiter Liste an und sagt, dass nur mitkommt, was am ersten Pfeiler steht.
 - **Überspringen** geht immer, mit dem Knopf oder mit Esc. Am Ende kommt man damit erst zum Abspann. Beides lässt sich im Menü noch einmal ansehen, das Ende erst, wenn man es erlebt hat.
 - **Alte Spielstände:** Wessen Turm schon steht, der sieht das Ende einmal beim nächsten Weiterspielen. Stürze zählt das Spiel erst seit v0.61.0, im Abspann steht das dabei.
@@ -484,12 +484,9 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 - **Dateien zum Mitnehmen** heißen jetzt `french-tower-…txt`. Alte mit `eiffelturm-spielstand-…` lassen sich weiter laden.
 - **Wörter im Englischen** (amerikanisch, überall gleich): Träger beam, Block ingot, Form mold, Ofen furnace, Walzwerk rolling mill, Kelle ladle, Gießrinne casting channel, Förderband conveyor belt, Greifarm gripper arm, Sammelstation beam rack, Pfeiler pillar, Steg walkway, Rundgang gallery, Hebebühne lifting platform, Etage floor, Ebene level, Schaft shaft, Spitze top, Monteur fitter, Ausbildung trade school, Glanzstück showpiece, Prämie bonus, Geld coins.
 
-## Geplant bis zum Launch
+## Wie es weitergeht
 
-Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Seit v0.65.1 ist alles gebaut, was vor dem Launch hineinsollte. Offen sind noch:
-
-1. Konto und Veröffentlichung auf itch.io, gleich öffentlich (Nr. 432), Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
-2. Das Pseudonym im Abspann. Es kommt erst hinein, wenn das Repo privat ist.
+Mit v1.0.0 ist alles drin, was zum Launch gehört. Zuerst kommen Rückmeldungen und Fehlerkorrekturen, dann der größere Turm.
 
 ### Nach dem Launch: der größere Turm und die Bestenliste
 
@@ -561,7 +558,7 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 ## Rangliste
 
-Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Geplant bis zum Launch“.
+Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Wie es weitergeht“.
 
 **Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
@@ -569,11 +566,10 @@ Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste
 
 Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht auf Steam (Nr. 388).
 
-**Reihenfolge bei der Veröffentlichung** (Nr. 408 bis 411)
-1. Die Seite auf itch.io zuerst als „Draft“ anlegen und kurz testen, ob alles startet, klingt und speichert. Einen Probelauf mit Freunden gibt es nicht (Nr. 432).
-2. **Dann das Repo auf privat stellen,** erst danach die Seite auf itch.io öffentlich machen. Sonst findet man über den Namen des Spiels vom Pseudonym zu Tobias.
-3. Mit dem privaten Repo fällt der Live-Link weg, der kostenlos [nur mit öffentlichem Repo](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) geht. Getestet wird danach auf itch.io, jede neue Version lädt Tobias dort als ZIP-Datei hoch.
-4. Das Pseudonym kommt erst ins Repo, wenn es privat ist. In der ZIP-Datei darf weder der Name Tobias noch ein Link auf GitHub stehen, auch nicht in Lies-mich-Dateien.
+**So ist es entschieden** (Nr. 432, 435 und 436)
+- **itch.io:** gleich öffentlich, unter dem Pseudonym „Tohbsn“. Jede neue Version lädt Tobias dort als ZIP-Datei hoch.
+- **Das Repo bleibt öffentlich,** und damit auch der Live-Link über GitHub Pages. Dort spielen Freunde, und neue Versionen kommen von allein an.
+- **In der ZIP-Datei** steht trotzdem weder der Name Tobias noch ein Link auf GitHub.
 
 **Was itch.io verlangt** ([Anleitung](https://itch.io/docs/creators/html5), Stand Dezember 2026):
 - Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben 175 Dateien mit 15 MB, gepackt 12 MB.
@@ -593,7 +589,6 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - **[Anleitung Schritt für Schritt](itch/anleitung.md)** für Tobias, vom Konto bis zum Veröffentlichen.
 - **Im Rahmen geprüft:** Maus fangen, Vollbild und Speichern klappen auch in einem Rahmen auf einer fremden Seite. Verbietet der Browser dort das Speichern, läuft das Spiel trotzdem, das Menü sagt es dann.
 - **„Im Vollbild spielen“** steht nur in so einem Rahmen auf dem Startbild. Den Vollbild-Knopf von itch.io lassen wir aus, er läge über dem Knopf zum Springen.
-- **Platzhalter fürs Pseudonym:** `MACHER` in `src/daten/geschichte.js`, bis dahin steht dort „Nummer 73“.
 
 Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
 
