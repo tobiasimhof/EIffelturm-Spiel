@@ -1,3 +1,4 @@
 node_modules/
 test-output/
+paket/
 .DS_Store

@@ -32,7 +32,7 @@ import { baueWelt } from './welt3d/welt.js';
 import { baueEingabe } from './steuerung/eingabe.js';
 import { baueKamera } from './steuerung/kamera.js';
 import { baueAnzeige } from './oberflaeche/anzeige.js';
-import { baueMenue } from './oberflaeche/menue.js';
+import { baueMenue, kannVollbild, vollbildAn } from './oberflaeche/menue.js';
 import { baueMitnehmen, kurz } from './oberflaeche/mitnehmen.js';
 import { baueKlang } from './oberflaeche/klang.js';
 import { baueMusik } from './oberflaeche/musik.js';
@@ -213,6 +213,7 @@ function sprich(haendler, mehr) {
 
 el('spielen').textContent = s.spielzeit > 0 ? L('Weiterspielen') : L('Spielen');
 el('spielen').addEventListener('click', losgehts);
+el('spielen-gross').addEventListener('click', () => { vollbildAn(); losgehts(); });
 el('start-was').textContent = s.spielzeit > 0 ? L`Dein Stand: ${kurz(s)}` : '';
 el('start-was').hidden = !(s.spielzeit > 0);
 el('start-umzug').textContent = s.spielzeit > 0 ? L('Spielstand mitnehmen oder laden') : L('Spielstand von einem anderen Gerät laden');
@@ -695,3 +696,4 @@ window.__spiel = {
 // Alles bereit
 el('laden').hidden = true;
 el('spielen').hidden = false; el('start-stand').hidden = false;
+el('spielen-gross').hidden = self === top || !kannVollbild(); // auf itch.io läuft das Spiel in einem kleinen Rahmen

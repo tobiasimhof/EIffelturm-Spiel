@@ -1131,6 +1131,7 @@ export const ENGLISCH = {
   'Laterne': 'Lantern',
   'Fahnenmast': 'Flagpole',
   // ---------- index.html ----------
+  'Im Vollbild spielen': 'Play in fullscreen',
   'Bau einen ziemlich bekannten französischen Turm, vom ersten Brocken Erz bis zur Fahne. Ein 3D-Aufbauspiel im Browser.': 'Build a rather famous French tower, from the first chunk of ore to the flag. A 3D building game in your browser.',
   'Gibt es, sobald der Abschnitt fertig ist': 'You get this as soon as the section is done',
   'Prämie': 'Bonus',
