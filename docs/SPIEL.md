@@ -426,18 +426,16 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 **Roter Faden: „Nummer 73“.** Am echten Turm stehen [72 Namen](https://en.wikipedia.org/wiki/List_of_names_on_the_Eiffel_Tower), alles Wissenschaftler und Ingenieure, kein einziger Arbeiter. Die Texte stehen in `src/daten/geschichte.js`.
 
 - **Anfang,** 33 Sekunden, bei jedem neuen Spiel: ein Flug über Paris im Jahr 1887. Man ist extra vom Land zur Weltausstellung angereist, zwei Jahre zu früh, und stellt sich in die falsche Schlange. Daneben steht die richtige Kasse, geschlossen bis 1889. Der Vorarbeiter fragt nicht nach dem Namen, schreibt „Nr. 73“ an seine Tafel und zeigt auf den Erzhaufen. Die Kamera endet genau dort, wo das Spiel losgeht.
-- **Ende,** 76 Sekunden und dann der Abspann. Es kommt acht Sekunden nach dem letzten Träger von allein:
+- **Ende,** 17 Sekunden ganz ohne Worte und dann der Abspann. Es kommt acht Sekunden nach dem letzten Träger von allein:
   1. Die Fahne steigt, die Sonne kommt heraus, und der Turm blitzt golden auf. Immer bei Tag, denn die Nachtbeleuchtung ist geschützt.
-  2. Man sieht das Blitzen in London, in den Alpen, in Pisa und in New York. Überall greifen Leute zum Koffer.
-  3. Alle stehen in Paris in der falschen Schlange, samt Ziege Berta. Der Vorarbeiter schreibt „Nr. 74“ und sagt, dass der nächste Turm größer wird. Wie dieser heißt, weiß er nicht: „Irgendein französischer Turm.“
-  4. Die 72 Namen am Turm, darunter erscheint mit Kreide die 73.
+  2. Man sieht das Funkeln in London mit Big Ben, neben dem schiefen Turm von Pisa und in New York mit der Freiheitsstatue, je rund drei Sekunden. Die Leute dort drehen sich um. In Pisa lässt einer dafür den Turm los, den er gerade fürs Foto stützt, und der sackt noch ein Stück ab.
 - **Abspann:** vier Zahlen (Spielzeit, Träger mit polierten und goldenen, Stürze, Arbeiter), die Namen der eigenen Leute und der Dank. Er läuft von allein, blättern geht auch. Als Macher steht dort „Nummer 73“, das ist der Platzhalter für das Pseudonym (`MACHER` in `geschichte.js`).
 - **Danach** spielt man frei weiter. Eine Meldung kündigt den größeren Turm mit weltweiter Liste an und sagt, dass nur mitkommt, was am ersten Pfeiler steht.
 - **Überspringen** geht immer, mit dem Knopf oder mit Esc. Am Ende kommt man damit erst zum Abspann. Beides lässt sich im Menü noch einmal ansehen, das Ende erst, wenn man es erlebt hat.
 - **Alte Spielstände:** Wessen Turm schon steht, der sieht das Ende einmal beim nächsten Weiterspielen. Stürze zählt das Spiel erst seit v0.61.0, im Abspann steht das dabei.
-- **Die 72 Namen** hängen in goldenen Buchstaben außen unter der ersten Etage, 18 auf jeder Seite und in der Reihenfolge des Originals. Man sieht sie, sobald die Etage fertig ist. Nach dem Ende bleibt vorn in der Mitte die 73 stehen.
+- **Die 72 Namen** hängen in goldenen Buchstaben außen unter der ersten Etage, 18 auf jeder Seite und in der Reihenfolge des Originals. Man sieht sie, sobald die Etage fertig ist. Wer das Ende gesehen hat, findet vorn in der Mitte darunter die 73, mit Kreide geschrieben.
 - **Hommage:** Unten am Aufzug hängt ein kleines Messingschild „Ascenseur Angelo Scagliotti“, ohne Erklärung. Er war der Arbeiter, der [beim Einbau eines Aufzugs](https://www.toureiffel.paris/en/news/130-years/construction-eiffel-tower-exemplary-project) verunglückte.
-- **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Reisenden. Der Tod kommt nicht vor.
+- **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Leute, die anstehen. Der Tod kommt nicht vor.
 
 ## Musik
 
@@ -447,9 +445,9 @@ Sieben Stücke, alle französisch oder französisch angehaucht, zusammen rund 11
 |---|---|---|
 | Anfang, falsche Schlange und Abspann | [„Parisian“](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100120&Search=Search), Akkordeon, Kevin MacLeod | CC BY 4.0 |
 | Bauen, leise und mit anderthalb bis zweieinhalb Minuten Pause | Satie, Gymnopédie Nr. [1](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787), [2](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786) und [3](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785&Search=Search), gespielt von Kevin MacLeod | CC BY 4.0 |
-| Streik, und wenn am Ende alle zum Koffer greifen | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
+| Streik | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
 | Blick über Paris, ab der zweiten Etage, im Wechsel mit Satie | [„Aquarium“](https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg) von Saint-Saëns, Seattle Youth Symphony | CC BY-SA 2.0 |
-| An der Spitze im Wechsel mit Satie. Wenn am Ende die Fahne steigt, der große Anstieg daraus | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart | CC BY 3.0 |
+| An der Spitze im Wechsel mit Satie. Im Ende läuft der große Anstieg daraus durch, von der Fahne bis New York | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart | CC BY 3.0 |
 
 - **Weich:** Alles wird ein- und ausgeblendet. Beim Hinaufsteigen spielt das alte Stück zu Ende. Nur Streik und Filme unterbrechen, danach ist erst einmal Ruhe.
 - **Lizenzen:** stehen mit Link im Abspann und im Menü unter „Mitwirkende, Musik und Lizenzen“, dazu als `License.txt` neben den Dateien.
@@ -490,9 +488,8 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 
 Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Seit v0.65.1 ist alles gebaut, was vor dem Launch hineinsollte. Offen sind noch:
 
-1. **Vorschlag:** ein kürzeres Ende, rund 42 statt 76 Sekunden (Nr. 431). Der Plan steht in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
-2. Konto und Veröffentlichung auf itch.io, gleich öffentlich (Nr. 432), Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
-3. Das Pseudonym im Abspann. Es kommt erst hinein, wenn das Repo privat ist.
+1. Konto und Veröffentlichung auf itch.io, gleich öffentlich (Nr. 432), Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
+2. Das Pseudonym im Abspann. Es kommt erst hinein, wenn das Repo privat ist.
 
 ### Nach dem Launch: der größere Turm und die Bestenliste
 
@@ -608,7 +605,7 @@ Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn je
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser, Seine und ganz Paris mit seinen Wahrzeichen sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten. Zwei Knöpfe schalten die ganze Grafik auf einmal an oder aus.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
-- **Figuren:** klein, rundlich, mit großem Kopf und Gesicht, gekleidet wie um 1889. Im Anfang und im Ende gibt es dazu Vorarbeiter, Reisende und eine Ziege. Arbeiter tragen Hosenträger, Halstuch, Handschuhe und den Helm in der Farbe ihrer Seltenheit, die Männer dazu einen Bart, die Frauen Zöpfe. Der Händler hat eine Lederschürze, die Ingenieurin Dutt und Brille, der Werber einen Zylinder, der Polizist ein Képi und die eigene Figur eine Schiebermütze. Alle baut das Spiel selbst.
+- **Figuren:** klein, rundlich, mit großem Kopf und Gesicht, gekleidet wie um 1889. Im Anfang und im Ende gibt es dazu den Vorarbeiter und Reisende. Arbeiter tragen Hosenträger, Halstuch, Handschuhe und den Helm in der Farbe ihrer Seltenheit, die Männer dazu einen Bart, die Frauen Zöpfe. Der Händler hat eine Lederschürze, die Ingenieurin Dutt und Brille, der Werber einen Zylinder, der Polizist ein Képi und die eigene Figur eine Schiebermütze. Alle baut das Spiel selbst.
 - **Häuser:** Rund um die Baustelle stehen vier verschiedene Pariser Häuser im Wechsel, mit Fensterläden, Balkongittern, Simsen, Dachgauben und Schornsteinen, unten Café, Bäckerei und Buchladen mit Markisen. Die Stadt dahinter hat dieselben Fassaden und Gauben als gemaltes Bild. Das Bild malt das Spiel beim Start selbst.
 - **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.

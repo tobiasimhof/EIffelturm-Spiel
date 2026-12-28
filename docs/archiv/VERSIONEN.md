@@ -4,33 +4,17 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.65.1 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
+**Stand: v0.8.0 bis v0.66.0 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
 
 ### Als Nächstes: der Launch
 
-Vor dem Launch wird nur noch das Ende kürzer. Den Rest macht Tobias, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
+Alles ist gebaut. Es fehlt noch das Pseudonym, den Rest macht Tobias, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.66.0** | **Das Ende kürzen,** wartet auf Tobias' OK, Plan darunter | klein |
 | Konto | auf itch.io anlegen, als „Draft“ kurz ausprobieren | Tobias |
 | **v1.0.0** | **Launch:** erst Repo privat, dann Pseudonym eintragen, neue ZIP-Datei, dann Seite öffentlich | klein |
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
-
-**Plan für v0.66.0: rund 42 statt 76 Sekunden** (Vorschlag von Claude). Der Anfang dauert 33 und bleibt, wie er ist.
-
-| Bild | bisher | neu | Was bleibt |
-|---|---|---|---|
-| Fahne und Sonne | 14 | 7 | „Zwei Jahre Arbeit und 18.038 Träger später …“. Die Sonne kommt gleich danach, ohne eigenen Satz |
-| London | 7 | 3,5 | „Was blitzt denn da hinten?“ |
-| Alpen | 7 | 3,5 | „Berta, du passt so lange auf die Berge auf.“ |
-| Pisa | 7,5 | 4 | „Geht nicht, da hinten blitzt was!“, und der Turm sackt ab |
-| New York | 7,8 | 4 | „Ja, das sieht man bis New York. Bitte nicht nachrechnen.“ |
-| Falsche Schlange | 19 | 11 | Nummer 74, die Weltausstellung, „Wie heißt denn der hier?“, „Irgendein französischer Turm.“ |
-| 72 Namen und die 73 | 13,5 | 9 | alles, nur zügiger |
-
-- Der Satz über den größeren Turm fällt in der Schlange weg, die Meldung nach dem Abspann sagt ihn ohnehin. Der Abspann bleibt.
-- **Umsetzen:** Zeiten in `src/daten/geschichte.js`, dazu passend `TOENE` in `src/oberflaeche/film.js` und die Bewegungen in `src/welt3d/film.js`. Der Test in `geschichte.test.js` misst, ob jeder Satz lang genug steht, und braucht neue Grenzen. Der Ausschnitt für die Fahne ist 18 Sekunden lang, das reicht.
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
@@ -54,9 +38,10 @@ Vor dem Launch wird nur noch das Ende kürzer. Den Rest macht Tobias, die Schrit
 - Die Originale liegen nicht im Repo. Woher sie kommen und was geändert wurde, steht in den `License.txt`. Wikimedia lässt nur wenige Downloads zu und verlangt danach zehn Minuten Pause.
 
 **Technik zu Anfang und Ende**
-- `src/daten/geschichte.js`: Texte, Zeiten, Namen und Dank. `src/oberflaeche/film.js`: Uhr, Untertitel, Geräusche und Abspann. `src/welt3d/film.js`: Kamerafahrten und wer wann was tut (`BILDER`). `src/welt3d/orte.js`: die vier Orte, sie stehen 2.000 Einheiten rechts von Paris. `src/welt3d/schlange.js`: Tisch, Tafel und Kasse. `src/welt3d/namen.js`: die 72 Namen und die 73.
+- `src/daten/geschichte.js`: Texte, Zeiten, Namen und Dank. `src/oberflaeche/film.js`: Uhr, Untertitel, Geräusche und Abspann. `src/welt3d/film.js`: Kamerafahrten und wer wann was tut (`BILDER`). `src/welt3d/orte.js`: die drei Orte, sie stehen 2.000 Einheiten rechts von Paris. `src/welt3d/schlange.js`: Tisch, Tafel und Kasse. `src/welt3d/namen.js`: die 72 Namen und die 73.
+- Der Ausschnitt aus „Clair de Lune“ ist 18 Sekunden lang. Wird das Ende länger, braucht es einen neuen.
 - Während ein Film läuft, steht das Spiel still (`zustand` ist `film`). Gezeigt wird eine Kopie vom Spielstand, beim Anfang ein leerer.
-- Ansehen: `node tests/browser/filmbilder.cjs london:3 schlange:13` macht Bilder von einer Stelle. Die anderen Browser-Tests schalten die Filme mit `window.__ohneFilm` ab.
+- Ansehen: `node tests/browser/filmbilder.cjs london:1.2 pisa:2` macht Bilder von einer Stelle. Die anderen Browser-Tests schalten die Filme mit `window.__ohneFilm` ab.
 
 **Technik zu Paris**
 - `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
@@ -83,6 +68,19 @@ Vor dem Launch wird nur noch das Ende kürzer. Den Rest macht Tobias, die Schrit
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.66.0 – Kurzes Ende (28.12.2026)
+
+**Plan:** Nr. 431 und 434. Claude hatte 42 Sekunden mit weniger Sätzen vorgeschlagen, Tobias wollte es noch kürzer und ganz ohne Text.
+
+**Was** ([sechs Bilder daraus](entwuerfe/v0.66.0-ende.jpg))
+- **17 statt 76 Sekunden:** Fahne und Sonne 8, London 2,7, Pisa 3,2, New York 3,1, dann der Abspann.
+- **Keine Worte,** auch keine Ortsnamen. Big Ben, den schiefen Turm und die Freiheitsstatue erkennt man auch so.
+- **Weg sind** die Alpen mit der Ziege Berta, die Schlange mit Nummer 74 und die Fahrt an den 72 Namen vorbei. Die 73 steht nach dem Ende trotzdem mit Kreide am Turm, jetzt zum Selberfinden.
+- **Musik:** „Clair de Lune“ läuft durch, der Can-Can kommt nur noch beim Streik.
+- **In Pisa** funkelt es jetzt im freien Himmel neben dem Turm, vorher ging es vor der hellen Domwand unter.
+
+**Geprüft:** 311 Regel-Tests und alle Browser-Tests, zusammen mit v1.0.0. `film.cjs` prüft neu, dass im Ende kein Text steht, `musik.test.js`, dass die Musik zwischendurch nicht neu anfängt. Alle Szenen als Bild angesehen.
 
 ## v0.65.1 – Clair de Lune (28.12.2026)
 

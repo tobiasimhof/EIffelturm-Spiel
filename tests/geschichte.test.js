@@ -20,7 +20,8 @@ test('Am Turm stehen 72 verschiedene Namen, 18 auf jeder Seite', () => {
 test('Jeder Satz steht lange genug da, und keiner überschneidet sich mit dem nächsten', () => {
   assert.ok(laenge('anfang') > 25 && laenge('anfang') < 36, `Anfang: ${laenge('anfang')}`);
   const ohneAbspann = FILME.ende.filter((b) => b.id !== 'abspann').reduce((n, b) => n + b.dauer, 0);
-  assert.ok(ohneAbspann > 60 && ohneAbspann < 82, `Ende: ${ohneAbspann}`);
+  assert.ok(ohneAbspann > 12 && ohneAbspann < 18, `Ende: ${ohneAbspann}, so lang ist auch die Musik dazu`);
+  assert.ok(FILME.ende.every((b) => !b.text.length), 'Das Ende kommt ohne Worte aus');
   assert.equal(FILME.ende.at(-1).id, 'abspann');
   for (const film of Object.values(FILME)) for (const { id, dauer, text } of film) {
     let bis = 0;

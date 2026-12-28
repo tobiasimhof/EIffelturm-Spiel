@@ -1,12 +1,10 @@
-// Vier Orte in der Ferne, an denen man am Ende den Turm blitzen sieht: London, die Alpen, Pisa und New York (film.js).
+// Drei Orte in der Ferne, an denen man am Ende den Turm funkeln sieht: London, Pisa und New York (film.js).
 //
 // Jeder ist eine kleine Bühne weit weg von Paris (FERN), damit sich nichts in die Quere kommt. Man schaut immer nach hinten (-z). Gebaut wird jeder erst, wenn
 // er an der Reihe ist. Alle Maße im selben Maßstab wie Paris, die Bauwerke stehen etwas näher als in echt.
 
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kasten, kugel, modell, rolle, zufallsquelle } from './formen.js';
-import { formen as koerper, fuege, leuteStoff } from './leute.js';
 import { gruenzeug } from './pflanzen.js';
 import { standschatten } from './stoffe.js';
 import { baukasten, freiheitsstatue } from './wahrzeichen.js';
@@ -57,54 +55,6 @@ function london() {
   return { g, dunst: ['#c9cfcf', 14, 150], sonne: 1.9, himmel: '#ffffff', blitz: [35.5, 7.6, -50], gruen: null };
 }
 
-// ---------- In den Alpen: Wiese, Hütte, Schneeberge ----------
-
-// Ein Berg aus vielen Flächen: unten Wald und Wiese, dann Fels, oben Schnee
-function berg(r, h, saat, x, z, schneeAb = 0.52) {
-  const z0 = zufallsquelle(saat), g = new THREE.ConeGeometry(r, h, 26, 12, true).toNonIndexed(), p = g.attributes.position, f = new Float32Array(p.count * 3), c = new THREE.Color(), wer = new Map(), phase = [z0() * 6, z0() * 6, z0() * 6];
-  // Grate und Rinnen: Jede Ecke rückt nach innen oder außen, gleiche Stellen gleich weit
-  const rau = (px, py, pz) => { const id = `${px.toFixed(2)}|${py.toFixed(2)}|${pz.toFixed(2)}`; if (!wer.has(id)) { const w = Math.atan2(pz, px), t = 0.5 - py / h; wer.set(id, 1 + (Math.sin(w * 3 + phase[0]) * 0.13 + Math.sin(w * 7 + phase[1]) * 0.09 + Math.sin(w * 13 + phase[2] + t * 6) * 0.06 + (z0() - 0.5) * 0.16) * Math.min(1, t * 2.4)); } return wer.get(id); };
-  for (let i = 0; i < p.count; i++) { const k = rau(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, p.getX(i) * k, p.getY(i) + (k - 1) * h * 0.32, p.getZ(i) * k); }
-  g.computeVertexNormals();
-  const n = g.attributes.normal;
-  for (let i = 0; i < p.count; i += 3) {
-    const t = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 / h + 0.5, steil = 1 - n.getY(i), schnee = t + (z0() - 0.5) * 0.14 - steil * 0.12 > schneeAb - 0.05;
-    c.set(schnee ? '#f3f6fa' : t < 0.2 ? '#6f8f4e' : t < 0.32 ? '#5d7350' : ['#8d8a88', '#7f7d7e', '#9a958f'][Math.floor(z0() * 3)]).multiplyScalar(0.94 + z0() * 0.1);
-    for (let j = 0; j < 3; j++) c.toArray(f, (i + j) * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(f, 3)); g.deleteAttribute('uv');
-  return g.translate(x, h / 2 - 1, z);
-}
-function alpen() {
-  const g = new THREE.Group(), z = zufallsquelle(6);
-  const berge = new THREE.Mesh(mergeGeometries([berg(66, 62, 1, -20, -170, 0.44), berg(52, 46, 2, 46, -150, 0.5), berg(58, 52, 3, -92, -175, 0.46), berg(50, 40, 4, 104, -165, 0.52), berg(34, 22, 5, 10, -104, 0.8), berg(40, 24, 6, -58, -112, 0.78), berg(44, 25, 7, 74, -110, 0.8), berg(60, 20, 8, 20, -118, 1.2), berg(60, 19, 9, -30, -122, 1.2)]), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true })); berge.position.y = -7;
-  // Die Wiese fällt nach hinten ab und ist hügelig
-  const boden = new THREE.PlaneGeometry(260, 130, 90, 50).rotateX(-Math.PI / 2).translate(0, 0, -52), p = boden.attributes.position;
-  const hoch = (x, zz) => { const weg = Math.max(0, -zz - 5); return -Math.min(9, weg * 0.13) + (Math.sin(x * 0.12 + 1) * Math.cos(zz * 0.1) * 0.9 + Math.sin(x * 0.31 + zz * 0.17) * 0.3) * Math.min(1, weg / 14) + Math.max(0, Math.abs(x) - 60) * 0.12; };
-  for (let i = 0; i < p.count; i++) p.setY(i, hoch(p.getX(i), p.getZ(i)));
-  boden.computeVertexNormals();
-  const wiesenGrund = new THREE.Mesh(boden, gemalt(1024, 260, 130, wiese('#8fb558'))); wiesenGrund.receiveShadow = true;
-  g.add(berge, wiesenGrund, ebene(900, 500, 0, -9.6, -250, new THREE.MeshStandardMaterial({ color: '#86a95a', roughness: 1 })));
-  // Eine Hütte aus Balken, das Dach mit Steinen beschwert
-  const H = [6.6, hoch(6.6, -11), -11], teile = [{ g: kasten(4.4, 0.7, 3.4), f: '#cfc5b0', m: 'stein', p: [0, 0.35, 0] }], ab = (o) => ({ ...o, p: [o.p[0] + H[0], o.p[1] + H[1], o.p[2] + H[2]] });
-  for (let i = 0; i < 8; i++) teile.push({ g: kasten(4.5, 0.22, 3.5), f: i % 2 ? '#8a5d3b' : '#96694a', m: 'holz', p: [0, 0.8 + i * 0.215, 0] });
-  for (const s of [-1, 1]) { teile.push({ g: kasten(5.6, 0.12, 2.9), f: '#7a5136', m: 'holz', p: [0, 2.92, s * 1.22], r: [s * 0.42, 0, 0] }); for (let i = 0; i < 6; i++) teile.push({ g: new THREE.IcosahedronGeometry(0.16, 0), f: '#a49c90', m: 'stein', p: [-2.3 + i * 0.9 + z() * 0.3, 2.86 + (i % 2) * 0.22, s * (1.62 - (i % 2) * 0.5)] }); }
-  for (const s of [-1, 1]) teile.push({ g: new THREE.ExtrudeGeometry(new THREE.Shape([[-1.75, 0], [1.75, 0], [0, 0.82]].map(([a, b]) => new THREE.Vector2(a, b))), { depth: 0.08, bevelEnabled: false }), f: '#96694a', m: 'holz', p: [s * 2.2, 2.46, 0], r: [0, Math.PI / 2, 0] });
-  teile.push({ g: kasten(0.7, 1.35, 0.08), f: '#5d3f2a', m: 'holz', p: [-1.2, 1.35, 1.76] }, { g: kasten(3.2, 0.07, 0.5), f: '#a97e52', m: 'holz', p: [0.3, 1.16, 2.0] });
-  for (const x of [0.1, 1.35]) { teile.push({ g: kasten(0.6, 0.55, 0.06), f: '#f1e8d6', p: [x, 1.75, 1.76] }, { g: kasten(0.46, 0.42, 0.08), f: '#6d7f88', p: [x, 1.75, 1.765] }, { g: kasten(0.66, 0.14, 0.2), f: '#8a5d3b', m: 'holz', p: [x, 1.4, 1.86] }); for (let i = 0; i < 5; i++) teile.push({ g: new THREE.IcosahedronGeometry(0.075, 0), f: i % 2 ? '#d8402f' : '#e8705a', p: [x - 0.24 + i * 0.12, 1.51, 1.9] }); }
-  // Ein Lattenzaun quer über die Wiese
-  for (let i = 0; i < 9; i++) { const x = -9.5 + i * 1.5, y = hoch(x, -4.6); teile.push({ g: kasten(0.09, 0.75, 0.09), f: '#8a5d3b', m: 'holz', p: [x - H[0], y + 0.34 - H[1], -4.6 - H[2]], r: [0, 0, (z() - 0.5) * 0.14] }); if (i < 8) for (const h of [0.3, 0.55]) teile.push({ g: kasten(1.56, 0.07, 0.04), f: '#a9764c', m: 'holz', p: [x + 0.75 - H[0], (y + hoch(x + 1.5, -4.6)) / 2 + h - H[1], -4.54 - H[2]], r: [0, 0, (z() - 0.5) * 0.06] }); }
-  g.add(modell(teile.map(ab)));
-  const gruen = gruenzeug(), tannen = [];
-  gruen.pflanze(g, 'gras', Array.from({ length: 1500 }, () => { const x = (z() - 0.5) * 30, zz = 3 - z() ** 0.8 * 22; return { x, y: hoch(x, zz), z: zz, w: z() * 6, s: 0.4 + z() * 0.7 }; }));
-  // Tannen aus drei Kegeln
-  for (let i = 0; i < 90; i++) { const links = z() < 0.5, x = (links ? -1 : 1) * (12 + z() * 60), zz = -16 - z() * 60, s = 1.4 + z() * 1.6, y = hoch(x, zz); tannen.push({ g: rolle(0.1 * s, 0.7 * s, 5), f: '#5d4633', p: [x, y + 0.2 * s, zz] }); for (const [r, h, u] of [[0.78, 1.5, 1], [0.6, 1.3, 1.8], [0.4, 1.1, 2.6]]) tannen.push({ g: rolle(r * s, h * s, 8, 0.02), f: ['#3f5f3a', '#486a40', '#385534'][i % 3], m: 'glatt', p: [x, y + u * s, zz], r: [0, i, 0] }); }
-  // Bunte Tupfer in der Wiese
-  const blumen = []; for (let i = 0; i < 320; i++) { const x = (z() - 0.5) * 16, zz = 2.6 - z() * 7; if (Math.abs(x) < 1.6 && zz > -1) continue; blumen.push({ g: new THREE.IcosahedronGeometry(0.013 + z() * 0.011, 0), f: ['#fff6e0', '#f2c640', '#d86a9a', '#7a86d8'][i % 4], m: 'glatt', p: [x, hoch(x, zz) + 0.1 + z() * 0.08, zz] }); }
-  g.add(modell(tannen), modell(blumen));
-  return { g, dunst: ['#d4e4ee', 60, 420], sonne: 3.5, himmel: '#ffffff', blitz: [-40, 7, -96], gruen };
-}
-
 // ---------- Pisa: der schiefe Turm ----------
 
 function pisa() {
@@ -132,10 +82,10 @@ function pisa() {
   g.add(modell(teile));
   const gruen = gruenzeug(), zz = zufallsquelle(21); gruen.pflanze(g, 'gras', Array.from({ length: 700 }, () => ({ x: (zz() - 0.5) * 30, z: -1.3 - zz() * 18, w: zz() * 6, s: 0.5 + zz() * 0.7 })).filter((p) => Math.abs(p.x - 1) > 1.7));
   g.add(plattenkamera(-1.35, 0.55, 1.95));
-  return { g, dunst: ['#e6eadf', 40, 240], sonne: 3.6, himmel: '#ffffff', blitz: [-34, 8.6, -62], gruen, turm };
+  return { g, dunst: ['#e6eadf', 40, 240], sonne: 3.6, himmel: '#ffffff', blitz: [-1.9, 9.6, -62], gruen, turm };
 }
 // Der Fotoapparat auf drei Beinen mit schwarzem Tuch
-export function plattenkamera(x, z, w) {
+function plattenkamera(x, z, w) {
   const teile = [{ g: kasten(0.2, 0.2, 0.06), f: '#7a5136', m: 'holz', p: [0, 0.68, 0.08] }, { g: kasten(0.22, 0.22, 0.09), f: '#8a5d3b', m: 'holz', p: [0, 0.68, -0.1] }, ...[0, 1, 2].map((i) => ({ g: kasten(0.19 - i * 0.012, 0.19 - i * 0.012, 0.04), f: '#33292a', m: 'glatt', p: [0, 0.68, -0.035 + i * 0.045] })), { g: rolle(0.05, 0.07, 14), f: '#d9a441', p: [0, 0.68, 0.14], r: [Math.PI / 2, 0, 0] }, { g: rolle(0.036, 0.074, 14), f: '#22242a', p: [0, 0.68, 0.142], r: [Math.PI / 2, 0, 0] }, { g: kasten(0.16, 0.03, 0.26), f: '#8a5d3b', m: 'holz', p: [0, 0.56, -0.01] }];
   for (const v of [0.4, 2.5, 4.6]) teile.push({ g: kasten(0.024, 0.58, 0.024), f: '#8a5d3b', m: 'holz', p: [Math.sin(v) * 0.11, 0.28, Math.cos(v) * 0.11], r: [-Math.cos(v) * 0.36, 0, Math.sin(v) * 0.36] });
   teile.push({ g: new THREE.SphereGeometry(0.17, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), f: '#2c2a2e', m: 'glatt', p: [0, 0.62, -0.2], s: [0.95, 1.05, 1.1] });
@@ -171,7 +121,7 @@ function newYork() {
   return { g, dunst: ['#dbe6ea', 60, 300], sonne: 3.5, himmel: '#ffffff', blitz: [24, 7.2, -92], gruen: null };
 }
 
-const BAU = { london, alpen, pisa, newyork: newYork };
+const BAU = { london, pisa, newyork: newYork };
 // Holt einen Ort und baut ihn beim ersten Mal. laub: wie im Menü eingestellt
 export function baueOrte() {
   const da = {};
@@ -184,15 +134,4 @@ export function baueOrte() {
     },
     vergiss() { for (const o of Object.values(da)) o.g.traverse((x) => { x.geometry?.dispose(); if (x.material?.map) { x.material.map.dispose(); x.material.dispose(); } }); for (const id of Object.keys(da)) delete da[id]; },
   };
-}
-
-// Die Ziege Berta. Sie kaut
-export function baueZiege() {
-  const { ei, perle, glied } = koerper(14), FELL = '#f1e8d6', BRAUN = '#a9764c', HORN = '#6b5a48', gruppe = new THREE.Group(), stoff = leuteStoff(false, 0.12), netz = (teile) => { const o = new THREE.Mesh(fuege(teile), stoff); o.castShadow = o.receiveShadow = true; return o; };
-  const leib = netz([ei(FELL, [0, 0.3, 0], [0.105, 0.11, 0.19], { v: [0.8, 1.05] }), ei(BRAUN, [0, 0.33, -0.08], [0.107, 0.095, 0.12]), ei(FELL, [0, 0.38, 0.17], [0.055, 0.1, 0.06], { r: [0.5, 0, 0] }), ei(FELL, [0, 0.39, -0.2], [0.02, 0.05, 0.025], { r: [-0.5, 0, 0] }), ...[[-1, 1], [1, 1], [-1, -1], [1, -1]].flatMap(([a, b]) => [glied(b > 0 ? FELL : BRAUN, 0.023, 0.2, [a * 0.052, 0.145, b * 0.115]), ei('#4a3a30', [a * 0.055, 0.018, b * 0.12 + 0.006], [0.025, 0.02, 0.032])])]);
-  const kopf = new THREE.Group(), k = netz([ei(FELL, [0, 0.02, 0.03], [0.05, 0.052, 0.075], { r: [0.35, 0, 0] }), ei(BRAUN, [0, 0.045, 0.0], [0.046, 0.04, 0.05]), ei('#e59a7c', [0, -0.005, 0.098], [0.024, 0.018, 0.016]), glied(FELL, 0.012, 0.03, [0, -0.055, 0.075]), ...[-1, 1].flatMap((x) => [ei(BRAUN, [x * 0.068, 0.03, -0.012], [0.034, 0.012, 0.02], { r: [0, 0, x * -0.35] }), perle('#33231d', [x * 0.041, 0.04, 0.045], 0.0095), perle('#ffffff', [x * 0.044, 0.044, 0.05], 0.003), glied(HORN, 0.011, 0.055, [x * 0.024, 0.092, -0.022], { r: [-0.65, 0, x * -0.2] })])]);
-  kopf.position.set(0, 0.46, 0.21); kopf.add(k);
-  const glocke = netz([{ g: new THREE.TorusGeometry(0.056, 0.007, 6, 16), f: '#8a3b30', p: [0, 0.4, 0.165], r: [1.15, 0, 0] }, { g: rolle(0.026, 0.04, 10, 0.016), f: '#d9a441', p: [0, 0.335, 0.2] }]);
-  gruppe.add(leib, kopf, glocke);
-  return { gruppe, zeige(t, hin = 0) { kopf.rotation.set(Math.sin(t * 7) * 0.05 + 0.08, hin + Math.sin(t * 0.6) * 0.12, 0); glocke.rotation.z = Math.sin(t * 7) * 0.02; } };
 }

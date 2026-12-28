@@ -161,9 +161,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #film-text.da { animation: text-kommt .25s ease-out; }
 @keyframes text-kommt { from { opacity: 0; transform: translateY(6px); } }
 #film-wer { font-size: .68em; color: var(--glut2); }
-#film-ort { position: absolute; left: 5vw; top: 10vh; z-index: 1; color: #fff8ea; font: 700 clamp(28px, 4.6vh, 52px)/1.1 var(--kopf); text-shadow: 0 0 5px rgba(30, 18, 10, .8), 0 2px 14px rgba(30, 18, 10, .7); }
-#film-ort.da { animation: ort 4.6s ease-out forwards; }
-@keyframes ort { 0% { opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
 #film-weiter { position: absolute; right: 24px; bottom: calc(7.25vh - 21px); z-index: 2; padding: 8px 16px; }
 #film:not(.am-ende) #film-weiter { background: transparent; color: #e9dbbd; border-color: #7a6350; box-shadow: none; }
 #film.am-ende #film-weiter { bottom: 26px; font-size: 20px; padding: 12px 24px; }

@@ -77,7 +77,7 @@ export function baueSpitze() {
   let stand = null, genau = 0, zeit = 0, gehisst = 0;
   return {
     gruppe,
-    hisse() { gehisst = 0; }, // im Film am Ende noch einmal von unten
+    hisse() { gehisst = 0.4; }, // im Film am Ende steigt sie noch einmal, das letzte Stück
     zeige(s, dt) {
       const neu = stand !== s;
       stand = s; zeit += dt;

@@ -1,6 +1,6 @@
 // Die Filme am Anfang und am Ende: wohin die Kamera fährt und wer dabei was tut. Texte und Zeiten stehen in daten/geschichte.js.
 //
-// Gespielt wird in der echten Welt. Nur die vier Orte in der Ferne sind eigene kleine Bühnen (orte.js), solange einer davon zu sehen ist, ist Paris aus.
+// Gespielt wird in der echten Welt. Nur die drei Orte in der Ferne sind eigene kleine Bühnen (orte.js), solange einer davon zu sehen ist, ist Paris aus.
 
 import * as THREE from 'three';
 import { START, STATIONEN, TURM_MITTE as M } from '../daten/baustelle.js';
@@ -8,8 +8,7 @@ import { SPITZE, TURMTEILE } from '../daten/turm.js';
 import { FIGUR } from '../daten/werte.js';
 import { zufallsquelle } from './formen.js';
 import { baueMensch, haltung } from './leute.js';
-import { FRIES } from './namen.js';
-import { FERN, baueOrte, baueZiege, plattenkamera } from './orte.js';
+import { FERN, baueOrte } from './orte.js';
 import { CHEF, PLATZ, baueSchlange, koffer } from './schlange.js';
 import { windWeht } from './pflanzen.js';
 import { TURMBLITZ } from './stoffe.js';
@@ -31,14 +30,14 @@ function darsteller(wer, { gross = 0.78, gepaeck = null, takt = Math.random() * 
   return {
     g, mensch, amBoden,
     los() { neu = true; },
-    // steht: Bis zu dieser Sekunde steht der Koffer neben ihnen. dazu(t): eine Höhe, falls der Boden nicht flach ist
-    spiele(plan, t, dt, { steht = -1, dazu = null } = {}) {
+    // steht: Der Koffer steht neben ihnen, sonst tragen sie ihn
+    spiele(plan, t, dt, { steht = false } = {}) {
       const i = Math.max(0, plan.findLastIndex((k) => k[0] <= t)), a = plan[i], b = plan[i + 1], geht = b && (a[1] !== b[1] || a[2] !== b[2]);
       let [, x, z, soll, art] = a;
-      const traegt = gepaeck && t >= steht;
+      const traegt = gepaeck && !steht;
       if (geht) { const u = klemme((t - a[0]) / (b[0] - a[0]), 0, 1); soll = Math.atan2(b[1] - x, b[2] - z); x += (b[1] - x) * u; z += (b[2] - z) * u; art = 'laeuft'; }
       if (neu) { w = soll; neu = false; } else { const d = Math.atan2(Math.sin(soll - w), Math.cos(soll - w)); w += d * Math.min(1, dt * 7); }
-      g.position.set(x, dazu ? dazu(x, z) : 0, z); g.rotation.y = w;
+      g.position.set(x, 0, z); g.rotation.y = w;
       mensch.nimm(haltung(traegt ? TRAEGT[art] ?? art : art, t + takt), dt);
       if (inHand) { inHand.visible = traegt; amBoden.visible = !traegt; if (!traegt) amBoden.position.set(a[1] + 0.27, 0.215, a[2] + 0.04); }
     },
@@ -97,13 +96,12 @@ void main() {
 export function baueFilm(welt) {
   const { szene, himmel, sonne, licht, schattenAuf, spitze, laub } = welt;
   const buehne = new THREE.Group(), orte = baueOrte(), sternchen = stern(), leute = {};
-  let schlange = null, ziege = null, apparat = null, funkeln = null, zeitungen = null, bild = '', versteckt = [], ort = null, kreide = null;
+  let schlange = null, funkeln = null, zeitungen = null, bild = '', versteckt = [], ort = null;
   const alt = { dunst: szene.fog.color.clone(), nah: szene.fog.near, weit: szene.fog.far, sonne: sonne.intensity, licht: licht.intensity };
   buehne.add(sternchen.o);
   const person = (id, wer = id, mehr) => { if (!leute[id]) { leute[id] = darsteller(wer, mehr); buehne.add(leute[id].g); if (leute[id].amBoden) buehne.add(leute[id].amBoden); } leute[id].g.visible = true; return leute[id]; };
   const holeSchlange = () => { if (!schlange) { schlange = baueSchlange(); buehne.add(schlange.gruppe); } schlange.gruppe.visible = true; return schlange; };
   const holeFunkeln = () => { if (!funkeln) buehne.add((funkeln = baueFunkeln(sternchen.o.material.map)).o); funkeln.o.visible = true; return funkeln; };
-  const holeZiege = () => { if (!ziege) { ziege = baueZiege(); buehne.add(ziege.gruppe); } ziege.gruppe.visible = true; return ziege; };
 
   // Paris aus und den Ort an, oder umgekehrt. Der Himmel ist überall derselbe
   function reise(id) {
@@ -124,8 +122,6 @@ export function baueFilm(welt) {
   function stelleLicht(s, l, h) { sonne.intensity = s; licht.intensity = l; himmel.children[0].material.color.copy(farbe.set(h)); }
 
   const HAUFEN = STATIONEN.erz, ZEIGT = Math.atan2(HAUFEN.x - CHEF.x, HAUFEN.z - CHEF.z);
-  // Die Reisenden in der Schlange, von vorn nach hinten
-  const REISENDE = [['lady', { gepaeck: '#7a4a5a' }], ['lord', { gepaeck: '#5a3f2c' }], ['hirtin', { gepaeck: '#6f8a5a' }], ['fotograf', { gepaeck: '#8a5d3b' }], ['urlauber', { gepaeck: '#c9a05a' }], ['junge', { gross: 0.64 }], ['dame', { gepaeck: '#7d3b5a' }]];
   const fern = (x) => FERN + x;
 
   // Jedes Bild: kamera(kamera, u, t) und was darin passiert. t: Sekunden seit Anfang des Bildes, u: Anteil davon
@@ -134,7 +130,7 @@ export function baueFilm(welt) {
     anstehen: {
       fahre: fahrt([[[-5.4, 1.75, 17.4], [-2.2, 0.8, 9.6]], [[-3.1, 1.35, 17.3], [0.1, 0.72, 11.2]], [[-0.9, 1.05, 17], [0.75, 0.6, 12.6]]]), fov: 44,
       spiel(t, dt) {
-        holeSchlange().offen(false); schlange.nummer(68);
+        holeSchlange().nummer(68);
         ['wartend1', 'wartend2', 'wartend3', 'wartend4'].forEach((id, i) => { const { x, z } = PLATZ(i); person(id).spiele([[0, x, z, Math.PI + (i % 2 ? 0.25 : -0.2), 'wartet']], t, dt); });
         const { x, z } = PLATZ(4);
         person('vorarbeiter').spiele([[0, CHEF.x, CHEF.z, 0, 'schreibt']], t, dt);
@@ -144,7 +140,7 @@ export function baueFilm(welt) {
     nummer: {
       fahre: fahrt([[[2.35, 0.98, 12.1], [0.98, 0.66, 9.5]], [[2.1, 0.98, 11.9], [0.9, 0.66, 9.5]], [[2, 1.04, 12], [0.72, 0.66, 9.4]]]), fov: 38,
       spiel(t, dt) {
-        holeSchlange().offen(false);
+        holeSchlange();
         // Erst wird die 72 weggewischt, dann steht die 73 da
         if (t < 1.1) schlange.nummer(72); else schlange.nummer(73, weich(t, 1.4, 3));
         const { x, z } = PLATZ(0);
@@ -156,7 +152,7 @@ export function baueFilm(welt) {
     erz: {
       // Endet genau dort, wo das Spiel anfängt
       fahre: fahrt([[[0.5, 1.5, 9.0], [HAUFEN.x, 0.4, HAUFEN.z]], [[-0.4, 1.15, 6.9], [HAUFEN.x + 0.6, 0.4, HAUFEN.z - 0.3]], [[START.x, FIGUR.auge, START.z], [START.x, FIGUR.auge - 0.7, START.z - 5]]]), fov: 'spiel',
-      spiel() { holeSchlange().offen(false); },
+      spiel() { holeSchlange(); },
     },
 
     fahne: {
@@ -164,71 +160,39 @@ export function baueFilm(welt) {
       an() { spitze.hisse(); },
       spiel(t) {
         // Erst liegt Paris im Schatten einer Wolke, dann kommt die Sonne heraus
-        const hell = weich(t, 6.6, 8.4), h = new THREE.Color('#c4cbd2').lerp(farbe.set('#ffffff'), hell);
+        const hell = weich(t, 3, 4.5), h = new THREE.Color('#c4cbd2').lerp(farbe.set('#ffffff'), hell);
         stelleLicht(alt.sonne * (0.3 + 0.7 * hell), alt.licht * (0.9 + 0.1 * hell), h);
         szene.fog.color.copy(alt.dunst).multiply(farbe.copy(h));
-        blitz(t - 8.3);
-        sternchen.zeige([M.x, OBEN - 0.4, M.z], 52, t, 10, 0.12);
+        blitz(t - 4.4);
+        sternchen.zeige([M.x, OBEN - 0.4, M.z], 52, t, 6, 0.12);
       },
     },
+    // An jedem Ort dasselbe: Man erkennt ihn sofort, in der Ferne funkelt es, und die Leute drehen sich um
     london: {
-      fahre: fahrt([[[fern(-0.5), 0.72, 4.3], [fern(1.3), 2.2, -8]], [[fern(0.5), 0.72, 4.1], [fern(2.3), 2.2, -8]]]), fov: 54, reise: 'london', blitz: 1.1, stern: 17,
+      fahre: fahrt([[[fern(-0.4), 0.72, 4.3], [fern(1.4), 2.45, -8]], [[fern(0.3), 0.72, 4.15], [fern(2.1), 2.45, -8]]]), fov: 56, reise: 'london', blitz: 0.6, stern: 17,
       spiel(t, dt) {
-        person('lady', 'lady', { gepaeck: '#7a4a5a' }).spiele([[0, fern(0.2), 0.1, -1.9, 'redet'], [1.4, fern(0.2), 0.1, 2.5, 'staunt'], [5.4, fern(0.2), 0.1, 1.6, 'wartet'], [5.9, fern(0.2), 0.1, 1.6, 'wartet'], [7.6, fern(5), 0.6, 1.6, 'wartet']], t, dt, { steht: 5.6 });
-        person('lord', 'lord', { gepaeck: '#5a3f2c' }).spiele([[0, fern(-0.75), -0.15, 1.3, 'wartet'], [1.9, fern(-0.75), -0.15, 2.4, 'staunt'], [4.2, fern(-0.75), -0.15, 1.2, 'redet'], [5.6, fern(-0.75), -0.15, 1.6, 'wartet'], [7.3, fern(4.1), 0.3, 1.6, 'wartet']], t, dt, { steht: 5.4 });
-      },
-    },
-    alpen: {
-      fahre: fahrt([[[fern(0.75), 0.8, 3.3], [fern(0.3), 1.35, -8]], [[fern(-0.05), 0.8, 3.5], [fern(-0.6), 1.35, -8]]]), fov: 50, reise: 'alpen', blitz: 0.9, stern: 30,
-      spiel(t, dt) {
-        const z = holeZiege(); z.gruppe.position.set(fern(-0.62), 0, 0.25); z.gruppe.rotation.y = 0.75; z.zeige(t, weich(t, 2.4, 3.2) * 0.5);
-        person('hirtin', 'hirtin', { gepaeck: '#6f8a5a' }).spiele([[0, fern(0.35), 0, -0.9, 'wartet'], [1.3, fern(0.35), 0, 3.6, 'staunt'], [2.5, fern(0.35), 0, -1.25, 'redet'], [5.2, fern(0.35), 0, -2.3, 'wartet'], [5.6, fern(0.35), 0, -2.3, 'wartet'], [8, fern(-3.6), -3, -2.3, 'wartet']], t, dt, { steht: 5.3 });
+        person('lady', 'lady', { gepaeck: '#7a4a5a' }).spiele([[0, fern(0.2), 0.1, -1.9, 'wartet'], [0.75, fern(0.2), 0.1, 2.5, 'staunt']], t, dt, { steht: true });
+        person('lord', 'lord', { gepaeck: '#5a3f2c' }).spiele([[0, fern(-0.75), -0.15, 1.3, 'wartet'], [1.1, fern(-0.75), -0.15, 2.4, 'staunt']], t, dt, { steht: true });
       },
     },
     pisa: {
-      fahre: fahrt([[[fern(-0.7), 0.74, 3.9], [fern(1.4), 2.05, -8]], [[fern(-0.2), 0.74, 3.9], [fern(1.2), 2.05, -8]]]), fov: 58, reise: 'pisa', blitz: 2.7, stern: 21,
+      fahre: fahrt([[[fern(-0.7), 0.74, 3.9], [fern(1.4), 2.15, -8]], [[fern(-0.3), 0.74, 3.9], [fern(1.25), 2.15, -8]]]), fov: 58, reise: 'pisa', blitz: 0.5, stern: 21,
       spiel(t, dt) {
         // Er „stützt“ den Turm fürs Foto. Lässt er los, sackt der noch ein Stück
-        const los = 3.35, k = weich(t, los + 0.2, los + 0.75) * (1 + 0.35 * Math.exp(-(t - los) * 1.6) * Math.sin((t - los) * 13));
+        const los = 1.2, k = weich(t, los + 0.2, los + 0.75) * (1 + 0.35 * Math.exp(-(t - los) * 1.6) * Math.sin((t - los) * 13));
         ort.turm.rotation.z = -0.094 - 0.034 * Math.max(0, k);
-        person('urlauber', 'urlauber', { gepaeck: '#c9a05a' }).spiele([[0, fern(1.36), 0.05, -Math.PI / 2, 'stuetzt'], [los, fern(1.36), 0.05, -2.4, 'staunt'], [5.8, fern(1.36), 0.05, -1.7, 'wartet'], [6.1, fern(1.36), 0.05, -1.7, 'wartet'], [8.4, fern(-4), -0.6, -1.7, 'wartet']], t, dt, { steht: 5.9 });
-        person('fotograf', 'fotograf', { gepaeck: '#8a5d3b' }).spiele([[0, fern(-1.62), 0.62, 1.7, 'redet'], [3.1, fern(-1.62), 0.62, 1.7, 'wartet'], [4.4, fern(-1.62), 0.62, -2.2, 'staunt']], t, dt, { steht: 99 });
+        person('urlauber', 'urlauber', { gepaeck: '#c9a05a' }).spiele([[0, fern(1.36), 0.05, -Math.PI / 2, 'stuetzt'], [los, fern(1.36), 0.05, -2.65, 'staunt']], t, dt, { steht: true });
+        person('fotograf', 'fotograf', { gepaeck: '#8a5d3b' }).spiele([[0, fern(-1.62), 0.62, 1.7, 'wartet'], [1.5, fern(-1.62), 0.62, 2.7, 'staunt']], t, dt, { steht: true });
       },
     },
     newyork: {
-      fahre: fahrt([[[fern(0.55), 0.78, 4], [fern(-0.5), 1.75, -8]], [[fern(-0.25), 0.78, 3.8], [fern(0.1), 1.75, -8]]]), fov: 52, reise: 'newyork', blitz: 0.8, stern: 25,
+      fahre: fahrt([[[fern(0.55), 0.78, 4], [fern(-0.5), 1.75, -8]], [[fern(0), 0.78, 3.85], [fern(-0.1), 1.75, -8]]]), fov: 52, reise: 'newyork', blitz: 0.6, stern: 25,
       spiel(t, dt) {
         const junge = person('junge', 'junge', { gross: 0.64 });
         zeitungen ??= junge.mensch.halte(zeitung());
-        junge.spiele([[0, fern(-0.75), 0.15, 0.5, 'wartet'], [1.2, fern(-0.75), 0.15, 0.45, 'ruft'], [4.6, fern(-0.75), 0.15, 1.2, 'ruft']], t, dt);
-        person('dame', 'dame', { gepaeck: '#7d3b5a' }).spiele([[0, fern(0.7), 0, -1.2, 'wartet'], [1.5, fern(0.7), 0, 2.7, 'staunt'], [4.7, fern(0.7), 0, 1.5, 'wartet'], [5.1, fern(0.7), 0, 1.5, 'wartet'], [7.6, fern(5.6), 0.3, 1.5, 'wartet']], t, dt, { steht: 4.9 });
+        junge.spiele([[0, fern(-0.75), 0.15, 0.45, 'ruft'], [1.5, fern(-0.75), 0.15, 2.3, 'ruft']], t, dt);
+        person('dame', 'dame', { gepaeck: '#7d3b5a' }).spiele([[0, fern(0.7), 0, -1.2, 'wartet'], [0.8, fern(0.7), 0, 2.7, 'staunt']], t, dt, { steht: true });
       },
-    },
-    schlange: {
-      fahre: fahrt([[[2.5, 1.0, 12.3], [0.9, 0.68, 9.6]], [[2.15, 0.95, 12.1], [0.75, 0.66, 9.8]], [[2.2, 0.98, 12.6], [0.7, 0.64, 10.6]]]), fov: 38,
-      // Danach die ganze Schlange, und am Schluss geht der Blick am Turm hinauf
-      zweite: { ab: 11.7, fahre: fahrt([[[-2.4, 0.92, 16.6], [0.9, 0.72, 11.6]], [[-2.2, 0.84, 16.5], [1, 0.8, 11]], [[-2.1, 0.8, 16.6], [2.6, 3.4, 9]], [[-2.1, 0.8, 16.8], [6, 17, 1]]]), fov: 50 },
-      spiel(t, dt) {
-        holeSchlange().offen(true);
-        if (t < 2) schlange.nummer(73); else schlange.nummer(74, weich(t, 2.3, 3.8));
-        REISENDE.forEach(([id, mehr], i) => {
-          const { x, z } = PLATZ(i), w = Math.PI + (i % 2 ? 0.22 : -0.18), plan = [[0, x, z, w, 'wartet']];
-          if (id === 'lady') plan.push([4.8, x, z, Math.PI, 'redet'], [7.8, x, z, Math.PI, 'wartet']);
-          // Der Junge tritt einen Schritt aus der Reihe, sonst sähe ihn niemand
-          if (id === 'junge') plan.push([11.2, x, z, w, 'wartet'], [11.9, x - 0.62, z - 0.1, w, 'redet'], [14.8, x - 0.62, z - 0.1, w, 'wartet']);
-          person(id, id, mehr).spiele(plan, t, dt);
-        });
-        const zi = holeZiege(); zi.gruppe.position.set(1.5, 0, PLATZ(2).z + 0.1); zi.gruppe.rotation.y = -2.7; zi.zeige(t);
-        if (!apparat) buehne.add(apparat = plattenkamera(-0.02, PLATZ(3).z + 0.05, 2.9));
-        apparat.visible = true;
-        person('vorarbeiter').spiele([[0, CHEF.x, CHEF.z, 0, 'schreibt'], [1.5, CHEF.x, CHEF.z, 0, 'redet'], [4.4, CHEF.x, CHEF.z, 0, 'schreibt'], [8.1, CHEF.x, CHEF.z, 0.05, 'redet'], [11.4, CHEF.x, CHEF.z, 0.1, 'wartet'], [15, CHEF.x, CHEF.z, 0.1, 'zuckt'], [18.4, CHEF.x, CHEF.z, 0, 'schreibt']], t, dt);
-        // Nummer 73 steht daneben und schaut zu
-        person('spieler').spiele([[0, -0.75, 9.0, 0.5, 'wartet']], t, dt);
-      },
-    },
-    namen: {
-      fahre: fahrt([[[M.x - 11.5, FRIES.y - 0.5, FRIES.z + 5.4], [M.x - 7.6, FRIES.y, FRIES.z]], [[M.x - 5, FRIES.y - 0.35, FRIES.z + 4], [M.x - 3, FRIES.y - 0.05, FRIES.z]], [[M.x + 0.2, FRIES.y - 0.7, FRIES.z + 3.9], [M.x, FRIES.y - 0.42, FRIES.z]], [[M.x, FRIES.y - 0.75, FRIES.z + 3.2], [M.x, FRIES.y - 0.46, FRIES.z]]]), fov: 42,
-      spiel(t) { kreide = weich(t, 8.3, 10.6); },
     },
     abspann: {
       fov: 52,
@@ -239,7 +203,7 @@ export function baueFilm(welt) {
         const seite = kamera.aspect > 1.2 ? 27 : 0;
         kamera.lookAt(M.x - Math.cos(w) * seite, 53, M.z + Math.sin(w) * seite); kamera.updateMatrixWorld();
       },
-      spiel(t) { kreide = 1; TURMBLITZ.value.set(0, 1, 0, 0.35); holeFunkeln().zeige(t, 0.45, 1e3); },
+      spiel(t) { TURMBLITZ.value.set(0, 1, 0, 0.35); holeFunkeln().zeige(t, 0.45, 1e3); },
     },
   };
   // Das goldene Band läuft in gut zwei Sekunden den Turm hinauf, danach funkelt er noch
@@ -255,20 +219,19 @@ export function baueFilm(welt) {
   return {
     buehne,
     get reist() { return !!ort; },
-    get kreide() { return kreide; },
     // Zeigt ein Bild. t: Sekunden seit seinem Anfang, dauer: so lang ist es. sichtfeld: so weit sieht man im Spiel
     zeige(id, t, dauer, dt, kamera, sichtfeld) {
       const b = BILDER[id], neu = bild !== id;
       if (neu) {
-        bild = id; kreide = null; TURMBLITZ.value.set(0, 1, 0, 0);
+        bild = id; TURMBLITZ.value.set(0, 1, 0, 0);
         // Erst sind alle weg. Wer in diesem Bild mitspielt, kommt gleich in spiel() wieder dazu
         for (const p of Object.values(leute)) { p.g.visible = false; if (p.amBoden) p.amBoden.visible = false; p.los(); }
-        for (const o of [ziege?.gruppe, schlange?.gruppe, apparat, funkeln?.o, sternchen.o]) if (o) o.visible = false;
+        for (const o of [schlange?.gruppe, funkeln?.o, sternchen.o]) if (o) o.visible = false;
         reise(b.reise ?? null);
         b.an?.();
       }
-      const u = Number.isFinite(dauer) ? klemme(t / dauer, 0, 1) : 0, z = b.zweite && t >= b.zweite.ab ? b.zweite : null;
-      if (z) z.fahre(kamera, (t - z.ab) / (dauer - z.ab), z.fov); else b.fahre(kamera, b.zweite ? t / b.zweite.ab : u, b.fov === 'spiel' ? THREE.MathUtils.lerp(44, sichtfeld, weich(u)) : b.fov, t);
+      const u = Number.isFinite(dauer) ? klemme(t / dauer, 0, 1) : 0;
+      b.fahre(kamera, u, b.fov === 'spiel' ? THREE.MathUtils.lerp(44, sichtfeld, weich(u)) : b.fov, t);
       b.spiel?.(t, dt);
       if (ort && b.blitz !== undefined) { const [x, y, zz] = ort.blitz; sternchen.zeige([FERN + x, y, zz], b.stern, t, b.blitz, 0.1); }
       if (ort) { ort.gruen?.naehe({ x: kamera.position.x - FERN, y: kamera.position.y, z: kamera.position.z }); wasserLaeuft(dt); windWeht(dt); wolkenZiehen(dt); himmel.children[1].rotation.y += dt * 0.002; } // in Paris macht das umgebung.js
@@ -276,7 +239,7 @@ export function baueFilm(welt) {
     // Alles wieder wie im Spiel
     ende() {
       reise(null); stelleLicht(alt.sonne, alt.licht, '#ffffff'); TURMBLITZ.value.set(0, 1, 0, 0);
-      bild = ''; kreide = null; sternchen.o.visible = false;
+      bild = ''; sternchen.o.visible = false;
       buehne.visible = false; orte.vergiss();
     },
     beginne() { buehne.visible = true; },

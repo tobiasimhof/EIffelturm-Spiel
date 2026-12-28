@@ -14,7 +14,8 @@ export const STUECKE = {
 };
 
 // stuecke: der Reihe nach, danach wieder von vorn. laut: verglichen mit dem Regler. erst: Sekunden Stille davor, pause: danach, irgendwo dazwischen.
-// gleich: Unterbricht, was gerade läuft. Sonst spielt das Stück davor zu Ende. datei: nur ein Ausschnitt statt des ganzen Stücks
+// gleich: Unterbricht, was gerade läuft. Sonst spielt das Stück davor zu Ende. datei: nur ein Ausschnitt statt des ganzen Stücks.
+// Der für die Fahne ist 18 Sekunden lang und reicht bis zum Abspann
 export const MOMENTE = {
   bauen: { stuecke: ['gymnopedie1', 'gymnopedie3', 'gymnopedie2'], laut: 0.5, erst: 25, pause: [80, 150] },
   oben: { stuecke: ['aquarium', 'gymnopedie2', 'gymnopedie3'], laut: 0.6, erst: 3, pause: [80, 140] }, // ab der zweiten Etage, mit Blick über Paris
@@ -23,8 +24,7 @@ export const MOMENTE = {
   // In den Filmen (geschichte.js)
   anfang: { stuecke: ['parisian'], laut: 1, erst: 0.4, pause: [2, 2], gleich: true },
   fahne: { stuecke: ['clairdelune'], datei: 'laurens-goedhart/clair-de-lune-fahne', laut: 0.75, erst: 0, pause: [2, 2], gleich: true },
-  reise: { stuecke: ['cancan'], laut: 0.8, erst: 0, pause: [1, 1], gleich: true },
   abspann: { stuecke: ['parisian', 'parisian', 'gymnopedie1', 'gymnopedie3'], laut: 1, erst: 0, pause: [1.5, 1.5], gleich: true },
 };
 // Welcher Moment zu welchem Bild gehört
-export const IM_FILM = { flug: 'anfang', anstehen: 'anfang', nummer: 'anfang', erz: 'anfang', fahne: 'fahne', london: 'reise', alpen: 'reise', pisa: 'reise', newyork: 'reise', schlange: 'abspann', namen: 'abspann', abspann: 'abspann' };
+export const IM_FILM = { flug: 'anfang', anstehen: 'anfang', nummer: 'anfang', erz: 'anfang', fahne: 'fahne', london: 'fahne', pisa: 'fahne', newyork: 'fahne', abspann: 'abspann' };
