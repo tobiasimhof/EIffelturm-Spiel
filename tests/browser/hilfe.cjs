@@ -4,11 +4,11 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const WURZEL = path.resolve(__dirname, '../..');
-const AUSGABE = path.join(WURZEL, 'test-output');
+const SPIEL = path.resolve(__dirname, '../..');
+const AUSGABE = path.join(SPIEL, 'test-output');
 const ARTEN = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.png': 'image/png', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 
-function server() {
+function server(WURZEL = SPIEL) {
   return new Promise((fertig) => {
     const s = http.createServer((q, a) => {
       const p = decodeURIComponent(q.url.split('?')[0]);
@@ -73,4 +73,4 @@ async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false
   };
 }
 
-module.exports = { starte, AUSGABE };
+module.exports = { starte, server, AUSGABE };

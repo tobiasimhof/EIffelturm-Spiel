@@ -489,7 +489,11 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 
 ## Geplant bis zum Launch
 
-Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Seit v0.65.0 ist alles gebaut, was vor dem Launch hineinsollte. Offen sind noch:
+
+1. „Clair de Lune“ für die Spitze und die Fahne, sobald der Download klappt (Nr. 419).
+2. Konto, Probelauf und Veröffentlichung auf itch.io, Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
+3. Das Pseudonym im Abspann. Es kommt erst hinein, wenn das Repo privat ist.
 
 ### Nach dem Launch: der größere Turm und die Bestenliste
 
@@ -576,7 +580,7 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 4. Das Pseudonym kommt erst ins Repo, wenn es privat ist. In der ZIP-Datei darf weder der Name Tobias noch ein Link auf GitHub stehen, auch nicht in Lies-mich-Dateien.
 
 **Was itch.io verlangt** ([Anleitung](https://itch.io/docs/creators/html5), Stand Dezember 2026):
-- Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben ohne `lager/`, `docs/` und `tests/` rund 160 Dateien mit gut 5 MB.
+- Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben 172 Dateien mit 12 MB, gepackt 9 MB.
 - Nur Pfade ohne `/` am Anfang, Groß- und Kleinschreibung zählt. Beides ist bei uns schon so.
 - Das Spiel läuft dort in einem Rahmen auf der Projektseite oder startet auf Klick im Vollbild. Geld gibt es nur als freiwillige Spende.
 
@@ -585,13 +589,17 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - **Drei Stufen:** „Draft“ ist nur für ihn, „Restricted“ für alle mit Passwort, „Public“ für jeden. Zum Ausprobieren reichen die ersten beiden. Unter „Most Recent“ steht eine Seite nur beim ersten Veröffentlichen ganz oben.
 - **Gefunden werden:** Dafür braucht es ein Titelbild und eine Kategorie mit passenden Stichwörtern. Ein eindeutiger Name hilft. Von allein kommen wenige Spieler, man muss den Link selbst verbreiten.
 - **KI angeben:** itch.io fragt, ob ein Spiel mit generativer KI entstanden ist. Bei uns heißt das: ja, mindestens für den Code und die Texte. Das soll auch in der Beschreibung stehen. Die Seite bekommt dann von allein das Schlagwort „AI-Generated“, manche Spieler filtern das heraus.
-- **Text für die Seite:** ehrlich und offen über die Arbeit mit KI (Nr. 411). Der Entwurf stimmt im Inhalt, klingt für Tobias aber noch zu unemotional und wird am Ende überarbeitet:
+- **Text für die Seite:** ehrlich und offen über die Arbeit mit KI (Nr. 411), auf Englisch und Deutsch. Er steht zum Hineinkopieren in [`itch/seite.md`](itch/seite.md).
 
-> Das ist mein erstes KI-Projekt. Ich bin kein Entwickler, ich kann nur ein paar Grundlagen in HTML und wollte testen, was geht. Außerdem wollte ich mir kein Incremental Game auf Steam kaufen, also habe ich mein eigenes gemacht.
->
-> Den Code hat Claude geschrieben, und auch Turm, Häuser und Figuren entstehen im Code. Von mir kommen die Idee, die Entscheidungen und das viele Testen, mal am PC und mal am Tablet. Vor größeren Schritten hat mich Claude mit dem Skill „Grill Me“ ausgefragt. Bei Licht und Farben hat ein Unity-Skill geholfen. Die Geräusche sind von Kenney, die Musik steht im Abspann.
+**Was fertig bereitliegt**
+- **ZIP-Datei:** `node werkzeuge/paket.mjs` packt `index.html`, `src/`, `assets/` und `vendor/` nach `paket/`. Es bricht ab, wenn etwas gegen die Regeln von itch.io verstößt oder irgendwo der Name Tobias oder ein Link auf GitHub steht.
+- **[Titelbild und fünf Bilder](itch/)**, alle aus dem Spiel. Neu machen: `node tests/browser/titelbild.cjs` und `SPRACHE=en DICHTE=2 node tests/browser/bilder.cjs anfang halle leute-neu gold-weit paris-spitze-vorn`.
+- **[Anleitung Schritt für Schritt](itch/anleitung.md)** für Tobias, vom Konto bis zum Veröffentlichen.
+- **Im Rahmen geprüft:** Maus fangen, Vollbild und Speichern klappen auch in einem Rahmen auf einer fremden Seite. Verbietet der Browser dort das Speichern, läuft das Spiel trotzdem, das Menü sagt es dann.
+- **„Im Vollbild spielen“** steht nur in so einem Rahmen auf dem Startbild. Den Vollbild-Knopf von itch.io lassen wir aus, er läge über dem Knopf zum Springen.
+- **Platzhalter fürs Pseudonym:** `MACHER` in `src/daten/geschichte.js`, bis dahin steht dort „Nummer 73“.
 
-**Vorher zu tun:** ein Hilfsprogramm, das die ZIP-Datei packt, dazu Titelbild (ein echtes Bild aus dem Spiel mit Schriftzug, Nr. 407), Beschreibung und Bilder. Im Rahmen prüfen, ob gefangene Maus, Vollbild und Speichern klappen. Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
+Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
 
 ## Aussehen
 

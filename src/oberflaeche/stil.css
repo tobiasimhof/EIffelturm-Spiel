@@ -203,7 +203,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--glut2); out
 button.haupt { background: var(--glut); color: #fff; }
 button.haupt:hover { background: #ee7328; }
 button.warnung { background: #a93522; color: #fff; }
-#spielen { width: 100%; font-size: 21px; padding: 13px; margin-bottom: 18px; }
+#spielen { width: 100%; font-size: 21px; padding: 13px; margin-bottom: 18px; } #spielen-gross { width: 100%; margin: -6px 0 18px; }
 #laden { margin-bottom: 18px; }
 #laden .balken { height: 12px; }
 .tasten { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }

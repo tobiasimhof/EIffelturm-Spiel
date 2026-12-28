@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.64.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.64.0: Das Spiel heißt „Build a French Tower“ und spricht Deutsch und Englisch. Davor v0.63.0 mit Fernrohren und zehn Easter Eggs. |
-| **Nächster Schritt** | **v0.65.0 bauen: Paket für itch.io.** Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
+| **Aktuelle Version** | v0.65.0 vom 28.12.2026 |
+| **Letzter Schritt** | v0.65.0: Paket für itch.io mit ZIP-Datei, Titelbild, Text und Anleitung. Davor v0.64.0 mit neuem Namen und Englisch. |
+| **Nächster Schritt** | **Tobias legt das Konto auf itch.io an und testet dort,** Schritt für Schritt nach [`docs/itch/anleitung.md`](docs/itch/anleitung.md). Danach v1.0.0 mit dem Pseudonym. Zu bauen ist bis dahin nur v0.65.1 („Clair de Lune“ nachreichen, Nr. 419) und was beim Testen auffällt. Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, W und S im Fernrohr näher und weiter, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -36,9 +36,9 @@
 17. **Musik (v0.62.0):** Ist sie leise genug, und passen die Pausen? Nervt der Can-Can beim Streik? „Clair de Lune“ für die Spitze fehlt noch, Wikimedia hat den Download am 28.12. gesperrt. Claude reicht es nach (Nr. 419).
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
-20. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
-21. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
-22. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
+20. **itch.io:** Wie heißt das Pseudonym? Es kommt erst ins Repo, wenn das privat ist (Anleitung, Schritt 5).
+21. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich?
+22. **Text für itch.io:** Gefällt dir die neue Fassung in [`docs/itch/seite.md`](docs/itch/seite.md), und das [Titelbild](docs/itch/titelbild.png)?
 
 ## Wegweiser
 
@@ -46,6 +46,7 @@
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Arbeitsregeln für jeden Chat |
 | [`docs/SPIEL.md`](docs/SPIEL.md) | Das Spielkonzept ausführlich |
+| [`docs/itch/`](docs/itch/) | Alles für die Seite auf itch.io: Anleitung, Text, Titelbild, Bilder |
 | [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) | Je Version: Datum, was geändert wurde und warum |
 | [`docs/archiv/ENTSCHEIDUNGEN.md`](docs/archiv/ENTSCHEIDUNGEN.md) | Alle Entscheidungen mit Begründung |
 | [`docs/archiv/RUECKMELDUNGEN.md`](docs/archiv/RUECKMELDUNGEN.md) | Tobias' Rückmeldungen, zusammengefasst |

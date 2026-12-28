@@ -13,6 +13,10 @@ export const dauer = (sek) => {
   return h ? L`${h} Std. ${m % 60} Min.` : L`${m}:${String(Math.floor(sek % 60)).padStart(2, '0')} Min.`;
 };
 
+// Esc gehört im Vollbild dem Spiel, lange drücken beendet es (wo der Browser das kann)
+export const kannVollbild = () => !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
+export const vollbildAn = () => document.documentElement.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {});
+
 export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick, film, neuLaden }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = L`Version ${VERSION}`;
@@ -54,9 +58,8 @@ export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert,
     o.setAttribute('aria-pressed', o.dataset.sprache === SPRACHE);
     o.addEventListener('click', () => { klick(); if (o.dataset.sprache === SPRACHE) return; einst.sprache = o.dataset.sprache; geaendert(); neuLaden(); });
   }
-  const kannVollbild = !!document.documentElement.requestFullscreen;
-  el('vollbild').hidden = !kannVollbild;
-  el('vollbild').addEventListener('click', () => { klick(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); }); // Esc gehört dann dem Spiel, lange drücken beendet das Vollbild (wo der Browser das kann)
+  el('vollbild').hidden = !kannVollbild();
+  el('vollbild').addEventListener('click', () => { klick(); document.fullscreenElement ? document.exitFullscreen() : vollbildAn(); });
   document.addEventListener('fullscreenchange', () => { el('vollbild').textContent = document.fullscreenElement ? L('Vollbild beenden') : L('Vollbild'); });
 
   return {

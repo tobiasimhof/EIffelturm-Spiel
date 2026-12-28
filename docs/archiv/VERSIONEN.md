@@ -4,22 +4,25 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.64.0 sind fertig. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 425.
+**Stand: v0.8.0 bis v0.65.0 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
 
-### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
+### Als Nächstes: der Launch
 
-Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis zum Launch“. Gebaut wird der Reihe nach, jede Version geht nach der Prüfung gleich live.
+Alles, was Claude allein bauen konnte, ist fertig. Jetzt ist Tobias dran, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.65.0** | **Paket für itch.io:** Titelbild, Text der Seite, Hilfsprogramm für die ZIP-Datei | klein |
 | Probelauf | auf itch.io als „Draft“ oder mit Passwort | Tobias |
-| **v1.0.0** | **Launch:** erst Repo privat, dann Seite öffentlich | |
+| **v0.65.1** | „Clair de Lune“ nachreichen, sobald der Download klappt (Nr. 419) | klein |
+| **v1.0.0** | **Launch:** erst Repo privat, dann Pseudonym eintragen, neue ZIP-Datei, dann Seite öffentlich | klein |
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
-- **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
+- **Für v1.0.0:** Pseudonym in `MACHER` (`src/daten/geschichte.js`), dazu im Wörterbuch den Eintrag „Nummer 73“ nur löschen, wenn ihn niemand mehr braucht. Dann `node werkzeuge/paket.mjs` und Tobias die ZIP-Datei schicken.
+
+**Technik zum Paket**
+- `werkzeuge/paket.mjs`: welche Dateien, Prüfung (`maengel()`), ZIP ohne fremde Programme. `tests/browser/rahmen.cjs` packt es, packt es wieder aus und startet es in einem Rahmen auf einer fremden Seite, so wie itch.io.
 
 **Technik zur Sprache**
 - Im Code steht immer der deutsche Text, eingepackt in `L('…')` oder ``L`Noch ${n} Träger` `` (`src/daten/sprache.js`). Der englische steht in `src/daten/englisch.js`, mit `{0}` statt `${n}`. `{0~}` schreibt den ersten Buchstaben klein. Texte in `index.html` übersetzt `src/oberflaeche/seite.js`.
@@ -65,6 +68,17 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.65.0 – Paket für itch.io (28.12.2026)
+
+**Plan:** Nr. 407 bis 411. Es fehlte alles rund um die Seite selbst.
+
+**Was** ([Titelbild](../itch/titelbild.png))
+- **ZIP-Datei** auf Knopfdruck, mit Prüfung, dass sie nichts verrät.
+- **Titelbild, fünf Bilder, Text der Seite** auf Englisch und Deutsch und eine **Anleitung** Schritt für Schritt.
+- **„Im Vollbild spielen“** auf dem Startbild, aber nur, wenn das Spiel wie auf itch.io in einem Rahmen läuft.
+
+**Geprüft:** 310 Regel-Tests, 42 Durchläufe im Browser. Neu sind `paket.test.js` (ZIP lässt sich auspacken, nichts fehlt, nichts verrät etwas) und `rahmen.cjs` (das ausgepackte Paket in einem Rahmen auf einer fremden Seite: Maus gefangen, Vollbild, Spielstand bleibt nach dem Neuladen, läuft auch ohne Speicher). Die Regeln von itch.io am 28.12. noch einmal nachgelesen. Auf itch.io selbst konnte Claude nichts ausprobieren.
 
 ## v0.64.0 – Name und Englisch (28.12.2026)
 
