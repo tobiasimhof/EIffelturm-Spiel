@@ -12,6 +12,7 @@ import { baueParis, WASSER, WEIT, WIESE } from './paris.js';
 import { gruenzeug, windWeht } from './pflanzen.js';
 import { bodenStoff, standschatten } from './stoffe.js';
 import { wasserLaeuft, wasserStoff } from './wasser.js';
+import { baueWolken, SCHLEIER, schleierWerte, wolkenZiehen } from './wolken.js';
 
 const HIMMEL_OBEN = new THREE.Color('#5fa8e0'), HIMMEL_UNTEN = new THREE.Color('#e6eef0');
 export const DUNST = '#dbe7ea';
@@ -32,31 +33,16 @@ function himmel() {
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
   // Die Sonne selbst, etwas größer als in echt, mit einem Hof. Sie ist viel heller als Weiß und strahlt deshalb (leuchten.js)
   mat.onBeforeCompile = (s) => {
-    s.uniforms.sonne = { value: SONNE_VON.clone().normalize() };
+    Object.assign(s.uniforms, { sonne: { value: SONNE_VON.clone().normalize() } }, schleierWerte());
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWelt;').replace('#include <project_vertex>', '#include <project_vertex>\nvWelt = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWelt; uniform vec3 sonne;').replace('#include <opaque_fragment>', `
-  float c = max(dot(normalize(vWelt - cameraPosition), sonne), 0.);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vWelt; uniform vec3 sonne; uniform float zeit; uniform sampler2D rauschen;${SCHLEIER}`).replace('#include <opaque_fragment>', `
+  vec3 d = normalize(vWelt - cameraPosition);
+  float c = max(dot(d, sonne), 0.);
+  outgoingLight = schleier(outgoingLight, d);
   outgoingLight += vec3(1., .93, .78) * (smoothstep(.99955, .9998, c) * 6. + pow(c, 1400.) * .45 + pow(c, 160.) * .10 + pow(c, 14.) * .03);
   #include <opaque_fragment>`);
   };
   return new THREE.Mesh(g, mat);
-}
-
-function wolken() {
-  const z = zufallsquelle(21), gruppe = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false, transparent: true, opacity: 0.9 });
-  mat.color.multiplyScalar(1.15); // sonst werden sie mit dem Leuchten grau (leuchten.js)
-  for (let i = 0; i < 11; i++) {
-    const teile = [];
-    for (let k = 0; k < 5; k++) teile.push({ g: brocken(2 + z() * 2), p: [(k - 2) * 2.6, z() * 1.2, z() * 2], s: [1.2, 0.55, 1] });
-    const o = new THREE.Mesh(verschmelze(teile), mat);
-    const w = (i / 11) * Math.PI * 2 + z() * 0.4, a = 380 + z() * 150;
-    o.position.set(Math.cos(w) * a, 150 + z() * 90, Math.sin(w) * a); // auch von der Spitze aus noch weit oben
-    o.rotation.y = -w + Math.PI / 2;
-    o.scale.setScalar(5);
-    gruppe.add(o);
-  }
-  return gruppe;
 }
 
 // Lose Steine überall
@@ -220,8 +206,8 @@ function vieleVon(vorlage, orte) {
 
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
-  const wolkenGruppe = wolken(), bild = fassade(), paris = baueParis(bild), fluss = seine();
-  gruppe.add(himmel(), wolkenGruppe, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...fluss.teile, paris.gruppe);
+  const wolken = baueWolken(SONNE_VON, DUNST), bild = fassade(), paris = baueParis(bild), fluss = seine();
+  gruppe.add(himmel(), wolken, boden(), schutt(GRENZE, 150, 53), ...haeuser(bild), ...fluss.teile, paris.gruppe);
   // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
   // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
   const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
@@ -351,7 +337,7 @@ export function baueUmgebung(szene, modelle) {
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet
     zaunorte: [rechts.map((p) => new THREE.Vector3(p.x - 0.4, 0.3, p.z)), [...hinten, ...hintenNeu].map((p) => new THREE.Vector3(p.x, 0.3, p.z - 0.4))].map((orte) => orte.filter((_, i) => i % 2)),
     zeige(dt, s, auge) {
-      wolkenGruppe.rotation.y += dt * 0.002;
+      wolken.rotation.y += dt * 0.002; wolkenZiehen(dt);
       paris.zeige(auge.y);
       fluss.zeige(dt); windWeht(dt); gruen.naehe(auge);
       const neu = stand !== s; // gerade geladen: ohne Bewegung

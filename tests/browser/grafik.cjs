@@ -47,6 +47,16 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(laub.an.wind > 0.5 && laub.aus.wind > 0.3 && laub.wieder.wind > 0.5, `Wind: ${JSON.stringify(laub)}`);
     assert.ok(Math.abs(laub.an.n - laub.wieder.n) < 500); assert.ok(laub.aus.n < laub.an.n * 0.9, `ohne dichtes Laub wird kaum weniger gezeichnet: ${JSON.stringify(laub)}`);
 
+    // Wolken: Der Himmel ist nicht mehr einfarbig, und die Wolken ziehen. Über dem Schornstein steht weicher Rauch, der sich bewegt und wieder auflöst
+    const himmel = await seite.evaluate(() => {
+      const S = window.__spiel, auge = [0, 0.9, 4], ziel = [14, 12, -30], hell = (b) => { const w = []; for (let y = 0; y < 14; y++) for (let x = 0; x < 64; x++) w.push(b[(y * 64 + x) * 4]); return Math.max(...w) - Math.min(...w); };
+      const a = schau(auge, ziel); for (let i = 0; i < 30; i++) schau(auge, ziel, 1); const b = schau(auge, ziel);
+      S.stand.ofen.schmilzt = 1; S.stand.ofen.rest = S.stand.ofen.dauer = 60; const oben = [[-2, 1.6, 4], [-3.6, 4.4, -1.6]]; for (let i = 0; i < 12; i++) schau(...oben, 0.25);
+      const c = schau(...oben), d = schau(...oben, 0.4); S.stand.ofen.schmilzt = 0;
+      return { spanne: hell(a), zieht: anders(a, b, [0, 64, 0, 14]), rauch: anders(c, d, [16, 48, 0, 24]) };
+    });
+    assert.ok(himmel.spanne > 60 && himmel.zieht > 0.5 && himmel.rauch > 0.3, `Wolken und Rauch: ${JSON.stringify(himmel)}`);
+
     // Der fertige Turm: Sein Schatten fällt über den Bauplatz und die Seine. Ohne weiche Schatten reicht er nur bis kurz hinter die Figur
     const schatten = await seite.evaluate(() => {
       const S = window.__spiel, s = S.stand;
@@ -76,7 +86,7 @@ const { starte } = require('./hilfe.cjs');
     assert.ok(spiegel.oben.wasser > 2 && spiegel.oben.himmel < 0.1 && spiegel.oben.mehr > 5000 && spiegel.oben.mehr < 120000 && spiegel.unten.mehr === 0, `Spiegelung: ${JSON.stringify(spiegel)}`);
 
     assert.deepEqual(t.fehler, []);
-    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten, Lichtstrahlen zur Sonne hin (${strahlen.hin.toFixed(1)}) und kaum von ihr weg (${strahlen.weg.toFixed(1)}), das andere Ufer spiegelt sich (${spiegel.oben.wasser.toFixed(1)}, ${spiegel.oben.mehr} Dreiecke mehr)`);
+    console.log(`ok: Grafik, die Seine fließt (${wasser.an.fluss.toFixed(1)} gegen ${wasser.an.mauer.toFixed(1)} an der Mauer), die Bäume schwanken (${laub.an.wind.toFixed(1)}), die Wolken ziehen (${himmel.zieht.toFixed(1)}), Rauch steigt auf (${himmel.rauch.toFixed(1)}), der Turm wirft einen langen Schatten, weich und hart lässt sich umschalten, Lichtstrahlen zur Sonne hin (${strahlen.hin.toFixed(1)}) und kaum von ihr weg (${strahlen.weg.toFixed(1)}), das andere Ufer spiegelt sich (${spiegel.oben.wasser.toFixed(1)}, ${spiegel.oben.mehr} Dreiecke mehr)`);
   } catch (e) { process.exitCode = 1; console.error('Grafik:', e.message, t.fehler.join('\n').slice(0, 2000)); }
   await t.zu();
 })();

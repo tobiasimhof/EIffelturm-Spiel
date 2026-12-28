@@ -59,6 +59,22 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v0.58.0 – Wolken und Rauch (28.12.2026)
+
+**Plan:** Nr. 390, der zweite Teil des runden Grafikupdates. Wolken und Rauch waren eckige Brocken ohne Licht und Schatten.
+
+**Was** ([vorher und nachher](entwuerfe/v0.58.0-wolken.jpg))
+- **Wolken:** weiche Haufen mit mehreren Kuppen, zur Sonne hin hell, unten flach und bläulich. Weit hinten liegt eine Bank halb im Dunst. Sie ziehen langsam und spiegeln sich in der Seine.
+- **Schleier:** ganz oben feine, langgezogene Streifen.
+- **Rauch, Dampf und Staub** sind weich, wachsen und lösen sich auf. Schmilzt der Ofen, ist der Rauch dunkler. Staub hat jetzt die Farbe von Sand.
+- **Behoben:** Von ganz oben blitzten an der Seine einzelne schwarze Bildpunkte mit weißem Schein auf. Den Fehler gab es schon in v0.56.0.
+
+**Technik:** neu ist `src/welt3d/wolken.js`. Wolken und Rauch bestehen aus runden Tupfern, die immer zur Kamera schauen. Jeder wird wie eine Kugel beleuchtet, ein kleines Rauschbild franst den Rand aus. Die Schleier gehören zum Himmel in `umgebung.js`. Die schwarzen Punkte kamen aus `kippe()` in `stoffe.js`: Ist eine Fläche kleiner als ein Bildpunkt, wurde durch null geteilt. Zur Sicherheit lässt `leuchten.js` kaputte Bildpunkte nicht mehr strahlen.
+
+**Gemessen:** Die fünf Szenen der Messlatte haben 466.000, 289.000, 659.000, 690.000 und 689.000 Dreiecke.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. „Umbau“ zeichnet nebenher und hat dafür jetzt mehr Zeit, sonst scheiterte es ohne Grafikkarte an der Zeitgrenze. `grafik.cjs` prüft neu, dass der Himmel nicht einfarbig ist, die Wolken ziehen und Rauch aufsteigt. Neun Blickwinkel angesehen, von der Baustelle, zur Sonne und von der Spitze.
+
 ## v0.57.0 – Alle Bäume aus Blättern (28.12.2026)
 
 **Plan:** Nr. 390, der erste Teil des runden Grafikupdates. Ohne „Dichtes Laub und Gras“, also am Tablet von Anfang an, standen noch die eckigen Kenney-Bäume da.

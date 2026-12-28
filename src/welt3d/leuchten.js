@@ -22,7 +22,8 @@ vec3 t(float x, float y) { return texture2D(bild, vUv + vec2(x, y) * px).rgb; }
 void main() {
   vec3 c = t(0., 0.) * .125 + (t(-1., -1.) + t(1., -1.) + t(-1., 1.) + t(1., 1.)) * .125
     + (t(-2., 0.) + t(2., 0.) + t(0., -2.) + t(0., 2.)) * .0625 + (t(-2., -2.) + t(2., -2.) + t(-2., 2.) + t(2., 2.)) * .03125;
-  if (ab > 0.) { c = min(c, vec3(8.)); c *= smoothstep(ab, ab + .12, dot(c, vec3(.2126, .7152, .0722))); }
+  if (ab > 0.) { if (!(dot(c, c) < 1e8)) c = vec3(0.); c = min(c, vec3(8.)); // ein einzelner kaputter Bildpunkt darf nicht strahlen
+    c *= smoothstep(ab, ab + .12, dot(c, vec3(.2126, .7152, .0722))); }
   gl_FragColor = vec4(c, 1.);
 }`, { bild: { value: null }, px: punkt(), ab: { value: 0 } });
   const groesser = stoff(`varying vec2 vUv; uniform sampler2D bild; uniform vec2 px;

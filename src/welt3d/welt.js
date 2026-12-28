@@ -105,7 +105,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
   licht.position.copy(sonne.position).sub(sonne.target.position);
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
-  const effekte = baueEffekte();
+  const effekte = baueEffekte(SONNE_VON);
   const ofenBalken = weltBalken();
   szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 

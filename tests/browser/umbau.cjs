@@ -6,7 +6,7 @@ const { starte } = require('./hilfe.cjs');
 (async () => {
   const t = await starte({ breite: 1280, hoehe: 720 });
   const { seite } = t;
-  const bis = (f, wert) => seite.waitForFunction(f, wert, { timeout: 15000, polling: 30 });
+  const bis = (f, wert, timeout = 15000) => seite.waitForFunction(f, wert, { timeout, polling: 30 });
   const s = (f, wert) => seite.evaluate(f, wert);
   const drueck = (k) => seite.keyboard.press(k, { delay: 40 });
   const geheZu = (x, z) => s(([a, b]) => Object.assign(window.__spiel.stand.figur, { x: a, z: b }), [x, z]);
@@ -115,7 +115,7 @@ const { starte } = require('./hilfe.cjs');
     await seite.click('#spielen');
     await geheZu(0.6, 3); await t.blicke([-1.4, 0.4, -1.5]);
     await s(() => { window.__spiel.tempo = 4; });
-    await bis(() => { const x = window.__spiel.stand; return x.bauten.some((b) => b.traeger > 0) && x.bauten.some((b) => b.art === 'form' && b.zustand === 'kuehlt'); }); // Eisen ist geschmolzen und durch die Rinne in eine Form gelaufen
+    await bis(() => { const x = window.__spiel.stand; return x.bauten.some((b) => b.traeger > 0) && x.bauten.some((b) => b.art === 'form' && b.zustand === 'kuehlt'); }, undefined, 60000); // Eisen ist geschmolzen und durch die Rinne in eine Form gelaufen. Hier wird gezeichnet, das dauert ohne Grafikkarte
     await t.foto('umbau-fabrik');
     assert.deepEqual(t.fehler, []);
     console.log('ok: Anlagen umstellen');

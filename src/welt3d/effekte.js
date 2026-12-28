@@ -1,15 +1,18 @@
-// Funken und Rauch: viele kleine Körper, in zwei Rutschen gezeichnet
+// Funken, Rauch, Staub und Tropfen: viele kleine Körper, je Sorte in einem Rutsch gezeichnet. Rauch besteht aus weichen Tupfern (wolken.js)
 
 import * as THREE from 'three';
 import { brocken, kasten } from './formen.js';
+import { rauchStoff } from './wolken.js';
 
 class Schwarm {
-  constructor(geo, mat, anzahl) {
+  // weich: löst sich auf, statt am Ende kleiner zu werden
+  constructor(geo, mat, anzahl, weich = false) {
     this.netz = new THREE.InstancedMesh(geo, mat, anzahl);
     this.netz.frustumCulled = false;
     this.teile = Array.from({ length: anzahl }, () => ({ rest: 0, p: new THREE.Vector3(), v: new THREE.Vector3() }));
     this.naechstes = 0;
     this.m = new THREE.Matrix4();
+    if (weich) geo.setAttribute('leben', this.leben = new THREE.InstancedBufferAttribute(new Float32Array(anzahl * 2).map(() => Math.random()), 2));
   }
   neu(p, v, dauer, groesse, fall, wachse = 0, farbe = null) {
     const nr = this.naechstes++ % this.teile.length, t = this.teile[nr];
@@ -28,19 +31,21 @@ class Schwarm {
         if (t.fall > 0 && t.p.y < 0.03) { t.p.y = 0.03; t.v.set(0, 0, 0); }
       }
       const a = Math.max(0, t.rest / (t.dauer || 1));
-      const g = t.rest > 0 ? (t.wachse ? t.groesse * (1 + (1 - a) * t.wachse) * Math.min(1, a * 3) : t.groesse * a) : 0;
+      const g = t.rest > 0 ? (t.wachse ? t.groesse * (1 + (1 - a) * t.wachse) * (this.leben ? 1 : Math.min(1, a * 3)) : t.groesse * a) : 0;
+      if (this.leben) this.leben.setX(i, a);
       this.netz.setMatrixAt(i, this.m.makeScale(g, g, g).setPosition(t.p));
     });
-    if (bis || this.netz.count) this.netz.instanceMatrix.needsUpdate = true;
+    if (bis || this.netz.count) { this.netz.instanceMatrix.needsUpdate = true; if (this.leben) this.leben.needsUpdate = true; }
     this.netz.count = bis;
   }
 }
 
 const FUNKEN = '#ffb640', STERN = '#ffd65a';
-export function baueEffekte() {
+const RAUCH = new THREE.Color('#d9d4d6'), RUSS = new THREE.Color('#a39c9e'), STAUB = new THREE.Color('#dcc59c'), DAMPF = new THREE.Color('#ffffff');
+export function baueEffekte(sonne) {
   const gruppe = new THREE.Group();
   const funken = new Schwarm(kasten(1, 1, 1), new THREE.MeshBasicMaterial({ color: FUNKEN }), 110);
-  const rauch = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ color: '#cfcad2', transparent: true, opacity: 0.55, flatShading: true, depthWrite: false }), 200);
+  const rauch = new Schwarm(new THREE.PlaneGeometry(2, 2), rauchStoff(sonne), 260, true);
   const steine = new Schwarm(brocken(1), new THREE.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), 70);
   steine.netz.castShadow = true;
   const SCHNIPSEL = 320;
@@ -78,14 +83,14 @@ export function baueEffekte() {
       }
     },
     staubBei(p, anzahl) {
-      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.8, 0.2 + Math.random() * 0.3, r() * 0.8), 0.6, 0.032, -0.02, 1.8);
+      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.8, 0.2 + Math.random() * 0.3, r() * 0.8), 0.8, 0.07, -0.02, 2.2, STAUB);
     },
     dampfBei(p, anzahl = 5) {
-      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.1, 0.07, -0.05, 2);
+      for (let i = 0; i < anzahl; i++) rauch.neu(p, v.set(r() * 0.3, 0.35 + Math.random() * 0.3, r() * 0.3), 1.4, 0.13, -0.05, 2.2, DAMPF);
     },
     // Ein Hauch in Blickrichtung, schräg nach unten
     hauchBei(p, blick) {
-      for (let i = 0; i < 2; i++) rauch.neu(p, v.set(Math.sin(blick) * 0.75 + r() * 0.18, -0.12 + r() * 0.12, Math.cos(blick) * 0.75 + r() * 0.18), 0.55, 0.022, 0, 2.2);
+      for (let i = 0; i < 2; i++) rauch.neu(p, v.set(Math.sin(blick) * 0.75 + r() * 0.18, -0.12 + r() * 0.12, Math.cos(blick) * 0.75 + r() * 0.18), 0.6, 0.04, 0, 2.6, DAMPF);
     },
     // Ein Strahl von p nach ziel. Die Tropfen fliegen in einem flachen Bogen und spritzen dort auseinander
     // Alle, die seit dem letzten Bild losgeflogen sind, sind schon verschieden weit. So bleibt der Strahl auch bei wenigen Bildern geschlossen
@@ -109,7 +114,7 @@ export function baueEffekte() {
       rauchZeit[wer] = (rauchZeit[wer] ?? 0) - dt;
       if (rauchZeit[wer] > 0) return;
       rauchZeit[wer] = stark ? 0.16 : 0.42;
-      rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 3.2, stark ? 0.15 : 0.1, -0.04, 2.6);
+      rauch.neu(p, v.set(0.25 + r() * 0.1, 0.65 + Math.random() * 0.2, r() * 0.15), 4, stark ? 0.24 : 0.17, -0.04, 3, stark ? RUSS : RAUCH);
     },
     schnipselBei(p, anzahl) {
       for (let i = 0; i < anzahl; i++) schnipsel.neu(p, v.set(r() * 3.2, 1.2 + Math.random() * 2.2, r() * 3.2), 2.6 + Math.random() * 1.4, 0.075 + Math.random() * 0.04, 1.9);
