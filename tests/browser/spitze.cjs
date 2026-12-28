@@ -68,6 +68,12 @@ const { starte } = require('./hilfe.cjs');
     await s(() => { window.__spiel.stand.hand = null; }); await steht('ziel', 'Du baust selbst: Nimm Träger am Wasserrad');
     assert.equal(await s(() => window.__spiel.naechster().am.hinauf), -1);
 
+    // Vor dem Fahnenmast speichern und neu laden: Früher kam hier jedes Mal eine Fehlermeldung
+    await taste('Escape'); await bis(() => window.__spiel.zustand === 'pause'); await seite.waitForTimeout(200);
+    await t.oeffne(); await seite.click('#spielen'); await bis(() => window.__spiel.zustand === 'spiel');
+    await steht('abschnitt', 'Fahnenmast'); await seite.waitForTimeout(500);
+    assert.deepEqual([await s(() => document.getElementById('fehler')?.textContent ?? null), t.fehler], [null, []]);
+
     // Der allerletzte Träger. Die Fahne steigt
     await setze([voll(4) + 25, voll(4), voll(4), voll(4)]);
     await steht('spitze-zahl', 'das letzte Stück');

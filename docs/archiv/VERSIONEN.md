@@ -4,19 +4,35 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.60.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 392.
+**Stand: v0.8.0 bis v0.60.2 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 393.
 
-### Als Nächstes: das Ende
+### Als Nächstes: der Weg bis zum Launch (Vorschlag, OK steht aus)
 
-**Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
+**Ausgangslage:** Alle 18.038 Träger sind im Spiel, die Grafik ist rund, am PC läuft es. Es fehlen Anfang, Ende, Musik und der Rahmen für die Veröffentlichung. Tobias will erst auf itch.io, wenn das Spiel vollkommen funktioniert, mit Intro und Outro (Nr. 393).
 
-**In kleinen Versionen (vor jeder wird neu gefragt)**
+| Version | Was | Warum an dieser Stelle |
+|---|---|---|
+| **v0.61.0** | **Das Ende:** Fahne, Fahrt in der Kabine, Flug um den Turm und witziger Abspann mit den eigenen Zahlen (Spielzeit, Träger, Glanzstücke) | Tobias steht kurz davor und kann es gleich erleben |
+| **v0.62.0** | **Der Anfang:** kurzer Flug über Paris 1887, ein paar Sätze, dann die ersten Schritte. Überspringbar | benutzt dieselbe Kameratechnik wie das Ende |
+| **v0.63.0** | **Musik und Umgebung:** Musik für Bauen, Anfang und Ende, dazu Vögel, Stadt und Fluss, eigener Regler | Anfang und Ende geben vor, was gebraucht wird |
+| **v0.64.0** | **Fernrohre und Easter Eggs** (Nr. 336, 342, 349) | macht die Etagen lebendig, hält aber nichts anderes auf |
+| **v0.65.0** | **Englisch,** im Menü umschaltbar | erst, wenn alle Texte stehen |
+| **v0.66.0** | **Einmal ganz durchspielen:** Tempo, Preise und die ersten 15 Minuten, die offenen Fragen aus der README abarbeiten | braucht das fertige Spiel |
+| **v0.67.0** | **Name, Titelbild, Startseite** und die ZIP-Datei für itch.io | der Name steht auf Startbild und Titelbild |
+| Probelauf | auf itch.io mit Passwort, nur Tobias und zwei, drei Freunde: Maus, Vollbild, Speichern | zeigt, was nur dort auffällt |
+| **v1.0.0** | **Launch** | |
+| danach | größerer Turm, weltweite Bestenliste, zu zweit spielen | als Updates, sie bringen Spieler zurück |
 
-| Version | Was |
-|---|---|
-| **v0.61.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
-| danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
-| vor der Veröffentlichung | ZIP-Datei für itch.io packen und dort ausprobieren (Nr. 388, `SPIEL.md` unter „Veröffentlichung“). |
+**Fragen für die Fragerunde, je mit Vorschlag**
+1. **Reihenfolge und Umfang:** *So wie in der Tabelle. Der größere Turm kommt erst nach dem Launch, als erstes großes Update. Das würde Nr. 292 ändern.*
+2. **Ende:** Wie lang, und was passiert danach? *Etwa eine Minute Fahrt und Flug, dann ein Abspann von einer Minute, beides überspringbar. Danach darf man frei weiterlaufen.*
+3. **Abspann:** Worüber soll man lachen, und wer wird genannt? *Die Arbeiter mit Namen und ihren Streiks, Gustave Eiffel, der die Treppe nehmen muss, und am Schluss Tobias, so wie er genannt werden will.*
+4. **Anfang:** *30 Sekunden Flug über Paris mit drei Sätzen, dann steht man vor dem Erzhaufen.*
+5. **Musik:** Woher, und in welcher Stimmung? *Freie Musik suchen (CC0), ruhig, mit Akkordeon und Klavier, und Tobias wählt aus drei Beispielen.*
+6. **Fernrohre und Easter Eggs:** vor oder nach dem Launch? *Davor, aber klein.*
+7. **Englisch:** *Ja. Auf itch.io versteht sonst kaum jemand das Spiel.*
+8. **Name:** Er muss sich auf itch.io finden lassen. *Eigene kleine Runde mit Vorschlägen.*
+9. **Bestenliste:** *Zum Launch nur die eigene Bestzeit auf dem Gerät.*
 
 **Technik zu Paris**
 - `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
@@ -31,7 +47,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Ein Monteur auf Stufe 5 setzt mit einer vollen Station in der Nähe 14 bis 21 Träger je Minute ein (Standard 14 bis 17, Premium 15 bis 18, Super 17 bis 20, Mythisch 19 bis 21). Ist die Station weiter weg, sind es 7 bis 14. Einer je Pfeiler schafft zusammen rund 65.
 - Zwei ausgebaute Öfen mit je zwei Greifarmen liefern bis zu 60 Blöcke je Minute, vier gerechnet 120.
 - Ein Kran mit Dampfwinde bringt über 2 Ebenen 88 Träger je Minute, er bremst nicht.
-- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit v0.56.0 458.000, 279.000, 643.000, 686.000 und 678.000 Dreiecke, davor seit Paris 479.000, 285.000, 557.000, 670.000 und 688.000. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
+- Messlatte fürs Zeichnen (`node tests/browser/bilder.cjs vier hinten zwei-treppe aufzug-faehrt rad-hinten`): seit v0.60.0 508.000, 316.000, 665.000, 694.000 und 697.000 Dreiecke, vor dem runden Grafikupdate 458.000, 279.000, 643.000, 686.000 und 678.000. Die Schatten zählen nur bei jedem zweiten Bild mit, deshalb kommt manchmal viel weniger heraus. Die letzte Zahl ist die höchste gemessene, auf der ersten Etage direkt hinter dem Wasserrad. Deutlich mehr soll es nicht werden.
 
 **Technik für Claude**
 - `src/daten/turm.js`: Der Turm ist vollständig. `SCHRITTE` hat sieben Einträge, der letzte (Fahnenmast) gilt nur für den ersten Pfeiler (`an`), deshalb ist `GANZ` eine Liste. `ebenen` in einem Schritt heißt: Nach so vielen Teilen müssen erst alle vier Ecken so weit sein. `schnitt()` und `hoehe()` reichen bis zur zweiten Etage, für den Schaft gilt `SCHAFT` (`y(k)`, `halb(k)`, k von 0 bis 22). Ab `SCHAFT_TEILE` gehören immer fünf Teile zusammen (`imStueck`), ein Träger reicht für alle, `achse` sagt, wie das ganze Stück liegt.
@@ -43,6 +59,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.60.2 – Fehlermeldung vor dem Fahnenmast (28.12.2026)
+
+**Gemeldet von Tobias:** Nach dem Laden stand da „Da ist etwas schiefgegangen“ mit dem Text „zeilen is not iterable“.
+
+**Ursache:** Beim Laden prüft das Spiel, ob der Stand aus einer älteren Fassung kommt, in der dort Schluss war, und sagt dann „Am Turm geht es weiter!“. In der Liste dafür fehlte der letzte Schritt. War alles gebaut außer dem Fahnenmast, hielt es jeden Stand für alt und suchte einen Text, den es nicht gibt. Der Spielstand selbst war nie beschädigt.
+
+**Behoben:** Der Schritt steht jetzt in der Liste (`SEIT` in `src/regeln/speichern.js`).
+
+**Dazu:** der Plan bis zum Launch, siehe Ausblick.
+
+**Geprüft:** 288 Regel-Tests, 34 Durchläufe im Browser. Neu lädt ein Regel-Test an jedem Übergang am Turm einen heutigen und einen alten Stand, und `spitze.cjs` speichert und lädt direkt vor dem Fahnenmast. Beide schlugen vor der Korrektur mit genau dieser Meldung fehl.
 
 ## v0.60.1 – Sprungglocke ab Stufe 7 (28.12.2026)
 
