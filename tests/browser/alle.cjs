@@ -1,7 +1,7 @@
 // Startet alle Browser-Tests, höchstens drei gleichzeitig (mehr macht sie nur langsamer). Aufruf: npm run test:browser
 const { spawn } = require('node:child_process');
 const path = require('node:path');
-const offen = [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['film', 'anfang'], ['film', 'ende'], ['steuerung'], ['stift'], ['handel'], ['band'], ['umbau'], ['park'], ['rinne'], ['geraete'], ['kran'], ['abgeben'], ['zweiter'], ['vier'], ['etage'], ['hinauf'], ['zweite'], ['schaft'], ['spitze'], ['paris'], ['grafik'], ['aufzug'], ['rad'], ['akkord'], ['mitnehmen'], ['polieren'], ['glueck'], ['werke'], ['arbeiter'], ['streik'], ['abzweig'], ['bruecke']];
+const offen = [['durchlauf', 'anfang'], ['durchlauf', 'ende'], ['film', 'anfang'], ['musik'], ['film', 'ende'], ['steuerung'], ['stift'], ['handel'], ['band'], ['umbau'], ['park'], ['rinne'], ['geraete'], ['kran'], ['abgeben'], ['zweiter'], ['vier'], ['etage'], ['hinauf'], ['zweite'], ['schaft'], ['spitze'], ['paris'], ['grafik'], ['aufzug'], ['rad'], ['akkord'], ['mitnehmen'], ['polieren'], ['glueck'], ['werke'], ['arbeiter'], ['streik'], ['abzweig'], ['bruecke']];
 function naechster() {
   if (!offen.length) return;
   const [name, ...mehr] = offen.shift();

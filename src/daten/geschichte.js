@@ -2,6 +2,8 @@
 //
 // Roter Faden ist „Nummer 73“: Am Turm stehen 72 Namen, aber kein einziger Arbeiter.
 
+import { STUECKE } from './musik.js';
+
 // Die 72 Namen am Turm, je Seite in der Reihenfolge des Originals und ohne Akzente, so wie sie dort stehen.
 // vorn: Richtung Marsfeld, links: Grenelle, hinten: Trocadéro, rechts: La Bourdonnais
 export const NAMEN = {
@@ -37,9 +39,10 @@ export const laenge = (film) => FILME[film].reduce((n, b) => n + b.dauer, 0);
 // Platzhalter. Hier kommt später das Pseudonym hin, aber erst, wenn das Repo privat ist (Entscheidung Nr. 410)
 export const MACHER = 'Nummer 73';
 
-// Je Abschnitt eine Überschrift und Zeilen: [was, wer]
+// Je Abschnitt eine Überschrift und Zeilen: [was, wer, [Lizenz, Link]]
 export const DANK = [
   { titel: 'Gemacht von', zeilen: [['Idee, Entscheidungen und Testen', MACHER], ['Programm, Turm, Häuser und Figuren', 'Claude von Anthropic, eine KI'], ['Geräusche, Zaun und Holzstapel', 'Kenney (CC0)'], ['Schrift', 'Zilla Slab von Mozilla (OFL)'], ['3D im Browser', 'three.js (MIT)']] },
+  { titel: 'Musik', zeilen: Object.values(STUECKE).map((m) => [m.titel, m.wer, m.lizenz]) },
   { titel: 'Geschichte nachgelesen bei', zeilen: [['toureiffel.paris', ''], ['Wikipedia', '']] },
 ];
 export const WIDMUNG = 'Für alle, die den echten Turm gebaut haben und deren Namen nicht dranstehen.';

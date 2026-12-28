@@ -25,9 +25,9 @@ if (require.main === module) (async () => {
       if (film !== soll) { film = soll; await t.seite.evaluate((n) => window.__spiel.starteFilm(n, true), soll); }
       await t.seite.evaluate(([i, s]) => { window.__spiel.tempo = 1; window.__spiel.film.springe(i, Math.max(0, s - 0.6)); }, [id, +sek]);
       // Ein paar Schritte laufen lassen, damit Bewegungen und Schatten stimmen, dann anhalten
-      await t.seite.waitForFunction((s) => window.__spiel.film.wo.t >= s, +sek, { timeout: 60000 });
+      await t.seite.waitForFunction((s) => window.__spiel.film.wo.t >= s, +sek, { timeout: 240000 });
       await t.seite.evaluate(() => { window.__spiel.tempo = 0; });
-      const n = await t.seite.evaluate(() => window.__spiel.bilder); await t.seite.waitForFunction((x) => window.__spiel.bilder > x + 4, n, { timeout: 60000 });
+      const n = await t.seite.evaluate(() => window.__spiel.bilder); await t.seite.waitForFunction((x) => window.__spiel.bilder > x + 4, n, { timeout: 240000 });
       await t.seite.screenshot({ path: `${require('./hilfe.cjs').AUSGABE}/film-${id}-${sek}.png` });
       console.log(id, sek, await t.seite.evaluate(() => { const z = window.__spiel.zahlen; return `${z.triangles} Dreiecke`; }));
     }

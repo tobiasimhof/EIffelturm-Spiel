@@ -1,8 +1,9 @@
 // Was bei einem Film über dem Bild liegt: Balken, Untertitel, Ortsnamen, schwarze Blenden und der Abspann. Dazu läuft hier die Uhr.
 // Welche Bilder es gibt und was gesagt wird, steht in daten/geschichte.js.
 
-import { DANK, FILME, WIDMUNG } from '../daten/geschichte.js';
+import { FILME, WIDMUNG } from '../daten/geschichte.js';
 import { bilanz } from '../regeln/bilanz.js';
+import { dankListe } from './dank.js';
 import { dauer } from './menue.js';
 
 const el = (id) => document.getElementById(id);
@@ -39,8 +40,7 @@ export function baueFilmBild({ fertig, spiele }) {
     ]) { const o = teil('div'); o.append(teil('dt', '', was), teil('dd', '', wert)); if (klein) o.append(teil('small', '', klein)); zahlen.append(o); }
     const aus = [teil('h2', '', 'Dein Turm steht'), zahlen];
     if (b.arbeiter.length) { const o = teil('ul', 'namen'); for (const a of b.arbeiter) { const li = teil('li'); li.append(teil('b', '', a.name), ` ${a.beruf}`); o.append(li); } aus.push(teil('h3', '', 'Mitgebaut haben'), o); }
-    for (const { titel, zeilen } of DANK) { const o = teil('dl', 'dank'); for (const [was, wer] of zeilen) if (wer) o.append(teil('dt', '', was), teil('dd', '', wer)); else o.append(teil('dd', 'allein', was)); aus.push(teil('h3', '', titel), o); }
-    aus.push(teil('p', 'widmung', WIDMUNG));
+    aus.push(...dankListe(), teil('p', 'widmung', WIDMUNG));
     liste.replaceChildren(...aus);
     rolle = ruhig = 0;
     el('abspann').scrollTop = 0;

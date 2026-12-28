@@ -4,6 +4,7 @@ import { ABSCHNITTE } from '../daten/turm.js';
 import { fertigeAbschnitte } from '../regeln/turmbau.js';
 import { VERSION } from '../version.js';
 import { KOENNEN, ausgelernt, brauchtXp } from '../regeln/training.js';
+import { dankListe } from './dank.js';
 
 const el = (id) => document.getElementById(id);
 export const dauer = (sek) => {
@@ -14,8 +15,9 @@ export const dauer = (sek) => {
 export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick, film }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = `Version ${VERSION}`;
-  const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), weich: el('weich'), laub: el('laub'), strahlen: el('strahlen'), spiegel: el('spiegel'), leuchten: el('leuchten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
+  const regler = { laut: el('laut'), musik: el('musik'), umsehen: el('umsehen'), schatten: el('schatten'), weich: el('weich'), laub: el('laub'), strahlen: el('strahlen'), spiegel: el('spiegel'), leuchten: el('leuchten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
   regler.laut.value = einst.laut * 100;
+  regler.musik.value = einst.musik * 100;
   regler.umsehen.value = einst.umsehen * 100;
   const GRAFIK = ['schatten', 'weich', 'laub', 'leuchten', 'strahlen', 'spiegel', 'fein'];
   const haken = () => { for (const name of GRAFIK) regler[name].checked = einst[name]; regler.weich.disabled = !einst.schatten; regler.strahlen.disabled = !(einst.schatten && einst.weich && einst.leuchten); };
@@ -24,12 +26,15 @@ export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert,
   regler.wackeln.checked = einst.wackeln;
   const werte = () => {
     el('laut-wert').textContent = `${Math.round(einst.laut * 100)} %`;
+    el('musik-wert').textContent = einst.musik ? `${Math.round(einst.musik * 100)} %` : 'aus';
     el('umsehen-wert').textContent = `${Math.round(einst.umsehen * 100)} %`;
     el('sichtfeld-wert').textContent = `${einst.sichtfeld}°`;
   };
   werte();
   regler.laut.addEventListener('input', () => { einst.laut = regler.laut.value / 100; werte(); geaendert(); });
   regler.laut.addEventListener('change', klick);
+  regler.musik.addEventListener('input', () => { einst.musik = regler.musik.value / 100; werte(); geaendert(); });
+  el('mitwirkende-liste').append(...dankListe());
   regler.umsehen.addEventListener('input', () => { einst.umsehen = regler.umsehen.value / 100; werte(); geaendert(); });
   regler.sichtfeld.addEventListener('input', () => { einst.sichtfeld = +regler.sichtfeld.value; werte(); geaendert(); });
   for (const name of [...GRAFIK, 'wackeln']) regler[name].addEventListener('change', () => { einst[name] = regler[name].checked; haken(); klick(); geaendert(); });
