@@ -104,9 +104,9 @@ function holeStoff() {
       .replace('#include <map_fragment>', `#include <map_fragment>
   { vec2 a = dFdx(vMapUv) * ${PX}., b = dFdy(vMapUv) * ${PX}.; diffuseColor.a *= 1. + max(0., .5 * log2(max(dot(a, a), dot(b, b)))) * .3; }
   // Eine Karte genau von der Seite wäre nur ein Strich. Sie verschwindet
-  { vec3 f = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= mix(1., smoothstep(.1, .34, abs(dot(f, normalize(vViewPosition)))), vKarte); }`)
+  { vec3 f = cross(dFdx(vViewPosition), dFdy(vViewPosition)); float l = length(f); if (vKarte > .5 && l > 1e-9) diffuseColor.a *= smoothstep(.1, .34, abs(dot(f / l, normalize(vViewPosition)))); }`)
       .replace('#include <normal_fragment_begin>', `
-  vec3 normal = normalize(vNormal), nonPerturbedNormal = normal, echt = normal, sonne = normalize((viewMatrix * vec4(-.415, .805, .424, 0.)).xyz);
+  vec3 normal = vNormal / max(length(vNormal), 1e-5), nonPerturbedNormal = normal, echt = normal, sonne = normalize((viewMatrix * vec4(-.415, .805, .424, 0.)).xyz);
   // Zum Rechnen zeigt die Fläche immer ein wenig zur Sonne: So lässt sich danach ablesen, wie viel davon hier ankommt
   normal = normalize(normal + sonne * 1.35);`)
       .replace('#include <opaque_fragment>', `

@@ -56,7 +56,8 @@ const KIPPE = `
 vec3 kippe(vec3 p, vec3 n, float h) {
   vec3 a = dFdx(p), b = dFdy(p), r1 = cross(b, n), r2 = cross(n, a);
   float d = dot(a, r1);
-  return normalize(abs(d) * n - sign(d) * (dFdx(h) * r1 + dFdy(h) * r2));
+  vec3 k = abs(d) * n - sign(d) * (dFdx(h) * r1 + dFdy(h) * r2);
+  return dot(k, k) > 1e-28 ? normalize(k) : n; // ist die Fläche kleiner als ein Bildpunkt, bleibt nichts zum Rechnen übrig
 }`;
 
 const MUSTER = `
