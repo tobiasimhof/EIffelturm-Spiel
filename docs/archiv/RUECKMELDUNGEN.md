@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – zu v0.60.0, Sprungglocke und itch.io
+
+- **Sprungkraft:** Ab etwa Stufe 7 sprang Tobias so hoch, dass die Übung jedes Mal von vorn anfing. Es gab immer nur 4 XP.
+- **Grafik:** Er schaut sie sich gleich am PC an und meldet sich dann.
+- **itch.io:** Bevor es weitergeht, möchte er verstehen, wie es funktioniert und welche Vorteile es hat. Mit dem Veröffentlichen von Spielen hat er noch keine Erfahrung.
+
+**Daraus wurde:** v0.60.1 und eine Erklärung im Chat, kurz auch in `SPIEL.md`.
+
 ## 28.12.2026 – OK für das runde Grafikupdate, und kein Steam mehr
 
 - **OK** für v0.57.0 bis v0.60.0, jede geht nach der Prüfung gleich live.

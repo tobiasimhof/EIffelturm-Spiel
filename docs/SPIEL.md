@@ -503,6 +503,12 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - Nur Pfade ohne `/` am Anfang, Groß- und Kleinschreibung zählt. Beides ist bei uns schon so.
 - Das Spiel läuft dort in einem Rahmen auf der Projektseite oder startet auf Klick im Vollbild. Geld gibt es nur als freiwillige Spende.
 
+**Wie es dort läuft** ([Fragen und Antworten](https://itch.io/docs/creators/faq), [Sichtbarkeit](https://itch.io/docs/creators/access-control), [Suche](https://itch.io/docs/creators/getting-indexed), [Regeln für gute Seiten](https://itch.io/docs/creators/quality-guidelines))
+- **Kosten:** keine, und itch.io zeigt auf den Seiten keine Werbung. Das Spiel gehört weiter Tobias, und er kann es jederzeit wieder entfernen.
+- **Drei Stufen:** „Draft“ ist nur für ihn, „Restricted“ für alle mit Passwort, „Public“ für jeden. Zum Ausprobieren reichen die ersten beiden. Unter „Most Recent“ steht eine Seite nur beim ersten Veröffentlichen ganz oben.
+- **Gefunden werden:** Dafür braucht es ein Titelbild und eine Kategorie mit passenden Stichwörtern. Ein eindeutiger Name hilft, „Eiffelturm-Spiel“ ist sehr allgemein. Von allein kommen wenige Spieler, man muss den Link selbst verbreiten.
+- **KI angeben:** itch.io fragt, ob ein Spiel mit generativer KI entstanden ist. Bei uns heißt das: ja, mindestens für den Code und die Texte. Das soll auch in der Beschreibung stehen.
+
 **Vorher zu tun:** ein Hilfsprogramm, das die ZIP-Datei packt, dazu Titelbild, Beschreibung, Bilder und ein Name. Im Rahmen prüfen, ob gefangene Maus, Vollbild und Speichern klappen. Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
 
 ## Aussehen
