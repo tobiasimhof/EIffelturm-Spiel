@@ -32,6 +32,9 @@ import { baueAnzeige } from './oberflaeche/anzeige.js';
 import { baueMenue } from './oberflaeche/menue.js';
 import { baueMitnehmen, kurz } from './oberflaeche/mitnehmen.js';
 import { baueKlang } from './oberflaeche/klang.js';
+import { baueMusik } from './oberflaeche/musik.js';
+import { IM_FILM } from './daten/musik.js';
+import { stimmung } from './regeln/stimmung.js';
 import { baueHandel } from './oberflaeche/handel.js';
 import { baueFilmBild } from './oberflaeche/film.js';
 import { alterStand, ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
@@ -44,6 +47,7 @@ let s = ladeStand() ?? neuesSpiel();
 let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers), film (Anfang oder Ende)
 
 const klang = baueKlang(einst.laut);
+const musik = baueMusik(einst.musik), mitMusik = !window.__ohneMusik; // in den Tests meistens aus
 const anzeige = baueAnzeige();
 const kamera = baueKamera();
 kamera.schaue(s.figur.blick - Math.PI);
@@ -92,7 +96,7 @@ const menue = baueMenue(einst, {
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
 });
 
-function wendeAn() { klang.lautstaerke(einst.laut); welt.laub(einst.laub); welt.schatten(einst.schatten); welt.weich(einst.weich); welt.leuchten(einst.leuchten); welt.strahlen(einst.strahlen); welt.spiegel(einst.spiegel); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
+function wendeAn() { klang.lautstaerke(einst.laut); musik.lautstaerke(einst.musik); welt.laub(einst.laub); welt.schatten(einst.schatten); welt.weich(einst.weich); welt.leuchten(einst.leuchten); welt.strahlen(einst.strahlen); welt.spiegel(einst.spiegel); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
 function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter, film: filmBild.weiter })[zustand]?.(); }
@@ -176,6 +180,7 @@ addEventListener('pointerdown', (e) => eingabe.merkeZeiger(e.pointerType), true)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && zustand === 'spiel') pause();
   klang.pause(document.hidden);
+  musik.pause(document.hidden);
 });
 addEventListener('pagehide', () => { if (zustand !== 'start') speichereStand(s); });
 
@@ -590,12 +595,14 @@ function bild(jetzt) {
   bilder++;
   if (zustand === 'film') {
     const b = filmBild.laufe(dt * tempo);
+    if (mitMusik) musik.zeige(b ? IM_FILM[b.id] : null, dt * tempo);
     if (b) { welt.film(filmStand, b.id, b.t, b.dauer, dt * tempo, kamera.kamera, einst.sichtfeld); if (zeichnen) welt.zeichne(kamera.kamera); }
     return;
   }
   // Der Turm steht: Das Ende kommt von allein, auch beim nächsten Laden, falls man es noch nicht gesehen hat
   if (zustand === 'spiel' && mitFilm && fertig(s) && !s.ende && (endeIn -= dt * tempo) <= 0) { starteFilm('ende'); return; }
   const spielt = zustand === 'spiel';
+  if (mitMusik) musik.zeige(zustand === 'start' ? null : stimmung(s), dt);
   const zug = spielt ? spielzug(dt * tempo) : { laeuft: false, arbeitet: false, station: null, haelt: false };
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
   klang.wasser(!!zug.spritzt);
@@ -630,7 +637,7 @@ requestAnimationFrame(bild);
 
 // Für die automatischen Tests
 window.__spiel = {
-  film: filmBild, starteFilm, get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
+  film: filmBild, starteFilm, musik, get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
   feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => stationenUeberall(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };

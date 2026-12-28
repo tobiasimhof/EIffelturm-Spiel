@@ -16,7 +16,7 @@ Hier steht, was aktuell gilt. Der Verlauf steht in `archiv/`. Was noch nicht ent
 - **Mitnehmen auf ein anderes Gerät:** im Menü „Mitnehmen oder laden“ oder auf dem Startbild. „Verschicken“ öffnet das Teilen-Menü des Geräts (Google Drive, E-Mail und so weiter), „Als Datei speichern“ legt die Datei in „Downloads“. Wo es kein Teilen-Menü gibt, bleibt nur die Datei.
 - **Laden:** Datei auswählen. Vor dem Ersetzen stehen Träger, Geld und Spielzeit beider Stände nebeneinander. Hat man auf diesem Gerät schon länger gespielt, warnt das Spiel.
 - **Sicherung:** Der ersetzte Stand bleibt liegen und lässt sich zurückholen. Es gibt genau eine Sicherung.
-- Einstellungen wie Lautstärke und Schatten gehören zum Gerät und reisen nicht mit. Von selbst gleichen sich die Geräte nicht ab.
+- Einstellungen wie Geräusche, Musik und Schatten gehören zum Gerät und reisen nicht mit. Von selbst gleichen sich die Geräte nicht ab.
 
 ## Steuerung
 
@@ -439,21 +439,26 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Hommage:** Unten am Aufzug hängt ein kleines Messingschild „Ascenseur Angelo Scagliotti“, ohne Erklärung. Er war der Arbeiter, der [beim Einbau eines Aufzugs](https://www.toureiffel.paris/en/news/130-years/construction-eiffel-tower-exemplary-project) verunglückte.
 - **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Reisenden. Der Tod kommt nicht vor.
 
-## Geplant bis zum Launch
+## Musik
 
-Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
-
-### Musik
-
-Ein eigener Regler im Menü. Beim Bauen leise und mit langen Pausen. Alle Stücke stehen im Abspann.
+Sechs Stücke, alle französisch oder französisch angehaucht, zusammen rund 8 MB. Ein eigener Regler im Menü, steht er auf 0, wird nichts geladen. Sonst lädt jede Datei erst, wenn sie dran ist. Welches Stück wann läuft, steht in `src/daten/musik.js`.
 
 | Moment | Stück | Lizenz |
 |---|---|---|
-| Anfang und Abspann | [„Parisian“](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100120&Search=Search), Akkordeon, Kevin MacLeod | CC BY 4.0 |
-| Bauen | Satie, Gymnopédie Nr. [1](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787), [2](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786) und [3](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785&Search=Search), gespielt von Kevin MacLeod | CC BY 4.0 |
-| Streik | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
-| Blick über Paris | [„Aquarium“](https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg) von Saint-Saëns, Seattle Youth Symphony | CC BY-SA 2.0 |
-| An der Spitze | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart | CC BY 3.0 |
+| Anfang, falsche Schlange und Abspann | [„Parisian“](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100120&Search=Search), Akkordeon, Kevin MacLeod | CC BY 4.0 |
+| Bauen, leise und mit anderthalb bis zweieinhalb Minuten Pause | Satie, Gymnopédie Nr. [1](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787), [2](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786) und [3](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785&Search=Search), gespielt von Kevin MacLeod | CC BY 4.0 |
+| Streik, und wenn am Ende alle zum Koffer greifen | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
+| Blick über Paris, ab der zweiten Etage, im Wechsel mit Satie | [„Aquarium“](https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg) von Saint-Saëns, Seattle Youth Symphony | CC BY-SA 2.0 |
+| An der Spitze, und wenn am Ende die Fahne steigt | vorerst auch „Aquarium“, oben im Wechsel mit Satie | siehe oben |
+| Dort später | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart, **fehlt noch** (Nr. 419) | CC BY 3.0 |
+
+- **Weich:** Alles wird ein- und ausgeblendet. Beim Hinaufsteigen spielt das alte Stück zu Ende. Nur Streik und Filme unterbrechen, danach ist erst einmal Ruhe.
+- **Lizenzen:** stehen mit Link im Abspann und im Menü unter „Mitwirkende, Musik und Lizenzen“, dazu als `License.txt` neben den Dateien.
+- Alle Stücke sind auf dieselbe Lautstärke gebracht, vom Can-Can fehlen die ersten neun Sekunden, weil sie fast unhörbar leise sind.
+
+## Geplant bis zum Launch
+
+Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
 ### Fernrohre und Easter Eggs
 
@@ -597,7 +602,6 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - **Sonne und Lichtstrahlen:** Am Himmel steht eine Sonne, genau dort, wo das Licht herkommt. Schaut man in ihre Richtung, leuchtet der Dunst golden, und sie blitzt in Strahlen durch jede Lücke im Gerüst. Von ihr weg bleibt es ein klarer Tag. Im Menü abschaltbar („Lichtstrahlen in der Luft“). Sie brauchen die weichen Schatten und das Leuchten. Am Tablet sind sie anfangs aus.
 - **Wolken und Rauch:** Rundum ziehen weiche Haufenwolken, zur Sonne hin hell und unten bläulich, darüber feine Schleier. Rauch, Dampf und Staub sind genauso weich und lösen sich langsam auf.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Musik, siehe „Geplant bis zum Launch“.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**

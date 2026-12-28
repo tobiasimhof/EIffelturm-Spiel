@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.61.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und das Spiel hat Anfang und Ende.** Einzelheiten: Entscheidungen Nr. 167 bis 416.
+**Stand: v0.8.0 bis v0.62.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und das Spiel hat Anfang, Ende und Musik.** Einzelheiten: Entscheidungen Nr. 167 bis 419.
 
 ### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
 
@@ -12,7 +12,6 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.62.0** | **Musik:** sieben Stücke mit eigenem Regler | klein |
 | **v0.63.0** | **Fernrohre** und zehn Easter Eggs | mittel |
 | **v0.64.0** | **Name und Englisch:** „Build a French Tower“, niemand sagt mehr „Eiffelturm“ | groß |
 | **v0.65.0** | **Paket für itch.io:** Titelbild, Text der Seite, Hilfsprogramm für die ZIP-Datei | klein |
@@ -21,9 +20,12 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
 
 **Hinweise zum Bauen**
-- **v0.62.0:** `incompetech.com` und `upload.wikimedia.org` sind in der Cloud-Umgebung gesperrt und müssen erst freigegeben werden. Lizenz jedes Stücks beim Herunterladen noch einmal prüfen, `License.txt` je Ordner. Musik erst laden, wenn sie gebraucht wird. `ffmpeg` ist da.
 - **v0.64.0:** Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nicht ändern, sonst sind alte Spielstände weg. Auch alte Dateien müssen sich noch laden lassen.
 - **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
+
+**Technik zur Musik**
+- `src/daten/musik.js`: Stücke und Momente. `src/regeln/stimmung.js`: welcher Moment gerade ist. `src/oberflaeche/musik.js`: abspielen und blenden. In den Browser-Tests ist sie mit `window.__ohneMusik` aus, nur `musik.cjs` hört hin.
+- Die Originale liegen nicht im Repo. Woher sie kommen und was geändert wurde, steht in den `License.txt`. Wikimedia lässt nur wenige Downloads zu und verlangt danach zehn Minuten Pause.
 
 **Technik zu Anfang und Ende**
 - `src/daten/geschichte.js`: Texte, Zeiten, Namen und Dank. `src/oberflaeche/film.js`: Uhr, Untertitel, Geräusche und Abspann. `src/welt3d/film.js`: Kamerafahrten und wer wann was tut (`BILDER`). `src/welt3d/orte.js`: die vier Orte, sie stehen 2.000 Einheiten rechts von Paris. `src/welt3d/schlange.js`: Tisch, Tafel und Kasse. `src/welt3d/namen.js`: die 72 Namen und die 73.
@@ -55,6 +57,20 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.62.0 – Musik (28.12.2026)
+
+**Plan:** Nr. 403. Bisher gab es nur Geräusche.
+
+**Was**
+- **Sechs Stücke:** Satie leise beim Bauen, Aquarium mit Blick über Paris und an der Spitze, Can-Can beim Streik, Akkordeon am Anfang und im Abspann.
+- **Offen:** Das siebte Stück, „Clair de Lune“ für die Spitze und die Fahne, fehlt. Wikimedia hat den Download am 28.12. trotz Pausen jedes Mal abgelehnt. Es wird nachgereicht (Nr. 419).
+- **Lange Pausen** beim Bauen, alles wird weich geblendet.
+- **Menü:** eigener Regler „Musik“, der alte heißt jetzt „Geräusche“. Dazu „Mitwirkende, Musik und Lizenzen“ zum Aufklappen.
+
+**Technik:** siehe Ausblick. MP3 statt OGG, weil ältere Safari-Fassungen sonst nichts abspielen. Alle Stücke haben jetzt −20 LUFS.
+
+**Geprüft:** 299 Regel-Tests, 37 Durchläufe im Browser. Neu ist `musik.cjs`: Oben am Turm und beim Streik läuft wirklich das richtige Stück, der Regler wirkt, und im Menü stehen sechs Lizenzen. Alle Lizenzen auf den Seiten der Quellen nachgelesen. Anhören kann Claude die Stücke nicht, geprüft sind nur Lautstärke und Länge.
 
 ## v0.61.0 – Anfang und Ende (28.12.2026)
 
