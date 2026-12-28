@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.60.3 vom 28.12.2026 |
-| **Letzter Schritt** | v0.60.3: Weg bis zum Launch in fünf Fragerunden geklärt, nur Doku. Davor v0.60.2 mit einer Korrektur beim Laden kurz vor dem Fahnenmast. |
-| **Nächster Schritt** | **v0.61.0 bauen: Anfang und Ende,** danach der Reihe nach bis v0.65.0. Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
+| **Aktuelle Version** | v0.61.0 vom 28.12.2026 |
+| **Letzter Schritt** | v0.61.0: Anfang und Ende mit „Nummer 73“, die 72 Namen am Turm, Abspann, Schild am Aufzug. |
+| **Nächster Schritt** | **v0.62.0 bauen: Musik,** danach der Reihe nach bis v0.65.0. Das OK liegt vor (Nr. 412). Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md), der Inhalt in [`docs/SPIEL.md`](docs/SPIEL.md) unter „Geplant bis zum Launch“. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -32,9 +32,10 @@
 13. **Spitze (v0.48.0, v0.51.0):** Weiß man jetzt, wie es dort weitergeht? Ist die Treppe ohne Zaun spannend oder nervt sie?
 14. **Paris (v0.49.0):** Gefällt und bleibt so. Noch offen: Läuft es am Tablet flüssig?
 15. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
-16. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
-17. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
-18. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
+16. **Anfang und Ende (v0.61.0):** Kommen die Witze an? Ist etwas zu lang oder zu kurz? Läuft es am Tablet flüssig?
+17. **itch.io:** Wie heißt das Pseudonym? Tobias legt das Konto an und nennt es dann. Es kommt erst ins Repo, wenn das privat ist.
+18. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich? Das entscheidet sich, wenn v0.65.0 fertig ist.
+19. **Text für itch.io:** Der Entwurf in [`docs/SPIEL.md`](docs/SPIEL.md) braucht noch mehr Gefühl.
 
 ## Wegweiser
 

@@ -172,7 +172,7 @@ export function laufe(s, rx, rz, dt, hindernisse, springt = false) {
 function lande(s, heu) {
   const f = s.figur, tief = f.luft.ab - f.y;
   delete f.luft;
-  if (tief > STURZ.frei && !heu) s.liegt = STURZ.kurz + (STURZ.lang - STURZ.kurz) * Math.min(1, (tief - STURZ.frei) / (STURZ.ganz - STURZ.frei));
+  if (tief > STURZ.frei && !heu) { s.stuerze += 1; s.liegt = STURZ.kurz + (STURZ.lang - STURZ.kurz) * Math.min(1, (tief - STURZ.frei) / (STURZ.ganz - STURZ.frei)); }
   s.ereignisse.push({ typ: 'gelandet', tief, heu, liegt: s.liegt, x: f.x, y: f.y, z: f.z });
 }
 

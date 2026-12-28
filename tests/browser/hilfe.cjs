@@ -31,8 +31,8 @@ function mausNachgebaut() {
   Document.prototype.exitPointerLock = () => setze(null);
 }
 
-// frisch: bei jedem Laden ohne Spielstand beginnen. mausEcht: die Maus wirklich fangen
-async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, mausEcht = false, ...mehr } = {}) {
+// film: mit Anfang und Ende, sonst geht es gleich los. frisch: bei jedem Laden ohne Spielstand beginnen. mausEcht: die Maus wirklich fangen
+async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false, frisch = false, mausEcht = false, film = false, ...mehr } = {}) {
   const { chromium } = require('playwright');
   fs.mkdirSync(AUSGABE, { recursive: true });
   const web = await server();
@@ -40,6 +40,7 @@ async function starte({ breite = 1280, hoehe = 720, dichte = 1, zeichnen = false
   const kontext = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: dichte, ...mehr });
   const seite = await kontext.newPage();
   if (!mausEcht) await seite.addInitScript(mausNachgebaut);
+  if (!film) await seite.addInitScript(() => { window.__ohneFilm = true; });
   if (frisch) await seite.addInitScript(() => localStorage.clear());
   const fehler = [];
   seite.on('pageerror', (e) => fehler.push(`Fehler: ${e.message}`));

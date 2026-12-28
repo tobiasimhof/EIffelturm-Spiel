@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.60.3 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 412.
+**Stand: v0.8.0 bis v0.61.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und das Spiel hat Anfang und Ende.** Einzelheiten: Entscheidungen Nr. 167 bis 416.
 
 ### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
 
@@ -12,7 +12,6 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.61.0** | **Anfang und Ende:** „Nummer 73“, vier Orte in der Ferne, Namen am Turm, Abspann, Schild am Aufzug, Stürze zählen | groß |
 | **v0.62.0** | **Musik:** sieben Stücke mit eigenem Regler | klein |
 | **v0.63.0** | **Fernrohre** und zehn Easter Eggs | mittel |
 | **v0.64.0** | **Name und Englisch:** „Build a French Tower“, niemand sagt mehr „Eiffelturm“ | groß |
@@ -22,10 +21,14 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
 
 **Hinweise zum Bauen**
-- **v0.61.0:** Die 72 Namen gibt es am Turm noch nicht, sie gehören außen unter die erste Etage. Stürze zählt der Spielstand noch nicht (neue Fassung nötig). Das andere Ufer spiegelt den Turm schon (Nr. 387). Für die Leute in den vier Ländern reichen die Figuren aus `leute.js`.
 - **v0.62.0:** `incompetech.com` und `upload.wikimedia.org` sind in der Cloud-Umgebung gesperrt und müssen erst freigegeben werden. Lizenz jedes Stücks beim Herunterladen noch einmal prüfen, `License.txt` je Ordner. Musik erst laden, wenn sie gebraucht wird. `ffmpeg` ist da.
 - **v0.64.0:** Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nicht ändern, sonst sind alte Spielstände weg. Auch alte Dateien müssen sich noch laden lassen.
 - **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
+
+**Technik zu Anfang und Ende**
+- `src/daten/geschichte.js`: Texte, Zeiten, Namen und Dank. `src/oberflaeche/film.js`: Uhr, Untertitel, Geräusche und Abspann. `src/welt3d/film.js`: Kamerafahrten und wer wann was tut (`BILDER`). `src/welt3d/orte.js`: die vier Orte, sie stehen 2.000 Einheiten rechts von Paris. `src/welt3d/schlange.js`: Tisch, Tafel und Kasse. `src/welt3d/namen.js`: die 72 Namen und die 73.
+- Während ein Film läuft, steht das Spiel still (`zustand` ist `film`). Gezeigt wird eine Kopie vom Spielstand, beim Anfang ein leerer.
+- Ansehen: `node tests/browser/filmbilder.cjs london:3 schlange:13` macht Bilder von einer Stelle. Die anderen Browser-Tests schalten die Filme mit `window.__ohneFilm` ab.
 
 **Technik zu Paris**
 - `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
@@ -52,6 +55,27 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.61.0 – Anfang und Ende (28.12.2026)
+
+**Plan:** Nr. 397 bis 401, der erste Schritt auf dem Weg bis zum Launch. Das OK lag vor (Nr. 412).
+
+**Was** ([neun Bilder daraus](entwuerfe/v0.61.0-anfang-und-ende.jpg))
+- **Anfang:** 33 Sekunden bei jedem neuen Spiel. Flug über Paris, die falsche Schlange, „Du bist Nummer 73“, der Erzhaufen.
+- **Ende:** 76 Sekunden nach dem letzten Träger, dann der Abspann. Der Turm blitzt in der Sonne, das sieht man in London, in den Alpen, in Pisa und in New York, und alle landen in derselben falschen Schlange.
+- **72 Namen** in Gold außen unter der ersten Etage, die 73 mit Kreide erst nach dem Ende.
+- **Abspann** mit Spielzeit, Trägern, Stürzen, Arbeitern samt Namen und dem Dank.
+- **Messingschild** „Ascenseur Angelo Scagliotti“ unten am Aufzug.
+- **Menü:** Anfang und Ende noch einmal ansehen.
+- **Alte Spielstände:** Steht der Turm schon, kommt das Ende einmal beim Weiterspielen.
+
+**Technik:** siehe Ausblick. Neue Fassung 31 mit `stuerze`, `stuerzeAb` und `ende`. Der Himmel ist jetzt eine eigene Gruppe, damit er auch über den vier Orten steht. Das goldene Band am Turm rechnet der Stoff der Träger aus (`TURMBLITZ` in `stoffe.js`).
+
+**Gemessen:** Die Orte haben 21.000 bis 81.000 Dreiecke, die Bilder in Paris höchstens 593.000, also weniger als die Messlatte. Die Namen kosten rund 270 Dreiecke je Seite.
+
+**Aufgefallen und behoben:** Zuerst schnitten die schwarzen Balken Turmspitzen ab, und die Untertitel lagen über den Leuten. Das Funkeln am Turm sah aus wie Bildrauschen, jetzt sind es 260 einzelne Sterne. Die Namen hingen im Schatten hinter Streben, jetzt hängen sie außen am Rand.
+
+**Geprüft:** 294 Regel-Tests, 36 Durchläufe im Browser. Neu ist `film.cjs`: Er sieht sich beide Filme ganz an, überspringt sie, prüft die Zahlen im Abspann und dass danach alles wieder da ist. Rund 40 Bilder angesehen.
 
 ## v0.60.3 – Plan bis zum Launch, nur Doku (28.12.2026)
 

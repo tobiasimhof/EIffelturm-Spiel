@@ -11,7 +11,7 @@ export const STATUE = { x: -36, z: UFER };
 
 const HELL = '#ead9b4', BAND = '#d2a77c', FENSTER = '#6d6258', KUPPEL = '#7f8a92', GOLD = '#d9b45c', KIES = '#e8dcbc', WASSER = '#8fc3d2';
 // Kürzel zum Bauen: x und z sind die Mitte, y ist unten
-const baukasten = () => {
+export const baukasten = () => {
   const t = [];
   return {
     teile: t,
@@ -74,10 +74,9 @@ function sacreCoeur() {
   return o;
 }
 
-// Sie schaut zum Turm, so wie bis 1937
-function statue() {
-  const insel = baukasten(), { teil, fertig } = baukasten(), GRUEN = '#86b7a2', DUNKEL = '#74a591';
-  insel.kiste(46, 0.9, 5, '#d9cdb4', -18, -0.15, 0); insel.kiste(45, 0.16, 4, '#93b45f', -18.4, 0.72, 0); insel.rund(2.5, 0.9, '#d9cdb4', 5, -0.15, 0, 2.5, 14);
+// Die Freiheitsstatue. Dieselbe steht am Ende auch in New York, dort viel größer (orte.js)
+export function freiheitsstatue(teil) {
+  const GRUEN = '#86b7a2', DUNKEL = '#74a591';
   teil(kasten(3, 0.8, 3), '#e6dcc6', [0, 0.4, 0]); teil(kasten(2.1, 3, 2.1), '#efe5cf', [0, 2.2, 0]); teil(kasten(2.5, 0.4, 2.5), '#e6dcc6', [0, 3.8, 0]);
   const y = 4;
   teil(rolle(1, 2.6, 9, 0.72), GRUEN, [0, y + 1.3, 0]); teil(rolle(0.72, 1.7, 9, 0.6), DUNKEL, [0, y + 3.3, 0]); teil(rolle(0.62, 0.5, 9, 0.24), GRUEN, [0, y + 4.35, 0]);
@@ -88,6 +87,12 @@ function statue() {
   // Rechts die Fackel, links die Tafel
   teil(rolle(0.24, 2.2, 7, 0.17), GRUEN, [0, y + 5.05, 0.95], [0.32, 0, 0]); teil(rolle(0.12, 0.6, 8, 0.3), DUNKEL, [0, y + 6.35, 1.3]); teil(rolle(0.24, 0.6, 7, 0.02), '#f0c25a', [0, y + 6.9, 1.3]);
   teil(rolle(0.22, 1.4, 7), GRUEN, [0.35, y + 3.6, -0.75], [0, 0, -0.9]); teil(kasten(0.22, 1.2, 0.8), DUNKEL, [0.8, y + 3.4, -0.75], [0, 0, 0.2]);
+}
+// Sie schaut zum Turm, so wie bis 1937
+function statue() {
+  const insel = baukasten(), { teil, fertig } = baukasten();
+  insel.kiste(46, 0.9, 5, '#d9cdb4', -18, -0.15, 0); insel.kiste(45, 0.16, 4, '#93b45f', -18.4, 0.72, 0); insel.rund(2.5, 0.9, '#d9cdb4', 5, -0.15, 0, 2.5, 14);
+  freiheitsstatue(teil);
   const o = fertig({ x: STATUE.x + 4, y: 0.75, z: STATUE.z });
   o.scale.setScalar(1.3); // etwas größer als in echt, sonst übersieht man sie
   return [insel.fertig(STATUE), o];

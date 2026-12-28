@@ -173,7 +173,10 @@ function vieleVon(vorlage, orte) {
 export function baueUmgebung(szene, modelle) {
   const gruppe = new THREE.Group();
   const wolken = baueWolken(SONNE_VON, DUNST), paris = baueParis(), reihen = haeuser(), fluss = seine();
-  gruppe.add(himmel(), wolken, boden(), schutt(GRENZE, 150, 53), ...reihen.teile, ...fluss.teile, paris.gruppe);
+  // Der Himmel ist für sich: In den Filmen steht er auch über London und New York
+  const oben = new THREE.Group();
+  oben.add(himmel(), wolken);
+  gruppe.add(boden(), schutt(GRENZE, 150, 53), ...reihen.teile, ...fluss.teile, paris.gruppe);
   // vorher: was weichen muss, wenn rechts der Zaun aufgeht. nachher: was dann dort steht.
   // hinterm: was weicht, wenn auch hinten alles aufgeht. dazwischen: steht nur so lange, wie rechts schon offen ist und hinten noch nicht. ganz: was am Ende dort steht
   const vorher = new THREE.Group(), nachher = new THREE.Group(), hinterm = new THREE.Group(), dazwischen = new THREE.Group(), ganz = new THREE.Group();
@@ -290,14 +293,14 @@ export function baueUmgebung(szene, modelle) {
     gruppe.add(o);
     return o;
   }
-  szene.add(gruppe);
+  szene.add(oben, gruppe);
   // Zwei Schritte, erst rechts, dann hinten. da: 0 heißt Zaun zu, 1 offen. Der Boden wird gemalt, kurz bevor es so weit ist
   const schritte = [{ offen: zweiterOffen, ab: JE_PFEILER, feld: FELD_ZWEI }, { offen: alleOffen, ab: 2 * JE_PFEILER, feld: FELD_HINTEN }].map((x) => ({ ...x, da: 0, boden: null }));
   const [rechtsAuf, hintenAuf] = schritte, immer = { da: 1 }, nie = { da: 0 };
   const gruppen = [[vorher, immer, rechtsAuf], [nachher, rechtsAuf, nie], [hinterm, immer, hintenAuf], [dazwischen, rechtsAuf, hintenAuf], [ganz, hintenAuf, nie]]; // womit es kommt und womit es wieder geht
   let stand = null;
   return {
-    gruppe, wasser: fluss.wasser,
+    gruppe, himmel: oben, wasser: fluss.wasser,
     laub(an) { gruen.zeige(an); paris.laub(an); },
     get zaun() { return schritte.map((x) => x.da === 1).join(); }, // welcher Zaun ist ganz weg?
     // Wo gerade der Zaun fällt, für den Staub: je Pfeiler, der ihn öffnet

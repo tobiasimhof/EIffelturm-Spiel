@@ -53,7 +53,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ---------- Die Körperteile. fein: Ecken je Rundung ----------
 
-function formen(fein) {
+export function formen(fein) {
   const halb = Math.max(4, Math.round(fein * 0.55)), klein = Math.max(5, Math.round(fein * 0.5)), dick2 = Math.max(4, Math.round(fein * 0.32));
   const kugel = new THREE.SphereGeometry(1, fein, halb), perle = new THREE.SphereGeometry(1, klein, Math.max(3, Math.round(klein * 0.6)));
   const o = {
@@ -125,9 +125,17 @@ function kopf(F, k) {
     { g: new THREE.SphereGeometry(0.099, rund, Math.max(3, rund >> 2), 0, Math.PI * 2, 0, Math.PI / 2), f: 'helm', p: [0, 0.345, -0.003], s: [1, 0.94, 1], v: [0.88, 1.08] },
     dreh('helm', [[0.095, 0], [0.117, -0.004], [0.122, 0.001], [0.118, 0.007], [0.096, 0.011]], { p: [0, 0.343, 0.005], hell: 0.88, ecken: rund }),
     { g: new THREE.TorusGeometry(0.0965, 0.0115, viel ? 6 : 3, viel ? 14 : 6, Math.PI * 0.86), f: 'helm', p: [0, 0.343, -0.003], r: [Math.PI * 0.07, Math.PI / 2, 0], s: [0.96, 1, 1.1], hell: 1.16 });
-  if (k.hut === 'zylinder') aus.push(dreh('#2c2a2e', [[0.079, 0], [0.0765, 0.03], [0.079, 0.095], [0.087, 0.135], [0.084, 0.141], [0, 0.143]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], v: [0.85, 1.3] }), dreh('#2c2a2e', [[0.07, 0.004], [0.107, -0.002], [0.119, 0.008], [0.113, 0.0135], [0.078, 0.01]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], flach: 1.05 }), dreh('#a63a30', [[0.0795, 0.009], [0.0785, 0.022], [0.0785, 0.034]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], s: [1.02, 1, 1.02] }));
+  if (k.hut === 'zylinder') aus.push(dreh('#2c2a2e', [[0.079, 0], [0.0765, 0.03], [0.079, 0.095], [0.087, 0.135], [0.084, 0.141], [0, 0.143]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], v: [0.85, 1.3] }), dreh('#2c2a2e', [[0.07, 0.004], [0.107, -0.002], [0.119, 0.008], [0.113, 0.0135], [0.078, 0.01]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], flach: 1.05 }), dreh(k.band ?? '#a63a30', [[0.0795, 0.009], [0.0785, 0.022], [0.0785, 0.034]], { p: [0, 0.362, -0.006], r: [-0.06, 0, 0], s: [1.02, 1, 1.02] }));
   if (k.hut === 'kepi') aus.push(dreh('#2b3a68', [[0.086, 0], [0.083, 0.03], [0.0765, 0.062], [0.072, 0.066], [0, 0.068]], { p: [0, 0.352, -0.004], r: [0.04, 0, 0], v: [0.85, 1.15] }), dreh('#b23a2e', [[0.0875, 0.004], [0.0865, 0.014]], { p: [0, 0.352, -0.004], r: [0.04, 0, 0], s: [1.01, 1, 1.01] }), dreh(MESSING, [[0.0872, 0.014], [0.0862, 0.019]], { p: [0, 0.352, -0.004], r: [0.04, 0, 0], s: [1.01, 1, 1.01] }), ei('#1c1b20', [0, 0.35, 0.077], [0.057, 0.0055, 0.033], { r: [0.2, 0, 0] }), perle(MESSING, [0, 0.39, 0.077], [0.01, 0.012, 0.005]));
-  if (k.hut === 'muetze') aus.push(ei('#6f5d49', [0, 0.376, -0.006], [0.103, 0.035, 0.1], { r: [0.13, 0, 0], v: [0.78, 1.15] }), dreh('#5d4d3c', [[0.0875, 0], [0.0895, 0.022]], { p: [0, 0.347, -0.005] }), ei('#5d4d3c', [0, 0.352, 0.083], [0.056, 0.0065, 0.035], { r: [0.22, 0, 0] }), perle('#5d4d3c', [0, 0.411, -0.008], [0.009, 0.005, 0.009]));
+  const F1 = k.hutfarbe ?? '#6f5d49', F2 = k.hutfarbe2 ?? '#5d4d3c';
+  if (k.hut === 'muetze') aus.push(ei(F1, [0, 0.376, -0.006], [0.103, 0.035, 0.1], { r: [0.13, 0, 0], v: [0.78, 1.15] }), dreh(F2, [[0.0875, 0], [0.0895, 0.022]], { p: [0, 0.347, -0.005] }), ei(F2, [0, 0.352, 0.083], [0.056, 0.0065, 0.035], { r: [0.22, 0, 0] }), perle(F2, [0, 0.411, -0.008], [0.009, 0.005, 0.009]));
+  // Hüte mit Krempe: Melone, Strohhut, Filzhut mit Feder und Damenhut mit Blüten
+  const krempe = (f, r, hoch = 0.012) => dreh(f, [[0.07, 0.004], [r * 0.9, 0], [r, hoch], [r * 0.95, hoch + 0.005], [0.078, 0.01]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], flach: 1.05, v: [0.85, 1.1] });
+  const hutband = (f, hoch = 0.022) => dreh(f, [[0.0868, 0.007], [0.0865, hoch * 0.6], [0.0855, hoch]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], s: [1.015, 1, 1.015] });
+  if (k.hut === 'melone') aus.push(krempe(F1, 0.116, 0.016), dreh(F1, [[0.085, 0], [0.086, 0.03], [0.078, 0.058], [0.056, 0.078], [0.025, 0.087], [0, 0.088]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.25] }), hutband(F2));
+  if (k.hut === 'stroh') aus.push(krempe(F1, 0.132, 0.004), dreh(F1, [[0.085, 0], [0.084, 0.044], [0.079, 0.048], [0, 0.049]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.9, 1.1] }), hutband(F2, 0.026));
+  if (k.hut === 'filz') aus.push(krempe(F1, 0.124, 0.006), dreh(F1, [[0.085, 0], [0.076, 0.04], [0.052, 0.076], [0.02, 0.084], [0, 0.078]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.2] }), hutband(F2, 0.018), ei('#f4ead5', [0.088, 0.41, -0.022], [0.006, 0.045, 0.014], { r: [-0.5, 0, -0.25] }));
+  if (k.hut === 'dame') aus.push(krempe(F1, 0.134, 0.014), dreh(F1, [[0.085, 0], [0.08, 0.03], [0.055, 0.046], [0, 0.05]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.15] }), hutband(F2), ...[[0.078, 0.385, 0.045, F2], [0.093, 0.383, 0.012, '#f4ead5'], [0.075, 0.402, 0.02, '#e8a0a0']].map(([x, y, z, f]) => perle(f, [x, y, z], viel ? 0.018 : 0.02)));
   return aus;
 }
 
@@ -167,6 +175,20 @@ const LEUTE = {
   werber: { haar: '#3a2a22', bart: 'schnauz', hut: 'zylinder', hemd: '#46583f', langarm: true, aufschlag: CREME, hose: '#3c3a3a', weste: '#38482f', revers: '#54684b', kragen: CREME, fliege: '#a63a30' },
   polizist: { haar: '#2e2320', bart: 'schnauz', hut: 'kepi', boese: true, hemd: '#33467c', langarm: true, aufschlag: '#b23a2e', hose: '#2a3763', guertel: '#1f1d22', knoepfe: true, kragen: '#b23a2e', handschuh: '#f1ede2' },
   spieler: { haar: '#6b4327', hut: 'muetze', hemd: '#4a6d92', hose: HOSE, guertel: LEDER2, traeger: LEDER2, tuch: TUCH, handschuh: '#b07a42' },
+  // Nur in den Filmen am Anfang und am Ende (film.js)
+  angereist: { haar: '#6b4327', hut: 'muetze', hemd: '#4a6d92', hose: HOSE, guertel: LEDER2, traeger: LEDER2, tuch: TUCH },
+  vorarbeiter: { haar: '#2e2320', bart: 'schnauz', hut: 'melone', hutfarbe: '#3a322e', hutfarbe2: '#1f1b1a', hemd: '#efe4cc', langarm: true, aufschlag: CREME, hose: '#4a4038', guertel: '#2b2320', weste: '#7a4a32', kragen: CREME, fliege: '#2c2a2e' },
+  lord: { haar: '#8d8178', bart: 'schnauz', hut: 'zylinder', band: '#8d8178', hemd: '#4c4a55', langarm: true, aufschlag: CREME, hose: '#5f5a60', weste: '#8a7f6a', revers: '#5d5b68', kragen: CREME, fliege: '#2f4f7f' },
+  lady: { haar: '#b9542a', dutt: true, pony: true, hut: 'dame', hutfarbe: '#31564e', hutfarbe2: '#d9a441', hemd: '#3f6f63', langarm: true, aufschlag: CREME, kragen: CREME, revers: '#5a8c7e', rock: '#2f564d', guertel: '#d9a441' },
+  hirtin: { haar: '#c99a4a', zopf: true, hut: 'filz', hutfarbe: '#5a7048', hutfarbe2: '#3a4a30', hemd: '#f1e8d6', rock: '#9c3f34', schuerze: '#e9dbbd', tuch: '#4a7a5a' },
+  fotograf: { haar: '#3a2a22', bart: 'voll', hut: 'muetze', hutfarbe: '#7a2f3a', hutfarbe2: '#5c2029', hemd: '#e9dbbd', hose: '#54483c', guertel: LEDER2, weste: '#4a5a6a', kragen: CREME },
+  urlauber: { haar: '#4a3524', bart: 'schnauz', hut: 'stroh', hutfarbe: '#ecd9a0', hutfarbe2: '#b0432f', hemd: '#f4ead5', langarm: true, aufschlag: CREME, hose: '#b8a684', guertel: LEDER2, weste: '#d8c49a', kragen: CREME, fliege: '#b0432f' },
+  junge: { haar: '#c0652f', pony: true, hut: 'muetze', hutfarbe: '#8a7a55', hutfarbe2: '#6d6044', hemd: '#c9b48a', hose: '#5c5346', guertel: LEDER2, traeger: '#6b3f2a' },
+  dame: { haar: '#2b2322', dutt: true, pony: true, hut: 'dame', hutfarbe: '#7d3b5a', hutfarbe2: '#f4ead5', hemd: '#9c4a6c', langarm: true, aufschlag: CREME, kragen: CREME, revers: '#b86a8a', rock: '#6e3150', guertel: '#f4ead5' },
+  wartend1: { haar: '#8a5630', bart: 'voll', hut: 'muetze', hutfarbe: '#565467', hutfarbe2: '#3d3b4a', hemd: '#7d8a5a', hose: HOSE, guertel: LEDER2, traeger: LEDER },
+  wartend2: { haar: '#2e2320', bart: 'schnauz', hut: 'filz', hutfarbe: '#6b4f3a', hutfarbe2: '#3a2d25', hemd: '#a8553a', hose: '#4b4b55', guertel: LEDER2, tuch: '#d9c08f' },
+  wartend3: { haar: '#7a4a28', zopf: true, hut: 'muetze', hutfarbe: '#8a5a48', hutfarbe2: '#6f4638', hemd: '#c9a05a', hose: HOSE, guertel: LEDER2, traeger: LEDER2, tuch: '#4f7690' },
+  wartend4: { haar: '#b5562b', bart: 'voll', glatze: true, hemd: '#5d6f8a', hose: '#5a4a3c', guertel: LEDER2, traeger: LEDER2 },
 };
 let stoffEinzeln = null;
 // Eine Person zum Bewegen. gross: So hoch ist sie ungefähr, vom Fuß bis zum Scheitel
@@ -188,6 +210,8 @@ export function baueMensch(wer, gross = 0.78) {
   const jetzt = { hoch: 0, neigt: 0, nickt: 0, dreht: 0, arm0: 0, arm1: 0, bein0: 0, bein1: 0 };
   return {
     gruppe,
+    // Etwas in die Hand geben: 0 links, 1 rechts. Es hängt dort, wo die Faust ist
+    halte(o, seite = 1) { const g = new THREE.Group(); g.position.set(0, -0.105, 0.004); g.scale.setScalar(1 / leib.scale.x); g.add(o); arme[seite].add(g); return g; },
     // Weit weg reicht es einfacher
     genau(an) { for (const n of netze) n.o.geometry = an ? n.fein : n.grob; },
     // h: siehe HALTUNG. dt = 0: sofort
@@ -232,6 +256,16 @@ const HALTUNG = {
   // Hinter der Theke: Er schaut sich um und hat die Hände vor sich
   steht: (t) => ({ ...atmet(t), dreht: sin(t * 0.4) * 0.12, nickt: sin(t * 0.9) * 0.05, arme: [0.62 + sin(t * 1.1) * 0.05, 0.62 + sin(t * 1.1 + 0.8) * 0.05] }),
   faehrt: (t) => ({ hoch: -0.1, neigt: 0, nickt: sin(t * 26) * 0.02, arme: [1.2 + sin(t * 3) * 0.16, 1.2 - sin(t * 3) * 0.16], beine: [1.3, 1.3] }),
+  // Für die Filme (film.js): in der Schlange stehen, reden, schreiben, zeigen, in die Ferne schauen
+  redet: (t) => ({ ...atmet(t), nickt: sin(t * 5.2) * 0.07, neigt: 0.04, arme: [0.35 + Math.max(0, sin(t * 2.1)) * 0.7, 0.5 + Math.max(0, sin(t * 2.6 + 1)) * 0.8], dreht: sin(t * 1.1) * 0.12 }),
+  schreibt: (t) => ({ hoch: 0, neigt: 0.12, nickt: 0.3 + sin(t * 1.7) * 0.03, arme: [1.25, 1.35 + sin(t * 17) * 0.09], beine: [0, 0], dreht: sin(t * 9) * 0.02 }),
+  zeigt: (t) => ({ ...atmet(t), neigt: 0.1, arme: [0.3, 1.82 + sin(t * 6) * 0.07], nickt: sin(t * 4) * 0.05, dreht: 0.2 }),
+  staunt: (t) => ({ ...atmet(t), nickt: -0.16, neigt: 0.06, arme: [0.12, 2.5 + sin(t * 1.5) * 0.02] }),
+  zuckt: (t) => ({ ...atmet(t), hoch: 0.008 + sin(t * 2.4) * 0.004, nickt: 0.05, arme: [1.0, 1.0], dreht: sin(t * 1.6) * 0.1 }),
+  stuetzt: (t) => ({ hoch: 0, neigt: 0.1 + sin(t * 1.2) * 0.015, nickt: -0.05, arme: [1.62, 1.62 + sin(t * 1.2) * 0.03], beine: [0.28, -0.24] }),
+  ruft: (t) => { const w = Math.abs(sin(t * 4.6)); return { hoch: w * 0.012, neigt: -0.06, nickt: -0.15, arme: [0.4, 2.55 + w * 0.3], beine: [0, 0], dreht: sin(t * 1.3) * 0.25 }; },
+  mitKoffer: (t) => ({ ...atmet(t), arme: [0.08 + sin(t * 1.7) * 0.04, 0.02] }),
+  laeuftMitKoffer: (t) => { const w = t * 10; return { hoch: Math.abs(sin(w)) * 0.018, neigt: 0.14, nickt: -0.06, arme: [sin(w) * 0.8, 0.1 + sin(w) * 0.12], beine: [-sin(w) * 0.8, sin(w) * 0.8] }; },
   // Die Spielfigur: Last vor dem Bauch, mit einer Hand zugreifen, mit dem Werkzeug ausholen (t: 0 bis 1)
   traegtVorn: () => ({ hoch: 0, neigt: -0.06, nickt: 0, arme: [1.12, 1.12], beine: [0, 0] }),
   greift: (t) => { const w = sin(t * 9); return { hoch: 0, neigt: 0.16 + w * 0.05, nickt: 0.05, arme: [0.25, 1.25 + w * 0.3], beine: [0.1, -0.1] }; },

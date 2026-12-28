@@ -142,6 +142,38 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #dbe7ea; col
 #hand[data-art=schlauch] i { background: #8fc7dd; border-radius: 50% 50% 50% 4px; transform: rotate(-45deg) scale(.9); }
 #hand[data-art=arbeiter] i { background: #f3c433; height: 14px; border-radius: 12px 12px 2px 2px; }
 
+/* Anfang, Ende und Abspann: oben und unten Balken wie im Kino, darauf die Untertitel */
+#film { position: fixed; inset: 0; z-index: 5; }
+#film::before, #film::after { content: ""; position: absolute; left: 0; right: 0; background: #14100d; animation: schiebt .6s ease-out; }
+#film::before { top: 0; height: 6.5vh; } #film::after { bottom: 0; height: 14.5vh; }
+#film.am-ende::before, #film.am-ende::after { display: none; }
+@keyframes schiebt { from { height: 0; } }
+#film-schwarz { position: absolute; inset: 0; background: #14100d; pointer-events: none; }
+#film-text { position: absolute; left: 0; right: 0; bottom: 0; height: 14.5vh; padding: 0 190px; z-index: 1; display: flex; flex-direction: column; justify-content: center; color: #fff8ea; font: 600 clamp(19px, 3.3vh, 36px)/1.25 var(--kopf); text-align: center; text-wrap: balance; }
+#film-text.da { animation: text-kommt .25s ease-out; }
+@keyframes text-kommt { from { opacity: 0; transform: translateY(6px); } }
+#film-wer { font-size: .68em; color: var(--glut2); }
+#film-ort { position: absolute; left: 5vw; top: 10vh; z-index: 1; color: #fff8ea; font: 700 clamp(28px, 4.6vh, 52px)/1.1 var(--kopf); text-shadow: 0 0 5px rgba(30, 18, 10, .8), 0 2px 14px rgba(30, 18, 10, .7); }
+#film-ort.da { animation: ort 4.6s ease-out forwards; }
+@keyframes ort { 0% { opacity: 0; } 12% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+#film-weiter { position: absolute; right: 24px; bottom: calc(7.25vh - 21px); z-index: 2; padding: 8px 16px; }
+#film:not(.am-ende) #film-weiter { background: transparent; color: #e9dbbd; border-color: #7a6350; box-shadow: none; }
+#film.am-ende #film-weiter { bottom: 26px; font-size: 20px; padding: 12px 24px; }
+.filmt { cursor: default; }
+#abspann { position: absolute; left: 0; top: 0; bottom: 0; width: min(760px, 60vw); overflow: auto; scrollbar-width: none; padding: 0 13vw 0 6vw; background: linear-gradient(90deg, rgba(24, 17, 12, .88), rgba(24, 17, 12, .78) 58%, rgba(24, 17, 12, .32) 82%, rgba(24, 17, 12, 0)); color: #fff8ea; }
+#abspann::-webkit-scrollbar { display: none; }
+#abspann-inhalt { padding: 17vh 0 34vh; }
+#abspann h2 { font-size: 42px; margin-bottom: 26px; }
+#abspann h3 { margin: 48px 0 12px; font-size: 21px; color: var(--glut2); }
+#abspann dl, #abspann ul { margin: 0; padding: 0; list-style: none; }
+.zahlen { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 26px; }
+.zahlen div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+.zahlen dt { font-size: 16px; } .zahlen dd { margin: 0; font: 700 31px/1.15 var(--kopf); } .zahlen small { order: -1; color: #d6c3a4; font-size: 14px; }
+.namen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 18px; } .namen li { font-size: 15px; color: #d6c3a4; } .namen b { color: #fff8ea; font: 700 17px/1.2 var(--kopf); }
+.dank dt { font-size: 14px; color: #d6c3a4; } .dank dd { margin: 0 0 12px; font: 600 19px/1.25 var(--kopf); } .dank .allein { margin-bottom: 5px; }
+.widmung { margin: 60px 0 0; font: italic 600 22px/1.35 var(--kopf); text-wrap: balance; }
+@media (max-width: 900px) { #abspann { width: 100%; background: rgba(24, 17, 12, .8); } }
+
 /* Startbild, Menü und Händler */
 .blende { position: fixed; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(56, 41, 31, .42); }
 #start { background: linear-gradient(90deg, rgba(56, 41, 31, .5), rgba(56, 41, 31, .08) 70%); place-items: center start; padding-left: 7vw; }

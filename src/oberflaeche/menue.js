@@ -11,7 +11,7 @@ export const dauer = (sek) => {
   return h ? `${h} Std. ${m % 60} Min.` : `${m}:${String(Math.floor(sek % 60)).padStart(2, '0')} Min.`;
 };
 
-export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick }) {
+export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert, klick, film }) {
   let sicher = false;
   for (const o of document.querySelectorAll('[data-version]')) o.textContent = `Version ${VERSION}`;
   const regler = { laut: el('laut'), umsehen: el('umsehen'), schatten: el('schatten'), weich: el('weich'), laub: el('laub'), strahlen: el('strahlen'), spiegel: el('spiegel'), leuchten: el('leuchten'), fein: el('fein'), sichtfeld: el('sichtfeld'), wackeln: el('wackeln') };
@@ -42,6 +42,7 @@ export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert,
     if (!sicher) { sicher = true; el('neu').textContent = 'Wirklich alles löschen?'; el('neu').classList.add('warnung'); return; }
     neu();
   });
+  for (const f of ['anfang', 'ende']) el(`film-${f}`).addEventListener('click', () => { klick(); film(f); });
   const kannVollbild = !!document.documentElement.requestFullscreen;
   el('vollbild').hidden = !kannVollbild;
   el('vollbild').addEventListener('click', () => { klick(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => navigator.keyboard?.lock?.(['Escape'])).catch(() => {}); }); // Esc gehört dann dem Spiel, lange drücken beendet das Vollbild (wo der Browser das kann)
@@ -52,6 +53,7 @@ export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert,
       sicher = false;
       el('neu').textContent = 'Von vorn beginnen'; el('neu').classList.remove('warnung');
       el('gespeichert').textContent = 'Speichert auch von allein';
+      el('film-ende').hidden = !s.ende; // Wer noch baut, soll es nicht vorher sehen
       el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${fertigeAbschnitte(s)} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld, ${Object.entries(KOENNEN).map(([was, name]) => `${name} ${s[was].stufe}${ausgelernt(s, was) ? '' : ` (${s[was].xp} von ${brauchtXp(s, was)} XP)`}`).join(', ')}`;
       el('menue').hidden = false;
       el('weiter').focus({ preventScroll: true });
