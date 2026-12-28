@@ -5,6 +5,7 @@ import { kasten, rolle, modell } from './formen.js';
 import { standschatten } from './stoffe.js';
 import { HOLZ, HOLZ2, EISEN, EISEN2, MESSING } from './stationen.js';
 import { behaelter, werkzeug } from './dinge.js';
+import { baueMensch, haltung } from './leute.js';
 import { SELTEN } from '../daten/arbeiter.js';
 
 export function schild(text) {
@@ -22,7 +23,7 @@ export function schild(text) {
   return new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.376), new THREE.MeshBasicMaterial({ map: t }));
 }
 
-function stand(text, farbe, gltf) {
+function stand(text, farbe, wer) {
   const g = new THREE.Group();
   const teile = [
     { g: kasten(2, 0.08, 1.1), f: HOLZ2, p: [0, 0.04, 0] },
@@ -41,12 +42,9 @@ function stand(text, farbe, gltf) {
   const halter = modell([{ g: kasten(1.8, 0.44, 0.05), f: HOLZ2, p: [0, 1.87, 0.17] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [-0.7, 1.7, 0.14] }, { g: kasten(0.07, 0.5, 0.07), f: HOLZ2, p: [0.7, 1.7, 0.14] }]);
   g.add(brett, halter, standschatten([[0, 0, 2, 1.1]]));
 
-  const person = gltf.scene;
-  person.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  const mensch = baueMensch(wer), person = mensch.gruppe;
   person.position.set(0, 0.32, -0.08);
   g.add(person);
-  const mixer = new THREE.AnimationMixer(person);
-  mixer.clipAction(gltf.animations.find((a) => a.name === 'idle')).play();
 
   // Ausrufezeichen: Hier kann man sich gerade etwas leisten
   const ruf = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: '#ffb347' }));
@@ -60,15 +58,16 @@ function stand(text, farbe, gltf) {
   blase.add(ruf, strich);
   blase.position.set(0, 2.45, 0.2);
   g.add(blase);
-  return { gruppe: g, person, mixer, blase };
+  return { gruppe: g, person, mensch, blase };
 }
 
-export function baueHaendler(figuren) {
+const GENAU = 11; // so nah sieht man die Händler fein
+export function baueHaendler() {
   const gruppe = new THREE.Group();
   const staende = {
-    werkzeuge: stand('Werkzeuge', '#b5532f', figuren.werkzeuge),
-    upgrades: stand('Upgrades', '#4f7690', figuren.upgrades),
-    arbeiter: stand('Arbeiter', '#5d8a3c', figuren.arbeiter),
+    werkzeuge: stand('Werkzeuge', '#b5532f', 'werkzeuge'),
+    upgrades: stand('Upgrades', '#4f7690', 'ingenieurin'),
+    arbeiter: stand('Arbeiter', '#5d8a3c', 'werber'),
   };
   // Ausgestellt: Spitzhacke und Eimer auf der Theke, die Schubkarre daneben
   const s1 = werkzeug(3), s2 = behaelter(3), karre = behaelter(5);
@@ -101,7 +100,8 @@ export function baueHaendler(figuren) {
       zeit += dt;
       for (const [id, s] of Object.entries(staende)) {
         if (!s.gruppe.visible) continue;
-        s.mixer.update(dt);
+        s.mensch.genau(kamera.position.distanceTo(s.gruppe.position) < GENAU);
+        s.mensch.nimm(haltung('steht', zeit + id.length * 2.3));
         // Die Händler schauen einen an, wenn man in der Nähe ist
         const { x: dx, z: dz } = s.gruppe.worldToLocal(wo.set(figur.x, 0, figur.z));
         const soll = Math.hypot(dx, dz) < 5 && dz > -0.2 ? Math.atan2(dx, dz + 0.3) * 0.7 : 0;

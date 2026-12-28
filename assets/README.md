@@ -8,11 +8,6 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 
 | Datei | Paket | Wofür | Verändert? |
 |---|---|---|---|
-| `modelle/mini-characters/character-worker.glb` | Mini Characters | Spielfigur | nein |
-| `modelle/mini-characters/character-male-b.glb` | Mini Characters | Händler für Werkzeuge und Maschinen | nein |
-| `modelle/mini-characters/character-female-d.glb` | Mini Characters | Händlerin für Upgrades | nein |
-| `modelle/mini-characters/character-male-d.glb` | Mini Characters | Händler für Arbeiter | nein |
-| `modelle/mini-characters/character-male-c.glb` | Mini Characters | Polizist am Löschwagen | nein |
 | `modelle/nature-kit/fence_planks.glb`, `log_stack.glb` | Nature Kit | Zaun, Holzstapel | Farben im Spiel angepasst |
 | `klang/impact-sounds/footstep_grass_*.ogg` | Impact Sounds | Schritte auf Sand | nein, im Spiel gekürzt |
 | `klang/impact-sounds/footstep_wood_*.ogg` | Impact Sounds | Schritte auf Treppe und Stegen | nein, im Spiel gekürzt |
@@ -26,4 +21,4 @@ Das Spiel lädt nur aus diesem Ordner. Modelle und Sounds werden bei Bedarf aus 
 | `klang/interface-sounds/drop_001.ogg` | Interface Sounds | Form oder Maschine hingestellt | nein |
 | `schriften/zilla-slab/*.woff2` | Zilla Slab (Mozilla, OFL 1.1) | Überschriften, Knöpfe, Schilder der Händler | nein |
 
-Holz, Ziegel, Rost und Sand sind keine Bilddateien. Die Grafikkarte berechnet sie, siehe `src/welt3d/stoffe.js`. Auch Bäume, Büsche und Gras baut das Spiel selbst, siehe `src/welt3d/pflanzen.js`. Das Ofenfeuer ist kein Sound von Kenney, sondern wird im Spiel aus Rauschen erzeugt.
+Holz, Ziegel, Rost und Sand sind keine Bilddateien. Die Grafikkarte berechnet sie, siehe `src/welt3d/stoffe.js`. Auch Bäume (`pflanzen.js`), Häuser (`haeuser.js`), Wolken (`wolken.js`) und alle Leute (`leute.js`) baut das Spiel selbst, alles in `src/welt3d/`. Das Ofenfeuer ist kein Sound von Kenney, sondern wird im Spiel aus Rauschen erzeugt.

@@ -9,7 +9,6 @@ export const kasten = (b, h, t) => new THREE.BoxGeometry(b, h, t);
 export const rolle = (r, l, ecken = 12, r2 = r) => new THREE.CylinderGeometry(r2, r, l, ecken);
 export const brocken = (r) => new THREE.IcosahedronGeometry(r, 0);
 export const kugel = (r) => new THREE.SphereGeometry(r, 12, 8);
-export const kapsel = (r, l) => new THREE.CapsuleGeometry(r, l, 3, 8);
 // Eine Fläche aus Punkten [x, y] mit Löchern, in die Tiefe gezogen und an den Kanten gebrochen. Mitte bei z = 0
 export function platte(punkte, tiefe, loecher = [], fase = 0.008) {
   const pfad = (ps, art) => { const p = new art(); ps.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };

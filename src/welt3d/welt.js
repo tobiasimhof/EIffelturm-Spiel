@@ -38,11 +38,6 @@ import { rolle, kasten, stoffEisen, verschmelze } from './formen.js';
 
 // Alle Modelle von Kenney, die das Spiel lädt (siehe assets/README.md)
 export const MODELLE = {
-  figur: 'mini-characters/character-worker',
-  haendler: 'mini-characters/character-male-b',
-  ingenieurin: 'mini-characters/character-female-d',
-  werber: 'mini-characters/character-male-d',
-  polizist: 'mini-characters/character-male-c',
   fence_planks: 'nature-kit/fence_planks',
   log_stack: 'nature-kit/log_stack',
 };
@@ -93,14 +88,14 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const stationen = baueStationen(traegerGeo);
   const waren = baueWaren(traegerGeo);
   const baender = baueBaender(waren), baenderOben = { etage: baueBaender(waren, 'etage'), buehne: baueBaender(waren, 'buehne') }, wegweiser = baueWegweiser();
-  const haendler = baueHaendler({ werkzeuge: geladen.haendler, upgrades: geladen.ingenieurin, arbeiter: geladen.werber });
+  const haendler = baueHaendler();
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
-  const loeschwagen = baueLoeschwagen(geladen.polizist);
+  const loeschwagen = baueLoeschwagen();
   const park = baueTrainingspark();
   const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze();
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
-  const figur = baueFigur(geladen.figur, trageDinge(traegerGeo));
+  const figur = baueFigur(trageDinge(traegerGeo));
   const haende = baueHaende(traegerGeo);
   const licht = new THREE.DirectionalLight(sonne.color, sonne.intensity);
   licht.position.copy(sonne.position).sub(sonne.target.position);
@@ -230,8 +225,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       haendler.zeige(dt, s.figur, lohntBesuch(s), kamera);
       park.zeige(s, dt);
       schule.zeige(s);
-      arbeiter.zeige(s, dt, { pusten: (p, blick) => effekte.hauchBei(p, blick), tropfen: (p) => effekte.tropfenBei(p) });
-      loeschwagen.zeige(s, dt, { staub: (p) => effekte.staubBei(p, 2) });
+      arbeiter.zeige(s, dt, { pusten: (p, blick) => effekte.hauchBei(p, blick), tropfen: (p) => effekte.tropfenBei(p), auge: kamera.position });
+      loeschwagen.zeige(s, dt, { staub: (p) => effekte.staubBei(p, 2), auge: kamera.position });
       if (spritzt) {
         const { strahl: r, weit } = station;
         effekte.strahlBei(kamera.localToWorld(punkt.set(0.2, -0.105, -0.66)), ziel2.set(r.x + r.rx * weit, r.y + r.ry * weit, r.z + r.rz * weit), dt);
