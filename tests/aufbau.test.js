@@ -34,7 +34,7 @@ test('das Spiel lädt nichts aus dem Lager und alle Assets sind da', async () =>
   // Umgekehrt: nichts liegt ungenutzt herum
   const schrift = [...lies('src/oberflaeche/stil.css').matchAll(/url\("\.\.\/\.\.\/(assets\/schriften\/[^"]+)"\)/g)].map((m) => m[1]);
   assert.equal(schrift.length, 2);
-  const { STUECKE } = await import('../src/daten/musik.js'), musik = Object.values(STUECKE).map((m) => `assets/musik/${m.datei}.mp3`);
+  const { MOMENTE, STUECKE } = await import('../src/daten/musik.js'), musik = [...Object.values(STUECKE), ...Object.values(MOMENTE)].filter((m) => m.datei).map((m) => `assets/musik/${m.datei}.mp3`);
   const liegt = alle('assets').filter((d) => /\.(glb|ogg|mp3|woff2)$/.test(d)).sort();
   assert.deepEqual(liegt, [...new Set([...modelle, ...klang, ...schrift, ...musik])].sort());
   for (const p of new Set(liegt.map((d) => d.split('/').slice(0, 3).join('/')))) assert.ok(da(`${p}/License.txt`), `Lizenz fehlt: ${p}`);

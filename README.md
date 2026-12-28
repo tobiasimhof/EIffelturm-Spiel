@@ -8,9 +8,9 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v0.65.0 vom 28.12.2026 |
-| **Letzter Schritt** | v0.65.0: Paket für itch.io mit ZIP-Datei, Titelbild, Text und Anleitung. Davor v0.64.0 mit neuem Namen und Englisch. |
-| **Nächster Schritt** | **Tobias legt das Konto auf itch.io an und testet dort,** Schritt für Schritt nach [`docs/itch/anleitung.md`](docs/itch/anleitung.md). Danach v1.0.0 mit dem Pseudonym. Zu bauen ist bis dahin nur v0.65.1 („Clair de Lune“ nachreichen, Nr. 419) und was beim Testen auffällt. Die Tabelle steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md). |
+| **Aktuelle Version** | v0.65.1 vom 28.12.2026 |
+| **Letzter Schritt** | v0.65.1: „Clair de Lune“ für die Spitze und die Fahne. Damit ist die Musik vollständig. Davor v0.65.0 mit dem Paket für itch.io. |
+| **Nächster Schritt** | **v0.66.0: das Ende kürzen,** der Plan steht oben in [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) und wartet auf Tobias' OK. Gleichzeitig legt er das Konto auf itch.io an, nach [`docs/itch/anleitung.md`](docs/itch/anleitung.md). Danach v1.0.0 mit dem Pseudonym, gleich öffentlich und ohne Probelauf mit Freunden. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ |
 
 **Steuerung:** WASD laufen, Leertaste springen, Maus umsehen. E oder Mausklick benutzt, was man anschaut, gedrückt halten beim Walzen und mit dem Upgrade „Im Akkord“ auch beim Einsetzen am Turm. Q umstellen (alles, auch Ofen, Walzwerk und Stände), R drehen, F einrasten oder frei bauen, X ins Lager legen oder loslassen, V verkaufen, 1 bis 4 im Aufzug, W und S im Fernrohr näher und weiter, B Förderband oder Gießrinne legen (B wechselt, ein Klick auf ein liegendes Band zweigt ab), Esc fertig mit Bauen, sonst Menü und Pause. Mit dem Stift am Tablet: ziehen zum Umsehen, eine Station antippen statt E, die Knöpfe unten im Bild gehen auch.
@@ -32,13 +32,11 @@
 13. **Spitze (v0.48.0, v0.51.0):** Weiß man jetzt, wie es dort weitergeht? Ist die Treppe ohne Zaun spannend oder nervt sie?
 14. **Paris (v0.49.0):** Gefällt und bleibt so. Noch offen: Läuft es am Tablet flüssig?
 15. **Training (v0.43.0):** Ist die Hantel am Ende gut zu treffen, auch mit dem Stift? Passt die Dauer bis Stärke 16?
-16. **Anfang und Ende (v0.61.0):** Kommen die Witze an? Ist etwas zu lang oder zu kurz? Läuft es am Tablet flüssig?
-17. **Musik (v0.62.0):** Ist sie leise genug, und passen die Pausen? Nervt der Can-Can beim Streik? „Clair de Lune“ für die Spitze fehlt noch, Wikimedia hat den Download am 28.12. gesperrt. Claude reicht es nach (Nr. 419).
+16. **Ende (v0.61.0):** Der Anfang ist gut und bleibt so. Das Ende ist zu lang und wird in v0.66.0 kürzer. Passt es danach?
+17. **Musik (v0.65.1):** Gefällt sehr. Noch offen: Wirkt „Clair de Lune“, wenn die Fahne steigt und die Sonne herauskommt? Claude kann es nur messen, nicht hören.
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
-20. **itch.io:** Wie heißt das Pseudonym? Es kommt erst ins Repo, wenn das privat ist (Anleitung, Schritt 5).
-21. **Probelauf:** Erst mit Passwort und ein paar Freunden testen, oder gleich öffentlich?
-22. **Text für itch.io:** Gefällt dir die neue Fassung in [`docs/itch/seite.md`](docs/itch/seite.md), und das [Titelbild](docs/itch/titelbild.png)?
+20. **itch.io:** Wie heißt das Pseudonym? Es kommt erst ins Repo, wenn das privat ist (Anleitung, Schritt 4).
 
 ## Wegweiser
 

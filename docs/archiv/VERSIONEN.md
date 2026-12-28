@@ -4,18 +4,33 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.65.0 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
+**Stand: v0.8.0 bis v0.65.1 sind fertig, das Paket für itch.io liegt bereit. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs. Das Spiel hat Anfang, Ende und Musik, heißt „Build a French Tower“ und spricht Deutsch und Englisch.** Einzelheiten: Entscheidungen Nr. 167 bis 429.
 
 ### Als Nächstes: der Launch
 
-Alles, was Claude allein bauen konnte, ist fertig. Jetzt ist Tobias dran, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
+Vor dem Launch wird nur noch das Ende kürzer. Den Rest macht Tobias, die Schritte stehen in [`itch/anleitung.md`](../itch/anleitung.md).
 
 | Version | Was | Aufwand |
 |---|---|---|
-| Probelauf | auf itch.io als „Draft“ oder mit Passwort | Tobias |
-| **v0.65.1** | „Clair de Lune“ nachreichen, sobald der Download klappt (Nr. 419) | klein |
+| **v0.66.0** | **Das Ende kürzen,** wartet auf Tobias' OK, Plan darunter | klein |
+| Konto | auf itch.io anlegen, als „Draft“ kurz ausprobieren | Tobias |
 | **v1.0.0** | **Launch:** erst Repo privat, dann Pseudonym eintragen, neue ZIP-Datei, dann Seite öffentlich | klein |
 | danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
+
+**Plan für v0.66.0: rund 42 statt 76 Sekunden** (Vorschlag von Claude). Der Anfang dauert 33 und bleibt, wie er ist.
+
+| Bild | bisher | neu | Was bleibt |
+|---|---|---|---|
+| Fahne und Sonne | 14 | 7 | „Zwei Jahre Arbeit und 18.038 Träger später …“. Die Sonne kommt gleich danach, ohne eigenen Satz |
+| London | 7 | 3,5 | „Was blitzt denn da hinten?“ |
+| Alpen | 7 | 3,5 | „Berta, du passt so lange auf die Berge auf.“ |
+| Pisa | 7,5 | 4 | „Geht nicht, da hinten blitzt was!“, und der Turm sackt ab |
+| New York | 7,8 | 4 | „Ja, das sieht man bis New York. Bitte nicht nachrechnen.“ |
+| Falsche Schlange | 19 | 11 | Nummer 74, die Weltausstellung, „Wie heißt denn der hier?“, „Irgendein französischer Turm.“ |
+| 72 Namen und die 73 | 13,5 | 9 | alles, nur zügiger |
+
+- Der Satz über den größeren Turm fällt in der Schlange weg, die Meldung nach dem Abspann sagt ihn ohnehin. Der Abspann bleibt.
+- **Umsetzen:** Zeiten in `src/daten/geschichte.js`, dazu passend `TOENE` in `src/oberflaeche/film.js` und die Bewegungen in `src/welt3d/film.js`. Der Test in `geschichte.test.js` misst, ob jeder Satz lang genug steht, und braucht neue Grenzen. Der Ausschnitt für die Fahne ist 18 Sekunden lang, das reicht.
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
@@ -68,6 +83,23 @@ Alles, was Claude allein bauen konnte, ist fertig. Jetzt ist Tobias dran, die Sc
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.65.1 – Clair de Lune (28.12.2026)
+
+**Plan:** Nr. 403 und 419, das letzte fehlende Stück. Wikimedia hat Claude den Download jedes Mal abgelehnt, deshalb hat Tobias die Datei besorgt.
+
+**Was**
+- **An der Spitze** läuft jetzt „Clair de Lune“, im Wechsel mit Satie. „Aquarium“ bleibt für die Aussicht ab der zweiten Etage.
+- **Wenn die Fahne steigt,** kommt ein Ausschnitt mit dem großen Anstieg (Nr. 430).
+- **Abspann und Menü** nennen das Stück mit Lizenz.
+
+**Gemessen:** Das Original beginnt mit −34 LUFS, fast unhörbar, und ist an der lautesten Stelle knapp 20 dB lauter. Leise und laute Stellen liegen jetzt näher beieinander (Umfang 8,7 statt 15,9, wie bei Satie), im Ganzen sind es −20 LUFS wie bei allen anderen. Das Paket hat 175 Dateien mit 15 MB, gepackt 12 MB.
+
+**Technik:** `datei` bei einem Moment in `src/daten/musik.js` spielt nur einen Ausschnitt. Er ist eine eigene Datei, weil man in einer MP3 nicht überall sicher vorspulen kann.
+
+**Dazu:** Rückmeldung zu v0.61.0 bis v0.65.0 festgehalten, Plan für ein kürzeres Ende, siehe Ausblick.
+
+**Geprüft:** 311 Regel-Tests, 42 Durchläufe im Browser. Die Datei ist laut Prüfsumme genau das Original von Wikimedia, die Lizenz dort noch einmal nachgelesen. `musik.cjs` hört jetzt auch an der Spitze und bei der Fahne hin. Anhören kann Claude das Stück nicht.
 
 ## v0.65.0 – Paket für itch.io (28.12.2026)
 

@@ -441,7 +441,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 
 ## Musik
 
-Sechs Stücke, alle französisch oder französisch angehaucht, zusammen rund 8 MB. Ein eigener Regler im Menü, steht er auf 0, wird nichts geladen. Sonst lädt jede Datei erst, wenn sie dran ist. Welches Stück wann läuft, steht in `src/daten/musik.js`.
+Sieben Stücke, alle französisch oder französisch angehaucht, zusammen rund 11 MB. Ein eigener Regler im Menü, steht er auf 0, wird nichts geladen. Sonst lädt jede Datei erst, wenn sie dran ist. Welches Stück wann läuft, steht in `src/daten/musik.js`.
 
 | Moment | Stück | Lizenz |
 |---|---|---|
@@ -449,12 +449,11 @@ Sechs Stücke, alle französisch oder französisch angehaucht, zusammen rund 8 M
 | Bauen, leise und mit anderthalb bis zweieinhalb Minuten Pause | Satie, Gymnopédie Nr. [1](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787), [2](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786) und [3](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785&Search=Search), gespielt von Kevin MacLeod | CC BY 4.0 |
 | Streik, und wenn am Ende alle zum Koffer greifen | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
 | Blick über Paris, ab der zweiten Etage, im Wechsel mit Satie | [„Aquarium“](https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg) von Saint-Saëns, Seattle Youth Symphony | CC BY-SA 2.0 |
-| An der Spitze, und wenn am Ende die Fahne steigt | vorerst auch „Aquarium“, oben im Wechsel mit Satie | siehe oben |
-| Dort später | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart, **fehlt noch** (Nr. 419) | CC BY 3.0 |
+| An der Spitze im Wechsel mit Satie. Wenn am Ende die Fahne steigt, der große Anstieg daraus | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart | CC BY 3.0 |
 
 - **Weich:** Alles wird ein- und ausgeblendet. Beim Hinaufsteigen spielt das alte Stück zu Ende. Nur Streik und Filme unterbrechen, danach ist erst einmal Ruhe.
 - **Lizenzen:** stehen mit Link im Abspann und im Menü unter „Mitwirkende, Musik und Lizenzen“, dazu als `License.txt` neben den Dateien.
-- Alle Stücke sind auf dieselbe Lautstärke gebracht, vom Can-Can fehlen die ersten neun Sekunden, weil sie fast unhörbar leise sind.
+- Alle Stücke sind auf dieselbe Lautstärke gebracht, vom Can-Can fehlen die ersten neun Sekunden, weil sie fast unhörbar leise sind. Bei „Clair de Lune“ liegen leise und laute Stellen näher beieinander als im Original.
 
 ## Fernrohre und Easter Eggs
 
@@ -489,10 +488,10 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 
 ## Geplant bis zum Launch
 
-Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Seit v0.65.0 ist alles gebaut, was vor dem Launch hineinsollte. Offen sind noch:
+Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Seit v0.65.1 ist alles gebaut, was vor dem Launch hineinsollte. Offen sind noch:
 
-1. „Clair de Lune“ für die Spitze und die Fahne, sobald der Download klappt (Nr. 419).
-2. Konto, Probelauf und Veröffentlichung auf itch.io, Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
+1. **Vorschlag:** ein kürzeres Ende, rund 42 statt 76 Sekunden (Nr. 431). Der Plan steht in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+2. Konto und Veröffentlichung auf itch.io, gleich öffentlich (Nr. 432), Schritt für Schritt in [`itch/anleitung.md`](itch/anleitung.md). Das macht Tobias.
 3. Das Pseudonym im Abspann. Es kommt erst hinein, wenn das Repo privat ist.
 
 ### Nach dem Launch: der größere Turm und die Bestenliste
@@ -574,13 +573,13 @@ Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste
 Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht auf Steam (Nr. 388).
 
 **Reihenfolge bei der Veröffentlichung** (Nr. 408 bis 411)
-1. Die Seite auf itch.io zuerst als „Draft“ oder mit Passwort anlegen und dort testen: neu anfangen und einen Spielstand kurz vor dem Fahnenmast laden.
+1. Die Seite auf itch.io zuerst als „Draft“ anlegen und kurz testen, ob alles startet, klingt und speichert. Einen Probelauf mit Freunden gibt es nicht (Nr. 432).
 2. **Dann das Repo auf privat stellen,** erst danach die Seite auf itch.io öffentlich machen. Sonst findet man über den Namen des Spiels vom Pseudonym zu Tobias.
 3. Mit dem privaten Repo fällt der Live-Link weg, der kostenlos [nur mit öffentlichem Repo](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) geht. Getestet wird danach auf itch.io, jede neue Version lädt Tobias dort als ZIP-Datei hoch.
 4. Das Pseudonym kommt erst ins Repo, wenn es privat ist. In der ZIP-Datei darf weder der Name Tobias noch ein Link auf GitHub stehen, auch nicht in Lies-mich-Dateien.
 
 **Was itch.io verlangt** ([Anleitung](https://itch.io/docs/creators/html5), Stand Dezember 2026):
-- Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben 172 Dateien mit 12 MB, gepackt 9 MB.
+- Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben 175 Dateien mit 15 MB, gepackt 12 MB.
 - Nur Pfade ohne `/` am Anfang, Groß- und Kleinschreibung zählt. Beides ist bei uns schon so.
 - Das Spiel läuft dort in einem Rahmen auf der Projektseite oder startet auf Klick im Vollbild. Geld gibt es nur als freiwillige Spende.
 

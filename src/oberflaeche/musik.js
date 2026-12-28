@@ -13,7 +13,7 @@ export function baueMusik(laut) {
   const weg = (o) => { o.ton.pause(); o.ton.removeAttribute('src'); o.ton.load(); };
   const ausblenden = (dauer) => { if (jetzt) { gehen.push({ ...jetzt, raus: dauer }); jetzt = null; } };
   function naechstes() {
-    const m = MOMENTE[moment], n = dran[moment] = ((dran[moment] ?? -1) + 1) % m.stuecke.length, stueck = m.stuecke[n], ton = new Audio(`assets/musik/${STUECKE[stueck].datei}.mp3`);
+    const m = MOMENTE[moment], n = dran[moment] = ((dran[moment] ?? -1) + 1) % m.stuecke.length, stueck = m.stuecke[n], ton = new Audio(`assets/musik/${m.datei ?? STUECKE[stueck].datei}.mp3`);
     jetzt = { stueck, moment, ton, da: 0 };
     stelle(jetzt); if (!versteckt) spiel(jetzt);
   }
