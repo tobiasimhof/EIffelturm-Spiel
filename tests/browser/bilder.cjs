@@ -315,6 +315,12 @@ const BILDER = {
   'aufzug-platz': { hin: [18.6, 0, -26.6], figur: { x: 18.6, z: -21 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug'], bauten: VIELE, zahlen: true },
   'aufzug-loch': { hin: [18.6, 18.4, -26.6], figur: { x: 14.6, y: 18.43, z: -20 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], bauten: VIELE, zahlen: true },
   'aufzug-boden': { hin: [18.6, 1.2, -26.6], figur: { x: 17.4, z: -20.6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], bauten: VIELE, zahlen: true },
+  'aufzug-schild': { hin: [19.95, 0.9, -25.4], figur: { x: 19.75, z: -24.2 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: AUFZUG_DA, bauten: VIELE },
+  // Die 72 Namen außen unter der ersten Etage, vom Boden aus, von dicht davor und mit allem, was am Steg hängt. Nach dem Ende steht darunter die 73
+  'namen-boden': { hin: [18.6, 17.6, -13.8], figur: { x: 18.6, z: -3 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], ende: true, bauten: VIELE, zahlen: true },
+  'namen-weit': { hin: [18.6, 17, -13.8], figur: { x: 27, z: 5 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], bauten: VIELE, zahlen: true },
+  'namen-kran': { hin: [7.6, 17.6, -13.4], figur: { x: 3.4, z: 2 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], gekauft: AUFZUG_DA, bauten: [...VIELE, oben(12, 8, 8, 9), { ...kran(13, 10.4, AUSSEN[8] + 0.5), ebene: 8 }] },
+  'namen-steg': { hin: [11, 17.9, -13.6], figur: { x: 8.6, y: 18.43, z: -13.95 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], gekauft: AUFZUG_DA, bauten: [...VIELE, oben(12, 8, 8, 9), { ...kran(13, 10.4, AUSSEN[8] + 0.5), ebene: 8 }] },
   'aufzug-kabine': { hin: [18.6, 0.85, -26.6], figur: { x: 18.6, y: 0.1, z: -25.95 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], hand: { art: 'traeger', menge: 3 }, bauten: VIELE, zahlen: true },
   'aufzug-etage': { hin: [18.6, 19.4, -26.6], figur: { x: 16.4, y: 18.43, z: -19.6 }, platziert: 7000, jePfeiler: [1750, 1750, 1750, 1750], gekauft: ['transport-1', 'plan-kran', 'plan-aufzug', 'aufzug'], aufzug: { y: 18.432, nach: 'etage', buehne: 0 }, bauten: VIELE, zahlen: true },
   'aufzug-ohne': { hin: [21, 12.5, -20], figur: { x: 18.6, y: 18.43, z: -25 }, platziert: 9000, jePfeiler: [2250, 2250, 2250, 2250], bauten: VIELE, zahlen: true },

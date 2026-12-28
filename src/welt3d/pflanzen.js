@@ -98,7 +98,7 @@ function holeStoff() {
     transformed.xz += laub.x * boe * (vec2(sin(wind * 1.3 + p), cos(wind * 1.1 + p * 1.3)) * .024 + vec2(sin(wind * 3.7 + q.x + q.y), sin(wind * 4.3 + q.z)) * .008);
     transformed.y += laub.x * boe * sin(wind * 3.1 + q.x) * .006;
   }
-  if (laub.y > 1.5) transformed *= 1. - smoothstep(20., 34., distance(cameraPosition, ort));`);
+  if (laub.y > 1.5) transformed *= 1. - smoothstep(20., 34., distance(cameraPosition, (modelMatrix * vec4(ort, 1.)).xyz));`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBlatt, vKarte, vFein;')
       // In der Ferne werden die Blätter im Bild durchsichtiger, als sie sind. Das gleicht sich hier aus
       .replace('#include <map_fragment>', `#include <map_fragment>

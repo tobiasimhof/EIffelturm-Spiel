@@ -187,6 +187,10 @@ export function entpacke(text) {
   if (HAND.includes(roh.hand?.art)) s.hand = { art: roh.hand.art, menge: Math.max(1, ganz(roh.hand.menge, 99)), ...(roh.hand.art === 'traeger' ? lesDarunter(roh.hand, Math.max(1, ganz(roh.hand.menge, 99))) : {}) };
   s.polierer = ganz(roh.polierer, WARE.poliermaschine.hoechstens);
   s.kenntGlanz = roh.kenntGlanz === true;
+  // Stürze zählt das Spiel seit Fassung 31. Wer sein Spiel früher angefangen hat, sieht das im Abspann
+  s.stuerze = ganz(roh.stuerze);
+  s.stuerzeAb = roh.fassung >= 31 ? zahl(roh.stuerzeAb, 0, 1e9, 0) : s.spielzeit;
+  s.ende = roh.ende === true;
   s.ofen = lesOfen(roh.ofen);
   s.walzwerk = lesWalzwerk(roh.walzwerk);
   let id = 1;

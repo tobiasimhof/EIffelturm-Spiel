@@ -176,6 +176,16 @@ export function stelleFein(an) {
 // Glanzstücke spiegeln Himmel, Boden und Sonne, golden getönt. Das wird gerechnet, ein Bild der Umgebung braucht es nicht.
 // Ein ganzes Teil bekommt dafür { gold: true }. In einem Stapel gilt: Wessen Farbe so viel Grün hat, der ist ein Glanzstück (formen.js, GOLD)
 export const GOLD_AB = 5.6;
+// Am Ende blitzt der ganze Turm golden auf (film.js): Höhe und Breite des Lichtbands, das hinaufläuft, wie hell es ist und wie golden er danach noch schimmert
+export const TURMBLITZ = { value: new THREE.Vector4(0, 1, 0, 0) };
+const BLITZT = `
+#ifdef IN_WELT
+if (turmBlitz.z + turmBlitz.w > 0.) {
+  float h = (vWelt.y - turmBlitz.x) / turmBlitz.y;
+  outgoingLight += vec3(1.5, 1.02, .36) * turmBlitz.z * exp(-h * h);
+  outgoingLight = mix(outgoingLight, outgoingLight * vec3(1.9, 1.5, .8) + vec3(.16, .1, .02), turmBlitz.w);
+}
+#endif`;
 const SPIEGELT = `
 if (vGold > .5) {
   vec3 r = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
@@ -213,13 +223,14 @@ export function materialStoff(werte, { amBoden = true, inWelt = false, gold = fa
   if (gold) mat.defines.GOLD = '';
   mat.onBeforeCompile = (s) => {
     mitSchatten(s);
+    if (inWelt) s.uniforms.turmBlitz = TURMBLITZ;
     s.vertexShader = ersetze(s.vertexShader, VERTEX);
     s.fragmentShader = ersetze(s.fragmentShader, [
-      ['#include <common>', `#include <common>\nvarying vec4 vOrt; varying vec3 vHalb, vWelt; varying float vGold; float hoch = 0., rauh = 0.;${RAUSCH}${KIPPE}`],
+      ['#include <common>', `#include <common>\nvarying vec4 vOrt; varying vec3 vHalb, vWelt; varying float vGold; float hoch = 0., rauh = 0.;\n#ifdef IN_WELT\nuniform vec4 turmBlitz;\n#endif\n${RAUSCH}${KIPPE}`],
       ['#include <color_fragment>', `#include <color_fragment>\n${MUSTER}`],
       ['#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + rauh, .22, 1.);'],
       ['#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#ifdef FEIN\nnormal = kippe(-vViewPosition, normal, hoch);\n#endif'],
-      ['#include <opaque_fragment>', `${SPIEGELT}\n#include <opaque_fragment>`],
+      ['#include <opaque_fragment>', `${SPIEGELT}${BLITZT}\n#include <opaque_fragment>`],
     ]);
   };
   return merke(mat);

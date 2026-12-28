@@ -142,7 +142,28 @@ function haltestelle({ id, name }) {
   brett.scale.setScalar(0.78); brett.position.set(0, flach ? 1.78 : 2.32, z + (flach ? 0.08 : 0.03));
   tor.position.z = P;
   g.add(brett, tor);
+  if (id === 'boden') { const m = messingschild(); m.position.set(P + 0.34, 0.92, z + 0.05); g.add(m); }
   return { g, tor };
+}
+
+// Das kleine Messingschild unten an der Tür. Es erinnert an den Arbeiter, der beim Einbau eines Aufzugs verunglückte
+function messingschild() {
+  const b = document.createElement('canvas'), c = b.getContext('2d'), B = 0.5, H = 0.17;
+  b.width = 1000; b.height = 340;
+  const v = c.createLinearGradient(0, 0, 1000, 340);
+  for (const [ort, f] of [[0, '#c9973c'], [0.35, '#e9c36c'], [0.55, '#d2a045'], [1, '#b98530']]) v.addColorStop(ort, f);
+  c.fillStyle = v; c.fillRect(0, 0, 1000, 340);
+  c.strokeStyle = 'rgba(70, 40, 8, .75)'; c.lineWidth = 7; c.strokeRect(22, 22, 956, 296);
+  for (const x of [52, 948]) for (const y of [52, 288]) { c.fillStyle = '#8a6020'; c.beginPath(); c.arc(x, y, 13, 0, 7); c.fill(); c.fillStyle = '#f3d68c'; c.beginPath(); c.arc(x - 3, y - 3, 6, 0, 7); c.fill(); }
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  // Graviert: dunkel in der Rille, unten ein heller Rand
+  for (const [text, gross, y] of [['Ascenseur', 92, 112], ['Angelo Scagliotti', 112, 226]]) { c.font = `700 ${gross}px "Zilla Slab", Georgia, serif`; c.fillStyle = 'rgba(255, 236, 178, .8)'; c.fillText(text, 502, y + 4, 860); c.fillStyle = '#4a2c0c'; c.fillText(text, 500, y, 860); }
+  const t = new THREE.CanvasTexture(b);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(B, H), new THREE.MeshStandardMaterial({ map: t, roughness: 0.42, metalness: 0.15, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.3 })), g = new THREE.Group();
+  o.position.z = 0.0165; o.receiveShadow = true;
+  g.add(o, modell([{ g: kasten(B + 0.05, H + 0.05, 0.03), f: EISEN }, { g: kasten(0.2, 0.03, 0.03), f: EISEN, p: [-B / 2 - 0.02, 0, -0.02] }]));
+  return g;
 }
 
 function buehne(form, stufe) {

@@ -37,7 +37,7 @@ export { fertig };
 export const STAND_VERSION = 4; // ältere Spielstände passen nicht mehr zu den Zahlen
 // Ältere Spielstände ziehen um (umzug.js): Mit v0.16.0 wurde aus dem Seilzug eine Sammelstation, mit v0.17.0 kamen Laufband und Sprungglocke,
 // mit v0.22.0 die Arbeiter statt der Verbesserungen für das Tempo
-export const FASSUNG = 30; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück, seit 28 die zweite Etage, seit 29 den Schaft, seit 30 die Spitze
+export const FASSUNG = 31; // seit 23 gehört das Wasserrad zum Aufzug, seit 24 gibt es Poliermaschinen, seit 25 geht das Training weiter, seit 26 sieht man am Turm, was poliert ist, seit 27 gibt es Glück, seit 28 die zweite Etage, seit 29 den Schaft, seit 30 die Spitze, seit 31 werden Stürze gezählt und es gibt ein Ende
 
 export function neuesSpiel() {
   return {
@@ -80,6 +80,9 @@ export function neuesSpiel() {
     umbau: 0, // zählt jedes Umbauen, damit die Verbindungen neu berechnet werden
     naechsteId: 2,
     figur: { ...START },
+    stuerze: 0, // so oft ist man so tief gefallen, dass man liegen blieb
+    stuerzeAb: 0, // so lange war schon gespielt, als das Zählen anfing. Nur in alten Spielständen mehr als 0
+    ende: false, // hat man das Ende schon gesehen? (daten/geschichte.js)
     liegt: 0, // Sekunden, bis man sich nach einem tiefen Sturz aufgerappelt hat
     arbeit: null, // was man gerade hält: { id, schluessel, fortschritt (0 bis 1) }
     uebung: null, // solange man an einem Gerät im Trainingspark steht (training.js)
@@ -489,7 +492,7 @@ export function naechsterSchritt(s) {
   if (s.bandbau) return { ziel: null, text: s.bandbau.rinne ? (s.bandbau.von ? 'Führ die Rinne dicht an den Formen vorbei' : 'Fang vorn am Ofen an. Zum Abzweigen klickst du auf eine Rinne, die schon liegt') : s.bandbau.von ? `Klick Stück für Stück oder zieh bis zum Ziel${s.baender.some((b) => b !== s.bandbau.band) ? '. Über andere Bänder führt eine Brücke' : ''}` : s.baender.some((b) => !b.rinne) ? 'Zum Abzweigen klickst du auf ein Band, das schon liegt. Oder du fängst neu an' : 'Fang dort an, wo das Band beginnen soll' };
   const streik = gegenStreik(s);
   if (streik) return streik;
-  if (fertig(s)) return { ziel: null, text: 'Der Eiffelturm steht! Genieß die Aussicht.' };
+  if (fertig(s)) return { ziel: null, text: 'Der Turm steht! Genieß die Aussicht.' };
   const allein = laeuftAllein(s); // das machen schon Greifarme und Bänder
   const alleFormen = formen(s), leer = alleFormen.filter((f) => f.zustand === 'leer'), fertige = alleFormen.filter((f) => f.zustand === 'fertig');
   const voll = fertige.filter((f) => !allein.formen.has(f)), giessbar = vonHand(s);

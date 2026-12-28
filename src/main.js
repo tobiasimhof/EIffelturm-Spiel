@@ -1,6 +1,6 @@
 // Verbindet Regeln, 3D-Welt, Steuerung und Oberfläche
 
-import { neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
+import { fertig, neuesSpiel, schritt, laufenLassen, aktionAn, hinweisAn, naechsterSchritt, stationHier } from './regeln/spiel.js';
 import { abstandZu } from './regeln/bewegung.js';
 import { laufe } from './regeln/klettern.js';
 import { bodenpunkt, imBlick } from './regeln/blick.js';
@@ -22,6 +22,7 @@ import { BERUFE, MARKT } from './daten/arbeiter.js';
 import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { GERUEST, UEBER, ebeneNr, haengeSeiten } from './daten/geruest.js';
 import { stockBis } from './regeln/spitze.js';
+import { DANACH } from './daten/geschichte.js';
 import { JE_PFEILER, PFEILERNAME, SCHAFT, SCHAFT_AB, SPITZE_AB, STUECK, TURMTEILE } from './daten/turm.js';
 import { FIGUR, GELD } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
@@ -32,6 +33,7 @@ import { baueMenue } from './oberflaeche/menue.js';
 import { baueMitnehmen, kurz } from './oberflaeche/mitnehmen.js';
 import { baueKlang } from './oberflaeche/klang.js';
 import { baueHandel } from './oberflaeche/handel.js';
+import { baueFilmBild } from './oberflaeche/film.js';
 import { alterStand, ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
 
 const el = (id) => document.getElementById(id);
@@ -39,7 +41,7 @@ const leinwand = el('bild');
 const einst = ladeEinstellungen();
 el('neuanfang').hidden = !alterStand();
 let s = ladeStand() ?? neuesSpiel();
-let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers)
+let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers), film (Anfang oder Ende)
 
 const klang = baueKlang(einst.laut);
 const anzeige = baueAnzeige();
@@ -85,14 +87,15 @@ const mitnehmen = baueMitnehmen({ stand: () => s, klick: () => klang.spiele('kli
 const menue = baueMenue(einst, {
   weiter, mitnehmen: mitnehmen.oeffne, klick: () => klang.spiele('klick'),
   speichern: () => speichereStand(s),
-  neu() { s = neuesSpiel(); kamera.schaue(s.figur.blick - Math.PI); speichereStand(s); weiter(); },
+  neu() { s = neuesSpiel(); kamera.schaue(s.figur.blick - Math.PI); speichereStand(s); losgehts(); },
+  film: (name) => starteFilm(name, true),
   geaendert() { wendeAn(); speichereEinstellungen(einst); },
 });
 
 function wendeAn() { klang.lautstaerke(einst.laut); welt.laub(einst.laub); welt.schatten(einst.schatten); welt.weich(einst.weich); welt.leuchten(einst.leuchten); welt.strahlen(einst.strahlen); welt.spiegel(einst.spiegel); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
-function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter })[zustand]?.(); }
+function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter, film: filmBild.weiter })[zustand]?.(); }
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   sammleKaeufe();
@@ -118,6 +121,37 @@ function pause() {
   menue.oeffne(s);
 }
 
+// Anfang und Ende (daten/geschichte.js). Die Tests schalten sie aus und sehen sie sich nur einmal eigens an (film.cjs)
+const mitFilm = !window.__ohneFilm;
+const ENDE_NACH = 8; // Sekunden nach dem letzten Träger: Erst liest man noch die Meldung und sieht die Fahne steigen
+let filmStand = null, ausDemMenue = false, endeIn = 0;
+const filmBild = baueFilmBild({ spiele: klang.spiele, fertig: filmFertig });
+function starteFilm(name, menue1 = false) {
+  zustand = 'film'; ausDemMenue = menue1;
+  eingabe.aktiv(false);
+  document.body.classList.remove('spielt');
+  el('start').hidden = true;
+  menue.schliesse(); handel.schliesse();
+  // Am Anfang steht noch nichts, auch wenn man ihn sich später noch einmal ansieht
+  const von = name === 'anfang' ? neuesSpiel() : s;
+  filmStand = { ...von, figur: { ...von.figur }, hand: null, bau: null, bandbau: null, uebung: null, ereignisse: [] };
+  delete filmStand.figur.luft;
+  klang.starte(); klang.pause(false);
+  filmBild.starte(name, s);
+}
+function filmFertig(name) {
+  welt.filmEnde();
+  filmStand = null;
+  kamera.sichtfeld(einst.sichtfeld);
+  const zumErstenMal = name === 'ende' && !s.ende;
+  if (name === 'ende') { s.ende = true; speichereStand(s); }
+  if (ausDemMenue) { pause(); return; }
+  weiter();
+  if (zumErstenMal) anzeige.melde(...DANACH, 'gold');
+}
+// Ein neues Spiel fängt mit dem Film an
+function losgehts() { if (mitFilm && !s.spielzeit && !s.platziert) starteFilm('anfang'); else weiter(); }
+
 // Was man bei einem Besuch gekauft hat. Steht nach dem Schließen kurz auf dem Bildschirm
 const neues = [];
 function sammleKaeufe() {
@@ -132,7 +166,7 @@ function sprich(haendler, mehr) {
 }
 
 el('spielen').textContent = s.spielzeit > 0 ? 'Weiterspielen' : 'Spielen';
-el('spielen').addEventListener('click', weiter);
+el('spielen').addEventListener('click', losgehts);
 el('start-was').textContent = s.spielzeit > 0 ? `Dein Stand: ${kurz(s)}` : '';
 el('start-was').hidden = !(s.spielzeit > 0);
 el('start-umzug').textContent = s.spielzeit > 0 ? 'Spielstand mitnehmen oder laden' : 'Spielstand von einem anderen Gerät laden';
@@ -433,7 +467,8 @@ function meldeEreignisse() {
           : x.nr === 3 ? ['Die zweite Etage steht!', [...(hatAufzug(s) ? ['Der Aufzug hält jetzt auch hier: Taste 3. Zur Hebebühne kommst du ab jetzt mit Taste 4.'] : []), ...schaftBeginnt()]]
             : x.nr === 4 ? ['Der Schaft steht!', ['Du bist 275 Meter hoch. So hoch hat vor dem Eiffelturm noch niemand gebaut.', ...SPITZE_BEGINNT]]
               : x.nr === 5 ? ['Nur noch der Fahnenmast!', ['Sechs Stücke, dann ist es geschafft. Eine Leiter führt auf das Dach der Laterne.']]
-                : ['Der Eiffelturm steht!', [`Alle ${TURMTEILE.length.toLocaleString('de-DE')} Träger sitzen, und die Fahne weht 312 Meter über Paris.`, 'Am 31. März 1889 hat Gustave Eiffel sie hier oben selbst gehisst. Er ist dafür übrigens die Treppe gelaufen.', 'Das große Finale kommt noch, in einer späteren Version.']]), 'gold');
+                : ['Der Turm steht!', [`Alle ${TURMTEILE.length.toLocaleString('de-DE')} Träger sitzen. Schau hinauf, da steigt die Fahne.`, 'Am 31. März 1889 hat Gustave Eiffel sie hier oben selbst gehisst. Er ist dafür die Treppe gelaufen.']]), 'gold');
+      if (x.nr === 6) endeIn = ENDE_NACH;
       speichereStand(s);
     }
     if (x.typ === 'neu-oben') { klang.spiele('glocke'); anzeige.melde('Am Turm geht es weiter!', [ETAGE_BEGINNT, WEITER_HINAUF, ZWEITE_BEGINNT, schaftBeginnt(), SPITZE_BEGINNT][x.nr - 1], 'gold'); }
@@ -553,6 +588,13 @@ function bild(jetzt) {
   const echt = (jetzt - vorher) / 1000, dt = Math.min(0.3, Math.max(0, echt));
   vorher = jetzt;
   bilder++;
+  if (zustand === 'film') {
+    const b = filmBild.laufe(dt * tempo);
+    if (b) { welt.film(filmStand, b.id, b.t, b.dauer, dt * tempo, kamera.kamera, einst.sichtfeld); if (zeichnen) welt.zeichne(kamera.kamera); }
+    return;
+  }
+  // Der Turm steht: Das Ende kommt von allein, auch beim nächsten Laden, falls man es noch nicht gesehen hat
+  if (zustand === 'spiel' && mitFilm && fertig(s) && !s.ende && (endeIn -= dt * tempo) <= 0) { starteFilm('ende'); return; }
   const spielt = zustand === 'spiel';
   const zug = spielt ? spielzug(dt * tempo) : { laeuft: false, arbeitet: false, station: null, haelt: false };
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
@@ -588,7 +630,7 @@ requestAnimationFrame(bild);
 
 // Für die automatischen Tests
 window.__spiel = {
-  get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
+  film: filmBild, starteFilm, get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
   feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => stationenUeberall(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };

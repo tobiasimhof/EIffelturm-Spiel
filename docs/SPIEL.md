@@ -355,7 +355,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Damit man das merkt:** Über dem Trog hängen Schilder „Träger für die Spitze“. Links oben steht bis zum Schluss „Du baust selbst“ mit der Zahl der Stücke, die noch fehlen. Die weißen Stellen pulsieren auch dann gut sichtbar, wenn man nichts trägt.
 - **Der Aufzug** hält hier statt an der Hebebühne, wieder mit Taste 4.
 - **Treppe ohne Zaun:** Mit jedem fertigen Abschnitt kommt ein Stockwerk dazu, erst zwei Galerien mit Treppen, zuletzt eine Leiter auf das Dach der Laterne. Ein Geländer hat nur die Etage. Wer hinunterfällt, landet meistens auf ihr, sonst auf der zweiten Etage, und fährt wieder hinauf.
-- **Der letzte Träger:** Die französische Fahne steigt am Mast hinauf und weht. Eine Meldung nennt alle 18.038 Träger und den 31. März 1889, an dem Eiffel sie selbst gehisst hat. Links oben steht dann der ganze Turm. Das große Finale mit Abspann kommt noch.
+- **Der letzte Träger:** Die französische Fahne steigt am Mast hinauf und weht. Eine Meldung nennt alle 18.038 Träger und den 31. März 1889, an dem Eiffel sie selbst gehisst hat. Links oben steht dann der ganze Turm. Kurz darauf fängt das Ende an, siehe „Anfang und Ende“.
 - Hinstellen kann man hier oben nichts.
 
 ### Der Aufzug und die Hebebühne
@@ -396,6 +396,7 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Bretter** vorn links sind eine Abkürzung von Ebene zu Ebene. Bretter mit rotem Rand erreicht man erst ab Sprungkraft 3.
 - **Ein Sturz kostet nur Zeit.** Bis zu einer Ebene passiert nichts. Darüber rappelt man sich 1 bis 3 Sekunden auf, je tiefer, desto länger, und ruft etwas: „Sacrebleu!“, „Zut alors!“, „Oh là là!“ oder „Mon Dieu!“. Die Träger behält man.
 - In den **Heuhaufen**, drei je Pfeiler, landet man ohne Pause, auch von ganz oben.
+- Jeder Sturz, bei dem man liegen bleibt, zählt für den Abspann.
 
 ## Der Bauplatz wächst
 
@@ -420,24 +421,27 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Vorn:** das **Marsfeld** mit Rasen, Kieswegen, Teichen und vier Baumreihen.
 - Die Wahrzeichen sieht man auch vom Boden aus über den Dächern.
 
+## Anfang und Ende
+
+**Roter Faden: „Nummer 73“.** Am echten Turm stehen [72 Namen](https://en.wikipedia.org/wiki/List_of_names_on_the_Eiffel_Tower), alles Wissenschaftler und Ingenieure, kein einziger Arbeiter. Die Texte stehen in `src/daten/geschichte.js`.
+
+- **Anfang,** 33 Sekunden, bei jedem neuen Spiel: ein Flug über Paris im Jahr 1887. Man ist extra vom Land zur Weltausstellung angereist, zwei Jahre zu früh, und stellt sich in die falsche Schlange. Daneben steht die richtige Kasse, geschlossen bis 1889. Der Vorarbeiter fragt nicht nach dem Namen, schreibt „Nr. 73“ an seine Tafel und zeigt auf den Erzhaufen. Die Kamera endet genau dort, wo das Spiel losgeht.
+- **Ende,** 76 Sekunden und dann der Abspann. Es kommt acht Sekunden nach dem letzten Träger von allein:
+  1. Die Fahne steigt, die Sonne kommt heraus, und der Turm blitzt golden auf. Immer bei Tag, denn die Nachtbeleuchtung ist geschützt.
+  2. Man sieht das Blitzen in London, in den Alpen, in Pisa und in New York. Überall greifen Leute zum Koffer.
+  3. Alle stehen in Paris in der falschen Schlange, samt Ziege Berta. Der Vorarbeiter schreibt „Nr. 74“ und sagt, dass der nächste Turm größer wird. Wie dieser heißt, weiß er nicht: „Irgendein französischer Turm.“
+  4. Die 72 Namen am Turm, darunter erscheint mit Kreide die 73.
+- **Abspann:** vier Zahlen (Spielzeit, Träger mit polierten und goldenen, Stürze, Arbeiter), die Namen der eigenen Leute und der Dank. Er läuft von allein, blättern geht auch. Als Macher steht dort „Nummer 73“, das ist der Platzhalter für das Pseudonym (`MACHER` in `geschichte.js`).
+- **Danach** spielt man frei weiter. Eine Meldung kündigt den größeren Turm mit weltweiter Liste an und sagt, dass nur mitkommt, was am ersten Pfeiler steht.
+- **Überspringen** geht immer, mit dem Knopf oder mit Esc. Am Ende kommt man damit erst zum Abspann. Beides lässt sich im Menü noch einmal ansehen, das Ende erst, wenn man es erlebt hat.
+- **Alte Spielstände:** Wessen Turm schon steht, der sieht das Ende einmal beim nächsten Weiterspielen. Stürze zählt das Spiel erst seit v0.61.0, im Abspann steht das dabei.
+- **Die 72 Namen** hängen in goldenen Buchstaben außen unter der ersten Etage, 18 auf jeder Seite und in der Reihenfolge des Originals. Man sieht sie, sobald die Etage fertig ist. Nach dem Ende bleibt vorn in der Mitte die 73 stehen.
+- **Hommage:** Unten am Aufzug hängt ein kleines Messingschild „Ascenseur Angelo Scagliotti“, ohne Erklärung. Er war der Arbeiter, der [beim Einbau eines Aufzugs](https://www.toureiffel.paris/en/news/130-years/construction-eiffel-tower-exemplary-project) verunglückte.
+- **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Reisenden. Der Tod kommt nicht vor.
+
 ## Geplant bis zum Launch
 
 Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
-
-### Geschichte, Anfang und Ende
-
-**Roter Faden: „Nummer 73“.** Am echten Turm stehen [72 Namen](https://en.wikipedia.org/wiki/List_of_the_72_names_on_the_Eiffel_Tower), alles Wissenschaftler und Ingenieure, kein einziger Arbeiter.
-
-- **Anfang:** Ein junger Mensch vom Land will zur Weltausstellung, kommt aber zwei Jahre zu früh und stellt sich in die falsche Schlange. Der Vorarbeiter fragt nicht nach dem Namen, sondern schreibt „Nummer 73“ auf und zeigt auf den Erzhaufen. Vorschlag: etwa 30 Sekunden mit kurzem Flug über Paris.
-- **Ende,** rund 75 Sekunden:
-  1. Die Fahne steigt, die Sonne kommt heraus, und der Turm blitzt golden auf. Immer bei Tag, denn die Nachtbeleuchtung ist geschützt.
-  2. Man sieht das Blitzen in London, in den Alpen, in Italien und in New York. Überall packen Leute neugierig ihre Koffer.
-  3. Alle stehen in Paris in der falschen Schlange. Der Vorarbeiter zückt den Stift: „Nummer 74. Der nächste wird größer.“ Jemand fragt, wie der Turm heißt: „Keine Ahnung. Irgendein französischer Turm.“
-  4. Die 72 Namen am Turm, darunter mit Kreide die 73. Dazu vier Zahlen (Spielzeit, Träger nach Sorte, Stürze, Arbeiter), die Namen der eigenen Arbeiter und der Dank mit allen Quellen.
-- **Danach** läuft man frei weiter. Ein Hinweis kündigt den größeren Turm mit weltweiter Bestenliste an und verrät, dass nur mitkommt, was am ersten Pfeiler steht.
-- **Beides lässt sich überspringen.** Vorschlag: Wessen Turm schon fertig ist, der sieht das Ende einmal beim nächsten Laden.
-- **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Reisenden. Der Tod kommt nicht vor.
-- **Hommage:** Am Aufzug hängt ein kleines Messingschild „Ascenseur Angelo Scagliotti“, ohne Erklärung und ohne Witz daneben. Er war der Arbeiter, der [beim Einbau eines Aufzugs](https://www.toureiffel.paris/en/news/130-years/construction-eiffel-tower-exemplary-project) verunglückte.
 
 ### Musik
 
@@ -581,7 +585,7 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser, Seine und ganz Paris mit seinen Wahrzeichen sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten. Zwei Knöpfe schalten die ganze Grafik auf einmal an oder aus.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
-- **Figuren:** klein, rundlich, mit großem Kopf und Gesicht, gekleidet wie um 1889. Arbeiter tragen Hosenträger, Halstuch, Handschuhe und den Helm in der Farbe ihrer Seltenheit, die Männer dazu einen Bart, die Frauen Zöpfe. Der Händler hat eine Lederschürze, die Ingenieurin Dutt und Brille, der Werber einen Zylinder, der Polizist ein Képi und die eigene Figur eine Schiebermütze. Alle baut das Spiel selbst.
+- **Figuren:** klein, rundlich, mit großem Kopf und Gesicht, gekleidet wie um 1889. Im Anfang und im Ende gibt es dazu Vorarbeiter, Reisende und eine Ziege. Arbeiter tragen Hosenträger, Halstuch, Handschuhe und den Helm in der Farbe ihrer Seltenheit, die Männer dazu einen Bart, die Frauen Zöpfe. Der Händler hat eine Lederschürze, die Ingenieurin Dutt und Brille, der Werber einen Zylinder, der Polizist ein Képi und die eigene Figur eine Schiebermütze. Alle baut das Spiel selbst.
 - **Häuser:** Rund um die Baustelle stehen vier verschiedene Pariser Häuser im Wechsel, mit Fensterläden, Balkongittern, Simsen, Dachgauben und Schornsteinen, unten Café, Bäckerei und Buchladen mit Markisen. Die Stadt dahinter hat dieselben Fassaden und Gauben als gemaltes Bild. Das Bild malt das Spiel beim Start selbst.
 - **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.

@@ -2,6 +2,15 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – Auftrag für v0.61.0 bis v0.65.0
+
+- **Bauen:** die Versionen der Reihe nach, ohne auf ein OK zu warten. Nach jeder ein paar Bilder und in zwei, drei Sätzen, was er ausprobieren soll. Kleinigkeiten entscheidet Claude und schreibt sie auf.
+- **Spielstand:** Er steht kurz vor dem Fahnenmast und will das Ende damit erleben. Alte Stände müssen also weiter gehen.
+- **Musik:** Die beiden gesperrten Internetseiten hat er gleich am Anfang freigegeben.
+- **Weiter so:** Die README soll danach stimmen, damit derselbe Auftrag im nächsten Chat noch einmal passt.
+
+**Daraus wurde:** v0.61.0 und folgende, siehe `VERSIONEN.md`.
+
 ## 28.12.2026 – „Grill Me“ zum Weg bis zum Launch, fünf Runden
 
 - **Ziel:** ein rundes Spiel. Viele Spieler wären schön, sind aber zweitrangig. Beim Neustart mit einer Version um v0.40.0 bis v0.45.0 fand er den Anfang schon sehr rund.

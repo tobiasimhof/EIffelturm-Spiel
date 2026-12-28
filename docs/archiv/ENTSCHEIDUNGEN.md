@@ -416,3 +416,7 @@ Neue Zeilen kommen unten dazu. Alte Zeilen bleiben stehen. Wird etwas geändert,
 | 410 | 28.12.2026 | Auf itch.io und im Abspann steht ein Pseudonym. Tobias nennt es, sobald das Konto angelegt ist. Es kommt nicht ins Repo, solange das öffentlich ist. | Von Tobias entschieden. |
 | 411 | 28.12.2026 | Auf der Seite und im Abspann steht offen, dass Claude mitgebaut hat und wie die Arbeit ablief. | Von Tobias entschieden: Ehrlich und transparent zu sein ist ihm wichtig. |
 | 412 | 28.12.2026 | OK für v0.61.0 bis v0.65.0. Claude baut mehrere nacheinander, je nach Aufwand, und stellt jede nach der Prüfung gleich live. | Von Tobias entschieden. |
+| 413 | 28.12.2026 | Die 72 Namen hängen außen am Rand der ersten Etage, nicht direkt am Gitterträger wie beim Original. | Von Claude entschieden: Dahinter verdecken Streben und Schatten die Schrift. |
+| 414 | 28.12.2026 | Italien ist Pisa, und die Ziege Berta kommt mit nach Paris. Präzisiert Nr. 399. | Von Claude entschieden: Den schiefen Turm erkennt jeder, und das Foto dort gibt einen kleinen Witz her. |
+| 415 | 28.12.2026 | Bis das Pseudonym feststeht, steht im Abspann „Nummer 73“ als Macher. Präzisiert Nr. 410. | Von Claude entschieden: Der Platzhalter passt zur Geschichte und fällt nicht auf, falls er länger bleibt. |
+| 416 | 28.12.2026 | Anfang und Ende kann man im Menü noch einmal ansehen, das Ende erst, wenn man es erlebt hat. | Von Claude entschieden: Mit einem alten Spielstand sähe man den Anfang sonst nie. |

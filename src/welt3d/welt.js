@@ -26,6 +26,8 @@ import { baueTurm } from './turm.js';
 import { baueGeruest } from './geruest.js';
 import { baueAufzug } from './aufzug.js';
 import { baueSpitze } from './spitze.js';
+import { baueNamen } from './namen.js';
+import { baueFilm } from './film.js';
 import { baueFigur } from './figur.js';
 import { baueHaende } from './haende.js';
 import { baueEffekte } from './effekte.js';
@@ -59,7 +61,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   zeichner.info.autoReset = false; // zählt Welt und Hände zusammen
   const szene = new THREE.Scene();
   szene.fog = new THREE.Fog(DUNST, 70, dunstBis(0));
-  szene.add(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35));
+  const umlicht = new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.35);
+  szene.add(umlicht);
   const sonne = new THREE.DirectionalLight('#ffe3b4', 3.4);
   const sonneVon = SONNE_VON, sonneAuf = new THREE.Vector3(0.6, 0, -5); // Richtung, und die Mitte der Schatten
   sonne.target.position.copy(sonneAuf);
@@ -92,7 +95,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   const schule = baueSchule(), arbeiter = baueArbeiter(traegerGeo, stoffEisen);
   const loeschwagen = baueLoeschwagen();
   const park = baueTrainingspark();
-  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze();
+  const turm = baueTurm(traegerGeo), geruest = baueGeruest(), aufzug = baueAufzug(waren.traeger.stoff), spitze = baueSpitze(), namen = baueNamen();
   const gruppen = { ...Object.fromEntries(['erz', 'kohle', 'ofen', 'walzwerk'].map((id) => [id, stationen[id].gruppe])), ...haendler.staende, ...park.gruppen, schule: schule.gruppe };
   const anlagen = baueAnlagen(gruppen), bauten = baueBauten(waren, gruppen, traegerGeo);
   const figur = baueFigur(trageDinge(traegerGeo));
@@ -102,7 +105,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   haende.licht(new THREE.HemisphereLight('#cfe2ff', '#b98f5e', 1.6), licht);
   const effekte = baueEffekte(SONNE_VON);
   const ofenBalken = weltBalken();
-  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
+  szene.add(stationen.gruppe, anlagen.gruppe, bauten.gruppe, baender.gruppe, baenderOben.etage.gruppe, baenderOben.buehne.gruppe, wegweiser.gruppe, haendler.gruppe, park.gruppe, schule.gruppe, arbeiter.gruppe, loeschwagen.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, namen.gruppe, figur.gruppe, figur.boden, effekte.gruppe, ofenBalken.gruppe);
 
   // Pfeil über dem nächsten Ziel
   const pfeil = new THREE.Mesh(verschmelze([
@@ -132,8 +135,11 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
   // Auf der weiten Karte ist nur, was stehen bleibt
   const schatten = baueSchatten(zeichner, sonne, sonneVon, () => [umgebung.gruppe, turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe, stationen.gruppe, anlagen.gruppe, haendler.gruppe, park.gruppe, schule.gruppe]);
   let bilder = 0, schattenSeit = -1e9, leuchtet = false, strahlt = false;
-  const spiegel = baueSpiegel(zeichner, szene, umgebung.wasser, () => [umgebung.gruppe], () => [turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe]);
+  const spiegel = baueSpiegel(zeichner, szene, umgebung.wasser, () => [umgebung.gruppe, umgebung.himmel], () => [turm.gruppe, geruest.gruppe, aufzug.gruppe, spitze.gruppe]);
   const leuchten = baueLeuchten(zeichner), strahlen = baueStrahlen(sonneVon);
+  // Anfang und Ende (film.js). Gebaut wird das alles erst, wenn ein Film läuft
+  let film = null, dicht = true;
+  const holeFilm = () => { if (!film) { film = baueFilm({ szene, himmel: umgebung.himmel, sonne, licht: umlicht, spitze, laub: () => dicht, schattenAuf(x, y, z) { sonne.target.position.set(x, y, z); sonne.position.copy(sonne.target.position).add(sonneVon); } }); szene.add(film.buehne); } return film; };
   // Erst die Welt, dann die Hände darüber
   const maleWelt = (kamera) => zeichner.render(szene, kamera);
   function maleHaende() {
@@ -148,7 +154,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // Die Schatten neu zu berechnen kostet fast so viel wie das Bild selbst:
     // höchstens bei jedem zweiten Bild und höchstens vierzigmal in der Sekunde. Dazwischen bleiben sie stehen
     zeichne(kamera) {
-      if (stand) schatten.vorher(`${stand.platziert}|${stand.umbau}|${stand.bauten.length}|${stand.aufzug.buehne}|${umgebung.zaun}`);
+      if (stand && !film?.reist) schatten.vorher(`${stand.platziert}|${stand.umbau}|${stand.bauten.length}|${stand.aufzug.buehne}|${umgebung.zaun}`);
       zeichner.info.reset();
       spiegel.zeichne(kamera); // noch bevor die Schatten neu gezeichnet werden: Hier fehlt vieles, was welche wirft
       const jetzt = performance.now();
@@ -164,11 +170,22 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     },
     schatten: schatten.schatten,
     weich: schatten.weich,
-    laub(an) { umgebung.laub(!!an); schatten.neues(); },
+    laub(an) { dicht = !!an; umgebung.laub(dicht); schatten.neues(); },
     fein: stelleFein,
     spiegel(an) { spiegel.an(!!an); },
     strahlen(an) { strahlt = !!an; if (!an) strahlen.raeumeAuf(); },
     leuchten(an) { leuchtet = an; stelleGlut(an); effekte.hell(an); if (!an) leuchten.raeumeAuf(); },
+    // Ein Bild aus einem Film. s: der Spielstand, der dabei zu sehen ist. t: Sekunden seit Anfang des Bildes, dauer: so lang ist es, sichtfeld: aus dem Menü
+    film(s, id, t, dauer, dt, kamera, sichtfeld) {
+      const f = holeFilm();
+      if (!f.buehne.visible || !stand) f.beginne();
+      f.zeige(id, t, dauer, dt, kamera, sichtfeld);
+      if (f.reist) { mitHaenden = false; return; }
+      // Wie genau der Turm gezeichnet wird und wo die Schatten liegen, richtet sich nach der Kamera
+      Object.assign(s.figur, { x: kamera.position.x, y: Math.max(0, kamera.position.y - 0.84), z: kamera.position.z });
+      this.zeige(s, dt, { laeuft: false, arbeitet: false, ziel: null, ich: true, kamera, film: true, gang: { schwung: 0, takt: 0 } });
+    },
+    filmEnde() { film?.ende(); },
     // Einmalige Effekte zu Ereignissen aus den Regeln. blick: wohin man schaut (siehe blick.js)
     ereignis(e, blick, kamera) {
       turm.ereignis(e, kamera);
@@ -207,9 +224,9 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
     // ort: wohin man gerade eine Baute stellen will. zug: das Band, das man gerade zieht. ziel: Station mit dem Pfeil
     // haufen: 'erz' oder 'kohle', wenn man dort gerade losschlägt. ich: Man sieht durch die Augen der Figur.
     // spritzt: Aus dem Schlauch kommt gerade Wasser. station: was man gerade anschaut. gang: wie der Kopf wippt. am: die nächste freie Stelle am Turm (zielAmTurm)
-    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false }) {
+    zeige(s, dt, { laeuft, arbeitet, ziel, am = null, ort = null, zug = null, haufen = null, station = null, ich = true, gang, wackeln = true, kamera, spritzt = false, film: imFilm = false }) {
       zeit += dt; stand = s;
-      mitHaenden = ich && !s.bau && !s.bandbau;
+      mitHaenden = ich && !s.bau && !s.bandbau && !imFilm;
       umgebung.zeige(dt, s, kamera.position);
       szene.fog.far = dunstBis(kamera.position.y);
       schattenBei(s);
@@ -234,6 +251,7 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
       geruest.zeige(s, dt);
       aufzug.zeige(s, dt, station);
       spitze.zeige(s, dt);
+      namen.zeige(s, imFilm ? film.kreide ?? undefined : undefined);
       turm.zeige(s, dt, {
         stelle: station?.art === 'turm' ? station.teil : null, am: am?.teil ?? null,
         gelandet: (p, von, geld) => { effekte.funkenBei(p, von ? 6 : 18, 0.9); gelandet(p, von, geld); },
@@ -245,7 +263,8 @@ export async function baueWelt(leinwand, { fortschritt = () => {}, gelandet = ()
         },
       });
       figur.zeige(s, dt, { ich, laeuft, arbeitet, hoehe: this.hoehe(s), haufen: haufen && anlage(s, haufen) });
-      if (ich) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln, spritzt });
+      figur.gruppe.visible = figur.boden.visible = !imFilm;
+      if (ich && !imFilm) haende.zeige(s, dt, { auge: kamera, arbeitet, haufen, gang, wackeln, spritzt });
       gruppen.ofen.localToWorld(ofenBalken.gruppe.position.set(0, 1.15, 0.95));
       ofenBalken.zeige(s.ofen.schmilzt ? 1 - s.ofen.rest / s.ofen.dauer + 0.001 : 0, kamera, 2.9);
       const was = arbeitet ? s.arbeit?.id : null;
