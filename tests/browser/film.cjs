@@ -57,7 +57,7 @@ const { FERTIG } = require('./filmbilder.cjs');
       assert.deepEqual(g.texte, [], 'Das Ende kommt ohne Worte aus');
       const abspann = await seite.innerText('#abspann-inhalt'), zahlen = await s(() => [...document.querySelectorAll('.zahlen div')].map((o) => [...o.children].map((k) => k.textContent)));
       assert.deepEqual(zahlen, [['gespielt', '11 Std. 27 Min.'], ['Träger eingesetzt', '18.038', 'davon 11.541 poliert und 193 golden'], ['Stürze', '0', 'gezählt seit Version 0.61'], ['Arbeiter und Arbeiterinnen', '12']]);
-      for (const was of ['Gaston Schmelzer', 'Basile Monteur', 'Claude von Anthropic, eine KI', 'Kenney']) assert.ok(abspann.includes(was), `${was} fehlt: ${abspann}`);
+      for (const was of ['Tohbsn', 'Gaston Schmelzer', 'Basile Monteur', 'Claude von Anthropic, eine KI', 'Kenney']) assert.ok(abspann.includes(was), `${was} fehlt: ${abspann}`);
       assert.equal(await seite.textContent('#film-weiter'), 'Weiterspielen');
       // Der Abspann läuft von allein
       const oben = await s(() => document.getElementById('abspann').scrollTop); await bis((x) => document.getElementById('abspann').scrollTop > x + 40, oben); await t.foto('film-test-abspann');

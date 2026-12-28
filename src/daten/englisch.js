@@ -335,7 +335,6 @@ export const ENGLISCH = {
   'Du': 'You',
   'Die muss erst gebaut werden. Da drüben liegt das Erz.': 'It has to be built first. The ore is over there.',
   'Nach deinem Namen hat er nicht gefragt.': 'He never asked your name.',
-  'Nummer 73': 'Number 73',
   'Gemacht von': 'Made by',
   'Idee, Entscheidungen und Testen': 'Idea, decisions and testing',
   'Programm, Turm, Häuser und Figuren': 'Code, tower, houses and characters',

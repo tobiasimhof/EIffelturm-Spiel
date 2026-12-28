@@ -35,8 +35,8 @@ export const laenge = (film) => FILME[film].reduce((n, b) => n + b.dauer, 0);
 
 // ---------- Der Abspann ----------
 
-// Platzhalter. Hier kommt später das Pseudonym hin, aber erst, wenn das Repo privat ist (Entscheidung Nr. 410)
-export const MACHER = L('Nummer 73');
+// So heißt er auch auf itch.io (Entscheidung Nr. 436)
+export const MACHER = 'Tohbsn';
 
 // Je Abschnitt eine Überschrift und Zeilen: [was, wer, [Lizenz, Link]]
 export const DANK = [
