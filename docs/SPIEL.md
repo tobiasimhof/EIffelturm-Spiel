@@ -420,13 +420,63 @@ Seit es Arbeiter gibt, wird ab und zu gestreikt. Das hat ein echtes Vorbild: 188
 - **Vorn:** das **Marsfeld** mit Rasen, Kieswegen, Teichen und vier Baumreihen.
 - Die Wahrzeichen sieht man auch vom Boden aus über den Dächern.
 
-## Wie es danach weitergeht
+## Geplant bis zum Launch
 
-**Geplant, noch nicht im Spiel** (Entscheidungen Nr. 292, 336, 342, 349, 352 und 393). Der Weg bis zum Launch steht oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
+Noch nicht im Spiel. Besprochen in fünf Fragerunden am 28.12.2026 (Nr. 394 bis 412). Reihenfolge und Versionen stehen oben in [`archiv/VERSIONEN.md`](archiv/VERSIONEN.md).
 
-1. **Das Ende:** Die **Kabine** fährt wie bei Touristen bis ganz nach oben, dazu läuft ein witziger Abspann. Danach baut man mit demselben Spielstand den größeren Turm.
-2. **Fernrohre** auf der zweiten Etage und etwa zehn Easter Eggs in Paris zum Entdecken, halb Quatsch, halb echte Geschichte, mit kleinen Seitenhieben auf französische Klischees.
-3. **Anfang und Musik:** ein kurzes Intro und Musik. Beides ist noch nicht besprochen.
+### Geschichte, Anfang und Ende
+
+**Roter Faden: „Nummer 73“.** Am echten Turm stehen [72 Namen](https://en.wikipedia.org/wiki/List_of_the_72_names_on_the_Eiffel_Tower), alles Wissenschaftler und Ingenieure, kein einziger Arbeiter.
+
+- **Anfang:** Ein junger Mensch vom Land will zur Weltausstellung, kommt aber zwei Jahre zu früh und stellt sich in die falsche Schlange. Der Vorarbeiter fragt nicht nach dem Namen, sondern schreibt „Nummer 73“ auf und zeigt auf den Erzhaufen. Vorschlag: etwa 30 Sekunden mit kurzem Flug über Paris.
+- **Ende,** rund 75 Sekunden:
+  1. Die Fahne steigt, die Sonne kommt heraus, und der Turm blitzt golden auf. Immer bei Tag, denn die Nachtbeleuchtung ist geschützt.
+  2. Man sieht das Blitzen in London, in den Alpen, in Italien und in New York. Überall packen Leute neugierig ihre Koffer.
+  3. Alle stehen in Paris in der falschen Schlange. Der Vorarbeiter zückt den Stift: „Nummer 74. Der nächste wird größer.“ Jemand fragt, wie der Turm heißt: „Keine Ahnung. Irgendein französischer Turm.“
+  4. Die 72 Namen am Turm, darunter mit Kreide die 73. Dazu vier Zahlen (Spielzeit, Träger nach Sorte, Stürze, Arbeiter), die Namen der eigenen Arbeiter und der Dank mit allen Quellen.
+- **Danach** läuft man frei weiter. Ein Hinweis kündigt den größeren Turm mit weltweiter Bestenliste an und verrät, dass nur mitkommt, was am ersten Pfeiler steht.
+- **Beides lässt sich überspringen.** Vorschlag: Wessen Turm schon fertig ist, der sieht das Ende einmal beim nächsten Laden.
+- **Ton:** Augenzwinkern. Gelacht wird über den Vorarbeiter, nie über die Reisenden. Der Tod kommt nicht vor.
+- **Hommage:** Am Aufzug hängt ein kleines Messingschild „Ascenseur Angelo Scagliotti“, ohne Erklärung und ohne Witz daneben. Er war der Arbeiter, der [beim Einbau eines Aufzugs](https://www.toureiffel.paris/en/news/130-years/construction-eiffel-tower-exemplary-project) verunglückte.
+
+### Musik
+
+Ein eigener Regler im Menü. Beim Bauen leise und mit langen Pausen. Alle Stücke stehen im Abspann.
+
+| Moment | Stück | Lizenz |
+|---|---|---|
+| Anfang und Abspann | [„Parisian“](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100120&Search=Search), Akkordeon, Kevin MacLeod | CC BY 4.0 |
+| Bauen | Satie, Gymnopédie Nr. [1](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100787), [2](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100786) und [3](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100785&Search=Search), gespielt von Kevin MacLeod | CC BY 4.0 |
+| Streik | [Can-Can](https://commons.wikimedia.org/wiki/File:Offenbach_-_Orpheus_in_the_Underworld_-_Overture,_Can_Can_section.ogg) von Offenbach, Musopen | gemeinfrei |
+| Blick über Paris | [„Aquarium“](https://commons.wikimedia.org/wiki/File:Saint-Saens_-_The_Carnival_of_the_Animals_-_07_Aquarium.ogg) von Saint-Saëns, Seattle Youth Symphony | CC BY-SA 2.0 |
+| An der Spitze | [„Clair de Lune“](https://commons.wikimedia.org/wiki/File:Clair_de_lune_(Claude_Debussy)_Suite_bergamasque.ogg) von Debussy, gespielt von Laurens Goedhart | CC BY 3.0 |
+
+### Fernrohre und Easter Eggs
+
+Fernrohre stehen am Geländer der zweiten Etage (Nr. 336). Das Spiel zählt mit, Geld gibt es keins. Zu jedem Fund zeigt das Fernrohr ein, zwei Sätze, damit auch die echte Geschichte jeder versteht.
+
+1. Ein Maler malt Paris und lässt den Turm weg. Künstler [protestierten 1887](https://toureiffel.paris/en/the-monument/history) gegen ihn.
+2. Der Schriftsteller Maupassant sitzt mit dem Rücken zum Turm. Er hat den Protest unterschrieben und aß angeblich später im Turmrestaurant, weil er den Turm nur dort nicht sehen musste.
+3. Buffalo Bill reitet vorbei. Er gehörte 1889 zu den ersten Besuchern.
+4. Edison steht mit seinem Phonographen da. Er war im September 1889 auf dem Turm.
+5. Ein Betrüger verkauft den Turm. Das gab es 1925 wirklich (Victor Lustig).
+6. Die Freiheitsstatue hält ein Baguette statt der Fackel.
+7. Eine Schlange wartet vor dem Schild „Weltausstellung: noch 2 Jahre“. Das gehört zur Geschichte vom Anfang.
+8. Ein Frosch flieht vor einem Koch.
+9. Streikende angeln auf einem Lastkahn.
+10. Ein Pantomime steckt in seiner unsichtbaren Kiste fest.
+
+### Name und Sprache
+
+- **„Build a French Tower“** heißt das Spiel in beiden Sprachen, mit Betonung auf „a“. Ein Running Gag daraus: Im ganzen Spiel sagt niemand „Eiffelturm“. „EIFFEL TOWER“ ist eine eingetragene Marke der Stadt Paris, auch für Klassen, zu denen Spiele gehören. In der Beschreibung darf der Eiffelturm als Vorbild stehen.
+- **Deutsch und Englisch:** Das Spiel nimmt die Sprache des Browsers, im Menü kann man wechseln. Grob 1.000 Textstellen, deshalb erst, wenn alle Texte stehen.
+
+### Nach dem Launch: der größere Turm und die Bestenliste
+
+- **Ablauf:** Das Spiel sagt, dass jetzt ein größerer Turm für die Bestenliste kommt und alles mitdarf, was im Bereich am ersten Pfeiler steht. Dann hat man beliebig Zeit zum Umbauen, Anwerben und Trainieren. Es geht erst los, wenn man dort „Ich bin bereit“ sagt. Alles andere ist danach weg.
+- **Bauverbote gibt es deshalb nicht,** auch im ersten Turm darf man weiter überall bauen wie bisher.
+- **Bestenliste:** Man gibt dem Turm einen Namen, die schnellsten 100 der Welt stehen in der Liste. itch.io bietet so etwas nicht an, es braucht eine kleine Datenbank bei einem anderen Anbieter, dazu einen Datenschutzhinweis und einen Filter für Namen. Schummeln lässt sich im Browser nur erschweren.
+- Einzelheiten klärt vorher eine eigene Fragerunde (Nr. 300).
 
 ## Balance
 
@@ -491,13 +541,19 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 ## Rangliste
 
-Zuerst wird nur die eigene Bestzeit gespeichert. Eine weltweite Bestenliste bräuchte einen eigenen Server. Ob sie kommt, ist offen.
+Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Geplant bis zum Launch“.
 
 **Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
 ## Veröffentlichung
 
-Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht auf Steam (Nr. 388). Der Live-Link bleibt zum Testen.
+Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht auf Steam (Nr. 388).
+
+**Reihenfolge bei der Veröffentlichung** (Nr. 408 bis 411)
+1. Die Seite auf itch.io zuerst als „Draft“ oder mit Passwort anlegen und dort testen: neu anfangen und einen Spielstand kurz vor dem Fahnenmast laden.
+2. **Dann das Repo auf privat stellen,** erst danach die Seite auf itch.io öffentlich machen. Sonst findet man über den Namen des Spiels vom Pseudonym zu Tobias.
+3. Mit dem privaten Repo fällt der Live-Link weg, der kostenlos [nur mit öffentlichem Repo](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) geht. Getestet wird danach auf itch.io, jede neue Version lädt Tobias dort als ZIP-Datei hoch.
+4. Das Pseudonym kommt erst ins Repo, wenn es privat ist. In der ZIP-Datei darf weder der Name Tobias noch ein Link auf GitHub stehen, auch nicht in Lies-mich-Dateien.
 
 **Was itch.io verlangt** ([Anleitung](https://itch.io/docs/creators/html5), Stand Dezember 2026):
 - Eine ZIP-Datei mit `index.html` ganz oben, höchstens 1.000 Dateien, entpackt höchstens 500 MB, jede einzelne höchstens 200 MB. Wir haben ohne `lager/`, `docs/` und `tests/` rund 160 Dateien mit gut 5 MB.
@@ -508,9 +564,14 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - **Kosten:** keine, und itch.io zeigt auf den Seiten keine Werbung. Das Spiel gehört weiter Tobias, und er kann es jederzeit wieder entfernen.
 - **Drei Stufen:** „Draft“ ist nur für ihn, „Restricted“ für alle mit Passwort, „Public“ für jeden. Zum Ausprobieren reichen die ersten beiden. Unter „Most Recent“ steht eine Seite nur beim ersten Veröffentlichen ganz oben.
 - **Gefunden werden:** Dafür braucht es ein Titelbild und eine Kategorie mit passenden Stichwörtern. Ein eindeutiger Name hilft, „Eiffelturm-Spiel“ ist sehr allgemein. Von allein kommen wenige Spieler, man muss den Link selbst verbreiten.
-- **KI angeben:** itch.io fragt, ob ein Spiel mit generativer KI entstanden ist. Bei uns heißt das: ja, mindestens für den Code und die Texte. Das soll auch in der Beschreibung stehen.
+- **KI angeben:** itch.io fragt, ob ein Spiel mit generativer KI entstanden ist. Bei uns heißt das: ja, mindestens für den Code und die Texte. Das soll auch in der Beschreibung stehen. Die Seite bekommt dann von allein das Schlagwort „AI-Generated“, manche Spieler filtern das heraus.
+- **Text für die Seite:** ehrlich und offen über die Arbeit mit KI (Nr. 411). Der Entwurf stimmt im Inhalt, klingt für Tobias aber noch zu unemotional und wird am Ende überarbeitet:
 
-**Vorher zu tun:** ein Hilfsprogramm, das die ZIP-Datei packt, dazu Titelbild, Beschreibung, Bilder und ein Name. Im Rahmen prüfen, ob gefangene Maus, Vollbild und Speichern klappen. Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
+> Das ist mein erstes KI-Projekt. Ich bin kein Entwickler, ich kann nur ein paar Grundlagen in HTML und wollte testen, was geht. Außerdem wollte ich mir kein Incremental Game auf Steam kaufen, also habe ich mein eigenes gemacht.
+>
+> Den Code hat Claude geschrieben, und auch Turm, Häuser und Figuren entstehen im Code. Von mir kommen die Idee, die Entscheidungen und das viele Testen, mal am PC und mal am Tablet. Vor größeren Schritten hat mich Claude mit dem Skill „Grill Me“ ausgefragt. Bei Licht und Farben hat ein Unity-Skill geholfen. Die Geräusche sind von Kenney, die Musik steht im Abspann.
+
+**Vorher zu tun:** ein Hilfsprogramm, das die ZIP-Datei packt, dazu Titelbild (ein echtes Bild aus dem Spiel mit Schriftzug, Nr. 407), Beschreibung und Bilder. Im Rahmen prüfen, ob gefangene Maus, Vollbild und Speichern klappen. Spielstände vom Live-Link nimmt man mit „Mitnehmen oder laden“ mit, denn jede Seite hat ihren eigenen Speicher.
 
 ## Aussehen
 
@@ -532,14 +593,13 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - **Sonne und Lichtstrahlen:** Am Himmel steht eine Sonne, genau dort, wo das Licht herkommt. Schaut man in ihre Richtung, leuchtet der Dunst golden, und sie blitzt in Strahlen durch jede Lücke im Gerüst. Von ihr weg bleibt es ein klarer Tag. Im Menü abschaltbar („Lichtstrahlen in der Luft“). Sie brauchen die weichen Schatten und das Leuchten. Am Tablet sind sie anfangs aus.
 - **Wolken und Rauch:** Rundum ziehen weiche Haufenwolken, zur Sonne hin hell und unten bläulich, darüber feine Schleier. Rauch, Dampf und Staub sind genauso weich und lösen sich langsam auf.
 - **Schrift:** Zilla Slab für Überschriften, Knöpfe und Schilder.
-- **Fehlt noch:** Musik. Vieles davon lässt sich aus Kenney-Teilen zusammensetzen.
+- **Fehlt noch:** Musik, siehe „Geplant bis zum Launch“.
 - Einige Kenney-Modelle wirken modern, zum Beispiel Solardächer und Roboter. Ausgewählt wird nur, was zur Baustelle passt.
 
 **Wie es weitergeht**
 
 1. **Ohne etwas zu besorgen:** bessere Arbeitsbewegungen, überarbeitete Symbole.
-2. **Besorgen:** Musik.
-3. **Vor der Veröffentlichung:** Titelbild und Logo von einem Menschen zeichnen lassen.
+2. **Später vielleicht:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
 ### Grafik für die fertige Fassung (v0.52.0 bis v0.56.0, fertig)
 
