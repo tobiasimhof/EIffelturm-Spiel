@@ -6,11 +6,22 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Stand: v0.8.0 bis v0.56.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und der Grafik-Block ist drin.** Einzelheiten: Entscheidungen Nr. 167 bis 387.
 
-### Vorschläge zur Grafik (noch nicht besprochen)
+### Als Nächstes: das runde Grafikupdate (Plan, OK steht aus)
 
-Neben den neuen Bäumen fallen jetzt drei Dinge als schlicht auf: die eckigen **Wolken**, die glatten **Hausfassaden** und die **Figuren**. Ob und was davon drankommt, entscheidet Tobias.
+Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen. Das Kleine kommt zuerst, die Figuren zuletzt, weil dort noch der Stil offen ist.
 
-### Als Nächstes: das Ende
+| Version | Was | Heute |
+|---|---|---|
+| **v0.57.0** | **Bäume:** Die eckigen Bäume fallen ganz weg. Ohne „Dichtes Laub und Gras“ stehen dort einfache Bäume aus Blättern. Aus der Nähe keine Riesenblätter und Striche mehr. | Am Tablet ist der Haken anfangs aus, dort stehen noch die Klötze. Dicht vor einem Busch sieht man den Kern mit riesigen Blättern und Karten genau von der Seite. |
+| **v0.58.0** | **Wolken und Rauch:** weiche Haufenwolken, zur Sonne hin hell, unten bläulich, dazu feine Schleier. Der Rauch aus den Schornsteinen wird genauso weich. | Beides sind eckige Brocken ohne Licht und Schatten. |
+| **v0.59.0** | **Häuser:** rund um die Baustelle echte Tiefe mit Fensterläden, Balkongittern, Simsen, Dachgauben und Läden im Erdgeschoss, mehrere Fassaden im Wechsel. Die Stadt dahinter bekommt die neuen Fassaden als Bild und in den vorderen Ringen Gauben. | Alle Häuser haben dieselbe glatte, gemalte Wand. |
+| **v0.60.0** | **Figuren:** Arbeiter, Händler, Polizist, die eigene Figur und die Handschuhe in einem Stil, rundlicher, mit Gesicht und Kleidung um 1889. | Händler, Polizist und eigene Figur sind Kenney-Modelle, die Arbeiter sind aus Kästen gebaut. Beides wirkt eckig neben Ziegeln und Holz. |
+
+**Offene Frage:** Bleiben die Figuren klein mit großem Kopf (Vorschlag), oder sollen sie echte Körpermaße bekommen? Die Helmfarben bleiben in jedem Fall, denn sie zeigen, wie selten jemand ist (Nr. 172, 175).
+
+**Grenze:** höchstens rund 690.000 Dreiecke in der teuersten Szene der Messlatte, wie bisher. Neues, das viel kostet, lässt sich im Menü abschalten.
+
+### Danach: das Ende
 
 **Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
 
@@ -18,7 +29,7 @@ Neben den neuen Bäumen fallen jetzt drei Dinge als schlicht auf: die eckigen **
 
 | Version | Was |
 |---|---|
-| **v0.57.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
+| **v0.61.0** | **Das Ende** mit Kabinenfahrt und witzigem Abspann (Nr. 292, 352). Vorher eine eigene Fragerunde, sobald Tobias oben war. |
 | danach | Fernrohre und Easter Eggs in Paris (Nr. 336, 342, 349), der größere Turm. |
 
 **Technik zu Paris**
@@ -46,6 +57,14 @@ Neben den neuen Bäumen fallen jetzt drei Dinge als schlicht auf: die eckigen **
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.56.1 – Plan für das runde Grafikupdate, nur Doku (28.12.2026)
+
+**Was:** Rückmeldung zum Grafik-Block festgehalten und der Plan für v0.57.0 bis v0.60.0 (siehe Ausblick). Am Spiel ändert sich nichts.
+
+**Angesehen:** zehn Bilder vom jetzigen Stand, vom Boden, von oben, an den Ständen, an der Ausbildung und dicht an Bäumen und Häusern. Dabei fiel auf, dass am Tablet anfangs noch die eckigen Bäume stehen.
+
+**Geprüft:** 287 Regel-Tests.
 
 ## v0.56.0 – Spiegelung in der Seine (27.12.2026)
 
