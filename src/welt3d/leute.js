@@ -100,7 +100,7 @@ function rumpf(F, k) {
 // Kopf und Gesicht. k: { haar, bart: 'voll' | 'schnauz' | null, brille, zopf, dutt, glatze, hut }
 function kopf(F, k) {
   const { ei, perle, ring, dreh, glied, band } = F, viel = F.fein > 8, haar = k.haar, rund = viel ? 22 : 9;
-  const aus = [ei(HAUT, [0, 0.312, 0], [0.083, 0.081, 0.079], { v: [0.86, 1.04] })];
+  const aus = [ei(k.haut ?? HAUT, [0, 0.312, 0], [0.083, 0.081, 0.079], { v: [0.86, 1.04] })];
   for (const x of [-1, 1]) {
     aus.push(perle(HAUT2, [x * 0.083, 0.306, -0.002], [0.01, 0.019, 0.014]));
     aus.push(perle(WEISS, [x * 0.03, 0.317, 0.0685], [0.0135, 0.0165, 0.0085]), perle(AUGE, [x * 0.0285, 0.3165, 0.0745], [0.0085, 0.0115, 0.0055]));
@@ -135,6 +135,8 @@ function kopf(F, k) {
   if (k.hut === 'melone') aus.push(krempe(F1, 0.116, 0.016), dreh(F1, [[0.085, 0], [0.086, 0.03], [0.078, 0.058], [0.056, 0.078], [0.025, 0.087], [0, 0.088]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.25] }), hutband(F2));
   if (k.hut === 'stroh') aus.push(krempe(F1, 0.132, 0.004), dreh(F1, [[0.085, 0], [0.084, 0.044], [0.079, 0.048], [0, 0.049]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.9, 1.1] }), hutband(F2, 0.026));
   if (k.hut === 'filz') aus.push(krempe(F1, 0.124, 0.006), dreh(F1, [[0.085, 0], [0.076, 0.04], [0.052, 0.076], [0.02, 0.084], [0, 0.078]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.2] }), hutband(F2, 0.018), ei('#f4ead5', [0.088, 0.41, -0.022], [0.006, 0.045, 0.014], { r: [-0.5, 0, -0.25] }));
+  if (k.hut === 'cowboy') aus.push(krempe(F1, 0.156, 0.022), dreh(F1, [[0.085, 0], [0.083, 0.045], [0.07, 0.082], [0.04, 0.09], [0, 0.076]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.2] }), hutband(F2));
+  if (k.hut === 'koch') aus.push(dreh('#fbf7ee', [[0.084, 0], [0.086, 0.052], [0.112, 0.085], [0.113, 0.12], [0.075, 0.148], [0, 0.152]], { p: [0, 0.35, -0.006], r: [-0.08, 0, 0], v: [0.86, 1.04] }));
   if (k.hut === 'dame') aus.push(krempe(F1, 0.134, 0.014), dreh(F1, [[0.085, 0], [0.08, 0.03], [0.055, 0.046], [0, 0.05]], { p: [0, 0.356, -0.006], r: [-0.07, 0, 0], v: [0.85, 1.15] }), hutband(F2), ...[[0.078, 0.385, 0.045, F2], [0.093, 0.383, 0.012, '#f4ead5'], [0.075, 0.402, 0.02, '#e8a0a0']].map(([x, y, z, f]) => perle(f, [x, y, z], viel ? 0.018 : 0.02)));
   return aus;
 }
@@ -185,6 +187,14 @@ const LEUTE = {
   urlauber: { haar: '#4a3524', bart: 'schnauz', hut: 'stroh', hutfarbe: '#ecd9a0', hutfarbe2: '#b0432f', hemd: '#f4ead5', langarm: true, aufschlag: CREME, hose: '#b8a684', guertel: LEDER2, weste: '#d8c49a', kragen: CREME, fliege: '#b0432f' },
   junge: { haar: '#c0652f', pony: true, hut: 'muetze', hutfarbe: '#8a7a55', hutfarbe2: '#6d6044', hemd: '#c9b48a', hose: '#5c5346', guertel: LEDER2, traeger: '#6b3f2a' },
   dame: { haar: '#2b2322', dutt: true, pony: true, hut: 'dame', hutfarbe: '#7d3b5a', hutfarbe2: '#f4ead5', hemd: '#9c4a6c', langarm: true, aufschlag: CREME, kragen: CREME, revers: '#b86a8a', rock: '#6e3150', guertel: '#f4ead5' },
+  // Was man durch die Fernrohre entdeckt (funde.js)
+  maler: { haar: '#5a4030', bart: 'schnauz', hut: 'muetze', hutfarbe: '#2f3a5a', hutfarbe2: '#232c46', hemd: '#ece6d8', langarm: true, hose: '#5a5f6b', tuch: '#b0432f' },
+  schriftsteller: { haar: '#4a3524', bart: 'schnauz', hemd: '#3d4454', langarm: true, aufschlag: CREME, hose: '#33363f', kragen: CREME, revers: '#4c5466', fliege: '#7a2f3a' },
+  buffalo: { haar: '#a5814f', bart: 'voll', hut: 'cowboy', hutfarbe: '#d2b98a', hutfarbe2: '#7d5530', hemd: '#b98a4e', langarm: true, aufschlag: '#8a5f34', hose: '#94703f', guertel: LEDER2, tuch: '#b0432f' },
+  edison: { haar: '#a39a90', hut: 'melone', hutfarbe: '#4b4a55', hutfarbe2: '#2c2b33', hemd: '#6a6872', langarm: true, aufschlag: CREME, hose: '#56545e', weste: '#4f4d57', kragen: CREME, fliege: '#2c2a2e' },
+  betrueger: { haar: '#1f1a1a', bart: 'schnauz', hut: 'zylinder', band: '#c9a24a', hemd: '#33283f', langarm: true, aufschlag: CREME, hose: '#2b2432', weste: '#8a2f3a', kragen: CREME, fliege: '#c9a24a' },
+  koch: { haar: '#2e2320', bart: 'schnauz', boese: true, hut: 'koch', hemd: '#fbf6ee', langarm: true, hose: '#6d7f94', schuerze: '#ffffff', tuch: '#b0432f' },
+  pantomime: { haut: '#fbf7f2', haar: '#2b2322', hut: 'melone', hutfarbe: '#2c2a2e', hutfarbe2: '#b0432f', hemd: '#f7f3ea', langarm: true, hose: '#2c2a2e', traeger: '#2c2a2e' },
   wartend1: { haar: '#8a5630', bart: 'voll', hut: 'muetze', hutfarbe: '#565467', hutfarbe2: '#3d3b4a', hemd: '#7d8a5a', hose: HOSE, guertel: LEDER2, traeger: LEDER },
   wartend2: { haar: '#2e2320', bart: 'schnauz', hut: 'filz', hutfarbe: '#6b4f3a', hutfarbe2: '#3a2d25', hemd: '#a8553a', hose: '#4b4b55', guertel: LEDER2, tuch: '#d9c08f' },
   wartend3: { haar: '#7a4a28', zopf: true, hut: 'muetze', hutfarbe: '#8a5a48', hutfarbe2: '#6f4638', hemd: '#c9a05a', hose: HOSE, guertel: LEDER2, traeger: LEDER2, tuch: '#4f7690' },
@@ -266,6 +276,11 @@ const HALTUNG = {
   ruft: (t) => { const w = Math.abs(sin(t * 4.6)); return { hoch: w * 0.012, neigt: -0.06, nickt: -0.15, arme: [0.4, 2.55 + w * 0.3], beine: [0, 0], dreht: sin(t * 1.3) * 0.25 }; },
   mitKoffer: (t) => ({ ...atmet(t), arme: [0.08 + sin(t * 1.7) * 0.04, 0.02] }),
   laeuftMitKoffer: (t) => { const w = t * 10; return { hoch: Math.abs(sin(w)) * 0.018, neigt: 0.14, nickt: -0.06, arme: [sin(w) * 0.8, 0.1 + sin(w) * 0.12], beine: [-sin(w) * 0.8, sin(w) * 0.8] }; },
+  reitet: (t) => { const w = t * 9; return { hoch: Math.abs(sin(w)) * 0.03, neigt: 0.1 + sin(w) * 0.05, nickt: -0.05, arme: [1.05 + sin(w) * 0.1, 2.5 + sin(t * 3) * 0.35], beine: [0.5, 0.5] }; },
+  angelt: (t) => ({ ...atmet(t), beine: [1.35 + sin(t * 1.4) * 0.12, 1.35 - sin(t * 1.4) * 0.12], arme: [1.1, 1.15 + sin(t * 0.9) * 0.05], nickt: 0.12 }),
+  jagt: (t) => { const w = t * 12; return { hoch: Math.abs(sin(w)) * 0.02, neigt: 0.24, nickt: -0.15, arme: [1.5 + sin(w) * 0.2, 2.6 + sin(t * 8) * 0.4], beine: [-sin(w) * 0.9, sin(w) * 0.9] }; },
+  tastet: (t) => ({ hoch: 0, neigt: 0.02, nickt: 0, arme: [1.55 + Math.round(sin(t * 1.7)) * 0.4, 1.55 + Math.round(sin(t * 1.7 + 1.9)) * 0.4], beine: [0, 0] }),
+  malt: (t) => ({ ...atmet(t), arme: [0.75, 1.45 + sin(t * 5) * 0.16], nickt: 0.05, dreht: 0 }),
   // Die Spielfigur: Last vor dem Bauch, mit einer Hand zugreifen, mit dem Werkzeug ausholen (t: 0 bis 1)
   traegtVorn: () => ({ hoch: 0, neigt: -0.06, nickt: 0, arme: [1.12, 1.12], beine: [0, 0] }),
   greift: (t) => { const w = sin(t * 9); return { hoch: 0, neigt: 0.16 + w * 0.05, nickt: 0.05, arme: [0.25, 1.25 + w * 0.3], beine: [0.1, -0.1] }; },

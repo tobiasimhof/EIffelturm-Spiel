@@ -23,6 +23,8 @@ import { ARBEITER_AB, BAUARTEN, STATIONEN } from './daten/baustelle.js';
 import { GERUEST, UEBER, ebeneNr, haengeSeiten } from './daten/geruest.js';
 import { stockBis } from './regeln/spitze.js';
 import { DANACH } from './daten/geschichte.js';
+import { ALLES_DA, BLICK, FERNROHR_NEU, FERNROHRE, FUNDE } from './daten/fernrohr.js';
+import { entdecke, imRohr, zielAuf } from './regeln/fernrohr.js';
 import { JE_PFEILER, PFEILERNAME, SCHAFT, SCHAFT_AB, SPITZE_AB, STUECK, TURMTEILE } from './daten/turm.js';
 import { FIGUR, GELD } from './daten/werte.js';
 import { baueWelt } from './welt3d/welt.js';
@@ -37,6 +39,7 @@ import { IM_FILM } from './daten/musik.js';
 import { stimmung } from './regeln/stimmung.js';
 import { baueHandel } from './oberflaeche/handel.js';
 import { baueFilmBild } from './oberflaeche/film.js';
+import { baueFernrohrBild } from './oberflaeche/fernrohr.js';
 import { alterStand, ladeStand, speichereStand, ladeEinstellungen, speichereEinstellungen } from './oberflaeche/ablage.js';
 
 const el = (id) => document.getElementById(id);
@@ -44,7 +47,7 @@ const leinwand = el('bild');
 const einst = ladeEinstellungen();
 el('neuanfang').hidden = !alterStand();
 let s = ladeStand() ?? neuesSpiel();
-let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers), film (Anfang oder Ende)
+let zustand = 'start'; // start, spiel, pause, handel (Fenster eines Händlers), film (Anfang oder Ende), fernrohr
 
 const klang = baueKlang(einst.laut);
 const musik = baueMusik(einst.musik), mitMusik = !window.__ohneMusik; // in den Tests meistens aus
@@ -99,7 +102,7 @@ const menue = baueMenue(einst, {
 function wendeAn() { klang.lautstaerke(einst.laut); musik.lautstaerke(einst.musik); welt.laub(einst.laub); welt.schatten(einst.schatten); welt.weich(einst.weich); welt.leuchten(einst.leuchten); welt.strahlen(einst.strahlen); welt.spiegel(einst.spiegel); welt.fein(einst.fein); kamera.sichtfeld(einst.sichtfeld); }
 wendeAn();
 
-function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter, film: filmBild.weiter })[zustand]?.(); }
+function menueTaste() { if (mitnehmen.offen) mitnehmen.schliesse(); else ({ spiel: pause, pause: weiter, handel: weiter, film: filmBild.weiter, fernrohr: schaueAuf })[zustand]?.(); }
 function weiter() {
   if (handel.offen) klang.spiele('zu');
   sammleKaeufe();
@@ -153,6 +156,43 @@ function filmFertig(name) {
   weiter();
   if (zumErstenMal) anzeige.melde(...DANACH, 'gold');
 }
+// Durch ein Fernrohr schauen. Solange läuft die Baustelle weiter
+let rohr = null; // { nr, dreh, neig, feld: Sichtfeld, soll: wohin es zoomt, fund, seit }
+const zoome = (um) => { if (rohr) rohr.soll = Math.min(BLICK.weit, Math.max(BLICK.nah, rohr.soll * (1 + um))); };
+const rohrBild = baueFernrohrBild({ zurueck: () => schaueAuf(), zoome });
+function schaueDurch(nr) {
+  zustand = 'fernrohr';
+  rohr = { nr, dreh: 0, neig: 0.52, feld: BLICK.anfang, soll: BLICK.anfang, fund: null, seit: 0 };
+  document.body.classList.remove('spielt');
+  eingabe.hole(); klang.spiele('auf');
+}
+function schaueAuf() {
+  if (!rohr) return;
+  const { w } = FERNROHRE[rohr.nr];
+  kamera.schaue(w + rohr.dreh, 0.1); kamera.sichtfeld(einst.sichtfeld);
+  rohr = null; rohrBild.weg(); klang.spiele('zu');
+  weiter();
+}
+function rohrzug(dt) {
+  const e = eingabe.hole(), tasten = (a, b) => (eingabe.ist(a) ? 1 : 0) - (eingabe.ist(b) ? 1 : 0), klemme = (v, a, b) => Math.min(b, Math.max(a, v));
+  if (e.klicks.has('tun') || e.klicks.has('fertig')) { schaueAuf(); return; }
+  // Je näher man heranzoomt, desto feiner dreht es sich
+  const k = 0.0026 * einst.umsehen * (rohr.feld / 34);
+  rohr.dreh = klemme(rohr.dreh - e.dx * k - (tasten('blickRechts', 'blickLinks') + tasten('rechts', 'links')) * dt * rohr.feld * 0.03, -BLICK.seite, BLICK.seite);
+  rohr.neig = klemme(rohr.neig + e.dy * k + tasten('blickRunter', 'blickHoch') * dt * rohr.feld * 0.03, -BLICK.hoch, BLICK.runter);
+  zoome(e.rad * 0.12 + tasten('zurueck', 'vor') * dt * 1.1);
+  rohr.feld += (rohr.soll - rohr.feld) * Math.min(1, dt * 7);
+  // Schaut man lange genug auf etwas Verstecktes, ist es entdeckt, und das Fernrohr zoomt von allein näher heran
+  const w = FERNROHRE[rohr.nr].w + rohr.dreh, c = Math.cos(rohr.neig), richtung = [-Math.sin(w) * c, -Math.sin(rohr.neig), -Math.cos(w) * c], fund = imRohr(rohr.nr, richtung, rohr.feld, welt.fundOrt);
+  rohr.seit = fund && fund === rohr.fund ? rohr.seit + dt : 0;
+  rohr.fund = fund;
+  if (fund && rohr.seit > BLICK.schaut && entdecke(s, fund.id)) rohr.soll = Math.min(rohr.soll, 6);
+  const weit = Math.min(140, (FERNROHRE[rohr.nr].y + 1) / Math.max(0.2, -richtung[1])), { x, z } = FERNROHRE[rohr.nr];
+  welt.fernrohr(s, dt, kamera.kamera, rohr.nr, rohr, [x + richtung[0] * weit, 0, z + richtung[2] * weit]);
+  if (zeichnen) welt.zeichne(kamera.kamera);
+  rohrBild.zeige(s, rohr.nr, fund && s.entdeckt.includes(fund.id) ? fund : null);
+}
+
 // Ein neues Spiel fängt mit dem Film an
 function losgehts() { if (mitFilm && !s.spielzeit && !s.platziert) starteFilm('anfang'); else weiter(); }
 
@@ -252,7 +292,7 @@ function umstellbar() {
   const b = genau || (oben && !bodenHier(s)) ? null : stueckBei(true, 0, 0, 1.6) ?? stueckBei(false, 0, 0, 1.6) ?? bandHier(s, zeigtAuf(0, 0, 1.6), 0.2) ?? bandHier(s, undefined, 0.1);
   if (b) return { art: 'band', band: b.band, nr: b.nr, text: b.nr ? `${b.band.rinne ? 'Rinne' : 'Band'} ab hier aufheben (${b.band.zellen.length - b.nr} von ${b.band.zellen.length})` : `${b.band.rinne ? 'Gießrinne' : 'Förderband'} aufheben` };
   // Nicht mit vollen Händen und nicht mitten in der Arbeit
-  if (genau && !genau.baute) return ['loeschwagen', 'aufzug', 'radunten', 'radoben'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
+  if (genau && !genau.baute) return ['loeschwagen', 'aufzug', 'radunten', 'radoben', 'fernrohr'].includes(genau.art) || s.hand || s.arbeit || s.uebung?.serie ? null : { art: 'anlage', id: genau.schluessel, text: `${genau.art === 'haendler' ? 'Stand' : genau.name} umstellen` };
   // Was man selbst ins Lager gelegt hat, drängt sich nicht vor: Umstellen kann man weiter alles, was man genau anschaut
   if (wartet && !genau) return { art: 'aufstellen', text: `Aus dem Lager: ${BAUARTEN[wartet.art].name}` };
   const baute = genau?.baute ?? alle.find((e) => e.station.baute)?.station.baute;
@@ -469,7 +509,7 @@ function meldeEreignisse() {
       klang.spiele('glocke', { hoehe: 0.8 });
       anzeige.melde(...(x.nr === 1 ? ['Die erste Etage steht!', ['Oben kommst du jetzt zu Fuß von Pfeiler zu Pfeiler, ohne hinunterzugehen. Auch in der Mitte liegt jetzt Boden.', ...WEITER_HINAUF, AUFZUG_NEU]]
         : x.nr === 2 ? ['Jetzt kommt die zweite Etage!', ZWEITE_BEGINNT]
-          : x.nr === 3 ? ['Die zweite Etage steht!', [...(hatAufzug(s) ? ['Der Aufzug hält jetzt auch hier: Taste 3. Zur Hebebühne kommst du ab jetzt mit Taste 4.'] : []), ...schaftBeginnt()]]
+          : x.nr === 3 ? ['Die zweite Etage steht!', [...(hatAufzug(s) ? ['Der Aufzug hält jetzt auch hier: Taste 3. Zur Hebebühne kommst du ab jetzt mit Taste 4.'] : []), FERNROHR_NEU, ...schaftBeginnt()]]
             : x.nr === 4 ? ['Der Schaft steht!', ['Du bist 275 Meter hoch. So hoch hat vor dem Eiffelturm noch niemand gebaut.', ...SPITZE_BEGINNT]]
               : x.nr === 5 ? ['Nur noch der Fahnenmast!', ['Sechs Stücke, dann ist es geschafft. Eine Leiter führt auf das Dach der Laterne.']]
                 : ['Der Turm steht!', [`Alle ${TURMTEILE.length.toLocaleString('de-DE')} Träger sitzen. Schau hinauf, da steigt die Fahne.`, 'Am 31. März 1889 hat Gustave Eiffel sie hier oben selbst gehisst. Er ist dafür die Treppe gelaufen.']]), 'gold');
@@ -513,6 +553,13 @@ function meldeEreignisse() {
       else anzeige.melde('Treppe und Steg reichen jetzt höher', [`Du kommst ${x.pfeiler > 1 ? `an Pfeiler ${x.pfeiler + 1} ` : ''}auf Ebene ${x.stufe}.`, ...(leiterAuf(GERUEST[ebeneNr(x.pfeiler, x.stufe)], buehneRuht(s)) && !buehneWill(s) ? ['Von der Hebebühne führt an der Ecke zur Mitte eine Leiter dorthin.'] : [])]);
     }
     if (x.typ === 'haendler') sprich(x.haendler);
+    if (x.typ === 'fernrohr') schaueDurch(x.nr);
+    if (x.typ === 'fernrohr-neu') { klang.spiele('glocke'); anzeige.melde('Neu auf der zweiten Etage', [FERNROHR_NEU], 'gold'); }
+    if (x.typ === 'entdeckt') {
+      klang.spiele('glocke', { hoehe: 1.9, leiser: 0.6 }); klang.spiele('geld', { hoehe: 1.3, leiser: 0.6 });
+      speichereStand(s);
+      if (x.alle) anzeige.melde(...ALLES_DA, 'gold');
+    }
     if (x.typ === 'mannschaft') sprich('arbeiter', { wer: x.wer, eigene: true });
   }
 }
@@ -607,6 +654,7 @@ function bild(jetzt) {
   // Beim Händler laufen Ofen, Formen und Maschinen weiter
   klang.wasser(!!zug.spritzt);
   if (zustand === 'handel') { laufenLassen(s, dt * tempo); meldeEreignisse(); handel.zeige(); }
+  if (zustand === 'fernrohr') { laufenLassen(s, dt * tempo); rohrzug(dt); meldeEreignisse(); if (rohr) return; }
   klang.feuer(zustand === 'spiel' || zustand === 'handel' ? Math.max(0, 1 - Math.min(...alleVon(s, 'ofen').map(entfernt)) / 6) : 0);
   gesichert += dt;
   if (gesichert > 10 && zustand !== 'start') { gesichert = 0; speichereStand(s); }
@@ -637,7 +685,7 @@ requestAnimationFrame(bild);
 
 // Für die automatischen Tests
 window.__spiel = {
-  film: filmBild, starteFilm, musik, get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
+  film: filmBild, starteFilm, musik, get rohr() { return rohr; }, funde: FUNDE, ziele(id, feld = 6) { if (rohr) Object.assign(rohr, zielAuf(rohr.nr, welt.fundOrt(id) ?? FUNDE.find((f) => f.id === id).ort), { feld, soll: feld }); }, get stand() { return s; }, get zustand() { return zustand; }, get bilder() { return bilder; }, get zahlen() { return welt.zeichner.info.render; },
   set tempo(w) { tempo = w; }, set zeichnen(w) { zeichnen = w; },
   feiert: () => welt.feiert, welt, kamera, klang, handel, naechster: () => naechsterSchritt(s), stationen: () => stationenUeberall(s), hier: () => stationHier(s, kamera.strahl()), ort: bauOrt, band: () => bandZug,
 };

@@ -59,7 +59,7 @@ export function baueMenue(einst, { weiter, speichern, neu, mitnehmen, geaendert,
       el('neu').textContent = 'Von vorn beginnen'; el('neu').classList.remove('warnung');
       el('gespeichert').textContent = 'Speichert auch von allein';
       el('film-ende').hidden = !s.ende; // Wer noch baut, soll es nicht vorher sehen
-      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${fertigeAbschnitte(s)} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld, ${Object.entries(KOENNEN).map(([was, name]) => `${name} ${s[was].stufe}${ausgelernt(s, was) ? '' : ` (${s[was].xp} von ${brauchtXp(s, was)} XP)`}`).join(', ')}`;
+      el('statistik').textContent = `Spielzeit ${dauer(s.spielzeit)}, ${s.platziert} Träger platziert, ${fertigeAbschnitte(s)} von ${ABSCHNITTE.length} Bauabschnitten fertig, ${s.geld} Geld,${s.entdeckt.length ? ` ${s.entdeckt.length} von 10 Dingen durch das Fernrohr entdeckt,` : ''} ${Object.entries(KOENNEN).map(([was, name]) => `${name} ${s[was].stufe}${ausgelernt(s, was) ? '' : ` (${s[was].xp} von ${brauchtXp(s, was)} XP)`}`).join(', ')}`;
       el('menue').hidden = false;
       el('weiter').focus({ preventScroll: true });
     },

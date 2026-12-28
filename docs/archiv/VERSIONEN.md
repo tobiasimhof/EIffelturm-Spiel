@@ -4,7 +4,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.62.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und das Spiel hat Anfang, Ende und Musik.** Einzelheiten: Entscheidungen Nr. 167 bis 419.
+**Stand: v0.8.0 bis v0.63.0 sind fertig. Der ganze Turm steht, ringsum liegt Paris mit zehn versteckten Easter Eggs, und das Spiel hat Anfang, Ende und Musik.** Einzelheiten: Entscheidungen Nr. 167 bis 421.
 
 ### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
 
@@ -12,7 +12,6 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 
 | Version | Was | Aufwand |
 |---|---|---|
-| **v0.63.0** | **Fernrohre** und zehn Easter Eggs | mittel |
 | **v0.64.0** | **Name und Englisch:** „Build a French Tower“, niemand sagt mehr „Eiffelturm“ | groß |
 | **v0.65.0** | **Paket für itch.io:** Titelbild, Text der Seite, Hilfsprogramm für die ZIP-Datei | klein |
 | Probelauf | auf itch.io als „Draft“ oder mit Passwort | Tobias |
@@ -22,6 +21,11 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 **Hinweise zum Bauen**
 - **v0.64.0:** Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nicht ändern, sonst sind alte Spielstände weg. Auch alte Dateien müssen sich noch laden lassen.
 - **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
+
+**Technik zu den Fernrohren**
+- `src/daten/fernrohr.js`: wo sie stehen, was man findet und die Texte. `src/regeln/fernrohr.js`: Blick, Trefferprüfung, `entdecke()`. `src/welt3d/funde.js`: die zehn Szenen. `src/oberflaeche/fernrohr.js`: runder Ausschnitt und Erklärung. Beim Durchschauen ist `zustand` `fernrohr`, das Spiel läuft weiter.
+- `s.entdeckt` im Spielstand ist eine Liste mit den Namen der Funde (`FASSUNG` 32).
+- Ansehen: `node tests/browser/rohrbilder.cjs frosch edison`.
 
 **Technik zur Musik**
 - `src/daten/musik.js`: Stücke und Momente. `src/regeln/stimmung.js`: welcher Moment gerade ist. `src/oberflaeche/musik.js`: abspielen und blenden. In den Browser-Tests ist sie mit `window.__ohneMusik` aus, nur `musik.cjs` hört hin.
@@ -57,6 +61,17 @@ Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis z
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.63.0 – Fernrohre und Easter Eggs (28.12.2026)
+
+**Plan:** Nr. 336, 342, 396 und 405. Von der zweiten Etage sah man bisher nur die Stadt.
+
+**Was** ([alle zehn Funde](entwuerfe/v0.63.0-fernrohre.jpg), Achtung, verrät alles)
+- **Vier Fernrohre** am Geländer der zweiten Etage, eins je Seite. Näher heran geht es mit W, dem Mausrad oder dem Knopf.
+- **Zehn Dinge zum Entdecken,** jedes mit kurzer Erklärung. Das Spiel zählt mit, auch im Menü.
+- Wessen zweite Etage schon steht, der bekommt beim Laden einen Hinweis.
+
+**Geprüft:** 303 Regel-Tests, 38 Durchläufe im Browser. Neu sind `fernrohr.test.js` (jeder Fund lässt sich mit seinem Fernrohr anpeilen, der Spielstand merkt ihn sich) und `fernrohr.cjs` (hingehen, hindurchschauen, alle zehn finden, mit Maus, Mausrad und Tasten). Alle zehn Szenen als Bild angesehen, nichts verdeckt sie. Der Stift-Test ist einmal gestolpert, weil er einen Knopf antippte, der gerade noch rutschte. Er wartet jetzt darauf. Jahreszahlen und Namen in den Erklärungen nachgelesen.
 
 ## v0.62.0 – Musik (28.12.2026)
 

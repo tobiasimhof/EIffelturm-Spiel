@@ -16,7 +16,7 @@ export function tafel(b, h, zeilen, { grund = PAPIER, rand = '#43352e', px = 420
   const bild = document.createElement('canvas'), c = bild.getContext('2d'), t = new THREE.CanvasTexture(bild);
   bild.width = b * px; bild.height = h * px;
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-  const o = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }));
+  const o = new THREE.Mesh(new THREE.PlaneGeometry(b, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.16 }));
   o.receiveShadow = true;
   const male = (z) => {
     c.fillStyle = grund; c.fillRect(0, 0, bild.width, bild.height);
