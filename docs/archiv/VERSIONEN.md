@@ -4,35 +4,28 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.60.2 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 393.
+**Stand: v0.8.0 bis v0.60.3 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 412.
 
-### Als Nächstes: der Weg bis zum Launch (Vorschlag, OK steht aus)
+### Als Nächstes: der Weg bis zum Launch (OK liegt vor, Nr. 412)
 
-**Ausgangslage:** Alle 18.038 Träger sind im Spiel, die Grafik ist rund, am PC läuft es. Es fehlen Anfang, Ende, Musik und der Rahmen für die Veröffentlichung. Tobias will erst auf itch.io, wenn das Spiel vollkommen funktioniert, mit Intro und Outro (Nr. 393).
+Was genau hineinkommt, steht in [`SPIEL.md`](../SPIEL.md) unter „Geplant bis zum Launch“. Gebaut wird der Reihe nach, jede Version geht nach der Prüfung gleich live.
 
-| Version | Was | Warum an dieser Stelle |
+| Version | Was | Aufwand |
 |---|---|---|
-| **v0.61.0** | **Das Ende:** Fahne, Fahrt in der Kabine, Flug um den Turm und witziger Abspann mit den eigenen Zahlen (Spielzeit, Träger, Glanzstücke) | Tobias steht kurz davor und kann es gleich erleben |
-| **v0.62.0** | **Der Anfang:** kurzer Flug über Paris 1887, ein paar Sätze, dann die ersten Schritte. Überspringbar | benutzt dieselbe Kameratechnik wie das Ende |
-| **v0.63.0** | **Musik und Umgebung:** Musik für Bauen, Anfang und Ende, dazu Vögel, Stadt und Fluss, eigener Regler | Anfang und Ende geben vor, was gebraucht wird |
-| **v0.64.0** | **Fernrohre und Easter Eggs** (Nr. 336, 342, 349) | macht die Etagen lebendig, hält aber nichts anderes auf |
-| **v0.65.0** | **Englisch,** im Menü umschaltbar | erst, wenn alle Texte stehen |
-| **v0.66.0** | **Einmal ganz durchspielen:** Tempo, Preise und die ersten 15 Minuten, die offenen Fragen aus der README abarbeiten | braucht das fertige Spiel |
-| **v0.67.0** | **Name, Titelbild, Startseite** und die ZIP-Datei für itch.io | der Name steht auf Startbild und Titelbild |
-| Probelauf | auf itch.io mit Passwort, nur Tobias und zwei, drei Freunde: Maus, Vollbild, Speichern | zeigt, was nur dort auffällt |
-| **v1.0.0** | **Launch** | |
-| danach | größerer Turm, weltweite Bestenliste, zu zweit spielen | als Updates, sie bringen Spieler zurück |
+| **v0.61.0** | **Anfang und Ende:** „Nummer 73“, vier Orte in der Ferne, Namen am Turm, Abspann, Schild am Aufzug, Stürze zählen | groß |
+| **v0.62.0** | **Musik:** sieben Stücke mit eigenem Regler | klein |
+| **v0.63.0** | **Fernrohre** und zehn Easter Eggs | mittel |
+| **v0.64.0** | **Name und Englisch:** „Build a French Tower“, niemand sagt mehr „Eiffelturm“ | groß |
+| **v0.65.0** | **Paket für itch.io:** Titelbild, Text der Seite, Hilfsprogramm für die ZIP-Datei | klein |
+| Probelauf | auf itch.io als „Draft“ oder mit Passwort | Tobias |
+| **v1.0.0** | **Launch:** erst Repo privat, dann Seite öffentlich | |
+| danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | |
 
-**Fragen für die Fragerunde, je mit Vorschlag**
-1. **Reihenfolge und Umfang:** *So wie in der Tabelle. Der größere Turm kommt erst nach dem Launch, als erstes großes Update. Das würde Nr. 292 ändern.*
-2. **Ende:** Wie lang, und was passiert danach? *Etwa eine Minute Fahrt und Flug, dann ein Abspann von einer Minute, beides überspringbar. Danach darf man frei weiterlaufen.*
-3. **Abspann:** Worüber soll man lachen, und wer wird genannt? *Die Arbeiter mit Namen und ihren Streiks, Gustave Eiffel, der die Treppe nehmen muss, und am Schluss Tobias, so wie er genannt werden will.*
-4. **Anfang:** *30 Sekunden Flug über Paris mit drei Sätzen, dann steht man vor dem Erzhaufen.*
-5. **Musik:** Woher, und in welcher Stimmung? *Freie Musik suchen (CC0), ruhig, mit Akkordeon und Klavier, und Tobias wählt aus drei Beispielen.*
-6. **Fernrohre und Easter Eggs:** vor oder nach dem Launch? *Davor, aber klein.*
-7. **Englisch:** *Ja. Auf itch.io versteht sonst kaum jemand das Spiel.*
-8. **Name:** Er muss sich auf itch.io finden lassen. *Eigene kleine Runde mit Vorschlägen.*
-9. **Bestenliste:** *Zum Launch nur die eigene Bestzeit auf dem Gerät.*
+**Hinweise zum Bauen**
+- **v0.61.0:** Die 72 Namen gibt es am Turm noch nicht, sie gehören außen unter die erste Etage. Stürze zählt der Spielstand noch nicht (neue Fassung nötig). Das andere Ufer spiegelt den Turm schon (Nr. 387). Für die Leute in den vier Ländern reichen die Figuren aus `leute.js`.
+- **v0.62.0:** `incompetech.com` und `upload.wikimedia.org` sind in der Cloud-Umgebung gesperrt und müssen erst freigegeben werden. Lizenz jedes Stücks beim Herunterladen noch einmal prüfen, `License.txt` je Ordner. Musik erst laden, wenn sie gebraucht wird. `ffmpeg` ist da.
+- **v0.64.0:** Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nicht ändern, sonst sind alte Spielstände weg. Auch alte Dateien müssen sich noch laden lassen.
+- **v0.65.0:** In die ZIP-Datei gehören nur `index.html`, `src/`, `assets/` und `vendor/`, ohne Lies-mich-Dateien. Das Pseudonym nennt Tobias später, bis dahin ein Platzhalter.
 
 **Technik zu Paris**
 - `src/welt3d/paris.js`: die Stadt. `FREI` sagt, wo keine Blöcke stehen, `RINGE` und `AB`, wie genau und ab welcher Höhe gezeichnet wird, `dunstBis()`, wie weit man sieht. `src/welt3d/wahrzeichen.js`: die Bauwerke. `WIESE` ist die Grenze zum Bild aus `umgebung.js`, sie liegt mitten in einer Straße, damit man die Naht nicht sieht.
@@ -59,6 +52,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.60.3 – Plan bis zum Launch, nur Doku (28.12.2026)
+
+**Was:** Fünf Fragerunden mit Tobias („Grill Me“) zum Weg bis zum Launch. Ergebnis sind die Entscheidungen Nr. 394 bis 412, der Plan oben im Ausblick und der Abschnitt „Geplant bis zum Launch“ in `SPIEL.md`. Am Spiel ändert sich nichts.
+
+**Nachgesehen:** Geschichte des Turms, Lizenzen der Musik, ob der Name schon vergeben ist (kurze Suche auf itch.io und Steam), die Marke „EIFFEL TOWER“ und die Regeln für GitHub Pages. Quellen stehen in `SPIEL.md`.
+
+**Geprüft:** 288 Regel-Tests, ein kurzer Durchlauf im Browser.
 
 ## v0.60.2 – Fehlermeldung vor dem Fahnenmast (28.12.2026)
 

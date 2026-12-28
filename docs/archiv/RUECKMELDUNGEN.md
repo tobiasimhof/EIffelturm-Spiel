@@ -2,6 +2,20 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 28.12.2026 – „Grill Me“ zum Weg bis zum Launch, fünf Runden
+
+- **Ziel:** ein rundes Spiel. Viele Spieler wären schön, sind aber zweitrangig. Beim Neustart mit einer Version um v0.40.0 bis v0.45.0 fand er den Anfang schon sehr rund.
+- **Geschichte:** Anfang und Ende sollen zusammengehören, mit einem kleinen kritischen Blick auf die Arbeit damals, aber augenzwinkernd. Der Tod soll nicht vorkommen, eine Hommage am Aufzug schon.
+- **Ende:** kürzer als vorgeschlagen. Seine Idee ist, dass der Turm in der Sonne aufleuchtet und Menschen in anderen Ländern sich auf den Weg machen. Das soll niemanden herabsetzen.
+- **Größerer Turm:** Man nimmt mit, was am ersten Pfeiler steht, und startet erst, wenn man bereit ist. Dann zählt die Zeit für die Top 100, jeder Turm hat einen Namen.
+- **Musik, Easter Eggs, Englisch:** alles gut, gern abwechslungsreich.
+- **Name:** „Build a French Tower“, mit Betonung auf „a“.
+- **Veröffentlichung:** am liebsten in den nächsten Tagen, ohne festen Termin. Danach soll der Code nicht mehr öffentlich sein, und er tritt unter Pseudonym auf. Ein Konto bei itch.io hat er noch nicht.
+- **KI:** Er will offen erzählen, wie das Spiel entstanden ist. Der Text dafür darf noch mehr Gefühl haben.
+- **Arbeitsweise:** mehrere Versionen nacheinander in einem neuen Chat.
+
+**Daraus wurde:** v0.60.3, Nr. 394 bis 412 und der Plan in `VERSIONEN.md`.
+
 ## 28.12.2026 – zu v0.60.1, und wie es weitergeht
 
 - **Sprungglocke:** behoben.
