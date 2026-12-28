@@ -8,7 +8,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Figuren:** zwergenhaft bleiben ist in Ordnung. Im Moment sehen alle noch nach „Pixel-Game“ aus, davon will Tobias weg. Es soll gut aussehen, ohne viel Arbeit zu machen.
 - **Veröffentlichung:** nicht mehr auf Steam, sondern kostenlos als Browserspiel auf Seiten wie itch.io. Das spart die Gebühren.
 
-**Daraus wurde:** v0.56.2 bis v0.60.0, Nr. 388 bis 391.
+**Daraus wurde:** v0.56.2 bis v0.60.0, Nr. 388 bis 392.
 
 ## 28.12.2026 – zu v0.52.0 bis v0.56.0, dem Grafik-Block
 

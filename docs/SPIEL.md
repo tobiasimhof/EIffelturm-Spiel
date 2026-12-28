@@ -513,6 +513,7 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 - Haufen, Ofen, Formen, Walzwerk, Trainingspark, Maschinen, Förderbänder, Gießrinne, Greifarme, Werkzeuge, Korb, Eimer, Schubkarre, Händlerstände, Sammelstationen, Kran, Arbeiter, Ausbildung, Häuser, Seine und ganz Paris mit seinen Wahrzeichen sind selbst gebaut, ebenso die kleinen Bilder in den Fenstern der Händler.
 - **Material:** Holz mit Maserung, Ziegel mit Fugen, Eisen mit Nieten und Rost, rauer Stein, Sand mit Wagen- und Fußspuren. Das berechnet die Grafikkarte, ohne Bilddateien. Im Menü abschaltbar („Feine Oberflächen“), ebenso die Schatten. Zwei Knöpfe schalten die ganze Grafik auf einmal an oder aus.
 - **Flüssig bleiben:** Gestapelte und eingebaute Träger sind ohne Nieten gezeichnet. Schatten werden nur bei jedem zweiten Bild neu berechnet. Was nicht im Bild ist, wird nicht gezeichnet, der Turm in Scheiben von 3 Metern. Pfeiler, Gerüst und Heuhaufen gibt es in drei Genauigkeiten: Je weiter weg, desto einfacher. Reicht das nicht, sinkt die Schärfe von allein.
+- **Figuren:** klein, rundlich, mit großem Kopf und Gesicht, gekleidet wie um 1889. Arbeiter tragen Hosenträger, Halstuch, Handschuhe und den Helm in der Farbe ihrer Seltenheit, die Männer dazu einen Bart, die Frauen Zöpfe. Der Händler hat eine Lederschürze, die Ingenieurin Dutt und Brille, der Werber einen Zylinder, der Polizist ein Képi und die eigene Figur eine Schiebermütze. Alle baut das Spiel selbst.
 - **Häuser:** Rund um die Baustelle stehen vier verschiedene Pariser Häuser im Wechsel, mit Fensterläden, Balkongittern, Simsen, Dachgauben und Schornsteinen, unten Café, Bäckerei und Buchladen mit Markisen. Die Stadt dahinter hat dieselben Fassaden und Gauben als gemaltes Bild. Das Bild malt das Spiel beim Start selbst.
 - **Paris** liegt in drei Ringen um den Turm, innen mit Höfen und Schornsteinen, außen ganz einfach. Vom Boden aus wird nur der innere gezeichnet, weil er die anderen verdeckt. Der äußere kommt erst dazu, wenn er noch ganz im Dunst liegt, so taucht nichts plötzlich auf.
 - **Bohlenweg:** liegt am Anfang vor Ofen und Walzwerk und verschwindet, sobald das erste Förderband oder die erste Gießrinne liegt. Vor den Ständen bleiben die Bohlen.
@@ -529,8 +530,8 @@ Das Spiel erscheint kostenlos als Browserspiel, zum Beispiel auf itch.io, nicht 
 
 **Wie es weitergeht**
 
-1. **Ohne etwas zu besorgen:** Häuser und Figuren an den neuen Stil anpassen, bessere Arbeitsbewegungen, überarbeitete Symbole.
-2. **Besorgen, falls das nicht reicht:** eine Figur mit eigenen Arbeitsbewegungen, ein einheitliches Modellpaket aus der Zeit um 1890, Musik.
+1. **Ohne etwas zu besorgen:** bessere Arbeitsbewegungen, überarbeitete Symbole.
+2. **Besorgen:** Musik.
 3. **Vor der Veröffentlichung:** Titelbild und Logo von einem Menschen zeichnen lassen.
 
 ### Grafik für die fertige Fassung (v0.52.0 bis v0.56.0, fertig)

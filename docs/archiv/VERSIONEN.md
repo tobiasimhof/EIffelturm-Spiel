@@ -4,24 +4,9 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## Ausblick
 
-**Stand: v0.8.0 bis v0.56.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und der Grafik-Block ist drin.** Einzelheiten: Entscheidungen Nr. 167 bis 391.
+**Stand: v0.8.0 bis v0.60.0 sind fertig, der ganze Turm steht, ringsum liegt Paris, und die Grafik ist aus einem Guss.** Einzelheiten: Entscheidungen Nr. 167 bis 392.
 
-### Als Nächstes: das runde Grafikupdate (OK ist da)
-
-Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen. Das Kleine kommt zuerst, die Figuren zuletzt.
-
-| Version | Was | Heute |
-|---|---|---|
-| **v0.57.0** | **Bäume:** Die eckigen Bäume fallen ganz weg. Ohne „Dichtes Laub und Gras“ stehen dort einfache Bäume aus Blättern. Aus der Nähe keine Riesenblätter und Striche mehr. | Am Tablet ist der Haken anfangs aus, dort stehen noch die Klötze. Dicht vor einem Busch sieht man den Kern mit riesigen Blättern und Karten genau von der Seite. |
-| **v0.58.0** | **Wolken und Rauch:** weiche Haufenwolken, zur Sonne hin hell, unten bläulich, dazu feine Schleier. Der Rauch aus den Schornsteinen wird genauso weich. | Beides sind eckige Brocken ohne Licht und Schatten. |
-| **v0.59.0** | **Häuser:** rund um die Baustelle echte Tiefe mit Fensterläden, Balkongittern, Simsen, Dachgauben und Läden im Erdgeschoss, mehrere Fassaden im Wechsel. Die Stadt dahinter bekommt die neuen Fassaden als Bild und in den vorderen Ringen Gauben. | Alle Häuser haben dieselbe glatte, gemalte Wand. |
-| **v0.60.0** | **Figuren:** Arbeiter, Händler, Polizist, die eigene Figur und die Handschuhe in einem Stil, rundlicher, mit Gesicht und Kleidung um 1889. | Händler, Polizist und eigene Figur sind Kenney-Modelle, die Arbeiter sind aus Kästen gebaut. Beides wirkt eckig neben Ziegeln und Holz. |
-
-**Entschieden:** Die Figuren bleiben klein mit großem Kopf, verlieren aber alles Kantige (Nr. 391). Die Helmfarben bleiben, denn sie zeigen, wie selten jemand ist (Nr. 172, 175).
-
-**Grenze:** höchstens rund 690.000 Dreiecke in der teuersten Szene der Messlatte, wie bisher. Neues, das viel kostet, lässt sich im Menü abschalten.
-
-### Danach: das Ende
+### Als Nächstes: das Ende
 
 **Ausgangslage:** Alle 18.038 Träger sind im Spiel. Mit dem letzten steigt die Fahne auf, danach gibt es nichts mehr zu tun, außer die Aussicht zu genießen.
 
@@ -58,6 +43,22 @@ Tobias möchte, dass Bäume, Wolken, Figuren und Häuser zur neuen Grafik passen
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v0.60.0 – Figuren (28.12.2026)
+
+**Plan:** Nr. 390 und 391, der letzte Teil des runden Grafikupdates. Händler, Polizist und eigene Figur waren Kenney-Modelle, die Arbeiter aus Kästen gebaut. Für Tobias sah das nach „Pixel-Game“ aus.
+
+**Was** ([vorher und nachher](entwuerfe/v0.60.0-figuren.jpg))
+- **Ein Stil für alle:** klein, rundlich, großer Kopf mit Augen, Nase und Augenbrauen.
+- **Arbeiter:** Hosenträger, Halstuch, Handschuhe, Bart oder Zöpfe. Die Helmfarben sind geblieben.
+- **Händler** mit Glatze, rotem Bart und Lederschürze, **Ingenieurin** mit Dutt und Brille, **Werber** mit Zylinder, **Polizist** mit Képi, die **eigene Figur** mit Schiebermütze.
+- **Handschuhe:** glatte Finger mit Knöcheln, der Ärmel wirft Falten.
+
+**Technik:** neu ist `src/welt3d/leute.js` mit Körperteilen, Kleidung und allen Bewegungen (vorher teils in `arbeiter.js`, teils aus den Kenney-Dateien). `baueMensch()` baut eine einzelne Person, `baueTruppe()` in `arbeiter.js` viele auf einmal. Arbeiter werden bis 4 Einheiten weit fein gezeichnet, höchstens acht auf einmal, alle anderen einfacher. Händler und Polizist sind ab 11 Einheiten einfacher. Fünf Kenney-Modelle sind aus `assets/` heraus, das Spiel lädt nur noch Zaun und Holzstapel.
+
+**Gemessen:** Die fünf Szenen der Messlatte haben 508.000, 316.000, 665.000, 694.000 und 697.000 Dreiecke. Zuerst waren es bis zu 719.000, deshalb werden Leute in der Ferne und der eigene Schatten einfacher gezeichnet.
+
+**Geprüft:** 287 Regel-Tests, 34 Durchläufe im Browser. `grafik.cjs` prüft neu, dass sich alle Leute bauen und bewegen lassen, klein geblieben und nicht zu aufwendig sind. Zwölf Bilder angesehen: Stände, Ausbildung, Streik mit Polizist, Leute auf der Hand, Hantel, Turm und Startbild.
 
 ## v0.59.0 – Häuser (28.12.2026)
 

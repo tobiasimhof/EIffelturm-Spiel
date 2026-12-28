@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { LOESCHWAGEN } from '../daten/streik.js';
 import { hatSchlauch } from '../regeln/streik.js';
 import { kasten, kugel, modell, rolle, stoffEisen } from './formen.js';
+import { baueMensch, haltung } from './leute.js';
 import { standschatten } from './stoffe.js';
 import { EISEN2, HOLZ, HOLZ2, MESSING } from './stationen.js';
 
@@ -72,13 +73,10 @@ const FAHRT = 3.2; // Sekunden für die Anfahrt
 const TROMMEL = [1.26, 0.97, -0.3]; // Hier kommt der Schlauch heraus. Der Wagen steht mit der Front nach links (−x)
 const STUECK = 0.4, STUECKE = 260;
 
-export function baueLoeschwagen(gltf) {
+export function baueLoeschwagen() {
   schriftStoff ??= schrift();
   const gruppe = new THREE.Group(), { gruppe: auto, licht } = wagen(), { x: X, z: Z } = LOESCHWAGEN;
-  const mann = gltf.scene, mixer = new THREE.AnimationMixer(mann);
-  mann.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  const bewegt = (name) => mixer.clipAction(gltf.animations.find((a) => a.name === name)), steht = bewegt('idle'), faehrt = bewegt('drive');
-  steht.play(); faehrt.play();
+  const polizist = baueMensch('polizist'), mann = polizist.gruppe;
   // Der Schlauch am Boden: lauter kurze gerade Stücke entlang des Wegs, den man gegangen ist
   const seil = new THREE.InstancedMesh(rolle(0.034, 1, 7).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: SCHLAUCH, roughness: 0.9 }), STUECKE);
   seil.frustumCulled = false; seil.receiveShadow = true;
@@ -112,7 +110,7 @@ export function baueLoeschwagen(gltf) {
   return {
     gruppe,
     // staub(ort): Beim Bremsen wirbelt es auf
-    zeige(s, dt, { staub }) {
+    zeige(s, dt, { staub, auge }) {
       const an = s.streik.an, vorher = da;
       zeit += dt;
       if (stand !== s) { stand = s; da = an ? 1 : 0; weg = []; } else da = THREE.MathUtils.clamp(da + (an ? dt : -dt) / FAHRT, 0, 1);
@@ -125,8 +123,8 @@ export function baueLoeschwagen(gltf) {
       auto.rotation.y = blick;
       if (an && vorher < 1 && da > 0.72) staub(p.set(auto.position.x + (Math.random() - 0.5) * 2.4, 0.08, auto.position.z + 0.5));
       licht.material.color.set(an && Math.sin(zeit * 7) > 0 ? '#9fd0ff' : '#2f6fd0');
-      steht.setEffectiveWeight(da < 1 ? 0 : 1); faehrt.setEffectiveWeight(da < 1 ? 1 : 0);
-      mixer.update(dt);
+      polizist.genau(auge.distanceTo(mann.position) < 11);
+      polizist.nimm(haltung(da < 1 ? 'faehrt' : 'wartet', zeit), dt);
       if (da < 1) {
         // Während der Fahrt sitzt er am Lenkrad
         mann.position.copy(auto.localToWorld(p.set(0.5, 0.62, 0.1))); mann.rotation.y = blick + Math.PI / 2; mann.scale.setScalar(0.85);

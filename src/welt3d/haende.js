@@ -12,7 +12,7 @@ import { arbeiterNr } from '../regeln/arbeiter.js';
 import { gueteBei } from '../regeln/sorten.js';
 import { baueTruppe } from './arbeiter.js';
 import { behaelter, hantel, trageDinge, werkzeug } from './dinge.js';
-import { kasten, rolle, brocken, kapsel, kugel, modell, stoff, stoffEisen, STOFF_HAND_GUETE, stoffHand, stoffHandEisen } from './formen.js';
+import { kasten, rolle, brocken, modell, stoff, stoffEisen, STOFF_HAND_GUETE, stoffHand, stoffHandEisen } from './formen.js';
 import { glut } from './stoffe.js';
 import { FARBE_ERZ, FARBE_KOHLE } from './stationen.js';
 
@@ -22,36 +22,41 @@ const VIEL = hoechstens('staerke'); // so viele Blöcke oder Träger trägt man 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // Unterarm mit Hemdsärmel und Lederhandschuh. Der Arm zeigt nach oben (y), der Griff geht quer durch die Faust (x)
+const ballen = new THREE.SphereGeometry(1, 20, 14), glied = (r, l) => new THREE.CapsuleGeometry(r, l, 5, 12);
+const gedreht = (punkte) => new THREE.LatheGeometry(punkte.map(([r, h]) => new THREE.Vector2(r, h)), 24);
+const wulst = (r, dick) => new THREE.TorusGeometry(r, dick, 8, 24).rotateX(Math.PI / 2);
+const DUNKEL = '#9c6936'; // Fingerkuppen und Nähte
 const ARM = [
-  { g: rolle(0.066, 0.42, 14, 0.047), f: HEMD, p: [0, -0.355, 0] },
-  // Falten im Ärmel und umgeschlagener Bund
-  { g: rolle(0.0545, 0.022, 14, 0.052), f: HEMD2, p: [0, -0.21, 0] }, { g: rolle(0.058, 0.02, 14, 0.055), f: HEMD2, p: [0, -0.27, 0.001] },
-  { g: rolle(0.054, 0.045, 14), f: HEMD2, p: [0, -0.158, 0] },
-  { g: rolle(0.041, 0.1, 14, 0.055), f: STULPE, p: [0, -0.092, 0], r: [Math.PI, 0, 0] },
-  { g: rolle(0.0445, 0.012, 14), f: LEDER2, p: [0, -0.062, 0] },
+  // Der Ärmel wirft Falten, am Ende ist er umgeschlagen
+  { g: gedreht([[0.07, -0.57], [0.064, -0.44], [0.0605, -0.36], [0.0625, -0.335], [0.0575, -0.3], [0.0595, -0.272], [0.0545, -0.235], [0.0565, -0.207], [0.052, -0.165]]), f: HEMD, m: 'leder' },
+  { g: gedreht([[0.05, -0.188], [0.0575, -0.186], [0.0592, -0.175], [0.0585, -0.146], [0.0565, -0.137], [0.05, -0.136]]), f: HEMD2 },
+  { g: gedreht([[0.0535, -0.143], [0.0555, -0.137], [0.0515, -0.1], [0.044, -0.062], [0.041, -0.045]]), f: STULPE },
+  { g: wulst(0.0545, 0.0032), f: LEDER2, p: [0, -0.138, 0] }, { g: wulst(0.0435, 0.0042), f: LEDER2, p: [0, -0.06, 0] },
 ];
 const FINGER = [-0.034, -0.0115, 0.0115, 0.034];
 const FAUST = [
-  { g: kugel(1), f: LEDER, p: [0, -0.014, -0.014], s: [0.05, 0.046, 0.031] },
+  { g: ballen, f: LEDER, p: [0, -0.014, -0.013], s: [0.0505, 0.047, 0.033] },
   // Jeder Finger: über den Knöchel nach vorn, dann um den Griff nach unten
   ...FINGER.flatMap((x, i) => {
     const kurz = Math.abs(i - 1.5) * 0.003;
     return [
-      { g: kapsel(0.0125, 0.034), f: LEDER, p: [x, 0.026, 0.004], r: [Math.PI / 2 - 0.25, 0, 0] },
-      { g: kapsel(0.0118, 0.026 - kurz), f: LEDER, p: [x, 0.009 + kurz, 0.032], r: [-0.1, 0, 0] },
-      { g: kapsel(0.011, 0.012), f: LEDER2, p: [x, -0.013 + kurz, 0.022], r: [1.1, 0, 0] },
+      { g: glied(0.0132, 0.034), f: LEDER, p: [x, 0.026, 0.004], r: [Math.PI / 2 - 0.25, 0, 0] },
+      { g: ballen, f: LEDER, p: [x, 0.0265 + kurz * 0.4, 0.024], s: [0.0136, 0.0136, 0.0142] },
+      { g: glied(0.0126, 0.026 - kurz), f: LEDER, p: [x, 0.009 + kurz, 0.032], r: [-0.1, 0, 0] },
+      { g: glied(0.0119, 0.012), f: DUNKEL, m: 'leder', p: [x, -0.013 + kurz, 0.022], r: [1.1, 0, 0] },
     ];
   }),
 ];
-const daumen = (seite) => ({ g: kapsel(0.0145, 0.04), f: LEDER2, p: [seite * 0.043, 0.0, 0.022], r: [0.5, 0, seite * -0.75] });
+const daumen = (seite) => ({ g: glied(0.0152, 0.04), f: LEDER, p: [seite * 0.043, 0.0, 0.022], r: [0.5, 0, seite * -0.75] });
 // Offene Hand: Handfläche nach -z
 const OFFEN = [
-  { g: kugel(1), f: LEDER, p: [0, -0.002, 0], s: [0.047, 0.05, 0.02] },
+  { g: ballen, f: LEDER, p: [0, -0.002, 0], s: [0.0485, 0.051, 0.0215] },
   ...FINGER.flatMap((x, i) => {
     const kurz = Math.abs(i - 1.5) * 0.004;
     return [
-      { g: kapsel(0.0122, 0.03), f: LEDER, p: [x * 1.02, 0.054 - kurz, -0.004], r: [-0.25, 0, 0] },
-      { g: kapsel(0.0112, 0.024), f: LEDER2, p: [x * 1.06, 0.086 - kurz * 2, -0.017], r: [-0.6, 0, 0] },
+      { g: glied(0.0129, 0.03), f: LEDER, p: [x * 1.02, 0.054 - kurz, -0.004], r: [-0.25, 0, 0] },
+      { g: ballen, f: LEDER, p: [x * 1.04, 0.071 - kurz * 1.5, -0.01], s: [0.0131, 0.0131, 0.0131] },
+      { g: glied(0.012, 0.024), f: DUNKEL, m: 'leder', p: [x * 1.06, 0.086 - kurz * 2, -0.017], r: [-0.6, 0, 0] },
     ];
   }),
 ];

@@ -57,6 +57,22 @@ const { starte } = require('./hilfe.cjs');
     });
     assert.ok(himmel.spanne > 60 && himmel.zieht > 0.5 && himmel.rauch > 0.3, `Wolken und Rauch: ${JSON.stringify(himmel)}`);
 
+    // Die Leute: Alle fünf Einzelnen und die Arbeiter lassen sich bauen und bewegen, sind klein geblieben und nicht zu aufwendig
+    const leute = await seite.evaluate(async () => {
+      const { arbeiterTeile, baueMensch, fuege, haltung } = await import('./src/welt3d/leute.js'), { Box3, Vector3 } = await import('three'), dreiecke = (g) => g.attributes.position.count / 3, heil = (g) => ['position', 'normal', 'color'].every((n) => g.attributes[n].array.every(Number.isFinite));
+      const einzeln = ['werkzeuge', 'ingenieurin', 'werber', 'polizist', 'spieler'].map((wer) => {
+        const m = baueMensch(wer); let n = 0, ganz = true;
+        for (const art of ['steht', 'wartet', 'laeuft', 'faehrt', 'greift', 'schlaegt', 'traegtVorn']) for (const t of [0, 0.2, 0.7]) m.nimm(haltung(art, t));
+        m.nimm(haltung('wartet', 0));
+        m.gruppe.traverse((o) => { if (o.isMesh) { n += dreiecke(o.geometry); ganz &&= heil(o.geometry); } });
+        return { wer, n, ganz, hoch: new Box3().setFromObject(m.gruppe).getSize(new Vector3()).y };
+      });
+      const arbeiter = [12, 6].map((fein) => { const t = arbeiterTeile(fein), g = Object.fromEntries(Object.entries(t).map(([k, x]) => [k, fuege(x)])); return { ganz: Object.values(g).every(heil), n: dreiecke(g.rumpf) + dreiecke(g.bart) + 2 * dreiecke(g.arm) + 2 * dreiecke(g.bein) }; });
+      return { einzeln, arbeiter };
+    });
+    assert.ok(leute.einzeln.every((m) => m.ganz && m.hoch > 0.7 && m.hoch < 1.15 && m.n < 9000), `Einzelne Leute: ${JSON.stringify(leute.einzeln)}`);
+    assert.ok(leute.arbeiter.every((a) => a.ganz) && leute.arbeiter[0].n < 6000 && leute.arbeiter[1].n < 2200, `Arbeiter: ${JSON.stringify(leute.arbeiter)}`);
+
     // Der fertige Turm: Sein Schatten fällt über den Bauplatz und die Seine. Ohne weiche Schatten reicht er nur bis kurz hinter die Figur
     const schatten = await seite.evaluate(() => {
       const S = window.__spiel, s = S.stand;
