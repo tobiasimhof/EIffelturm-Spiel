@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TURM_MITTE as M, UFER } from '../daten/baustelle.js';
 import { baueWahrzeichen, HUEGEL, STATUE, TROCADERO } from './wahrzeichen.js';
-import { brocken, rolle, zufallsquelle } from './formen.js';
+import { zufallsquelle } from './formen.js';
 import { gruenzeug } from './pflanzen.js';
 import { wasserStoff } from './wasser.js';
 
@@ -203,27 +203,6 @@ function huegel() {
   return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#9db36c' }));
 }
 
-// Alle Bäume haben eine Form, in Stücken gezeichnet wie die Stadt
-function wald(baeume) {
-  const z = zufallsquelle(6), krone = brocken(1), stamm = rolle(0.12, 1.1, 4).toNonIndexed(), g = new THREE.BufferGeometry();
-  krone.scale(1, 1.25, 1).translate(0, 1.7, 0); stamm.translate(0, 0.5, 0);
-  for (const [name, n] of [['position', 3], ['normal', 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute([...krone.attributes[name].array, ...stamm.attributes[name].array], n));
-  const nk = krone.attributes.position.count, f = [], gruen = new THREE.Color('#6f9f4a'), holz = new THREE.Color('#8d6446');
-  for (let i = 0; i < g.attributes.position.count; i++) { const c = i < nk ? gruen : holz, unten = i < nk ? 0.8 + 0.2 * Math.min(1, Math.max(0, (g.attributes.position.getY(i) - 0.6) / 1.4)) : 1; f.push(c.r * unten, c.g * unten, c.b * unten); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(f, 3));
-  const stoff = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
-  const m = new THREE.Matrix4(), c = new THREE.Color(), dreh = new THREE.Quaternion(), oben = new THREE.Vector3(0, 1, 0), stuecke = Array.from({ length: 8 }, () => []);
-  for (const b of baeume) stuecke[Math.floor(((Math.atan2(b[2] - M.z, b[0] - M.x) / (2 * Math.PI) + 1) % 1) * 8)].push(b);
-  return stuecke.filter((s) => s.length).map((s) => {
-    const netz = new THREE.InstancedMesh(g, stoff, s.length);
-    s.forEach(([x, y, zz, gross], i) => {
-      netz.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, zz), dreh.setFromAxisAngle(oben, z() * 6), new THREE.Vector3(gross, gross, gross)));
-      netz.setColorAt(i, c.setRGB(0.88 + z() * 0.3, 0.9 + z() * 0.2, 0.8 + z() * 0.3));
-    });
-    return netz;
-  });
-}
-
 // fassade: das Bild mit den Fenstern (umgebung.js)
 export function baueParis(fassade) {
   const g = new THREE.Group(), z = zufallsquelle(5), { ringe, baeume } = stadt(fassade), alleen = [];
@@ -237,10 +216,9 @@ export function baueParis(fassade) {
   const gruen = gruenzeug(), nah = new THREE.Group(), z2 = zufallsquelle(9);
   // An den Alleen stehen Platanen, sonst ist es gemischt. mal: Die Arten sind verschieden hoch gebaut
   const pflanze = (g, orte, kachel) => {
-    gruen.einfach(g, () => wald(orte));
     const je = { platane: [], linde: [], kastanie: [] }, MAL = { platane: 1.75, linde: 2.25, kastanie: 2.35 };
     orte.forEach(([x, y, zz, gross], i) => { const art = g === nah && i < alleen.length ? 'platane' : ['platane', 'linde', 'kastanie'][Math.floor(z2() * 3)]; je[art].push({ x, y, z: zz, w: z2() * 6, s: gross * MAL[art] }); });
-    for (const [art, hier] of Object.entries(je)) gruen.blaettrig(g, art, hier, { fein: false, kachel });
+    for (const [art, hier] of Object.entries(je)) gruen.pflanze(g, art, hier, { stadt: true, kachel });
   };
   pflanze(nah, [...alleen, ...baeume.filter(([x, , zz]) => vomTurm(x, zz) < RINGE[0])], 60);
   pflanze(ringe[1], baeume.filter(([x, , zz]) => vomTurm(x, zz) >= RINGE[0]), 160);

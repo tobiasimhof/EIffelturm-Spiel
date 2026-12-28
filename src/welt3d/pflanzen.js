@@ -2,7 +2,7 @@
 // Das Bild mit den Blättern malt das Spiel beim Start selbst, es gibt keine Bilddatei dafür.
 //
 // Beleuchtet wird die Krone als Ganzes und nicht jede Karte für sich, sonst sähe sie aus wie zerknülltes Papier. Steht die Sonne hinter einem Blatt, scheint sie hindurch.
-// Alles schwankt leicht im Wind. Eine Form gibt es in zwei Genauigkeiten: fein rund um die Baustelle, grob für die Stadt.
+// Alles schwankt leicht im Wind. Bäume gibt es in drei Genauigkeiten: fein ganz in der Nähe, mittel auf der Wiese ringsum, grob für die Stadt.
 
 import * as THREE from 'three';
 import { zufallsquelle } from './formen.js';
@@ -73,17 +73,24 @@ let stoff = null;
 function holeStoff() {
   if (stoff) return stoff;
   stoff = new THREE.MeshLambertMaterial({ map: malBild(), vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42, alphaToCoverage: true });
+  stoff.defines = { EINE_KARTE: '' };
   stoff.onBeforeCompile = (s) => {
     mitSchatten(s);
     s.uniforms.wind = wind;
     // laub.x: wie sehr es schwankt, laub.y: 1 für Blätter, 0 für Holz, 2 für Gras (wird in der Ferne kleiner)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 laub; varying float vBlatt; uniform float wind;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 laub; varying float vBlatt, vKarte, vFein; uniform float wind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-  vBlatt = min(laub.y, 1.);
+  vBlatt = min(laub.y, 1.); vKarte = laub.x > .9 && laub.y == 1. ? 1. : 0.;
   #ifdef USE_INSTANCING
     vec3 ort = instanceMatrix[3].xyz; float mal = length(instanceMatrix[0].xyz);
   #else
     vec3 ort = vec3(0.); float mal = 1.;
+  #endif
+  // Liegt die ganze Pflanze auf der feinen Schattenkarte?
+  vFein = 0.;
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    vec4 karte = directionalShadowMatrix[0] * modelMatrix * vec4(ort + vec3(0., mal * .8, 0.), 1.);
+    vFein = step(.055, min(min(karte.x, 1. - karte.x), min(karte.y, 1. - karte.y)));
   #endif
   if (laub.x > 0.) {
     float p = dot(ort.xz, vec2(.35, .22)), boe = .6 + .4 * sin(wind * .55 + p * .4);
@@ -92,10 +99,12 @@ function holeStoff() {
     transformed.y += laub.x * boe * sin(wind * 3.1 + q.x) * .006;
   }
   if (laub.y > 1.5) transformed *= 1. - smoothstep(20., 34., distance(cameraPosition, ort));`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBlatt;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vBlatt, vKarte, vFein;')
       // In der Ferne werden die Blätter im Bild durchsichtiger, als sie sind. Das gleicht sich hier aus
       .replace('#include <map_fragment>', `#include <map_fragment>
-  { vec2 a = dFdx(vMapUv) * ${PX}., b = dFdy(vMapUv) * ${PX}.; diffuseColor.a *= 1. + max(0., .5 * log2(max(dot(a, a), dot(b, b)))) * .3; }`)
+  { vec2 a = dFdx(vMapUv) * ${PX}., b = dFdy(vMapUv) * ${PX}.; diffuseColor.a *= 1. + max(0., .5 * log2(max(dot(a, a), dot(b, b)))) * .3; }
+  // Eine Karte genau von der Seite wäre nur ein Strich. Sie verschwindet
+  { vec3 f = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition))); diffuseColor.a *= mix(1., smoothstep(.1, .34, abs(dot(f, normalize(vViewPosition)))), vKarte); }`)
       .replace('#include <normal_fragment_begin>', `
   vec3 normal = normalize(vNormal), nonPerturbedNormal = normal, echt = normal, sonne = normalize((viewMatrix * vec4(-.415, .805, .424, 0.)).xyz);
   // Zum Rechnen zeigt die Fläche immer ein wenig zur Sonne: So lässt sich danach ablesen, wie viel davon hier ankommt
@@ -142,13 +151,20 @@ function ast(n, a, b, r1, r2, ecken, hell = 1) {
   }
   for (let i = 0; i < ecken; i++) n.dreieck(reihe[0][i], reihe[1][i], reihe[1][i + 1], reihe[0][i], reihe[1][i + 1], reihe[0][i + 1]);
 }
-// Der dunkle Kern eines Ballens
-function kern(n, [x, y, z, r], genau, mitte) {
+// Der dunkle Kern eines Ballens. Jede Fläche zeigt ein eigenes Stück vom Teppich. blatt: So groß ist er, damit seine Blätter zu denen auf den Karten passen
+function kern(n, [x, y, z, r], genau, mitte, blatt, zufall) {
   const g = new THREE.IcosahedronGeometry(1, genau), p = g.attributes.position, d = v3(), ab = [];
+  const ecken = [v3(), v3(), v3()], quer = v3(), hoch = v3(), m = v3();
   for (let i = 0; i < p.count; i++) {
-    d.fromBufferAttribute(p, i);
-    const o = v3(x, y, z).addScaledVector(d, r * 0.86), nn = o.clone().sub(mitte).normalize().lerp(d, 0.4).normalize();
-    ab.push(n.punkt(o.toArray(), nn.toArray(), n.im(FELD.teppich, 0.5 + d.x * 0.49, 0.5 - d.y * 0.49), 0.62 + 0.26 * Math.max(0, nn.y), [0.6, 1]));
+    const k = i % 3;
+    if (!k) {
+      ecken.forEach((e, j) => e.fromBufferAttribute(p, i + j));
+      m.copy(ecken[0]).add(ecken[1]).add(ecken[2]).divideScalar(3);
+      quer.set(zufall() - 0.5, zufall() - 0.5, zufall() - 0.5).cross(m).normalize(); hoch.copy(m).normalize().cross(quer);
+    }
+    d.copy(ecken[k]);
+    const o = v3(x, y, z).addScaledVector(d, r * 0.84), nn = o.clone().sub(mitte).normalize().lerp(d, 0.4).normalize(), weit = Math.min((r * 0.84) / blatt, genau ? 0.95 : 0.78), e = d.clone().sub(m);
+    ab.push(n.punkt(o.toArray(), nn.toArray(), n.im(FELD.teppich, 0.5 + e.dot(quer) * weit, 0.5 - e.dot(hoch) * weit), 0.5 + 0.24 * Math.max(0, nn.y), [0.6, 1]));
   }
   for (let i = 0; i < p.count; i += 3) n.dreieck(ab[i], ab[i + 1], ab[i + 2]);
 }
@@ -170,24 +186,25 @@ function blaetter(n, ballen, zahl, gross, mitte, z) {
   }
 }
 
-// Gemessen wie die alten Modelle, damit sie an denselben Stellen gleich groß sind. ballen: [x, y, z, Radius] der Krone
+// ballen: [x, y, z, Radius] der Krone. Wie groß ein Baum wird, sagt „s“ an seinem Ort
 const ARTEN = {
   platane: { stamm: 0.72, dick: 0.05, ballen: [[0, 1.12, 0, 0.36], [0.2, 0.98, 0.1, 0.25], [-0.2, 1.02, 0.06, 0.26], [0.03, 0.96, -0.22, 0.25], [-0.03, 1.4, 0.02, 0.27], [0.14, 1.27, -0.12, 0.23]] },
   linde: { stamm: 0.45, dick: 0.042, ballen: [[0, 0.68, 0, 0.31], [0.13, 0.6, 0.12, 0.23], [-0.15, 0.62, 0.04, 0.23], [0.02, 0.62, -0.16, 0.22], [0, 0.94, 0, 0.25], [0.02, 1.12, 0.02, 0.16]] },
   kastanie: { stamm: 0.42, dick: 0.05, ballen: [[0, 0.76, 0, 0.33], [0.23, 0.68, 0.1, 0.24], [-0.23, 0.7, 0.06, 0.25], [0.04, 0.68, -0.24, 0.24], [-0.04, 0.68, 0.24, 0.22], [0.02, 0.95, -0.02, 0.23]] },
   busch: { ballen: [[0, 0.1, 0, 0.13], [0.09, 0.08, 0.04, 0.1], [-0.08, 0.09, -0.03, 0.1], [0.01, 0.17, -0.02, 0.09]] },
 };
-function baueBaum(art, fein) {
-  const { stamm, dick, ballen } = ARTEN[art], n = netzbau(), z = zufallsquelle(art.length * 31 + (fein ? 7 : 8)), klein = art === 'busch', mitte = v3(0, ballen[0][1] - ballen[0][3] * 0.35, 0);
+// genau: 2 fein, 1 mittel, 0 grob
+function baueBaum(art, genau) {
+  const fein = genau === 2, { stamm, dick, ballen } = ARTEN[art], n = netzbau(), z = zufallsquelle(art.length * 31 + 5 + genau), klein = art === 'busch', mitte = v3(0, ballen[0][1] - ballen[0][3] * 0.35, 0);
   if (stamm) {
     const oben = v3(0.012, stamm, -0.008);
     if (fein) {
       ast(n, v3(0, -0.04, 0), v3(0, 0.05, 0), dick * 1.75, dick * 1.12, 8); ast(n, v3(0, 0.05, 0), oben, dick * 1.12, dick * 0.72, 8);
       for (const [x, y, zz] of ballen.slice(0, 5)) ast(n, oben.clone().lerp(v3(0, 0.1, 0), z() * 0.28), v3(x * 0.8, y, zz * 0.8), dick * 0.5, dick * 0.16, 5, 0.8);
-    } else ast(n, v3(0, -0.04, 0), oben, dick * 1.3, dick * 0.8, 4);
+    } else ast(n, v3(0, -0.04, 0), oben, dick * 1.3, dick * 0.8, 4 + genau * 2);
   }
-  ballen.forEach((b, i) => { if (fein || i < 5) kern(n, b, fein && !klein ? 1 : 0, mitte); });
-  if (fein) blaetter(n, ballen, klein ? 26 : 150, klein ? 0.062 : 0.115, mitte, z); else blaetter(n, ballen, 26, 0.19, mitte, z);
+  ballen.forEach((b, i) => { if (genau || i < 5) kern(n, b, fein && !klein ? 1 : 0, mitte, klein ? 0.15 : 0.28, z); });
+  if (fein) blaetter(n, ballen, klein ? 26 : 150, klein ? 0.062 : 0.115, mitte, z); else blaetter(n, ballen, genau ? 80 : 26, genau ? 0.145 : 0.19, mitte, z);
   return n.fertig();
 }
 // Ein Grasbüschel: drei gekreuzte Karten. Beleuchtet wird es wie der Boden, so passt es zur Wiese
@@ -197,19 +214,19 @@ function baueGras() {
   return n.fertig();
 }
 const formen = new Map();
-export function pflanzenForm(art, fein = true) {
-  const id = `${art}-${fein}`;
-  if (!formen.has(id)) formen.set(id, art === 'gras' ? baueGras() : baueBaum(art, fein));
+function pflanzenForm(art, genau) {
+  const id = `${art}-${genau}`;
+  if (!formen.has(id)) formen.set(id, art === 'gras' ? baueGras() : baueBaum(art, genau));
   return formen.get(id);
 }
 
 // Viele auf einmal. orte: [{ x, y, z, w: gedreht, s: wie groß }]. In Kacheln geteilt, damit nur gezeichnet wird, was im Blick liegt
 const KACHEL = 16;
-export function pflanze(art, orte, { fein = true, schatten = true, kachel = KACHEL } = {}) {
+function pflanze(art, orte, { genau = 2, kachel = KACHEL } = {}) {
   const teile = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), oben = v3(0, 1, 0), f = new THREE.Color();
   for (const o of orte) { const id = `${Math.floor(o.x / kachel)}|${Math.floor(o.z / kachel)}`; if (!teile.has(id)) teile.set(id, []); teile.get(id).push(o); }
   return [...teile.values()].map((hier) => {
-    const netz = new THREE.InstancedMesh(pflanzenForm(art, fein), holeStoff(), hier.length);
+    const netz = new THREE.InstancedMesh(pflanzenForm(art, genau), holeStoff(), hier.length);
     hier.forEach(({ x, y = 0, z, w = 0, s = 1 }, i) => {
       netz.setMatrixAt(i, m.compose(v3(x, y, z), q.setFromAxisAngle(oben, w), v3(s, s, s)));
       // Jeder in einem etwas anderen Grün, aber immer im selben
@@ -217,42 +234,39 @@ export function pflanze(art, orte, { fein = true, schatten = true, kachel = KACH
       netz.setColorAt(i, f.setRGB(0.92 + a * 0.4, 0.94 + b * 0.24, 0.85 + a * 0.2));
     });
     netz.computeBoundingSphere();
-    netz.receiveShadow = true; netz.castShadow = schatten; netz.userData.nurWeich = schatten; netz.userData.wirftWeit = schatten;
+    netz.receiveShadow = netz.castShadow = netz.userData.nurWeich = netz.userData.wirftWeit = true;
     return netz;
   });
 }
 
-// Merkt sich, was wo wächst, einmal einfach und einmal aus Blättern. Gebaut wird beides erst, wenn man es zum ersten Mal sieht.
-// Feine Bäume gibt es nur in der Nähe, weiter weg stehen dieselben grob gezeichnet da. Gras ist in der Ferne ganz weg
+// Merkt sich, was wo wächst. Gebaut wird es erst, wenn man es zum ersten Mal sieht.
+// Feine Bäume gibt es nur in der Nähe, weiter weg stehen dieselben einfacher da. Gras ist in der Ferne ganz weg.
+// Ohne „Dichtes Laub und Gras“ gibt es keine feinen Bäume, und es wächst kein Gras
 const FEIN = 24, GRAS = 35, SPIEL = 2;
 export function gruenzeug() {
-  const wartet = { true: [], false: [] }, da = { true: [], false: [] };
-  let blaetter = false;
+  const wartet = [], da = []; // da: { fein, sonst } je Kachel, eins von beiden kann fehlen. bis: So weit weg sieht man es fein
+  let dicht = null;
   return {
-    einfach(g, baue) { wartet.false.push(() => { const neu = baue(); for (const o of neu) { o.receiveShadow = true; o.userData.wirftWeit ??= true; } g.add(...neu); return neu.map((o) => ({ o })); }); },
-    blaettrig(g, art, orte, { fein = true, kachel } = {}) {
-      const baue = (f) => { const neu = pflanze(art, orte, { fein: f, kachel }); g.add(...neu); return neu; };
-      wartet.true.push(() => {
-        if (!fein) return baue(false).map((o) => ({ o }));
-        if (art === 'gras') return baue(true).map((o) => ({ o, bis: GRAS }));
-        const grob = art === 'busch' ? [] : baue(false);
-        return baue(true).map((o, i) => ({ o, grob: grob[i], bis: grob[i] ? FEIN : undefined }));
-      });
+    // stadt: weit weg, dort sind Bäume immer grob
+    pflanze(g, art, orte, { stadt = false, kachel } = {}) {
+      const baue = (genau) => { const neu = pflanze(art, orte, { genau, kachel }); g.add(...neu); return neu; };
+      if (art === 'gras') { wartet.push({ dicht: true, baue: () => da.push(...baue(2).map((o) => ({ fein: o, bis: GRAS }))) }); return; }
+      let kacheln = null;
+      wartet.push({ baue: () => da.push(...kacheln = baue(stadt ? 0 : art === 'busch' ? 2 : 1).map((sonst) => ({ sonst }))) });
+      if (!stadt && art !== 'busch') wartet.push({ dicht: true, baue: () => baue(2).forEach((o, i) => Object.assign(kacheln[i], { fein: o, bis: FEIN })) });
     },
     zeige(an) {
-      blaetter = !!an;
-      for (const baue of wartet[blaetter]) da[blaetter].push(...baue());
-      wartet[blaetter] = [];
-      for (const { o, grob } of da.true) { o.visible = blaetter; if (grob) grob.visible = false; }
-      for (const { o } of da.false) o.visible = !blaetter;
+      dicht = !!an;
+      for (let i = 0; i < wartet.length; i++) if (dicht || !wartet[i].dicht) { wartet[i].baue(); wartet.splice(i--, 1); }
+      for (const { fein, sonst } of da) { if (fein) fein.visible = dicht; if (sonst) sonst.visible = !(fein && dicht); }
     },
     // Jede Kachel so genau, wie man sie von hier aus sieht
     naehe(auge) {
-      if (blaetter) for (const { o, grob, bis } of da.true) {
-        if (!bis) continue;
-        const { center: c, radius: r } = o.boundingSphere, d = Math.hypot(c.x - auge.x, c.y - auge.y, c.z - auge.z) - r;
-        const nah = d < bis + (o.visible ? SPIEL : 0);
-        if (nah !== o.visible || (grob && grob.visible === nah)) { o.visible = nah; if (grob) grob.visible = !nah; }
+      if (dicht) for (const { fein, sonst, bis } of da) {
+        if (!fein) continue;
+        const { center: c, radius: r } = fein.boundingSphere, d = Math.hypot(c.x - auge.x, c.y - auge.y, c.z - auge.z) - r;
+        const nah = d < bis + (fein.visible ? SPIEL : 0);
+        if (nah !== fein.visible || sonst?.visible === nah) { fein.visible = nah; if (sonst) sonst.visible = !nah; }
       }
     },
   };

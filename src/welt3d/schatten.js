@@ -29,7 +29,11 @@ const WEICH = `
     float korn = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) );
     float nah = k.z > 0.0 && k.z < 1.0 ? smoothstep( 0.004, 0.05, min( min( k.x, 1.0 - k.x ), min( k.y, 1.0 - k.y ) ) ) : 0.0;
     float weit = w.z > 0.0 && w.z < 1.0 ? weitDa * smoothstep( 0.0, 0.06, min( min( w.x, 1.0 - w.x ), min( w.y, 1.0 - w.y ) ) ) : 0.0;
-    bool fein = nah > korn; // am Rand der feinen Karte geht es Punkt für Punkt in die weite über
+    #ifdef EINE_KARTE
+      bool fein = vFein > 0.5; // Eine Pflanze liegt ganz auf einer der beiden Karten (pflanzen.js), sonst wäre sie am Übergang gesprenkelt
+    #else
+      bool fein = nah > korn; // am Rand der feinen Karte geht es Punkt für Punkt in die weite über
+    #endif
     // mass: so viele Einheiten ist die Karte breit, hoch und tief. punkt: ein Punkt darin, luft: So nah zählt nicht, groesster: Breiter wird der Rand nie
     vec3 mass = fein ? MASS_NAH : MASS_WEIT;
     float da = fein ? 1.0 : weit, punkt = fein ? 0.009 : 0.06, luft = fein ? 0.03 : 0.22, groesster = fein ? 0.8 : 1.4;

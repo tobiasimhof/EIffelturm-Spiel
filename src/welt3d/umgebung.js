@@ -197,9 +197,9 @@ function seine() {
   };
 }
 
-// Pflanzen von Kenney in etwas natürlicheren Farben, jede Sorte in einem Rutsch gezeichnet
-const FARBEN = { leafsGreen: '#6f9f4a', grass: '#7fae52', woodBark: '#8d6446', wood: '#b0835a', woodDark: '#8d6446', woodInner: '#e0c49c', _defaultMat: '#c95f4a' };
-function vieleVon(vorlage, orte, schatten) {
+// Zaun und Holzstapel von Kenney in etwas natürlicheren Farben, jede Sorte in einem Rutsch gezeichnet
+const FARBEN = { woodBark: '#8d6446', wood: '#b0835a', woodDark: '#8d6446', woodInner: '#e0c49c', _defaultMat: '#c95f4a' };
+function vieleVon(vorlage, orte) {
   vorlage.updateMatrixWorld(true);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), oben = new THREE.Vector3(0, 1, 0), aus = [];
   vorlage.traverse((o) => {
@@ -212,8 +212,7 @@ function vieleVon(vorlage, orte, schatten) {
       m.compose(new THREE.Vector3(p.x, p.y ?? 0, p.z), q.setFromAxisAngle(oben, p.w ?? 0), Array.isArray(p.s) ? new THREE.Vector3(...p.s) : new THREE.Vector3().setScalar(p.s ?? 1));
       alle.setMatrixAt(i, m.multiply(o.matrixWorld));
     });
-    // Bäume und Gras werfen nur dann Schatten, wenn die weichen an sind (schatten.js)
-    alle.castShadow = schatten; alle.receiveShadow = true; alle.userData.nurWeich = !schatten; alle.userData.wirftWeit = true;
+    alle.castShadow = alle.receiveShadow = true; alle.userData.wirftWeit = true;
     aus.push(alle);
   });
   return aus;
@@ -249,17 +248,17 @@ export function baueUmgebung(szene, modelle) {
   for (let i = 0, n = Math.round(x3 - x2); i < n; i++) for (const [zz, reihe] of [[z1, hintenNeu], [z2, neuer]]) reihe.push({ x: x2 + (i + 0.5) * ((x3 - x2) / n), z: zz + 0.48, s: hoch });
   for (let i = 0, n = Math.round(z1 - z3); i < n; i++) for (const x of [x1, x3]) ganzHinten.push({ x: x + 0.48, z: z3 + (i + 0.5) * ((z1 - z3) / n), w: Math.PI / 2, s: hoch });
   for (let i = 0, n = Math.round(x3 - x1); i < n; i++) ganzHinten.push({ x: x1 + (i + 0.5) * ((x3 - x1) / n), z: z3 + 0.48, s: hoch });
-  gruppe.add(...vieleVon(modelle.fence_planks, zaun, true));
-  vorher.add(...vieleVon(modelle.fence_planks, rechts, true));
-  nachher.add(...vieleVon(modelle.fence_planks, neuer, true));
-  hinterm.add(...vieleVon(modelle.fence_planks, hinten, true));
-  dazwischen.add(...vieleVon(modelle.fence_planks, hintenNeu, true));
-  ganz.add(...vieleVon(modelle.fence_planks, ganzHinten, true));
+  gruppe.add(...vieleVon(modelle.fence_planks, zaun));
+  vorher.add(...vieleVon(modelle.fence_planks, rechts));
+  nachher.add(...vieleVon(modelle.fence_planks, neuer));
+  hinterm.add(...vieleVon(modelle.fence_planks, hinten));
+  dazwischen.add(...vieleVon(modelle.fence_planks, hintenNeu));
+  ganz.add(...vieleVon(modelle.fence_planks, ganzHinten));
 
   // Bäume: Allee am Ufer, lockere Gruppen an den Seiten
-  const sorten = { tree_default: [], tree_oak: [], tree_fat: [] };
+  const sorten = { platane: [], linde: [], kastanie: [] };
   const setze = (x, zz, s) => {
-    const n = ['tree_default', 'tree_oak', 'tree_fat'][Math.floor(z() * 3)], w = z() * 6;
+    const n = ['platane', 'linde', 'kastanie'][Math.floor(z() * 3)], w = z() * 6;
     // Keine Bäume auf der Brücke hinter dem Turm und auf den Straßen
     if (Math.abs(x - TURM_MITTE.x) < 4.5 && zz < UFER + 12) return;
     if (zz > WIESE.z1 && (x < WIESE.x1 + 1 || x > WIESE.x2 - 1)) return;
@@ -272,15 +271,13 @@ export function baueUmgebung(szene, modelle) {
     if (!imTurm(x, y)) setze(x, y, s);
   }
   // Jede Sorte in drei Rutschen: was stehen bleibt und was in einem der neuen Bauplätze steht
-  // Alles, was wächst, gibt es zweimal: aus Blättern und einfach. Was davon zu sehen ist, sagt der Schalter im Menü (pflanzen.js)
-  const gruen = gruenzeug(), einfach = (g, vorlage, orte) => gruen.einfach(g, () => vieleVon(vorlage, orte, false)), blaettrig = (g, art, orte) => gruen.blaettrig(g, art, orte);
+  const gruen = gruenzeug();
   const verteile = (orte, tu) => {
     const wohin = (p) => (imNeuen(p) ? vorher : imHinteren(p) ? hinterm : gruppe);
     for (const g of [vorher, hinterm, gruppe]) { const hier = orte.filter((p) => wohin(p) === g); if (hier.length) tu(g, hier); }
   };
-  const NEU = { tree_default: 'platane', tree_oak: 'linde', tree_fat: 'kastanie' };
-  for (const [n, orte] of Object.entries(sorten)) verteile(orte, (g, hier) => { einfach(g, modelle[n], hier); blaettrig(g, NEU[n], hier); });
-  // Wo ein altes Grasbüschel stand, wächst jetzt ein ganzer Fleck
+  for (const [art, orte] of Object.entries(sorten)) verteile(orte, (g, hier) => gruen.pflanze(g, art, hier));
+  // Gras wächst in Flecken
   const zg = zufallsquelle(88), fleck = (orte, n = 7) => orte.flatMap((p) => Array.from({ length: n }, () => ({ x: p.x + (zg() - 0.5) * 0.9, z: p.z + (zg() - 0.5) * 0.9, w: zg() * 6, s: 0.7 + zg() * 0.8 })));
 
   const gras = [], busch = [];
@@ -291,8 +288,8 @@ export function baueUmgebung(szene, modelle) {
     if (Math.abs(p.x) < 3 && p.z > 4) continue;
     (i % 4 ? gras : busch).push({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   }
-  verteile(gras, (g, hier) => { einfach(g, modelle.grass_large, hier); blaettrig(g, 'gras', fleck(hier)); });
-  verteile(busch, (g, hier) => { einfach(g, modelle.plant_bushLarge, hier); blaettrig(g, 'busch', hier.map((p) => ({ ...p, s: p.s * 1.5 }))); });
+  verteile(gras, (g, hier) => gruen.pflanze(g, 'gras', fleck(hier)));
+  verteile(busch, (g, hier) => gruen.pflanze(g, 'busch', hier.map((p) => ({ ...p, s: p.s * 1.5 }))));
   // Und ringsum steht die Wiese voll davon, dicht am Zaun am meisten. Auf Sand, Straßen und Baufeld wächst nichts
   const wiese = [];
   for (let i = 0; i < 5200; i++) {
@@ -301,19 +298,19 @@ export function baueUmgebung(szene, modelle) {
     if (aufSand || weg || feld || y < UFER + 11 || x < WIESE.x1 || y > WIESE.z2) continue;
     wiese.push({ x, z: y, w: zg() * 6, s: 0.55 + zg() * 0.8 });
   }
-  verteile(wiese, (g, hier) => blaettrig(g, 'gras', hier));
-  gruppe.add(...vieleVon(modelle.log_stack, [{ x: -12.8, z: -8.6, w: 1.2, s: 2 }], true));
-  vorher.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }], true));
+  verteile(wiese, (g, hier) => gruen.pflanze(g, 'gras', hier));
+  gruppe.add(...vieleVon(modelle.log_stack, [{ x: -12.8, z: -8.6, w: 1.2, s: 2 }]));
+  vorher.add(...vieleVon(modelle.log_stack, [{ x: 17.8, z: 3.4, w: 0.3, s: 2 }]));
   // Am neuen Zaun wächst auch wieder etwas
   const wuchs = (p) => ({ ...p, w: z() * 6, s: 1.2 + z() * 1.2 });
   const mehrGras = Array.from({ length: 60 }, () => (z() < 0.4 ? { x: x3 + 0.8 + z() * 4, z: z1 + z() * (z2 - z1) } : { x: x2 + z() * (x3 - x2), z: z() < 0.5 ? z2 + 0.9 + z() * 4 : z1 - 0.7 - z() * 3 })).map(wuchs);
-  const amZaun = (g, orte) => { einfach(g, modelle.grass_large, orte); blaettrig(g, 'gras', fleck(orte)); };
+  const amZaun = (g, orte) => gruen.pflanze(g, 'gras', fleck(orte));
   amZaun(nachher, mehrGras.filter((p) => !imHinteren(p)));
-  nachher.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }], true), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
+  nachher.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.4, z: 1.2, w: 1.3, s: 2 }]), schutt({ ...GRENZE_ZWEI, x1: GRENZE.x2 }, 130, 54));
   amZaun(dazwischen, mehrGras.filter((p) => imHinteren(p)));
   const grasHinten = Array.from({ length: 70 }, () => wuchs(z() < 0.5 ? { x: z() < 0.5 ? x1 - 0.8 - z() * 4 : x3 + 0.8 + z() * 4, z: z3 + z() * (z1 - z3) } : { x: x1 + z() * (x3 - x1), z: z3 - 0.3 - z() * 1.6 }));
   amZaun(ganz, grasHinten);
-  ganz.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.6, z: -33, w: 1.4, s: 2 }, { x: x1 - 2.4, z: -40, w: 1.7, s: 2 }], true), schutt({ ...GRENZE_ALLE, z2: GRENZE.z1 }, 220, 55));
+  ganz.add(...vieleVon(modelle.log_stack, [{ x: x3 + 2.6, z: -33, w: 1.4, s: 2 }, { x: x1 - 2.4, z: -40, w: 1.7, s: 2 }]), schutt({ ...GRENZE_ALLE, z2: GRENZE.z1 }, 220, 55));
 
   // Ein paar Kisten und Fässer am Zaun, wo man nicht hinläuft
   const kram = (kisten, faesser = []) => {
