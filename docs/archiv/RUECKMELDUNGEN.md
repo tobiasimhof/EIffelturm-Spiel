@@ -8,7 +8,9 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Ein Freund:** findet das Spiel sehr rund, es läuft gut. Es gibt ein paar Kleinigkeiten, die ihn nicht stören. Welche, ist noch offen.
 - **Erste Frage des Freundes:** Wann kann man zu zweit spielen? Er möchte es gern mit seiner Freundin spielen. Tobias fragt, wie das bei itch.io geht.
 
-**Daraus wurde:** v1.0.2, ein Vorschlag in `SPIEL.md`. Entschieden ist noch nichts.
+- **Nach der Erklärung:** Das ist ihm jetzt zu groß. Das Projekt endet für ihn mit der ersten Version. Er behält es im Hinterkopf und erweitert das Spiel, wenn es richtig gut ankommt.
+
+**Daraus wurde:** v1.0.2, eine Idee in `SPIEL.md`, Nr. 437.
 
 ## 28.12.2026 – Launch auf itch.io
 

@@ -11,7 +11,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 | Version | Was | Aufwand |
 |---|---|---|
 | v1.0.x | Fehler beheben, die beim Spielen auffallen | klein |
-| danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
+| nur bei großer Resonanz (Nr. 437) | zu zweit spielen, größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
@@ -68,7 +68,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 ## v1.0.2 – Wie „zu zweit spielen“ ginge, nur Doku (29.12.2026)
 
-**Was:** Der erste Tester wünscht sich, zu zweit zu spielen. Was itch.io dafür bietet (nichts), wie es trotzdem kostenlos ginge und was es im Spiel kostet, steht als Vorschlag in `SPIEL.md` unter „Wie es weitergeht“. Entschieden ist noch nichts. Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
+**Was:** Der erste Tester wünscht sich, zu zweit zu spielen. Was itch.io dafür bietet (nichts), wie es trotzdem kostenlos ginge und was es im Spiel kostet, steht als Vorschlag in `SPIEL.md` unter „Wie es weitergeht“. Tobias strebt es jetzt nicht an: Das Projekt endet für ihn mit der ersten Version, erweitert wird nur bei großer Resonanz (Nr. 437). Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
 
 **Nachgesehen:** die Hilfeseiten von PeerJS und Cloudflare, dazu im Code, wo Figur und Hand vorkommen. Ausprobiert ist die Verbindung noch nicht.
 

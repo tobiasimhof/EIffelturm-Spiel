@@ -486,16 +486,16 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 
 ## Wie es weitergeht
 
-Mit v1.0.0 ist alles drin, was zum Launch gehört. Zuerst kommen Rückmeldungen und Fehlerkorrekturen, dann der größere Turm.
+Mit v1.0.0 ist alles drin, und für Tobias ist das Projekt damit abgeschlossen (Nr. 437). Fehler werden weiter behoben. Alles Folgende sind Ideen für den Fall, dass das Spiel richtig gut ankommt.
 
-### Nach dem Launch: der größere Turm und die Bestenliste
+### Idee: der größere Turm und die Bestenliste
 
 - **Ablauf:** Das Spiel sagt, dass jetzt ein größerer Turm für die Bestenliste kommt und alles mitdarf, was im Bereich am ersten Pfeiler steht. Dann hat man beliebig Zeit zum Umbauen, Anwerben und Trainieren. Es geht erst los, wenn man dort „Ich bin bereit“ sagt. Alles andere ist danach weg.
 - **Bauverbote gibt es deshalb nicht,** auch im ersten Turm darf man weiter überall bauen wie bisher.
 - **Bestenliste:** Man gibt dem Turm einen Namen, die schnellsten 100 der Welt stehen in der Liste. itch.io bietet so etwas nicht an, es braucht eine kleine Datenbank bei einem anderen Anbieter, dazu einen Datenschutzhinweis und einen Filter für Namen. Schummeln lässt sich im Browser nur erschweren.
 - Einzelheiten klärt vorher eine eigene Fragerunde (Nr. 300).
 
-### Zu zweit spielen (Vorschlag, noch nicht entschieden)
+### Idee: zu zweit spielen
 
 - **Was itch.io dazu beiträgt:** nichts. Es liefert nur die Dateien aus, einen Server für Mehrspieler gibt es dort nicht. Ein Spiel darf sich aber selbst mit anderen Rechnern verbinden.
 - **Vorschlag:** Die beiden Browser verbinden sich direkt (WebRTC). Einer öffnet seine Baustelle und bekommt einen kurzen Code, der andere gibt ihn ein. Beide bauen am selben Turm. Beim Gastgeber läuft das Spiel, und dort liegt der Spielstand. Ohne ihn geht es nicht weiter, und sein Fenster muss offen und vorn bleiben.
@@ -567,7 +567,7 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 ## Rangliste
 
-Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Wie es weitergeht“.
+Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste käme mit dem größeren Turm, siehe „Wie es weitergeht“.
 
 **Idee für später:** zu zweit spielen (Vorschlag unter „Wie es weitergeht“), dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
