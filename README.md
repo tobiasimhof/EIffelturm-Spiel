@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v1.0.1 vom 28.12.2026 (nur Doku, das Spiel ist v1.0.0) |
-| **Letzter Schritt** | v1.0.0 ist auf itch.io und seit dem 28.12.2026 öffentlich. |
+| **Aktuelle Version** | v1.0.2 vom 29.12.2026 (nur Doku, das Spiel ist v1.0.0) |
+| **Letzter Schritt** | v1.0.0 ist seit dem 28.12.2026 auf itch.io öffentlich, die ersten Rückmeldungen sind gut. |
 | **Nächster Schritt** | Rückmeldungen sammeln und Fehler beheben. Danach eine Fragerunde („Grill Me“) zum größeren Turm mit Top 100. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ (bleibt, dort spielen auch Freunde). Auf itch.io ist es ein eigenes Spiel mit eigenem Speicher, neue Versionen lädt Tobias dort als ZIP-Datei hoch. |
 
@@ -37,6 +37,8 @@
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
 20. **itch.io:** Findet die Suche das Spiel inzwischen? Falls nicht, steht in [`docs/itch/anleitung.md`](docs/itch/anleitung.md) unter Schritt 5, was zu tun ist. Was schreiben die ersten Spieler?
+21. **Zu zweit spielen:** Kommt es vor oder nach dem größeren Turm? Claude schlägt davor vor, siehe „Zu zweit spielen“ in [`docs/SPIEL.md`](docs/SPIEL.md).
+22. **Feinschliff:** Welche Kleinigkeiten sind dem ersten Tester aufgefallen?
 
 ## Wegweiser
 

@@ -66,6 +66,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v1.0.2 – Wie „zu zweit spielen“ ginge, nur Doku (29.12.2026)
+
+**Was:** Der erste Tester wünscht sich, zu zweit zu spielen. Was itch.io dafür bietet (nichts), wie es trotzdem kostenlos ginge und was es im Spiel kostet, steht als Vorschlag in `SPIEL.md` unter „Wie es weitergeht“. Entschieden ist noch nichts. Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
+
+**Nachgesehen:** die Hilfeseiten von PeerJS und Cloudflare, dazu im Code, wo Figur und Hand vorkommen. Ausprobiert ist die Verbindung noch nicht.
+
+**Geprüft:** 311 Regel-Tests, ein kurzer Durchlauf im Browser und einer im Rahmen wie auf itch.io.
+
 ## v1.0.1 – Das Spiel ist öffentlich, nur Doku (28.12.2026)
 
 **Was:** Tobias hat v1.0.0 auf itch.io hochgeladen und auf „Public“ gestellt. Die Suche dort findet es noch nicht. Warum, und was man tun kann, steht jetzt in der [Anleitung](../itch/anleitung.md), Schritt 5. Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.

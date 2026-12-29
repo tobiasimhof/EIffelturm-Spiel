@@ -495,6 +495,15 @@ Mit v1.0.0 ist alles drin, was zum Launch gehört. Zuerst kommen Rückmeldungen 
 - **Bestenliste:** Man gibt dem Turm einen Namen, die schnellsten 100 der Welt stehen in der Liste. itch.io bietet so etwas nicht an, es braucht eine kleine Datenbank bei einem anderen Anbieter, dazu einen Datenschutzhinweis und einen Filter für Namen. Schummeln lässt sich im Browser nur erschweren.
 - Einzelheiten klärt vorher eine eigene Fragerunde (Nr. 300).
 
+### Zu zweit spielen (Vorschlag, noch nicht entschieden)
+
+- **Was itch.io dazu beiträgt:** nichts. Es liefert nur die Dateien aus, einen Server für Mehrspieler gibt es dort nicht. Ein Spiel darf sich aber selbst mit anderen Rechnern verbinden.
+- **Vorschlag:** Die beiden Browser verbinden sich direkt (WebRTC). Einer öffnet seine Baustelle und bekommt einen kurzen Code, der andere gibt ihn ein. Beide bauen am selben Turm. Beim Gastgeber läuft das Spiel, und dort liegt der Spielstand. Ohne ihn geht es nicht weiter, und sein Fenster muss offen und vorn bleiben.
+- **Was es dafür braucht:** einen kleinen Vermittler, damit sich die Browser finden, zum Beispiel den kostenlosen von [PeerJS](https://peerjs.com/client/faq). Bei wenigen Anschlüssen klappt die direkte Verbindung nicht, dann muss alles über einen Zwischenserver laufen, zum Beispiel bei [Cloudflare](https://developers.cloudflare.com/realtime/turn/faq/) (1.000 GB frei, danach 0,05 $ je GB, Stand Dezember 2026). Beides braucht einen Datenschutzhinweis, denn die Rechner sehen gegenseitig ihre IP-Adresse.
+- **Aufwand im Spiel:** groß. Heute gibt es genau eine Figur und eine Hand, darauf bauen rund 35 Dateien auf. Dazu kommen eine sichtbare zweite Figur, der laufende Abgleich, Abbrüche und Wiedereinstieg.
+- **Reihenfolge:** Claude schlägt vor, es vor dem größeren Turm zu machen, sonst muss der danach noch einmal umgebaut werden.
+- **Offen:** Geld gemeinsam oder getrennt? Darf der Gast kaufen, verkaufen und umbauen? Was passiert mit dem Training des Gastes? Nur zu zweit oder auch zu dritt?
+
 ## Balance
 
 - **Bogen über das ganze Spiel (Ziel von Tobias, Entscheidung Nr. 198):** Am Anfang und in der Mitte baut man ständig aus und holt immer mehr aus der Fabrik heraus. Jede neue Maschine soll man am Ausstoß merken. Irgendwann ist alles ausgereizt, und dann baut man nur noch den Rest zu Ende. Dieser letzte Teil soll kurz sein.
@@ -560,7 +569,7 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Wie es weitergeht“.
 
-**Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
+**Idee für später:** zu zweit spielen (Vorschlag unter „Wie es weitergeht“), dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
 ## Veröffentlichung
 

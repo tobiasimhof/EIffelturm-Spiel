@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 29.12.2026 – nach dem Launch, erste Rückmeldung eines Freundes
+
+- **Tobias:** hat ein paar Runden gespielt, es gefällt ihm.
+- **Ein Freund:** findet das Spiel sehr rund, es läuft gut. Es gibt ein paar Kleinigkeiten, die ihn nicht stören. Welche, ist noch offen.
+- **Erste Frage des Freundes:** Wann kann man zu zweit spielen? Er möchte es gern mit seiner Freundin spielen. Tobias fragt, wie das bei itch.io geht.
+
+**Daraus wurde:** v1.0.2, ein Vorschlag in `SPIEL.md`. Entschieden ist noch nichts.
+
 ## 28.12.2026 – Launch auf itch.io
 
 - **Veröffentlicht:** v1.0.0 ist hochgeladen und auf „Public“ gestellt.
