@@ -9,8 +9,9 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 - **Erste Frage des Freundes:** Wann kann man zu zweit spielen? Er möchte es gern mit seiner Freundin spielen. Tobias fragt, wie das bei itch.io geht.
 
 - **Nach der Erklärung:** Das ist ihm jetzt zu groß. Das Projekt endet für ihn mit der ersten Version. Er behält es im Hinterkopf und erweitert das Spiel, wenn es richtig gut ankommt.
+- **Ankündigung nach dem Ende:** Der Hinweis auf den größeren Turm bleibt im Spiel. Fragen Leute danach, ist das für ihn das Zeichen weiterzumachen.
 
-**Daraus wurde:** v1.0.2, eine Idee in `SPIEL.md`, Nr. 437.
+**Daraus wurde:** v1.0.2, eine Idee in `SPIEL.md`, Nr. 437 und 438.
 
 ## 28.12.2026 – Launch auf itch.io
 

@@ -37,7 +37,7 @@
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
 20. **itch.io:** Findet die Suche das Spiel inzwischen? Falls nicht, steht in [`docs/itch/anleitung.md`](docs/itch/anleitung.md) unter Schritt 5, was zu tun ist. Was schreiben die ersten Spieler?
-21. **Meldung nach dem Ende:** Das Spiel verspricht dort einen größeren Turm mit weltweiter Liste als Update (`DANACH` in `src/daten/geschichte.js`). Soll das nach Nr. 437 so stehen bleiben?
+21. **Resonanz:** Fragen Leute in den Kommentaren auf itch.io nach dem nächsten Teil? Das ist das Zeichen, über eine Erweiterung zu reden (Nr. 438).
 22. **Feinschliff:** Welche Kleinigkeiten sind dem ersten Tester aufgefallen?
 
 ## Wegweiser
