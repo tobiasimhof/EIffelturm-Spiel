@@ -6,6 +6,7 @@ Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunt
 
 - **Incremental Games:** Er sieht sich daran langsam satt und glaubt, dass der Hype bald vorbei ist. Er fragt, wie man so etwas misst und was als Nächstes kommen könnte.
 - **Technik:** Godot hat er. Er fragt nach Unity und Unreal.
+- **Nach der Übersicht:** Ein Incremental Game möchte er nicht noch einmal machen, das Format hat er mit diesem Spiel für sich ausgereizt. Eine klare Vorstellung hat er noch nicht. Den Markt sieht er langsam gesättigt. Die Einschätzung reicht ihm erst einmal.
 
 **Daraus wurde:** eine [Marktlage](../../vorlage/docs/marktlage.md) in der Vorlage. Claude schlägt ein kleines, lustiges Spiel für zwei vor, zuerst als Prototyp im Browser. Entschieden ist noch nichts.
 
