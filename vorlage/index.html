@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Spiel</title>
+<script>
+  // Die Sprache muss feststehen, bevor das erste Programm läuft
+  try { window.__sprache = JSON.parse(localStorage.getItem('mein-spiel-einstellungen')).sprache; } catch (e) { /* noch keine Einstellungen */ }
+  if (window.__sprache !== 'de' && window.__sprache !== 'en') window.__sprache = /^de/i.test(navigator.language || '') ? 'de' : 'en';
+  document.documentElement.lang = window.__sprache;
+</script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="src/oberflaeche/stil.css?v=0.1.0">
+<script type="importmap">
+{
+ "imports": {
+  "three": "./vendor/three-0.188.0/build/three.module.js",
+  "three/addons/": "./vendor/three-0.188.0/examples/jsm/",
+  "./src/daten/klang.js": "./src/daten/klang.js?v=0.1.0",
+  "./src/daten/tasten.js": "./src/daten/tasten.js?v=0.1.0",
+  "./src/daten/werte.js": "./src/daten/werte.js?v=0.1.0",
+  "./src/kern/ablage.js": "./src/kern/ablage.js?v=0.1.0",
+  "./src/kern/eingabe.js": "./src/kern/eingabe.js?v=0.1.0",
+  "./src/kern/klang.js": "./src/kern/klang.js?v=0.1.0",
+  "./src/kern/takt.js": "./src/kern/takt.js?v=0.1.0",
+  "./src/kern/zufall.js": "./src/kern/zufall.js?v=0.1.0",
+  "./src/main.js": "./src/main.js?v=0.1.0",
+  "./src/oberflaeche/anzeige.js": "./src/oberflaeche/anzeige.js?v=0.1.0",
+  "./src/oberflaeche/menue.js": "./src/oberflaeche/menue.js?v=0.1.0",
+  "./src/oberflaeche/seite.js": "./src/oberflaeche/seite.js?v=0.1.0",
+  "./src/regeln/speichern.js": "./src/regeln/speichern.js?v=0.1.0",
+  "./src/regeln/spiel.js": "./src/regeln/spiel.js?v=0.1.0",
+  "./src/texte/englisch.js": "./src/texte/englisch.js?v=0.1.0",
+  "./src/texte/sprache.js": "./src/texte/sprache.js?v=0.1.0",
+  "./src/version.js": "./src/version.js?v=0.1.0",
+  "./src/welt3d/kamera.js": "./src/welt3d/kamera.js?v=0.1.0",
+  "./src/welt3d/welt.js": "./src/welt3d/welt.js?v=0.1.0"
+ }
+}
+</script>
+</head>
+<body>
+<canvas id="bild"></canvas>
+<div id="punkt" hidden></div>
+<div id="zaehler" class="anzeige"></div>
+<div id="hinweis" class="anzeige"></div>
+
+<div id="start" class="fenster">
+  <h1>Mein Spiel</h1>
+  <p>WASD laufen, Maus umsehen, E oder Klick aufheben, Esc Menü</p>
+  <button id="spielen" class="gross" hidden>Spielen</button>
+</div>
+
+<div id="menue" class="fenster" hidden>
+  <h2>Pause</h2>
+  <button id="weiter" class="gross">Weiterspielen</button>
+  <label>Geräusche <input type="range" min="0" max="1" step="0.05" data-einstellung="laut"></label>
+  <label>Umsehen <input type="range" min="0.2" max="3" step="0.1" data-einstellung="umsehen"></label>
+  <label>Sichtfeld <input type="range" min="50" max="90" step="1" data-einstellung="sichtfeld"></label>
+  <div class="reihe"><button data-sprache="de" lang="de">Deutsch</button><button data-sprache="en" lang="en">English</button></div>
+  <div class="reihe"><button id="speichern">Als Datei speichern</button><button id="laden">Datei laden</button><button id="neu">Neu anfangen</button></div>
+  <input id="datei" type="file" accept=".json,application/json" hidden>
+  <div id="meldung" role="status"></div>
+  <small id="version" lang="de"></small>
+</div>
+
+<div id="fehler" class="fenster" lang="de" hidden></div>
+<script>
+  // Geht etwas schief, soll man es sehen und melden können
+  addEventListener('error', function (e) {
+    var o = document.getElementById('fehler');
+    o.hidden = false;
+    o.textContent = (window.__sprache === 'de' ? 'Da ist etwas schiefgegangen: ' : 'Something went wrong: ') + (e.message || (e.target && (e.target.src || e.target.href)));
+  }, true);
+</script>
+<script type="module" src="src/main.js?v=0.1.0"></script>
+</body>
+</html>

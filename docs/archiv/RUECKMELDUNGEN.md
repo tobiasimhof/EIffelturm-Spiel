@@ -2,6 +2,14 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 30.12.2026 – Was wir ins nächste Spiel mitnehmen
+
+- **Ziel:** Er möchte sich mehr mit Spieleentwicklung beschäftigen und vielleicht ein größeres Spiel bauen. Welche Art, ist noch offen.
+- **Wunsch:** Code mitnehmen, der immer gleich bleibt, dazu den Arbeitsablauf. Alles in einem Ordner `vorlage/` in diesem Repo.
+- **Zum Lernen:** eine Datei zum Herunterladen mit der Ordnerarchitektur, Verbesserungen daran und einer technischen Zusammenfassung, wie zwei Programmierer darüber reden würden. Eine gute Architektur ist ihm wichtiger als viele Agenten.
+
+**Daraus wurde:** v1.0.3, Nr. 439.
+
 ## 30.12.2026 – erster kompletter Durchgang und Zahlen von itch.io
 
 - **Der Freund** hat das Spiel in 8 Stunden durchgespielt. Der Sucht-Faktor ist für ihn auf jeden Fall da. Die Liste mit Kleinigkeiten kommt noch.

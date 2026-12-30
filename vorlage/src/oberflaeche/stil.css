@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #a9cfe6; color: #2b2118; font: 18px/1.4 system-ui, sans-serif; }
+html:not(.uebersetzt) body { visibility: hidden; }
+[hidden] { display: none !important; }
+#bild { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.anzeige { position: fixed; pointer-events: none; font-weight: 600; background: #fffaf0e6; border-radius: 8px; padding: 6px 14px; }
+.anzeige:empty { display: none; }
+#zaehler { top: 16px; left: 16px; }
+#hinweis { bottom: 32px; left: 50%; transform: translateX(-50%); }
+#punkt { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px #000; pointer-events: none; }
+.fenster { position: fixed; inset: 0; margin: auto; width: min(440px, 92vw); height: fit-content; max-height: 94vh; overflow: auto; padding: 28px; background: #fffaf0; border-radius: 14px; box-shadow: 0 12px 40px #0005; }
+.fenster h1, .fenster h2 { margin: 0 0 14px; }
+.fenster label { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; min-height: 40px; }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 8px; background: #eadfc9; color: inherit; cursor: pointer; }
+button:hover, button[aria-pressed="true"] { background: #dcc9a3; }
+button.gross { width: 100%; background: #b4532a; color: #fff; }
+button.gross:hover { background: #96421e; }
+.reihe { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+small { opacity: 0.7; }

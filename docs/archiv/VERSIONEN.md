@@ -66,6 +66,18 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
 
+## v1.0.3 – Vorlage für das nächste Spiel, nur Vorlage und Doku (30.12.2026)
+
+**Plan:** Nr. 439. Was in jedem Spiel gleich bleibt, soll man nicht noch einmal programmieren müssen.
+
+**Was**
+- **[`vorlage/`](../../vorlage/vorlage-anleitung.md):** ein kleines, lauffähiges Beispiel mit Eingabe, Tönen, Menü, zwei Sprachen, Speichern, Tests und Paket für itch.io. Dazu Arbeitsregeln, Startfragen, Bauplan und Erfahrungen. `werkzeuge/neues-spiel.mjs` darin legt daraus ein neues Spiel an.
+- **Besser als hier:** Spieler als Liste, fester Takt, wiederholbarer Zufall, Befehle statt direkter Änderungen, und Tests gegen Kreise, falsche Verbindungen und zu große Dateien.
+- **[`architektur.md`](../architektur.md):** wie dieses Spiel gebaut ist, was knirscht und wie es besser ginge. Tobias hat die Datei zum Lernen bekommen.
+- Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
+
+**Geprüft:** 311 Regel-Tests und ein Durchlauf im Browser. In der Vorlage 23 Tests, dazu ein Durchlauf im Browser mit Maus, Tastatur und Stift. Ein neu angelegtes Spiel besteht seine Tests ebenfalls. Absichtlich eingebaute Fehler haben die neuen Bauplan-Tests gefunden. Die automatische Prüfung auf GitHub ist noch nicht ausprobiert, sie wirkt erst im neuen Repo.
+
 ## v1.0.2 – Wie „zu zweit spielen“ ginge, nur Doku (29.12.2026)
 
 **Was:** Der erste Tester wünscht sich, zu zweit zu spielen. Was itch.io dafür bietet (nichts), wie es trotzdem kostenlos ginge und was es im Spiel kostet, steht als Vorschlag in `SPIEL.md` unter „Wie es weitergeht“. Tobias strebt es jetzt nicht an: Das Projekt endet für ihn mit der ersten Version, erweitert wird nur bei großer Resonanz (Nr. 437). Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
