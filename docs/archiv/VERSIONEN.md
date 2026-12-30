@@ -11,7 +11,7 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 | Version | Was | Aufwand |
 |---|---|---|
 | v1.0.x | Fehler beheben, die beim Spielen auffallen | klein |
-| danach | größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
+| nur bei großer Resonanz (Nr. 437) | zu zweit spielen, größerer Turm mit weltweiter Top 100, vorher eigene Fragerunde | groß |
 
 **Hinweise zum Bauen**
 - Den Namen im Speicher des Browsers (`eiffelturm-spielstand` in `ablage.js`) nie ändern, sonst sind alte Spielstände weg.
@@ -65,6 +65,14 @@ Neueste oben. Je Version: Datum, was, warum, wie geprüft.
 - Die Mitte ist frei: Über der ersten Etage ragt kein Steg und keine Treppe näher als 1,25 Einheiten an die Mittelachse heran (Test in `tests/hinauf.test.js`). Das Loch in der ersten Etage misst 10 × 10.
 
 **Später zur Auswahl:** die Baustelle beleben. **In weiter Ferne:** zu zweit spielen, Bestenlisten allein und zu zweit, Wertungen ohne und nur mit Arbeitern (Nr. 301).
+
+## v1.0.2 – Wie „zu zweit spielen“ ginge, nur Doku (29.12.2026)
+
+**Was:** Der erste Tester wünscht sich, zu zweit zu spielen. Was itch.io dafür bietet (nichts), wie es trotzdem kostenlos ginge und was es im Spiel kostet, steht als Vorschlag in `SPIEL.md` unter „Wie es weitergeht“. Tobias strebt es jetzt nicht an: Das Projekt endet für ihn mit der ersten Version, erweitert wird nur bei großer Resonanz (Nr. 437). Am Spiel ändert sich nichts, auf itch.io muss nichts Neues hoch.
+
+**Nachgesehen:** die Hilfeseiten von PeerJS und Cloudflare, dazu im Code, wo Figur und Hand vorkommen. Ausprobiert ist die Verbindung noch nicht.
+
+**Geprüft:** 311 Regel-Tests, ein kurzer Durchlauf im Browser und einer im Rahmen wie auf itch.io.
 
 ## v1.0.1 – Das Spiel ist öffentlich, nur Doku (28.12.2026)
 

@@ -486,14 +486,23 @@ Wer etwas entdeckt, bekommt ein, zwei Sätze dazu, damit auch die echte Geschich
 
 ## Wie es weitergeht
 
-Mit v1.0.0 ist alles drin, was zum Launch gehört. Zuerst kommen Rückmeldungen und Fehlerkorrekturen, dann der größere Turm.
+Mit v1.0.0 ist alles drin, und für Tobias ist das Projekt damit abgeschlossen (Nr. 437). Fehler werden weiter behoben. Alles Folgende sind Ideen für den Fall, dass das Spiel richtig gut ankommt.
 
-### Nach dem Launch: der größere Turm und die Bestenliste
+### Idee: der größere Turm und die Bestenliste
 
 - **Ablauf:** Das Spiel sagt, dass jetzt ein größerer Turm für die Bestenliste kommt und alles mitdarf, was im Bereich am ersten Pfeiler steht. Dann hat man beliebig Zeit zum Umbauen, Anwerben und Trainieren. Es geht erst los, wenn man dort „Ich bin bereit“ sagt. Alles andere ist danach weg.
 - **Bauverbote gibt es deshalb nicht,** auch im ersten Turm darf man weiter überall bauen wie bisher.
 - **Bestenliste:** Man gibt dem Turm einen Namen, die schnellsten 100 der Welt stehen in der Liste. itch.io bietet so etwas nicht an, es braucht eine kleine Datenbank bei einem anderen Anbieter, dazu einen Datenschutzhinweis und einen Filter für Namen. Schummeln lässt sich im Browser nur erschweren.
 - Einzelheiten klärt vorher eine eigene Fragerunde (Nr. 300).
+
+### Idee: zu zweit spielen
+
+- **Was itch.io dazu beiträgt:** nichts. Es liefert nur die Dateien aus, einen Server für Mehrspieler gibt es dort nicht. Ein Spiel darf sich aber selbst mit anderen Rechnern verbinden.
+- **Vorschlag:** Die beiden Browser verbinden sich direkt (WebRTC). Einer öffnet seine Baustelle und bekommt einen kurzen Code, der andere gibt ihn ein. Beide bauen am selben Turm. Beim Gastgeber läuft das Spiel, und dort liegt der Spielstand. Ohne ihn geht es nicht weiter, und sein Fenster muss offen und vorn bleiben.
+- **Was es dafür braucht:** einen kleinen Vermittler, damit sich die Browser finden, zum Beispiel den kostenlosen von [PeerJS](https://peerjs.com/client/faq). Bei wenigen Anschlüssen klappt die direkte Verbindung nicht, dann muss alles über einen Zwischenserver laufen, zum Beispiel bei [Cloudflare](https://developers.cloudflare.com/realtime/turn/faq/) (1.000 GB frei, danach 0,05 $ je GB, Stand Dezember 2026). Beides braucht einen Datenschutzhinweis, denn die Rechner sehen gegenseitig ihre IP-Adresse.
+- **Aufwand im Spiel:** groß. Heute gibt es genau eine Figur und eine Hand, darauf bauen rund 35 Dateien auf. Dazu kommen eine sichtbare zweite Figur, der laufende Abgleich, Abbrüche und Wiedereinstieg.
+- **Reihenfolge:** Claude schlägt vor, es vor dem größeren Turm zu machen, sonst muss der danach noch einmal umgebaut werden.
+- **Offen:** Geld gemeinsam oder getrennt? Darf der Gast kaufen, verkaufen und umbauen? Was passiert mit dem Training des Gastes? Nur zu zweit oder auch zu dritt?
 
 ## Balance
 
@@ -521,7 +530,7 @@ Mit v1.0.0 ist alles drin, was zum Launch gehört. Zuerst kommen Rückmeldungen 
 - Alle 2 bis 5 Minuten soll ein Kauf möglich sein.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - **Geld ist nur das Mittel.** Das Ziel ist, den Turm so schnell wie möglich zu bauen. Poliermaschine und Glück sind deshalb früh zu haben: Wer seine Produktion darauf ausrichtet, kann mehr in Maschinen und gute Arbeiter stecken.
-- Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
+- Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo. Der erste bekannte Durchgang eines anderen Spielers dauerte 8 Stunden (Dezember 2026).
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
 - **Ein Ofen reicht für ein Walzwerk.** So lohnt sich jeder weitere, und Ofen und Walzwerk wechseln sich als Engpass ab. Gemessen ohne Arbeiter: ein Ofen mit drei Formen 21 Träger je Minute, zwei Öfen und zwei Walzwerke mit neun Formen 51. Mit vier und vier sollten es gerechnet 120 sein.
 - **Die Fabrik** aus dem Bot-Spielstand (Hochofen, 12 Formen, 6 Greifarme) macht ohne Arbeiter 30 Träger je Minute, mit Standard-Leuten an allen 20 Plätzen 35, voll ausgebildet 54, alle mythisch und voll ausgebildet 73. Lässt man einen Beruf aus, bremst er die anderen: ohne Kühler sind es nur 38, ohne Schmelzer 36.
@@ -558,9 +567,9 @@ Quellen: [Steam](https://store.steampowered.com/app/5335510/Moon_Sweepers/), [Pr
 
 ## Rangliste
 
-Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste kommt mit dem größeren Turm, siehe „Wie es weitergeht“.
+Zum Launch gibt es keine, nur die eigenen Zahlen im Abspann. Die weltweite Liste käme mit dem größeren Turm, siehe „Wie es weitergeht“.
 
-**Idee für viel später:** zu zweit spielen, dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
+**Idee für später:** zu zweit spielen (Vorschlag unter „Wie es weitergeht“), dazu Listen allein und zu zweit und Wertungen wie „ohne Arbeiter“ oder „nur mit Arbeitern“.
 
 ## Veröffentlichung
 

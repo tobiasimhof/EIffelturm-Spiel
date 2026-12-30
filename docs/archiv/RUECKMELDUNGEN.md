@@ -2,6 +2,25 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 30.12.2026 – erster kompletter Durchgang und Zahlen von itch.io
+
+- **Der Freund** hat das Spiel in 8 Stunden durchgespielt. Der Sucht-Faktor ist für ihn auf jeden Fall da. Die Liste mit Kleinigkeiten kommt noch.
+- **Kommentare** sind auf itch.io eingeschaltet.
+- **Zahlen bis 30.12. mittags:** Aufrufe 35, 43 und 14 (zusammen 92), im Browser gestartet 18, 31 und 7 (zusammen 56), 2 Downloads. Eigene Besuche können dabei sein.
+- **Woher:** fast alle sichtbaren Besuche (51 von 55) kommen aus den Listen von itch.io zum Stichwort „incremental“, auch aus „New & Popular“.
+
+**Daraus wurde:** in v1.0.2 festgehalten. Das Spiel wird auf itch.io inzwischen gefunden.
+
+## 29.12.2026 – nach dem Launch, erste Rückmeldung eines Freundes
+
+- **Tobias:** hat ein paar Runden gespielt, es gefällt ihm.
+- **Ein Freund:** findet das Spiel sehr rund, es läuft gut. Es gibt ein paar Kleinigkeiten, die ihn nicht stören. Welche, ist noch offen.
+- **Erste Frage des Freundes:** Wann kann man zu zweit spielen? Er möchte es gern mit seiner Freundin spielen. Tobias fragt, wie das bei itch.io geht.
+- **Nach der Erklärung:** Das ist ihm jetzt zu groß. Das Projekt endet für ihn mit der ersten Version. Er behält es im Hinterkopf und erweitert das Spiel, wenn es richtig gut ankommt.
+- **Ankündigung nach dem Ende:** Der Hinweis auf den größeren Turm bleibt im Spiel. Fragen Leute danach, ist das für ihn das Zeichen weiterzumachen.
+
+**Daraus wurde:** v1.0.2, eine Idee in `SPIEL.md`, Nr. 437 und 438.
+
 ## 28.12.2026 – Launch auf itch.io
 
 - **Veröffentlicht:** v1.0.0 ist hochgeladen und auf „Public“ gestellt.
