@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Aktuelle Version** | v1.0.2 vom 29.12.2026 (nur Doku, das Spiel ist v1.0.0) |
+| **Aktuelle Version** | v1.0.3 vom 30.12.2026 (nur Vorlage und Doku, das Spiel ist v1.0.0) |
 | **Letzter Schritt** | v1.0.0 ist seit dem 28.12.2026 auf itch.io öffentlich, die ersten Rückmeldungen sind gut. |
 | **Nächster Schritt** | Keiner fest geplant: Für Tobias ist das Projekt mit dieser ersten Version abgeschlossen (Nr. 437). Fehler werden behoben, wenn welche auffallen. Größerer Turm, Top 100 und zu zweit spielen kommen nur, wenn das Spiel richtig gut ankommt. |
 | **Live-Link** | https://tobiasimhof.github.io/EIffelturm-Spiel/ (bleibt, dort spielen auch Freunde). Auf itch.io ist es ein eigenes Spiel mit eigenem Speicher, neue Versionen lädt Tobias dort als ZIP-Datei hoch. |
@@ -46,6 +46,8 @@
 |---|---|
 | [`CLAUDE.md`](CLAUDE.md) | Arbeitsregeln für jeden Chat |
 | [`docs/SPIEL.md`](docs/SPIEL.md) | Das Spielkonzept ausführlich |
+| [`docs/architektur.md`](docs/architektur.md) | Wie das Spiel technisch gebaut ist und was wir beim nächsten Mal besser machen |
+| [`vorlage/`](vorlage/vorlage-anleitung.md) | Grundgerüst für das nächste Spiel, gehört nicht zu diesem |
 | [`docs/itch/`](docs/itch/) | Alles für die Seite auf itch.io: Anleitung, Text, Titelbild, Bilder |
 | [`docs/archiv/VERSIONEN.md`](docs/archiv/VERSIONEN.md) | Je Version: Datum, was geändert wurde und warum |
 | [`docs/archiv/ENTSCHEIDUNGEN.md`](docs/archiv/ENTSCHEIDUNGEN.md) | Alle Entscheidungen mit Begründung |
