@@ -530,7 +530,7 @@ Mit v1.0.0 ist alles drin, und für Tobias ist das Projekt damit abgeschlossen (
 - Alle 2 bis 5 Minuten soll ein Kauf möglich sein.
 - **Kein Kauf, den man besser überspringt.** Ein Test misst, dass Werkzeug, Formen, Ofen und Walze die Arbeit jeweils spürbar schneller machen. Ofen und Walze lohnen sich nur zusammen mit genug Formen, das steht in der Erklärung.
 - **Geld ist nur das Mittel.** Das Ziel ist, den Turm so schnell wie möglich zu bauen. Poliermaschine und Glück sind deshalb früh zu haben: Wer seine Produktion darauf ausrichtet, kann mehr in Maschinen und gute Arbeiter stecken.
-- Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo.
+- Es gibt keine feste Spielzeit. Sie ergibt sich aus Turmgröße und Tempo. Der erste bekannte Durchgang eines anderen Spielers dauerte 8 Stunden (Dezember 2026).
 - **Geld hängt nicht von der Höhe ab.** Ein Träger bringt immer gleich viel, egal wo er sitzt. Mehr verdient man später über polierte Träger und über Glück: Glanzstücke bringen deutlich mehr. Darauf soll sich der Fokus verschieben.
 - **Ein Ofen reicht für ein Walzwerk.** So lohnt sich jeder weitere, und Ofen und Walzwerk wechseln sich als Engpass ab. Gemessen ohne Arbeiter: ein Ofen mit drei Formen 21 Träger je Minute, zwei Öfen und zwei Walzwerke mit neun Formen 51. Mit vier und vier sollten es gerechnet 120 sein.
 - **Die Fabrik** aus dem Bot-Spielstand (Hochofen, 12 Formen, 6 Greifarme) macht ohne Arbeiter 30 Träger je Minute, mit Standard-Leuten an allen 20 Plätzen 35, voll ausgebildet 54, alle mythisch und voll ausgebildet 73. Lässt man einen Beruf aus, bremst er die anderen: ohne Kühler sind es nur 38, ohne Schmelzer 36.

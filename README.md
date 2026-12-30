@@ -36,7 +36,7 @@
 17. **Musik (v0.65.1):** Gefällt sehr. Noch offen: Wirkt „Clair de Lune“, wenn die Fahne steigt und die Sonne herauskommt? Claude kann es nur messen, nicht hören.
 18. **Fernrohre (v0.63.0):** Findet man alle zehn, ohne dass es nervt? Sind die Erklärungen lustig genug?
 19. **Englisch (v0.64.0):** Klingt etwas komisch oder ist ein Wort falsch? Umschalten geht auf dem Startbild.
-20. **itch.io:** Findet die Suche das Spiel inzwischen? Falls nicht, steht in [`docs/itch/anleitung.md`](docs/itch/anleitung.md) unter Schritt 5, was zu tun ist. Was schreiben die ersten Spieler?
+20. **itch.io:** Das Spiel wird gefunden, vor allem über das Stichwort „incremental“. Wie entwickeln sich Aufrufe und Starts, wenn es nicht mehr neu ist?
 21. **Resonanz:** Fragen Leute in den Kommentaren auf itch.io nach dem nächsten Teil? Das ist das Zeichen, über eine Erweiterung zu reden (Nr. 438).
 22. **Feinschliff:** Welche Kleinigkeiten sind dem ersten Tester aufgefallen?
 
