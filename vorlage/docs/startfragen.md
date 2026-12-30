@@ -16,6 +16,8 @@ Diese Fragen kommen **vor** dem Programmieren. Der erste Block ist später teuer
 
 ## Der Kern
 
+Was gerade gefragt ist, steht in der [Marktlage](marktlage.md).
+
 1. Was macht man alle zehn Sekunden, und warum macht genau das Spaß?
 2. Was wird mit der Zeit besser, größer oder schwerer?
 3. Wie lange dauert ein Durchgang, und wie endet er?

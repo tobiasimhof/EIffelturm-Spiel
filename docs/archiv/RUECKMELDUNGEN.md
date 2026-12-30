@@ -2,6 +2,13 @@
 
 Neueste oben, von Claude zusammengefasst. Was daraus wurde, steht jeweils darunter oder in `ENTSCHEIDUNGEN.md`.
 
+## 30.12.2026 – Welche Art von Spiel als Nächstes?
+
+- **Incremental Games:** Er sieht sich daran langsam satt und glaubt, dass der Hype bald vorbei ist. Er fragt, wie man so etwas misst und was als Nächstes kommen könnte.
+- **Technik:** Godot hat er. Er fragt nach Unity und Unreal.
+
+**Daraus wurde:** eine [Marktlage](../../vorlage/docs/marktlage.md) in der Vorlage. Claude schlägt ein kleines, lustiges Spiel für zwei vor, zuerst als Prototyp im Browser. Entschieden ist noch nichts.
+
 ## 30.12.2026 – Was wir ins nächste Spiel mitnehmen
 
 - **Ziel:** Er möchte sich mehr mit Spieleentwicklung beschäftigen und vielleicht ein größeres Spiel bauen. Welche Art, ist noch offen.
